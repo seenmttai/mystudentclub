@@ -165,7 +165,7 @@ async function fetchApplications() {
 
                     // "Application ID" is intentionally excluded — it is protected by
                     // column-level RLS and served only through the BrowserGuard unlock flow.
-                    let selectQuery = 'id, Company, Location, Category, Salary, Description, Created_At, posts_link';
+                    let selectQuery = 'id, Company, Job_Title, Location, Category, Salary, Description, Created_At, posts_link';
                     if (targetTable === 'Fresher Jobs') selectQuery += ', Experience';
 
                     let queryCols = selectQuery;
@@ -254,7 +254,7 @@ async function fetchSavedJobs() {
     const results = await Promise.all(refs.map(async (ref) => {
         try {
             // "Application ID" excluded — protected column served via BrowserGuard only.
-            let selectQuery = 'id, Company, Location, Category, Salary, Description, Created_At, posts_link';
+            let selectQuery = 'id, Company, Job_Title, Location, Category, Salary, Description, Created_At, posts_link';
             if (ref.table === 'Fresher Jobs') selectQuery += ', Experience';
             if (ref.table === 'Industrial Training Job Portal') selectQuery += ', is_exclusive';
 
@@ -267,7 +267,7 @@ async function fetchSavedJobs() {
             if (error && error.message && error.message.includes('is_exclusive')) {
                 const retryRes = await supabaseClient
                     .from(ref.table)
-                    .select('id, Company, Location, Category, Salary, Description, Created_At, posts_link')
+                    .select('id, Company, Job_Title, Location, Category, Salary, Description, Created_At, posts_link')
                     .eq('id', ref.id)
                     .single();
                 data = retryRes.data;
@@ -324,7 +324,11 @@ function renderApplicationCard(application) {
         card.dataset.jobTable = application.job_table;
     }
 
-    const roleLabel = job.Role || (application.job_table === 'Industrial Training Job Portal' ? 'Industrial Trainee' : application.job_table === 'Articleship Jobs' ? 'Articleship' : 'Professional');
+    // The vacancy's own title when it has one (23 Nov 2026: job.Role is not a column, so this always fell back).
+    const ownTitle = String(job.Job_Title || job.Role || '').replace(/\s+/g, ' ').trim();
+    const roleLabel = ownTitle
+        ? ownTitle.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+        : (application.job_table === 'Industrial Training Job Portal' ? 'Industrial Trainee' : application.job_table === 'Articleship Jobs' ? 'Articleship' : 'Professional');
     const compText = job.Salary ? `${job.Salary}` : '';
     const descriptionText = job.Description ? job.Description.replace(/[#*_`\[\]]/g, '').trim() : '';
     const snippet = descriptionText ? `${descriptionText.slice(0, 110)}${descriptionText.length > 110 ? '...' : ''}` : 'No description available.';
@@ -335,8 +339,8 @@ function renderApplicationCard(application) {
     card.innerHTML = `
         <div class="job-card-top-row">
             <div class="job-card-logo">${companyInitial}</div>
-            <div class="job-card-header">
-                <h3 class="job-card-role-title" style="margin-bottom: 0.15rem;">${roleLabel}</h3>
+            <div class="job-card-header${ownTitle ? ' has-job-title' : ''}">
+                <h3 class="job-card-role-title${ownTitle ? ' has-job-title' : ''}" style="margin-bottom: 0.15rem;">${roleLabel}</h3>
                 <h4 class="job-card-company" style="font-size: 0.9rem; font-weight: 500; color: #475569; margin-bottom: 0.25rem;">${job.Company || 'N/A'}</h4>
                 <p class="job-card-posted old" style="font-size: 0.72rem; color: #94a3b8; font-weight: 500;">
                     ${statusText} ${appliedDate}

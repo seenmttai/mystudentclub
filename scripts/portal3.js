@@ -136,7 +136,7 @@ function getPublicJobSelectColumns(tableName) {
     // Keep recruiter metadata available for shared /job.html links.  The
     // Application ID remains protected, but without these fields a shared
     // Easy Apply vacancy is incorrectly rendered as an ordinary vacancy.
-    let columns = 'id, Company, Location, Salary, Description, Created_At, Category, application_count, posts_link, "Primary Domain", posted_by, hirer_email, reposted_at';
+    let columns = 'id, Company, Job_Title, Location, Salary, Description, Created_At, Category, application_count, posts_link, "Primary Domain", posted_by, hirer_email, reposted_at';
     if (tableName === 'Fresher Jobs') {
         columns += ', Experience, yoe, "Secondary Domain", Tags, "Company Type", "Industry Type", "CTC Range"';
     } else if (tableName === 'Semi Qualified Jobs') {
@@ -147,6 +147,21 @@ function getPublicJobSelectColumns(tableName) {
         columns += ', "Exposure Tags", "Firm Type", "Client Exposure Tags", "Stipend Range", is_exclusive';
     }
     return columns;
+}
+
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+// The vacancy's own title ("Manager - FP&A", "6 Direct Tax roles"), cleaned for display; '' when it has none.
+// Until 23 Nov 2026 cards read job.Role, a column no job table has, so every card said "Professional",
+// "Industrial Trainee" or "Articleship" whatever the job was (22 Nov vacancy audit).
+function getJobTitle(job) {
+    const title = String((job && (job.Job_Title || job.Role)) || '').replace(/\s+/g, ' ').trim();
+    if (!title || /^(n\/?a|none|null|untitled)$/i.test(title)) return '';
+    return title.length > 110 ? title.slice(0, 107).trimEnd() + '…' : title;
+}
+
+function escapeHtmlText(text) {
+    return String(text).replace(/[&<>"']/g, c => HTML_ESCAPES[c]);
 }
 
 // Hidden vacancies (third-party reposts and the like) stay in the table but never show on the site.
@@ -584,7 +599,8 @@ function renderJobCard(job) {
     const industryType = job['Industry Type'];
     const deadlineText = formatDeadline(job);
     const compLabel = (currentTable === 'Semi Qualified Jobs' || currentTable === 'Fresher Jobs') ? 'Salary' : 'Stipend';
-    const roleLabel = job.Role || (currentTable === 'Industrial Training Job Portal' ? 'Industrial Trainee' : currentTable === 'Articleship Jobs' ? 'Articleship' : 'Professional');
+    const jobTitle = getJobTitle(job);
+    const roleLabel = jobTitle ? escapeHtmlText(jobTitle) : (currentTable === 'Industrial Training Job Portal' ? 'Industrial Trainee' : currentTable === 'Articleship Jobs' ? 'Articleship' : 'Professional');
 
     let compText = '';
     if (currentTable === 'Fresher Jobs') {
@@ -646,8 +662,8 @@ function renderJobCard(job) {
     jobCard.innerHTML = `
         <div class="job-card-top-row">
             <div class="job-card-logo">${companyInitial}</div>
-            <div class="job-card-header">
-                <h3 class="job-card-role-title">${roleLabel} <span class="job-card-role-posted ${postedClass}" style="color: var(--text-muted); font-weight: 400; margin-left: 4px;">| ${getPostedLabel(job)}</span></h3>
+            <div class="job-card-header${jobTitle ? ' has-job-title' : ''}">
+                <h3 class="job-card-role-title${jobTitle ? ' has-job-title' : ''}">${roleLabel} <span class="job-card-role-posted ${postedClass}" style="color: var(--text-muted); font-weight: 400; margin-left: 4px;">| ${getPostedLabel(job)}</span></h3>
                 <h3 class="job-card-company" style="display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;"><span>${job.Company || "N/A"}</span>${ratingHtml}</h3>
                 <p class="job-card-posted ${postedClass}">${getPostedLabel(job)}</p>
             </div>
@@ -959,6 +975,7 @@ function showExclusiveLockedModal(job) {
             <div class="modal-logo">${companyInitial}</div>
             <div class="modal-title-group">
                 <h2>${job.Company || 'Company'}</h2>
+                ${getJobTitle(job) ? `<p class="modal-job-title">${escapeHtmlText(getJobTitle(job))}</p>` : ''}
                 <p>${job.Location || ''}</p>
             </div>
         </div>
@@ -1255,6 +1272,7 @@ function showModal(job) {
             <div class="modal-logo">${companyInitial}</div>
             <div class="modal-title-group">
                 <h2>${job.Company}</h2>
+                ${getJobTitle(job) ? `<p class="modal-job-title">${escapeHtmlText(getJobTitle(job))}</p>` : ''}
                 ${modalRatingHtml}
                 <p>${job.Location}</p>
             </div>
@@ -1936,7 +1954,7 @@ async function fetchJobs() {
                     const kwNoSpace = kwClean.replace(/\s+/g, '');
 
                     const company = (job.Company || '').toLowerCase();
-                    const role = (job.Role || '').toLowerCase();
+                    const role = (job.Job_Title || job.Role || '').toLowerCase();
                     const category = (job.Category || '').toLowerCase();
                     const location = (job.Location || '').toLowerCase();
                     const primaryDomain = (job['Primary Domain'] || '').toLowerCase();

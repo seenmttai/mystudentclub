@@ -1951,6 +1951,13 @@ body {
   font-size: 0.9rem;
 }
 
+.modal-title-group .modal-job-title {
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0.15rem 0 0.1rem;
+}
+
 .modal-meta-tags {
   display: flex;
   flex-wrap: wrap;
@@ -4080,6 +4087,38 @@ body:has(.portal-nav-bar) {
   display: none;
 }
 
+/* 23 Nov 2026: the vacancy's own title (Job_Title) shows under the company on every card, not only in the desktop
+   list. The "| Posted ..." part of the title line is for the desktop list, which hides the separate posted line. */
+.job-card-header.has-job-title {
+  display: flex;
+  flex-direction: column;
+}
+
+.job-card-header.has-job-title .job-card-company {
+  order: 1;
+}
+
+.job-card-role-title.has-job-title {
+  display: block;
+  order: 2;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  margin: 0 0 0.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.job-card-header.has-job-title .job-card-posted {
+  order: 3;
+}
+
+.job-card-role-title.has-job-title .job-card-role-posted {
+  display: none;
+}
+
 @media (min-width: 1024px) {
   .dv2-has-rail .job-card {
     display: grid;
@@ -4144,6 +4183,10 @@ body:has(.portal-nav-bar) {
 
   .dv2-has-rail .job-card-header .job-card-posted {
     display: none;
+  }
+
+  .dv2-has-rail .job-card-role-title.has-job-title .job-card-role-posted {
+    display: inline;
   }
 
   /* Salary / Stipend Side - top right, aligned closely above buttons */
