@@ -1,0 +1,536 @@
+{
+ "tool": "cv-checklist",
+ "title": "CV Checklist",
+ "intro": "These are the {n} checks I run on every CV that reaches me, top of the page to the file you send. Tick one only when the PDF you will send passes it.",
+ "file_name": "Firstname_Lastname_CV_{domain}.pdf",
+ "domains": {
+  "sa": {
+   "label": "SA",
+   "file": "SA"
+  },
+  "ia": {
+   "label": "IA",
+   "file": "IA"
+  },
+  "ra": {
+   "label": "Risk and IT Audit",
+   "file": "RiskITAudit"
+  },
+  "fo": {
+   "label": "Forensic",
+   "file": "Forensic"
+  },
+  "dt": {
+   "label": "DT",
+   "file": "DT"
+  },
+  "tp": {
+   "label": "TP",
+   "file": "TP"
+  },
+  "mt": {
+   "label": "M&A Tax",
+   "file": "MATax"
+  },
+  "gst": {
+   "label": "GST",
+   "file": "GST"
+  },
+  "fr": {
+   "label": "Reporting",
+   "file": "Reporting"
+  },
+  "fpa": {
+   "label": "FP&A",
+   "file": "FPA"
+  },
+  "cr": {
+   "label": "Credit",
+   "file": "Credit"
+  },
+  "fdd": {
+   "label": "FDD",
+   "file": "FDD"
+  },
+  "val": {
+   "label": "Valuation",
+   "file": "Valuation"
+  },
+  "ib": {
+   "label": "IB",
+   "file": "IB"
+  },
+  "er": {
+   "label": "ER",
+   "file": "ER"
+  },
+  "fa": {
+   "label": "Fund Accounting",
+   "file": "FundAccounting"
+  },
+  "mc": {
+   "label": "Consulting",
+   "file": "Consulting"
+  },
+  "erp": {
+   "label": "ERP",
+   "file": "ERP"
+  }
+ },
+ "items": [
+  {
+   "id": "name",
+   "section": "Header",
+   "check": "Your name, with “CA” only once you are a member",
+   "why": "Name as on your ICAI record. Till your membership number comes, the line under it says “Cleared CA Final” or “CA Final, result awaited”.",
+   "example": [
+    "✅ Mitali Kulkarni",
+    "✅ Cleared CA Final (May 2026) | Statutory Audit | Pune",
+    "✅ Waiting for the result: CA Final, result awaited (Nov 2026 exam) | Statutory Audit | Pune",
+    "❌ CA Mitali Kulkarni, before the membership number is issued",
+    "Passing the Final gives you the qualification. The prefix comes with membership."
+   ],
+   "rubric": {
+    "by": "reviewer",
+    "pass": "The name has no “CA” prefix unless the CV states a membership; the line under it states the result as it is."
+   }
+  },
+  {
+   "id": "mail-phone",
+   "section": "Header",
+   "check": "A mail ID in your own name, one mobile number",
+   "why": "Nickname in your mail ID? Make a new one as firstname.lastname, and keep that phone on ring while you apply.",
+   "example": [
+    "✅ mitali.kulkarni@email.com · +91 98XXXXXXXX",
+    "❌ cutie.mitu1999@email.com",
+    "❌ Two numbers, one of them a parent’s"
+   ],
+   "rubric": {
+    "by": "reviewer",
+    "pass": "One mail ID made of the name (no nickname, no birth year) and one phone number."
+   }
+  },
+  {
+   "id": "linkedin",
+   "section": "Header",
+   "check": "LinkedIn as a link, with your edited URL",
+   "why": "Edit your public profile URL to your name, then link the word “LinkedIn” to it (Ctrl+K in Word).",
+   "example": [
+    "✅ The word LinkedIn, linked to linkedin.com/in/mitali-kulkarni",
+    "❌ linkedin.com/in/mitali-kulkarni-a83b2147 typed as plain text"
+   ],
+   "fix": {
+    "label": "Open LinkedIn Profile Optimiser",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=5&resource=LinkedIn+Profile+Optimiser"
+   },
+   "rubric": {
+    "by": "student",
+    "pass": "A LinkedIn link sits in the header; the student clicks it in the PDF."
+   }
+  },
+  {
+   "id": "city",
+   "section": "Header",
+   "check": "City and cities you’ll move to, no address",
+   "why": "One line: “Pune | Open to Mumbai and Bengaluru”. The flat, the society and the pin code stay off.",
+   "example": [
+    "✅ Pune | Open to Mumbai and Bengaluru",
+    "❌ Flat 4, Gulmohar Kunj, Kothrud, Pune 4110XX"
+   ],
+   "rubric": {
+    "by": "reviewer",
+    "pass": "A city (and cities open to) without a street address or pin code."
+   }
+  },
+  {
+   "id": "nothing-personal",
+   "section": "Header",
+   "check": "No photo, DOB, family details or declaration",
+   "why": "A recruiter who needs these asks for them on a form. On the CV that space goes to your work.",
+   "example": [
+    "❌ Personal details: date of birth, father’s name, marital status, languages known",
+    "❌ “I hereby declare that the above information is true” with a signature",
+    "Also out: PAN, Aadhaar, ICAI registration number, a “Resume” heading. Your name is the heading.",
+    "Of 556 CA fresher CVs that reached MSC, 48 carried a date of birth and 22 a photo."
+   ],
+   "rubric": {
+    "by": "reviewer",
+    "pass": "None of: photo, date of birth, father’s or mother’s name, gender, marital status, declaration, signature, PAN, Aadhaar, registration number."
+   }
+  },
+  {
+   "id": "summary",
+   "section": "Header",
+   "check": "Two-line summary naming your domain, or none",
+   "why": "It earns its two lines when you have domain work to show, a switch to explain or keywords a portal needs; otherwise leave it out.",
+   "example": [
+    "✅ Cleared CA Final (May 2026). Two years of statutory audit of listed manufacturers under Ind AS, with CARO 2020 reporting; applying for audit roles in Pune.",
+    "❌ Seeking a challenging position in a reputed organisation where I can utilise my skills.",
+    "On the CVs that reached MSC, three summaries in ten used a stock line like that one."
+   ],
+   "fix": {
+    "label": "Open Career Objective and Professional Summary",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Career+Objective+and+Professional+Summary"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "No summary, or one of two CV lines or fewer that names a domain and carries no stock phrase."
+   }
+  },
+  {
+   "id": "education-table",
+   "section": "Education",
+   "check": "Education table, newest first, down to Class X",
+   "why": "Five columns: course, month and year, institute or board, marks, remarks. CA Final sits in the top row.",
+   "example": [
+    "Course · Month and year · Institute or board · Marks · Remarks",
+    "CA levels as marks out of the total and a percentage, school as a percentage, the same decimals in every row.",
+    "Every other section newest first too: articleship, then industrial training, then anything older."
+   ],
+   "fix": {
+    "label": "Open Education Section",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Education+Section"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "Education rows run newest first with course, month and year, institute, marks and remarks; no row below Class X."
+   }
+  },
+  {
+   "id": "attempts",
+   "section": "Education",
+   "check": "Every CA level: real month, year and attempt",
+   "why": "Groups cleared in different sittings get a row each. Never one year that hides a second sitting.",
+   "example": [
+    "✅ CA Final Group I · May 2025 and CA Final Group II · May 2026: two rows, each with its marks",
+    "✅ Both groups cleared together in the second attempt: one row, Remarks “Second attempt”",
+    "❌ “CA Final, 2026” when Group I was cleared in 2025",
+    "A recruiter can live with an attempt. A hidden one that turns up at background verification is a different conversation."
+   ],
+   "fix": {
+    "label": "Open If This Is You",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=1&resource=If+This+Is+You"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "Each CA level shows month and year; groups cleared apart have a row each; nothing reads as a year range that hides a sitting."
+   }
+  },
+  {
+   "id": "result-awaited",
+   "section": "Education",
+   "check": "Result not out: “Result awaited”, never a guess",
+   "why": "Write the exam month and a dash for marks, never an expected score, and change the row the day the result comes.",
+   "example": [
+    "✅ CA Final · Nov 2026 · ICAI · – · Result awaited",
+    "❌ CA Final (expected 60%+)",
+    "Result already out? Your marks are in the row: tick this one."
+   ],
+   "rubric": {
+    "by": "reviewer",
+    "pass": "A CA Final row without marks says “Result awaited” and shows no expected score."
+   }
+  },
+  {
+   "id": "remarks",
+   "section": "Education",
+   "check": "Remarks only a marksheet can prove",
+   "why": "Exemptions, a rank, first attempt, a subject score. Leave a cell empty rather than write “Topper” with nothing behind it.",
+   "example": [
+    "✅ Exemption in Paper 4 · First attempt",
+    "✅ AIR 38 (rank certificate)",
+    "❌ Hardworking student · City topper (no certificate)",
+    "Fewer than half the CVs that reached MSC (264 of 556) had a Remarks column at all."
+   ],
+   "fix": {
+    "label": "Open Education Section",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Education+Section"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "A Remarks column whose entries are exemptions, ranks, attempts or subject scores; no adjectives."
+   }
+  },
+  {
+   "id": "firm-line",
+   "section": "Experience",
+   "check": "Each firm: city, months, a line on what it is",
+   "why": "Partners, staff, cities and kind of clients in numbers. Never “leading”, “reputed” or “renowned”.",
+   "example": [
+    "✅ Deodhar Paranjpe & Co., Pune · Articleship · Jul 2023 to Jun 2026",
+    "✅ 6 partners, 70 staff; audit and tax for about 40 manufacturing companies, 9 of them listed",
+    "❌ A leading CA firm with a reputed clientele",
+    "Three in four firm lines on the CVs that reached MSC said “leading”, “reputed” or the like."
+   ],
+   "fix": {
+    "label": "Open How to Describe Your CA Firm",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=How+to+Describe+Your+CA+Firm"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "Every employer block has the name, city, months and a descriptor line with numbers and no puffery word."
+   }
+  },
+  {
+   "id": "verb-number",
+   "section": "Experience",
+   "check": "Bullets open with a verb; most carry a number",
+   "why": "Count what you can prove: companies, turnover, sample size, amounts, returns filed, deadlines met.",
+   "example": [
+    "✅ Vouched 180 purchase invoices worth ₹14 crore for a ₹600 crore auto-parts maker; found 6 of ₹38 lakh booked in the wrong quarter",
+    "❌ Responsible for audit of various clients",
+    "On the CVs that reached MSC, one bullet in four carried a number. On the shortlisted ones, three in ten."
+   ],
+   "fix": {
+    "label": "Open Work Experience Bullets by Domain",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Work+Experience+Bullets+by+Domain"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "Every bullet opens with a verb; at least half carry a number (count, amount, percentage or time)."
+   }
+  },
+  {
+   "id": "true-verbs",
+   "section": "Experience",
+   "check": "No verb twice, no “led” you can’t defend",
+   "why": "Prepared, vouched, tested, reconciled, computed, drafted, filed. Keep “led” for the one time you really led people.",
+   "example": [
+    "✅ Tested 25 revenue cut-off entries and drafted 4 observations for the manager’s review",
+    "❌ Spearheaded the statutory audit of a listed company (as an article)",
+    "❌ Prepared… Prepared… Prepared… three bullets in a row",
+    "One bullet in eight on those CVs opened with led, managed or spearheaded. Each one gets asked: “How many people reported to you?”"
+   ],
+   "fix": {
+    "label": "Open Work Experience Bullets by Domain",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Work+Experience+Bullets+by+Domain"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "No inflated verb (led, managed, spearheaded, headed, advised, audited as an article) for trainee work; no opening verb repeated in consecutive bullets."
+   }
+  },
+  {
+   "id": "no-client-names",
+   "section": "Experience",
+   "check": "No client names: industry, size, listed or not",
+   "why": "“A ₹1,200 crore listed pharma company” tells a recruiter more than the name, and breaks no confidence.",
+   "example": [
+    "✅ Statutory audit of a ₹1,200 crore listed pharma company under Ind AS",
+    "❌ Audit of [the client’s name] Ltd",
+    "255 of the 556 CVs that reached MSC named a client. Nearly half."
+   ],
+   "fix": {
+    "label": "Open How to Describe Your CA Firm",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=How+to+Describe+Your+CA+Firm"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "No bullet names a client company; clients are described by industry, size and listing."
+   }
+  },
+  {
+   "id": "domain-first",
+   "section": "Experience",
+   "check": "Target domain’s work first under each firm",
+   "why": "Same work, new order for each domain: tax bullets lead the tax CV, audit bullets lead the audit CV.",
+   "example": [
+    "Applying for FP&A? Lead with the MIS, budgets and variance work, then the audit.",
+    "One master CV, one copy per domain. Two domains, two files."
+   ],
+   "fix": {
+    "label": "Open the CV Builder",
+    "href": "/cv-builder/?stage=fresher"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "Under each employer the bullets of the target domain come first."
+   }
+  },
+  {
+   "id": "keywords",
+   "section": "Experience",
+   "check": "Your domain’s JD words in bullets and skills",
+   "why": "Standards, forms, processes and tools by their names, and only words you can take three questions on.",
+   "example": [
+    "✅ Reconciled GSTR-2B with the purchase register for 14 months; flagged ₹9.6 lakh of ITC to reverse",
+    "❌ Knowledge of GST",
+    "❌ Prepared WPs and PBC follow-ups (shorthand only your firm reads)"
+   ],
+   "fix": {
+    "label": "Open Keywords by Domain",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Keywords+by+Domain"
+   },
+   "also": [
+    {
+     "label": "Open JD Match",
+     "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=JD+Match"
+    }
+   ],
+   "rubric": {
+    "by": "reviewer",
+    "pass": "The target domain’s keywords appear in bullets or skills; no firm-internal shorthand."
+   }
+  },
+  {
+   "id": "section-order",
+   "section": "Skills and the rest",
+   "check": "Strongest section right under the header",
+   "why": "Marks, a rank or a first attempt: education first. A Big 4 or wide articleship: experience first.",
+   "example": [
+    "Then skills, projects and simulations, certificates, extracurriculars.",
+    "Industrial training goes under experience, as its own block."
+   ],
+   "fix": {
+    "label": "Open CV Templates",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=CV+Templates"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "The first section after the header is education or experience, whichever is stronger on this CV."
+   }
+  },
+  {
+   "id": "projects-simulations",
+   "section": "Skills and the rest",
+   "check": "Projects and simulations: own section, two max",
+   "why": "Title it “Projects and Job Simulations”, put “simulation” in the first bullet, never under Work Experience.",
+   "example": [
+    "✅ Statutory audit job simulation (MSC): tested 40 sales invoices for cut-off and drafted 3 observations",
+    "❌ A simulation under Work Experience, or with “audited” or “led” in it",
+    "Both for the domain you apply to. Verbs: prepared, tested, reconciled, computed, drafted, identified, documented."
+   ],
+   "fix": {
+    "label": "Open Certifications, Projects and Proof of Work",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Certifications%2C+Projects+and+Proof+of+Work"
+   },
+   "also": [
+    {
+     "label": "Open Job Simulations",
+     "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=2&resource=Job+Simulations"
+    }
+   ],
+   "rubric": {
+    "by": "reviewer",
+    "pass": "Simulations sit in a section titled with “Simulation”, never under work experience; at most two; verbs from the allowed list."
+   }
+  },
+  {
+   "id": "skills-certificates",
+   "section": "Skills and the rest",
+   "check": "Skills you can show; four certificates at most",
+   "why": "Excel, Tally Prime, SAP, Power BI: each one you can open and use in the interview. Soft skills show in your lines.",
+   "example": [
+    "✅ Excel (XLOOKUP, pivot tables, Power Query) · Tally Prime · SAP FICO (postings, reports)",
+    "❌ Skills: Communication, Teamwork, Hardworking, MS Office",
+    "❌ A paid course written up as work experience",
+    "Almost one in four CVs that reached MSC listed a soft skill as a skill."
+   ],
+   "fix": {
+    "label": "Open Certifications, Projects and Proof of Work",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Certifications%2C+Projects+and+Proof+of+Work"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "Skills are named tools or methods, no adjectives; four certificates or fewer, all relevant to the domain."
+   }
+  },
+  {
+   "id": "extracurriculars",
+   "section": "Skills and the rest",
+   "check": "Extracurriculars with your role and a number",
+   "why": "Treasurer, organiser, speaker, a ranked sport, with what you ran and how big. School prizes only at state level or above.",
+   "example": [
+    "✅ Speaker, ICAI branch students’ seminar on GST e-invoicing, 120 attendees (2024)",
+    "❌ Participated in college fest",
+    "❌ Hobbies: reading, travelling, music"
+   ],
+   "fix": {
+    "label": "Open Extracurriculars and Positions of Responsibility",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Extracurriculars+and+Positions+of+Responsibility"
+   },
+   "rubric": {
+    "by": "reviewer",
+    "pass": "Each extracurricular line names a role and a size or result; no school item below state level; no bare hobbies list."
+   }
+  },
+  {
+   "id": "one-page",
+   "section": "The file",
+   "check": "One A4 page, 10 to 10.5 pt, one plain font",
+   "why": "Arial, Calibri, Cambria, Georgia or Times New Roman; margins 1.5 to 2 cm. Too long? Cut the weakest line, never the font.",
+   "example": [
+    "Name 16 to 18 pt, headings 11 to 12 pt.",
+    "Half the page empty? Add a true line from your work, never bigger spacing.",
+    "One in ten of the CVs that reached MSC ran to two pages."
+   ],
+   "fix": {
+    "label": "Open the CV Builder",
+    "href": "/cv-builder/?stage=fresher"
+   },
+   "rubric": {
+    "by": "student",
+    "pass": "The PDF is one A4 page in one plain font; the student checks size and margins in the file."
+   }
+  },
+  {
+   "id": "bullets-and-bold",
+   "section": "The file",
+   "check": "Short bullets; bold only numbers and keywords",
+   "why": "No paragraphs, no lone word on a bullet’s last line, no italics or underlining, one date style everywhere.",
+   "example": [
+    "✅ Found 6 invoices of **₹38 lakh** booked in the wrong quarter",
+    "❌ Bold on every verb, or a whole line in capitals",
+    "Zoom to 200%: every date sits in one column and every heading has the same space above it."
+   ],
+   "rubric": {
+    "by": "reviewer",
+    "pass": "No bullet runs past two lines; bold is used only on numbers or keywords; dates follow one style."
+   }
+  },
+  {
+   "id": "file-name",
+   "section": "The file",
+   "check": "File: Firstname_Lastname_CV_Domain.pdf",
+   "why": "Under 1 MB, saved as a PDF from Word or the Builder, never a scan; no “final”, “(1)” or “copy” in the name.",
+   "example": [
+    "✅ Mitali_Kulkarni_CV_SA.pdf",
+    "❌ Resume_final_final(2).pdf · CV new.pdf · Document 7.pdf"
+   ],
+   "rubric": {
+    "by": "student",
+    "pass": "The student checks the file name and size before sending."
+   }
+  },
+  {
+   "id": "links-and-text",
+   "section": "The file",
+   "check": "In the PDF, links open and text copies in order",
+   "why": "Click the mail, LinkedIn and any proof link. Then select all, paste into a notes app: jumbled lines there are jumbled for a portal too.",
+   "example": [
+    "Two columns, text boxes and pictures of text scramble the order. The CV Builder’s plain export reads clean.",
+    "Then read it aloud, bottom line first, and match every number with your papers."
+   ],
+   "rubric": {
+    "by": "student",
+    "pass": "The student clicks each link in the PDF and pastes its text into a notes app to see the order."
+   }
+  }
+ ],
+ "done": {
+  "title": "All 24 ticked? Two more reads",
+  "text": "Run the AI CV Reviewer on your PDF and fix what makes sense. Then send it for your Personal CV Review. Run this list again on every new version.",
+  "pending_title": "Then, two more reads",
+  "pending_text": "The AI CV Reviewer, then your Personal CV Review, once all 24 are ticked.",
+  "links": [
+   {
+    "label": "Run the AI CV Reviewer",
+    "href": "/cv-reviewer/"
+   },
+   {
+    "label": "Personal CV Review",
+    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Personal+CV+Review"
+   }
+  ]
+ }
+}

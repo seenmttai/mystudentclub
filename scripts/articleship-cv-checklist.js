@@ -24,6 +24,10 @@
  * are drawn without the Work Simulation: an example line about it goes, a mixed line loses the sentence, clause or list
  * item that names it, a link to it goes (MSCArticleshipProgress.releaseContent). Release 2 flips the shared flag.
  *
+ * The CA Fresher Program's CV Checklist (/msc-ca-fresher-program/cv-checklist/) runs on this same file: its page sets
+ * <html data-programme="fresher"> and boots with its own content URL; the content names its CVs (namesFor) and its
+ * closing card's line before 100% (done.pending_title / pending_text). Without those keys nothing changes.
+ *
  * Browser: window.MSCArticleshipCvChecklist (boot() is called by the page). Node (tests): require('./scripts/articleship-cv-checklist.js').
  */
 (function (root, factory) {
@@ -144,6 +148,33 @@
         return (slug && FILE_DOMAIN[slug]) || '';
     }
 
+    const ARTICLESHIP_NAMES = Object.freeze({
+        label: domainName,
+        fileName: slug => 'Your Name - Articleship CV - ' + domainName(slug) + '.pdf',
+        slugs: Object.keys(FILE_DOMAIN)
+    });
+
+    /**
+     * How a checklist names the student's CVs. A content file may set its own (the CA Fresher Program's does):
+     *   "file_name": "Firstname_Lastname_CV_{domain}.pdf"   the file-name line under the file-name check
+     *   "domains": { "<slug>": { "label": "FP&A", "file": "FPA" } }   the switch label ("FP&A CV") and the file part
+     * Without them: the Articleship names (FILE_DOMAIN, "Your Name - Articleship CV - GST.pdf"), as before.
+     */
+    function namesFor(content) {
+        const c = content && typeof content === 'object' && !Array.isArray(content) ? content : {};
+        const map = c.domains && typeof c.domains === 'object' && !Array.isArray(c.domains) ? c.domains : null;
+        const pattern = typeof c.file_name === 'string' && c.file_name.includes('{domain}') ? c.file_name : null;
+        if (!map && !pattern) return ARTICLESHIP_NAMES;
+        const entry = slug => (map && slug && Object.prototype.hasOwnProperty.call(map, slug) && map[slug]) || null;
+        const label = map ? slug => String((entry(slug) && entry(slug).label) || '') : domainName;
+        const part = map ? slug => String((entry(slug) && (entry(slug).file || entry(slug).label)) || '') : domainName;
+        return Object.freeze({
+            label,
+            fileName: pattern ? slug => pattern.replace(/\{domain\}/g, part(slug)) : ARTICLESHIP_NAMES.fileName,
+            slugs: map ? Object.keys(map) : ARTICLESHIP_NAMES.slugs
+        });
+    }
+
     /** The intro with the real count, so it never goes stale when the content changes ("{n} checks, …"). */
     function introText(intro, total) {
         const textValue = String(intro || '').trim() || INTRO;
@@ -178,15 +209,20 @@
         return href.split('?')[0] + '?text=' + encodeURIComponent(message);
     }
 
-    /** The student's CVs, one per domain: my domain first, then the backup (none when no domain is set). */
-    function cvList(domains) {
+    /**
+     * The student's CVs, one per domain: my domain first, then the backup (none when no domain is set).
+     * names: namesFor(content) (default: the Articleship names).
+     */
+    function cvList(domains, names) {
         const d = domains || {};
-        return [d.main, d.backup].filter(slug => Boolean(domainName(slug))).filter((slug, i, all) => all.indexOf(slug) === i);
+        const label = (names || ARTICLESHIP_NAMES).label;
+        return [d.main, d.backup].filter(slug => Boolean(label(slug))).filter((slug, i, all) => all.indexOf(slug) === i);
     }
 
     /** "Your Name - Articleship CV - GST.pdf" lines for the student's domain and backup (none when no domain is set). */
-    function fileNames(domains) {
-        return cvList(domains).map(slug => 'Your Name - Articleship CV - ' + domainName(slug) + '.pdf');
+    function fileNames(domains, names) {
+        const n = names || ARTICLESHIP_NAMES;
+        return cvList(domains, n).map(slug => n.fileName(slug));
     }
 
     /** The content without its closing card: this page draws that card itself, so it can show before 100% too. */
@@ -198,8 +234,11 @@
         return copy;
     }
 
-    /** What the closing card says: the content's own title and text at 100%, a "then" line before it. */
-    function endState(summary, done) {
+    /**
+     * What the closing card says: the content's own title and text at 100%, a "then" line before it (the content's
+     * done.pending_title / done.pending_text when it has them, passed here as pending: { title, text }).
+     */
+    function endState(summary, done, pending) {
         const links = (done && done.links) || [];
         if (summary.complete) {
             return {
@@ -209,10 +248,12 @@
                 links
             };
         }
+        const p = pending || {};
         return {
             complete: false,
-            title: 'Then, two reviews',
-            text: 'Run the CV Reviewer on your PDF. Then send it for your one personal review, once all ' + summary.total + ' are ticked.',
+            title: (typeof p.title === 'string' && p.title.trim()) || 'Then, two reviews',
+            text: (typeof p.text === 'string' && p.text.trim()) ||
+                'Run the CV Reviewer on your PDF. Then send it for your one personal review, once all ' + summary.total + ' are ticked.',
             links
         };
     }
@@ -470,7 +511,10 @@
             try { return (typeof opts.domains === 'function' && opts.domains()) || {}; } catch (_) { return {}; }
         };
         const store = opts.store || memoryStore({ ticks: {} });
-        const view = cvStore(store, () => cvList(readDomains()));
+        const names = namesFor(content);
+        const rawDone = content && !Array.isArray(content) ? content.done : null;
+        const pending = rawDone && typeof rawDone === 'object' ? { title: rawDone.pending_title, text: rawDone.pending_text } : null;
+        const view = cvStore(store, () => cvList(readDomains(), names));
 
         if (opts.lede) opts.lede.textContent = introText(full.intro, full.total);
 
@@ -570,7 +614,7 @@
         const switcher = opts.switcher || null;
         let switchParts = [];
         function cvLabel(slug) {
-            const name = domainName(slug);
+            const name = names.label(slug);
             return name ? name + ' CV' : '';
         }
         function renderAdd(main) {
@@ -582,7 +626,7 @@
             const first = el(doc, 'option', '', 'Add a second CV');
             first.value = '';
             select.appendChild(first);
-            (opts.domainSlugs || Object.keys(FILE_DOMAIN)).filter(slug => slug !== main && domainName(slug)).forEach(slug => {
+            (opts.domainSlugs || names.slugs).filter(slug => slug !== main && names.label(slug)).forEach(slug => {
                 const option = el(doc, 'option', '', cvLabel(slug));
                 option.value = slug;
                 select.appendChild(option);
@@ -605,7 +649,7 @@
             label.appendChild(el(doc, 'span', 'cvc-add-label', 'Second CV:'));
             const select = doc.createElement('select');
             select.className = 'cvc-add-select cvc-change-select';
-            (opts.domainSlugs || Object.keys(FILE_DOMAIN)).filter(slug => slug !== main && domainName(slug)).forEach(slug => {
+            (opts.domainSlugs || names.slugs).filter(slug => slug !== main && names.label(slug)).forEach(slug => {
                 const option = el(doc, 'option', '', cvLabel(slug));
                 option.value = slug;
                 option.selected = slug === current;
@@ -682,7 +726,7 @@
             fileLines = [];
             if (!fileBox) return;
             const anchor = fileBox.children[1] || null;
-            fileNames(readDomains()).forEach((name, i) => {
+            fileNames(readDomains(), names).forEach((name, i) => {
                 const row = el(doc, 'p', 'cvc-ex-mine');
                 row.appendChild(el(doc, 'strong', '', i ? 'For your backup domain: ' : 'For your domain: '));
                 row.appendChild(doc.createTextNode(name));
@@ -783,7 +827,7 @@
                 question: review.field ? review.field.value : '',
                 done: summary.done,
                 total: summary.total,
-                domain: domainName(view.slug())
+                domain: names.label(view.slug())
             });
             return reviewHref(review.target.href, message);
         }
@@ -806,7 +850,7 @@
             });
             paintSwitch();
             if (endParts) {
-                const state = endState(summary, full.done);
+                const state = endState(summary, full.done, pending);
                 endParts.card.classList.toggle('is-complete', state.complete);
                 endParts.title.textContent = state.title;
                 endParts.text.textContent = state.text;
@@ -966,7 +1010,7 @@
     }
 
     return Object.freeze({
-        TOOL, CONTENT_URL, WORK_SIMULATION_LIVE, releaseContent, withLiveRowLines, FILE_DOMAIN, FOLD_MARK, introText, isReviewLink, reviewMessage, reviewHref, cvList, fileNames,
+        TOOL, CONTENT_URL, WORK_SIMULATION_LIVE, releaseContent, withLiveRowLines, FILE_DOMAIN, FOLD_MARK, introText, isReviewLink, reviewMessage, reviewHref, cvList, fileNames, namesFor,
         domainName, withoutDone, endState, navItems, nextItem, nextStep, exampleLines, exampleGroups, boldParts,
         mergeCvTicks, cvStore, loadContent, watchCompact, start, boot
     });
