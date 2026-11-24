@@ -320,7 +320,7 @@ function renderAiMode(c) {
   aiResultsContainer.appendChild(card(`
     <div class="muted">Shortlists, profiles like yours</div>
     <div class="big">${c.shortlist_count.p50.toFixed(0)}</div>
-    <div class="muted">Likely Range: ${c.shortlist_count.p10.toFixed(0)}–${c.shortlist_count.p90.toFixed(0)}</div>
+    <div class="muted">Range: ${c.shortlist_count.p10.toFixed(0)}–${c.shortlist_count.p90.toFixed(0)}</div>
   `));
   
   aiResultsContainer.appendChild(card(`
