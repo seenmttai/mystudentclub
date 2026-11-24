@@ -13,6 +13,7 @@
   var COURSES = [
     { id: 'industrial-training-mastery', label: 'Industrial Training', price: 2499 },
     { id: 'msc-ca-freshers-program', label: 'CA Freshers', price: 2999 },
+    { id: 'msc-ca-freshers-program-legacy', label: 'CA Freshers (2025-26 batch)', price: 0 },
     { id: 'msc-articleship-program', label: 'Articleship', price: 1499 }
   ];
   var STATUS = {
