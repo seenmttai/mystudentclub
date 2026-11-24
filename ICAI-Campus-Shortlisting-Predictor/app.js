@@ -14,6 +14,8 @@ const DATA = raw.map(r => {
   }
 });
 const COMPANY_PRIOR_BY_CITY = buildCityCompanyPrior(DATA);
+const roundCountEl = document.getElementById('round-count');
+if (roundCountEl) roundCountEl.textContent = DATA.length;
 
 // --- UI ELEMENTS & STATE ---
 const profileForm = document.getElementById('profile-form');
@@ -50,7 +52,7 @@ renderTabularMode();
 profileForm.onsubmit = (e) => {
   e.preventDefault();
   const city = document.getElementById('city').value;
-  if (!city) { alert('Please select a city for the AI prediction.'); return; }
+  if (!city) { alert('Pick your campus centre first.'); return; }
   
   let userTier = document.getElementById('tier').value;
   if (['Mid Size', 'Small Size'].includes(userTier)) {
@@ -302,27 +304,27 @@ function renderDetailsTable(data, container) {
 function renderAiMode(c) {
   aiResultsContainer.innerHTML = '';
   aiResultsContainer.appendChild(card(`
-    <h3>Learning from ${c.similar_profiles.examples.length} Profiles Like Yours</h3>
-    <div class="muted">Our AI found these candidates who most closely match your profile.</div>
+    <h3>${c.similar_profiles.examples.length} Students Closest to Your Profile</h3>
+    <div class="muted">Same centre, same round. Closest first.</div>
     <div class="list" style="margin-top: 1rem;">
       ${c.similar_profiles.examples.map(ex=>`
         <div class="item-profile">
             <div style="font-weight:600; font-size: 1.1rem; color: var(--primary);">${(ex.similarity*100).toFixed(0)}% Profile Match</div>
             <div class="muted">${ex.profile.tier} · ${ex.profile.score_bucket}% · ${ex.profile.attempts} Attempt(s)</div>
             <div class="muted">IT: ${ex.profile.it_present?'Yes':'No'} · Rank: ${ex.profile.rank_present?'Yes':'No'}</div>
-            <div class="muted" style="margin-top: 8px;"><b>Was shortlisted by:</b> ${ex.shortlisted_by.join(', ') || 'None'}</div>
-        </div>`).join('') || '<p class="muted">No highly similar profiles found in this city.</p>'}
+            <div class="muted" style="margin-top: 8px;"><b>Shortlisted by:</b> ${ex.shortlisted_by.join(', ') || 'None'}</div>
+        </div>`).join('') || '<p class="muted">No close profiles at this centre.</p>'}
     </div>
   `));
   
   aiResultsContainer.appendChild(card(`
-    <div class="muted">Expected Shortlists</div>
+    <div class="muted">Shortlists, profiles like yours</div>
     <div class="big">${c.shortlist_count.p50.toFixed(0)}</div>
     <div class="muted">Likely Range: ${c.shortlist_count.p10.toFixed(0)}–${c.shortlist_count.p90.toFixed(0)}</div>
   `));
   
   aiResultsContainer.appendChild(card(`
-    <div class="muted">Your Top 10 Company Matches</div>
+    <div class="muted">Top 10 companies that shortlisted profiles like yours</div>
     <div class="list">
       <ol class="ranked-list">${c.companies.map(co=>`<li><div class="company-item"><span class="company-name">${co.name}</span></div></li>`).join('')}</ol>
     </div>
