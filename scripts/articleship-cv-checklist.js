@@ -345,6 +345,32 @@
         return box;
     }
 
+    /**
+     * A long word made of underscores ("Firstname_Lastname_CV_FPA.pdf") may wrap only after an underscore, never inside
+     * ".pd|f": a <wbr> after each "_" in such words under `node`. The text (and what a student copies) is unchanged.
+     */
+    function breakAtUnderscores(node) {
+        if (!node || typeof node.ownerDocument === 'undefined') return;
+        const doc = node.ownerDocument;
+        const walker = doc.createTreeWalker(node, 4 /* NodeFilter.SHOW_TEXT */);
+        const texts = [];
+        for (let t = walker.nextNode(); t; t = walker.nextNode()) if (/\S*_\S*/.test(t.nodeValue)) texts.push(t);
+        texts.forEach(t => {
+            const parts = t.nodeValue.split(/(\S{16,})/);
+            if (!parts.some(part => part.length >= 16 && part.includes('_'))) return;
+            const frag = doc.createDocumentFragment();
+            parts.forEach(part => {
+                if (part.length >= 16 && part.includes('_')) {
+                    part.split(/(?<=_)/).forEach((bit, i, all) => {
+                        frag.appendChild(doc.createTextNode(bit));
+                        if (i < all.length - 1) frag.appendChild(doc.createElement('wbr'));
+                    });
+                } else if (part) frag.appendChild(doc.createTextNode(part));
+            });
+            t.parentNode.replaceChild(frag, t);
+        });
+    }
+
     /** Each example as line blocks; every "▸ Title" part becomes its own fold next to "Example". */
     function renderExamples(container, doc) {
         container.querySelectorAll('.ap-cl-example > p').forEach(p => {
@@ -525,6 +551,7 @@
         });
         const model = list.model;
         renderExamples(container, doc);
+        container.querySelectorAll('.ap-cl-text, .cvc-ex').forEach(breakAtUnderscores);
 
         // Anchors for the side list; each "Example" (and each fold) names its check for screen readers.
         container.querySelectorAll('.ap-cl-section').forEach(section => {
@@ -730,6 +757,7 @@
                 const row = el(doc, 'p', 'cvc-ex-mine');
                 row.appendChild(el(doc, 'strong', '', i ? 'For your backup domain: ' : 'For your domain: '));
                 row.appendChild(doc.createTextNode(name));
+                breakAtUnderscores(row);
                 fileBox.insertBefore(row, anchor);
                 fileLines.push(row);
             });
@@ -1010,7 +1038,7 @@
     }
 
     return Object.freeze({
-        TOOL, CONTENT_URL, WORK_SIMULATION_LIVE, releaseContent, withLiveRowLines, FILE_DOMAIN, FOLD_MARK, introText, isReviewLink, reviewMessage, reviewHref, cvList, fileNames, namesFor,
+        TOOL, CONTENT_URL, WORK_SIMULATION_LIVE, releaseContent, withLiveRowLines, FILE_DOMAIN, FOLD_MARK, introText, isReviewLink, reviewMessage, reviewHref, cvList, fileNames, namesFor, breakAtUnderscores,
         domainName, withoutDone, endState, navItems, nextItem, nextStep, exampleLines, exampleGroups, boldParts,
         mergeCvTicks, cvStore, loadContent, watchCompact, start, boot
     });
