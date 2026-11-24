@@ -1,0 +1,41 @@
+/* MSC CA Fresher Program: gallery of single files (Cover Letters; reusable by CV Templates). Phone first (390 px).
+   Builds on /articleship-program/shared/articleship-tools.css (ap-card, ap-btn, colours, Caveat headings). */
+.fg-guide { padding: 20px 18px; }
+.fg-kicker { display: inline-block; margin: 0 0 6px; padding: 2px 12px; border-radius: 6px; font-family: var(--ap-hand); font-size: 19px; font-weight: 700; color: var(--ap-navy); background: color-mix(in srgb, var(--ap-accent) 22%, transparent); }
+.fg-h1 { margin: 4px 0 10px; font-family: var(--ap-hand); font-size: 36px; line-height: 1.05; color: var(--ap-navy); }
+.fg-lead { margin: 0 0 14px; font-size: 17px; font-weight: 600; line-height: 1.45; color: var(--ap-navy); }
+.fg-sits { list-style: none; margin: 0 0 16px; padding: 0; border-top: 1px solid var(--ap-border); }
+.fg-sits li { padding: 10px 0; border-bottom: 1px solid var(--ap-border); }
+.fg-sits p { margin: 0; font-size: 15px; line-height: 1.45; }
+.fg-where { font-weight: 700; color: var(--ap-navy); }
+.fg-is span, .fg-do span { font-family: var(--ap-hand); font-size: 18px; font-weight: 700; color: var(--ap-accent); margin-right: 2px; }
+.fg-sticky { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--ap-sticky); font-size: 15px; line-height: 1.5; }
+.fg-sticky strong { font-family: var(--ap-hand); font-size: 20px; color: var(--ap-primary); }
+.fg-p { margin: 0 0 10px; font-size: 15px; line-height: 1.5; color: var(--ap-ink); }
+.fg-p:last-child { margin-bottom: 0; }
+.fg-list { margin: 22px 0 0; }
+.fg-h2 { margin: 0 0 4px; font-family: var(--ap-hand); font-size: 30px; line-height: 1.1; color: var(--ap-navy); }
+.fg-note { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--ap-muted); }
+.fg-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.fg-item { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 14px 14px 14px 10px; }
+.fg-num { margin: 0; font-family: var(--ap-hand); font-size: 30px; font-weight: 700; line-height: 1; text-align: center; color: var(--ap-accent); }
+.fg-title { margin: 0; font-size: 17px; line-height: 1.3; color: var(--ap-navy); }
+.fg-tag { display: inline-block; margin: 4px 0 0; padding: 1px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--ap-navy); background: var(--ap-hover); }
+.fg-use { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--ap-ink); }
+.fg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 0; }
+.fg-actions .ap-btn { justify-content: center; text-align: center; text-decoration: none; min-height: 44px; }
+.fg-actions a[aria-busy="true"] { opacity: .6; pointer-events: none; }
+.fg-catalogue { margin: 16px 0 0; padding: 14px; }
+.fg-catalogue p { margin: 0; font-size: 15px; line-height: 1.45; }
+.fg-catalogue span { color: var(--ap-muted); }
+.fg-catalogue .fg-actions { grid-template-columns: 1fr; max-width: 220px; }
+.fg-closing { margin-top: 16px; }
+.fg-error { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: #fdecec; color: var(--ap-danger); font-weight: 600; }
+.fg-error[hidden] { display: none; }
+@media (min-width: 700px) {
+    .fg-guide { padding: 26px 28px; }
+    .fg-h1 { font-size: 44px; }
+    .fg-sits li { display: grid; grid-template-columns: 1.1fr 1fr 1.3fr; gap: 14px; }
+    .fg-items { grid-template-columns: 1fr 1fr; }
+    .fg-item { align-content: start; }
+}
