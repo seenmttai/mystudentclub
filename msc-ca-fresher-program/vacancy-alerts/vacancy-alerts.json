@@ -1,0 +1,1021 @@
+{
+ "tool": "fresher:vacancy-alerts",
+ "domains": [
+  {
+   "id": "sa",
+   "name": "Statutory Audit",
+   "short": "SA",
+   "group": "Assurance"
+  },
+  {
+   "id": "ia",
+   "name": "Internal Audit",
+   "short": "IA",
+   "group": "Assurance"
+  },
+  {
+   "id": "ra",
+   "name": "Risk Advisory and IT Audit",
+   "short": "Risk and IT Audit",
+   "group": "Assurance"
+  },
+  {
+   "id": "fo",
+   "name": "Forensic",
+   "short": "Forensic",
+   "group": "Assurance"
+  },
+  {
+   "id": "dt",
+   "name": "Direct Tax",
+   "short": "DT",
+   "group": "Tax"
+  },
+  {
+   "id": "tp",
+   "name": "Transfer Pricing",
+   "short": "TP",
+   "group": "Tax"
+  },
+  {
+   "id": "mt",
+   "name": "M&A and International Tax",
+   "short": "M&A Tax",
+   "group": "Tax"
+  },
+  {
+   "id": "gst",
+   "name": "GST and Indirect Tax",
+   "short": "GST",
+   "group": "Tax"
+  },
+  {
+   "id": "fr",
+   "name": "Financial Reporting and Controllership",
+   "short": "Reporting",
+   "group": "Finance"
+  },
+  {
+   "id": "fpa",
+   "name": "FP&A and Business Finance",
+   "short": "FP&A",
+   "group": "Finance"
+  },
+  {
+   "id": "cr",
+   "name": "Banking, Credit and Treasury",
+   "short": "Credit",
+   "group": "Finance"
+  },
+  {
+   "id": "fdd",
+   "name": "Financial Due Diligence",
+   "short": "FDD",
+   "group": "Deals and markets"
+  },
+  {
+   "id": "val",
+   "name": "Valuation",
+   "short": "Valuation",
+   "group": "Deals and markets"
+  },
+  {
+   "id": "ib",
+   "name": "Investment Banking",
+   "short": "IB",
+   "group": "Deals and markets"
+  },
+  {
+   "id": "er",
+   "name": "Equity Research",
+   "short": "ER",
+   "group": "Deals and markets"
+  },
+  {
+   "id": "fa",
+   "name": "Fund Accounting",
+   "short": "Fund Accounting",
+   "group": "Deals and markets"
+  },
+  {
+   "id": "mc",
+   "name": "Management Consulting",
+   "short": "Consulting",
+   "group": "Consulting"
+  },
+  {
+   "id": "erp",
+   "name": "SAP and ERP Consulting",
+   "short": "ERP",
+   "group": "Consulting"
+  }
+ ],
+ "employer_types": [
+  {
+   "id": "big4-india",
+   "name": "Big 4, India practice"
+  },
+  {
+   "id": "big4-global",
+   "name": "Big 4 global delivery centres"
+  },
+  {
+   "id": "next-tier",
+   "name": "Next-tier firms"
+  },
+  {
+   "id": "ca-firm",
+   "name": "Mid-size and small CA firms"
+  },
+  {
+   "id": "corporate",
+   "name": "Corporates and listed groups"
+  },
+  {
+   "id": "gcc",
+   "name": "GCCs and shared services"
+  },
+  {
+   "id": "bank-nbfc",
+   "name": "Banks, NBFCs and rating agencies"
+  },
+  {
+   "id": "psu-dfi",
+   "name": "PSUs and development institutions"
+  },
+  {
+   "id": "global-bank",
+   "name": "Global banks and funds, India centres"
+  },
+  {
+   "id": "new-age",
+   "name": "Start-ups and new-age companies"
+  },
+  {
+   "id": "boutique",
+   "name": "Boutiques"
+  }
+ ],
+ "cities": {
+  "hubs": [
+   {
+    "name": "Mumbai",
+    "aliases": [
+     "bombay",
+     "mumbai",
+     "navi mumbai",
+     "thane"
+    ]
+   },
+   {
+    "name": "Delhi NCR",
+    "aliases": [
+     "delhi",
+     "delhi ncr",
+     "faridabad",
+     "ghaziabad",
+     "greater noida",
+     "gurgaon",
+     "gurugram",
+     "ncr",
+     "new delhi",
+     "noida"
+    ]
+   },
+   {
+    "name": "Bengaluru",
+    "aliases": [
+     "bangalore",
+     "bengaluru"
+    ]
+   },
+   {
+    "name": "Hyderabad",
+    "aliases": [
+     "hyderabad",
+     "secunderabad"
+    ]
+   },
+   {
+    "name": "Chennai",
+    "aliases": [
+     "chennai",
+     "madras"
+    ]
+   },
+   {
+    "name": "Pune",
+    "aliases": [
+     "pimpri chinchwad",
+     "pimpri-chinchwad",
+     "pune"
+    ]
+   },
+   {
+    "name": "Kolkata",
+    "aliases": [
+     "calcutta",
+     "kolkata"
+    ]
+   },
+   {
+    "name": "Ahmedabad",
+    "aliases": [
+     "ahmedabad",
+     "gandhinagar",
+     "gift city"
+    ]
+   }
+  ],
+  "others": [
+   {
+    "name": "Jaipur",
+    "aliases": [
+     "jaipur"
+    ]
+   },
+   {
+    "name": "Surat",
+    "aliases": [
+     "surat"
+    ]
+   },
+   {
+    "name": "Vadodara",
+    "aliases": [
+     "baroda",
+     "vadodara"
+    ]
+   },
+   {
+    "name": "Indore",
+    "aliases": [
+     "indore"
+    ]
+   },
+   {
+    "name": "Coimbatore",
+    "aliases": [
+     "coimbatore"
+    ]
+   },
+   {
+    "name": "Kochi",
+    "aliases": [
+     "cochin",
+     "ernakulam",
+     "kochi"
+    ]
+   },
+   {
+    "name": "Chandigarh",
+    "aliases": [
+     "chandigarh",
+     "mohali",
+     "panchkula"
+    ]
+   },
+   {
+    "name": "Lucknow",
+    "aliases": [
+     "lucknow"
+    ]
+   },
+   {
+    "name": "Nagpur",
+    "aliases": [
+     "nagpur"
+    ]
+   },
+   {
+    "name": "Bhubaneswar",
+    "aliases": [
+     "bhubaneswar"
+    ]
+   },
+   {
+    "name": "Visakhapatnam",
+    "aliases": [
+     "visakhapatnam",
+     "vizag"
+    ]
+   },
+   {
+    "name": "Guwahati",
+    "aliases": [
+     "guwahati"
+    ]
+   }
+  ],
+  "pan_india": [
+   "india",
+   "pan india",
+   "pan india",
+   "anywhere in india",
+   "multiple locations",
+   "across india"
+  ],
+  "remote": [
+   "remote",
+   "work from home",
+   "wfh"
+  ]
+ },
+ "post_labels": {
+  "accounting": [
+   "fr"
+  ],
+  "accounting & compliance": [
+   "fr"
+  ],
+  "accounting & reporting": [
+   "fr"
+  ],
+  "accounting / reporting / controllership": [
+   "fr"
+  ],
+  "assurance": [
+   "sa"
+  ],
+  "audit": [
+   "sa"
+  ],
+  "audit & assurance": [
+   "sa"
+  ],
+  "banking": [
+   "cr"
+  ],
+  "banking & credit": [
+   "cr"
+  ],
+  "business finance": [
+   "fpa"
+  ],
+  "compliance": [],
+  "concurrent audit": [
+   "ia"
+  ],
+  "consulting": {
+   "split": "consulting"
+  },
+  "consulting (business / tech / risk)": {
+   "split": "consulting"
+  },
+  "controllership": [
+   "fr"
+  ],
+  "controls & financial reporting": [
+   "fr"
+  ],
+  "corporate accounting": [
+   "fr"
+  ],
+  "corporate liability banking": [
+   "cr"
+  ],
+  "costing & plant finance": [
+   "fr"
+  ],
+  "costing / plant finance": [
+   "fr"
+  ],
+  "credit": [
+   "cr"
+  ],
+  "credit & risk": [
+   "cr"
+  ],
+  "credit & underwriting": [
+   "cr"
+  ],
+  "credit / banking / underwriting": [
+   "cr"
+  ],
+  "credit underwriting": [
+   "cr"
+  ],
+  "data analytics / power bi": [],
+  "deals & transaction advisory": {
+   "split": "deals_ta"
+  },
+  "direct tax": {
+   "split": "tax"
+  },
+  "direct tax / tp / international tax": {
+   "split": "tax"
+  },
+  "due diligence": [
+   "fdd"
+  ],
+  "equity research": [
+   "er"
+  ],
+  "equity research / investments / pe-vc": [
+   "er"
+  ],
+  "esg & sustainability": [
+   "sa"
+  ],
+  "faas": [
+   "fr"
+  ],
+  "finance": [
+   "fr",
+   "fpa"
+  ],
+  "finance & accounting": [
+   "fr"
+  ],
+  "finance & accounting advisory": [
+   "fr"
+  ],
+  "finance & accounts": [
+   "fr"
+  ],
+  "finance control": [
+   "fr"
+  ],
+  "finance operations": [
+   "fr"
+  ],
+  "finance transformation": {
+   "split": "consulting"
+  },
+  "financial analysis": [
+   "fpa"
+  ],
+  "financial reporting": [
+   "fr"
+  ],
+  "forensic / fraud": [
+   "fo"
+  ],
+  "forensics": [
+   "fo"
+  ],
+  "forensics & compliance": {
+   "split": "forensic_compliance"
+  },
+  "fp&a": [
+   "fpa"
+  ],
+  "fp&a / business finance / mis": [
+   "fpa"
+  ],
+  "fund accounting": [
+   "fa"
+  ],
+  "fund accounting / fund admin": [
+   "fa"
+  ],
+  "general ledger & month-end close": [
+   "fr"
+  ],
+  "gst / indirect tax": [
+   "gst"
+  ],
+  "indirect tax (gst)": [
+   "gst"
+  ],
+  "internal audit": {
+   "split": "ia_risk"
+  },
+  "internal audit & risk": {
+   "split": "ia_risk"
+  },
+  "internal audit / risk / sox": {
+   "split": "ia_risk"
+  },
+  "international taxation": [
+   "mt"
+  ],
+  "investment banking": {
+   "split": "deals"
+  },
+  "investment banking / m&a / valuation / fdd": {
+   "split": "deals"
+  },
+  "ipo, audit, idt": [],
+  "m&a tax": [
+   "mt"
+  ],
+  "management consulting": [
+   "mc"
+  ],
+  "mergers & acquisitions (m&a)": [
+   "ib"
+  ],
+  "mis reporting": [
+   "fpa"
+  ],
+  "other": [],
+  "plant finance": [
+   "fr"
+  ],
+  "product control": [
+   "fa"
+  ],
+  "record to report": [
+   "fr"
+  ],
+  "record to report (r2r)": [
+   "fr"
+  ],
+  "revenue accounting": [
+   "fr"
+  ],
+  "risk & compliance": {
+   "split": "ia_risk"
+  },
+  "risk advisory": [
+   "ra"
+  ],
+  "sap fico": [
+   "erp"
+  ],
+  "sox / ifc controls": [
+   "ra"
+  ],
+  "statutory accounting & financial closing": [
+   "fr"
+  ],
+  "statutory audit": [
+   "sa"
+  ],
+  "statutory audit / assurance": [
+   "sa"
+  ],
+  "statutory reporting": [
+   "fr"
+  ],
+  "strategy": [
+   "mc"
+  ],
+  "strategy / cfo office / founder's office": [
+   "fpa"
+  ],
+  "supply chain finance": [
+   "fpa"
+  ],
+  "tax": {
+   "split": "tax"
+  },
+  "tax & compliance": {
+   "split": "tax"
+  },
+  "taxation": {
+   "split": "tax"
+  },
+  "transfer pricing": [
+   "tp"
+  ],
+  "treasury": [
+   "cr"
+  ],
+  "valuation": [
+   "val"
+  ]
+ },
+ "splits": {
+  "tax": [
+   {
+    "any": [
+     "transfer pricing",
+     "TP ",
+     "3CEB",
+     "benchmark"
+    ],
+    "domain": "tp"
+   },
+   {
+    "any": [
+     "M&A tax",
+     "merger",
+     "international tax",
+     "treaty",
+     "mobility",
+     "expat"
+    ],
+    "domain": "mt"
+   },
+   {
+    "else": "dt"
+   }
+  ],
+  "deals": [
+   {
+    "any": [
+     "due diligence",
+     "FDD",
+     "transaction services",
+     "transaction advisory"
+    ],
+    "domain": "fdd"
+   },
+   {
+    "any": [
+     "valuation",
+     "valuer"
+    ],
+    "domain": "val"
+   },
+   {
+    "else": "ib"
+   }
+  ],
+  "ia_risk": [
+   {
+    "any": [
+     "SOX",
+     "ITGC",
+     "IT audit",
+     "tech risk",
+     "TRAS",
+     "IS audit",
+     "SOC "
+    ],
+    "domain": "ra"
+   },
+   {
+    "else": "ia"
+   }
+  ],
+  "consulting": [
+   {
+    "any": [
+     "SAP",
+     "Oracle",
+     "ERP",
+     "Workday",
+     "Dynamics",
+     "functional consultant"
+    ],
+    "domain": "erp"
+   },
+   {
+    "any": [
+     "risk",
+     "SOX",
+     "controls"
+    ],
+    "domain": "ra"
+   },
+   {
+    "else": "mc"
+   }
+  ],
+  "deals_ta": [
+   {
+    "any": [
+     "valuation",
+     "valuer"
+    ],
+    "domain": "val"
+   },
+   {
+    "any": [
+     "investment banking",
+     "M&A advisory",
+     "ECM",
+     "DCM",
+     "corporate finance"
+    ],
+    "domain": "ib"
+   },
+   {
+    "else": "fdd"
+   }
+  ],
+  "forensic_compliance": [
+   {
+    "any": [
+     "forensic",
+     "fraud",
+     "investigation",
+     "anti-bribery",
+     "AML",
+     "dispute"
+    ],
+    "domain": "fo"
+   },
+   {
+    "any": [
+     "account",
+     "reporting",
+     "controller",
+     "finance"
+    ],
+    "domain": "fr"
+   },
+   {
+    "else": null
+   }
+  ]
+ },
+ "portal_employer_types": {
+  "bank / nbfc": [
+   "bank-nbfc"
+  ],
+  "bfsi": [
+   "bank-nbfc"
+  ],
+  "big 10": [
+   "next-tier"
+  ],
+  "big 4": [
+   "big4-india",
+   "big4-global"
+  ],
+  "big 6": [
+   "next-tier"
+  ],
+  "ca firm": [
+   "ca-firm"
+  ],
+  "consulting": [],
+  "gcc": [
+   "gcc"
+  ],
+  "gcc / ssc": [
+   "gcc"
+  ],
+  "global capability centre (gcc)": [
+   "gcc"
+  ],
+  "government / psu": [
+   "psu-dfi"
+  ],
+  "investment bank": [
+   "boutique",
+   "global-bank"
+  ],
+  "listed company": [
+   "corporate"
+  ],
+  "mnc": [
+   "corporate",
+   "gcc"
+  ],
+  "pe / vc fund": [
+   "global-bank",
+   "boutique"
+  ],
+  "pe/vc": [
+   "global-bank",
+   "boutique"
+  ],
+  "psu": [
+   "psu-dfi"
+  ],
+  "startup": [
+   "new-age"
+  ],
+  "unlisted company": [
+   "corporate"
+  ]
+ },
+ "profile_domains": {
+  "FP&A": [
+   "fpa"
+  ],
+  "Business Finance": [
+   "fpa"
+  ],
+  "Controllership": [
+   "fr"
+  ],
+  "Financial Reporting": [
+   "fr"
+  ],
+  "Accounting & Reporting": [
+   "fr"
+  ],
+  "MIS Reporting": [
+   "fpa"
+  ],
+  "Finance & Accounts": [
+   "fr"
+  ],
+  "Treasury": [
+   "cr"
+  ],
+  "Supply Chain Finance": [
+   "fpa"
+  ],
+  "Costing & Plant Finance": [
+   "fr"
+  ],
+  "Banking & Credit": [
+   "cr"
+  ],
+  "Finance": [
+   "fr",
+   "fpa"
+  ],
+  "Statutory Audit": [
+   "sa"
+  ],
+  "Internal Audit": [
+   "ia"
+  ],
+  "Concurrent Audit": [
+   "ia"
+  ],
+  "Risk Advisory": [
+   "ra"
+  ],
+  "SOX / IFC Controls": [
+   "ra"
+  ],
+  "Forensics": [
+   "fo"
+  ],
+  "Compliance": [],
+  "Direct Tax": [
+   "dt"
+  ],
+  "Indirect Tax (GST)": [
+   "gst"
+  ],
+  "Transfer Pricing": [
+   "tp"
+  ],
+  "International Taxation": [
+   "mt"
+  ],
+  "M&A Tax": [
+   "mt"
+  ],
+  "Deals & Transaction Advisory": [
+   "fdd"
+  ],
+  "Due Diligence": [
+   "fdd"
+  ],
+  "Valuation": [
+   "val"
+  ],
+  "Investment Banking": [
+   "ib"
+  ],
+  "Equity Research": [
+   "er"
+  ],
+  "Mergers & Acquisitions (M&A)": [
+   "ib"
+  ],
+  "Management Consulting": [
+   "mc"
+  ],
+  "Strategy": [
+   "mc"
+  ],
+  "Data Analytics / Power BI": [],
+  "ESG & Sustainability": [
+   "sa"
+  ],
+  "Other": []
+ },
+ "profile_cities": {
+  "Mumbai": "Mumbai",
+  "Delhi NCR": "Delhi NCR",
+  "Bangalore": "Bengaluru",
+  "Hyderabad": "Hyderabad",
+  "Pune": "Pune",
+  "Chennai": "Chennai",
+  "Kolkata": "Kolkata",
+  "Ahmedabad": "Ahmedabad",
+  "Jaipur": "Jaipur",
+  "PAN India": "Pan India"
+ },
+ "profile_company_types": {
+  "Big 4": [
+   "big4-india",
+   "big4-global"
+  ],
+  "Big 6": [
+   "next-tier"
+  ],
+  "Big 10": [
+   "next-tier"
+  ],
+  "CA Firm": [
+   "ca-firm"
+  ],
+  "MNC": [
+   "corporate",
+   "gcc"
+  ],
+  "Listed Company": [
+   "corporate"
+  ],
+  "Startup": [
+   "new-age"
+  ],
+  "GCC / SSC": [
+   "gcc"
+  ],
+  "PSU": [
+   "psu-dfi"
+  ],
+  "Any": []
+ },
+ "rules": {
+  "max_items": 10,
+  "page_max_items": 30,
+  "page_days": 7,
+  "max_domains": 3,
+  "max_cities": 5,
+  "fresher_experience": "Freshers",
+  "fresher_max_yoe": 1,
+  "freshers_only_max_yoe": 0,
+  "pay_floor_rupees": 240000,
+  "pay_ceiling_rupees": 6000000,
+  "window_hours": 24,
+  "cutoff_ist": "08:00",
+  "settle_minutes": 1,
+  "jobs_url": "https://www.mystudentclub.com/ca-fresher-jobs",
+  "page_url": "https://www.mystudentclub.com/msc-ca-fresher-program/vacancy-alerts/",
+  "topic_prefix": "fva-",
+  "mail_live": false
+ },
+ "text": {
+  "page_title": "Vacancy Alerts",
+  "day": "Day 3 · Applying",
+  "back_label": "Back to Day 3",
+  "back_url": "/learning-management-system/course?course=msc-ca-freshers-program",
+  "h1_before": "Your vacancy",
+  "h1_mark": "alerts",
+  "lede": "Set this once. Every morning at 8 you get the new fresher vacancies that match your domains and cities, ten at most. A day with no match sends nothing.",
+  "switch_on": "Alerts on",
+  "switch_off": "Alerts off",
+  "domains_label": "Domains",
+  "domains_hint": "Your domain and one backup. Three at most.",
+  "domains_more": "More domains",
+  "cities_label": "Cities",
+  "cities_hint": "Where you will join. Five at most.",
+  "cities_more": "More cities",
+  "pan_india_label": "Pan India roles",
+  "pan_india_hint": "Posts that say India or any location.",
+  "remote_label": "Remote roles",
+  "remote_hint": "Remote posts from any city.",
+  "employer_label": "Employer types",
+  "employer_hint": "Leave all off to get every type.",
+  "freshers_only_label": "No experience asked",
+  "freshers_only_hint": "On: only posts for freshers with no experience. Off: also posts that take up to one year.",
+  "channels_label": "Send to",
+  "channel_push": "This phone or browser",
+  "channel_mail": "My mail",
+  "save": "Save alerts",
+  "saving": "Saving",
+  "saved": "Saved. Your first alert comes at 8 tomorrow morning if anything matches.",
+  "save_failed": "Could not save. Check your connection and try again.",
+  "need_domain": "Pick at least one domain.",
+  "need_city": "Pick a city, Pan India or Remote.",
+  "need_channel": "Pick where to send your alerts.",
+  "push_blocked": "Notifications are blocked in this browser. Turn them on in the browser's site settings, then save again.",
+  "push_failed": "This browser could not be set up for notifications. Save again, or open this page in the MSC app.",
+  "prefilled": "Filled from your profile. Change anything, then save.",
+  "matches_title": "This week's matches",
+  "matches_empty": "Nothing has matched in the last seven days. Most fresher posts are in Financial Reporting and Controllership, Statutory Audit and Direct Tax, in Mumbai, Delhi NCR and Bengaluru: one of those as a backup widens the net.",
+  "matches_more": "Open the job board",
+  "apply": "Apply",
+  "pay_label": "CTC",
+  "posted_today": "Today",
+  "posted_yesterday": "Yesterday",
+  "posted_days": "{n} days ago",
+  "apply_by": "Apply by {date}",
+  "up_to_one_year": "Up to 1 year",
+  "sticky_label": "My pick",
+  "sticky": "Your main domain and one backup, your home city and one metro. Open the alert the morning it comes and apply that day, with the CV for that domain.",
+  "off_title": "Alerts are off",
+  "off_body": "You will get no more vacancy alerts.",
+  "off_again": "Turn them back on",
+  "off_failed": "That link did not work. Sign in and switch alerts off here.",
+  "login_title": "Sign in to set your alerts",
+  "login_body": "Your alerts follow your MSC account on every device.",
+  "login_button": "Sign in",
+  "enrol_title": "Vacancy Alerts are part of the MSC CA Fresher Program",
+  "enrol_body": "Join the programme to get vacancies for your domain and city every morning.",
+  "enrol_button": "See the programme",
+  "enrol_url": "/msc-ca-fresher-program/",
+  "retry_title": "Could not check your account",
+  "retry_body": "Check your connection and try again.",
+  "retry_button": "Try again",
+  "loading": "Loading your alerts",
+  "push_title_one": "1 new {domain} vacancy for you",
+  "push_title_many": "{n} new {domain} vacancies for you",
+  "push_title_mixed": "{n} new vacancies for you",
+  "push_body": "{company} in {city}{more}. Tap to see and apply.",
+  "push_more": " and {n} more",
+  "mail_subject_one": "1 new vacancy for you: {role} at {company}",
+  "mail_subject_many": "{n} new vacancies for you in {domains}",
+  "mail_intro": "New fresher vacancies on MSC in the last day that match your domains and cities, newest first.",
+  "mail_more": "{n} more matched today. See them all on your alerts page.",
+  "mail_settings": "Change domains or cities",
+  "mail_off": "Stop these alerts",
+  "pay_one": "₹{a} lakh",
+  "pay_range": "₹{a}–{b} lakh"
+ }
+}

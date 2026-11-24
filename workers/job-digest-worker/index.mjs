@@ -16,6 +16,9 @@
 //   all           "N new jobs posted"                         every portal together
 // A student who follows a portal and a city gets both messages (at most 2 per portal per run).
 
+import alertsLib from '../../scripts/fresher-vacancy-alerts.js';
+import alertsConfig from '../../msc-ca-fresher-program/vacancy-alerts/vacancy-alerts.json' with { type: 'json' };
+
 const SITE = 'https://www.mystudentclub.com';
 
 // table: the Supabase table. type: the topic suffix. topic: the portal-wide topic as students subscribe to it
@@ -200,8 +203,150 @@ export async function runDigest(env, now = new Date()) {
   return summary;
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// MSC CA Fresher Program: Vacancy Alerts, the daily listed digest.
+// Each morning, for every student who turned alerts on (table fresher_vacancy_alerts): the new "Fresher Jobs" posts of
+// the last day that match their domains, cities and employer types, newest first, ten at most. A student with a match
+// gets ONE push on their own topic (fva-<their alert key>, which the alerts page subscribes their devices to) and,
+// when mail is on, ONE mail through the msc-mail outbox. A student with no match gets nothing.
+// The matching rules live in scripts/fresher-vacancy-alerts.js (shared with the alerts page); the data in
+// msc-ca-fresher-program/vacancy-alerts/vacancy-alerts.json. Both are generated or reviewed outside this file.
+//
+// The day: posts created in (yesterday 07:59 IST, today 07:59 IST]. The run at 8:00 IST covers everyone it can; a
+// student it could not reach (the per-run cap) is covered by the next tick the same day, with the same window, so
+// nobody gets two digests for one day and nobody is skipped. covered_through on the student's row says how far they
+// were covered; it only moves after their push and mail were handed over.
+//
+// Switches (wrangler.toml [vars]):
+//   FRESHER_ALERTS        "on" runs this pass; anything else skips it (the default until the go).
+//   FRESHER_ALERTS_MAIL   "on" also queues the mail (needs the msc-mail handler "fresher_vacancy_alert" live first).
+//   FRESHER_ALERTS_MAX    students per run (default 400; each costs one push request).
+//   DRY_RUN               "true": log what would be sent; send nothing, queue nothing, mark nothing.
+
+export const OUTBOX_EVENT = 'fresher_vacancy_alert';
+const ALERT_MAX_PAGES = 5;
+const ALERT_DEFAULT_MAX = 400;
+// Only the columns the page and the mail show or the matcher reads; never Description, hirer_email or apply details.
+export const POST_COLUMNS = [
+  'id', 'Company', 'Job_Title', 'Location', 'Created_At', 'Category', '"Primary Domain"', '"Secondary Domain"',
+  'Experience', 'yoe', 'pqe_required', 'employer_type', '"Company Type"', 'work_mode', 'is_pan_india',
+  'pay_min', 'pay_max', '"CTC Range"', 'deadline', 'company_key', 'hidden',
+].join(',');
+
+export const lib = alertsLib.create(alertsConfig);
+
+async function rpc(env, name, args) {
+  const res = await rest(env, `rpc/${name}`, { method: 'POST', body: JSON.stringify(args) });
+  if (!res.ok) throw new Error(`${name} failed: ${res.status}`);
+  return res.json();
+}
+
+/** Fresher posts created in (from, through], newest first. Experienced rows are never read. */
+export async function readPosts(env, from, through) {
+  const rows = [];
+  for (let page = 0; page < ALERT_MAX_PAGES; page++) {
+    const query = new URLSearchParams({ select: POST_COLUMNS, order: 'Created_At.desc,id.desc', limit: String(PAGE_SIZE), offset: String(page * PAGE_SIZE) });
+    query.append('Created_At', `gt.${from.toISOString()}`);
+    query.append('Created_At', `lte.${through.toISOString()}`);
+    query.append('Experience', `eq.${alertsConfig.rules.fresher_experience}`);
+    query.append('hidden', 'not.is.true');
+    const res = await rest(env, `${encodeURIComponent('Fresher Jobs')}?${query}`);
+    if (!res.ok) throw new Error(`Fresher Jobs read failed: ${res.status}`);
+    const batch = await res.json();
+    rows.push(...batch);
+    if (batch.length < PAGE_SIZE) break;
+  }
+  return rows;
+}
+
+/** Queue mails in the msc-mail outbox; one per student per IST day (dedupe_key), so a re-run never mails twice. */
+async function queueMails(env, rows) {
+  if (!rows.length) return true;
+  const res = await rest(env, 'mail_outbox?on_conflict=dedupe_key', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify(rows),
+  });
+  if (!res.ok) console.error(`fresher alert mail queue failed: ${res.status}`);
+  return res.ok;
+}
+
+/** What one student gets today: { push, mail } (either may be null), or null when nothing matched. */
+export function planFor(student, posts, window, now) {
+  const prefs = lib.normalisePrefs(student);
+  const start = student.covered_through && Date.parse(student.covered_through) > window.from.getTime()
+    ? new Date(student.covered_through) : window.from;
+  const result = lib.digest(prefs, posts, start, window.through);
+  if (!result.total) return null;
+  return {
+    total: result.total,
+    ids: result.items.map(p => p.id),
+    push: prefs.by_push ? lib.pushMessage(prefs, result, student.alert_key, now) : null,
+    mail: prefs.by_mail && student.email ? lib.mailPayload(prefs, result, student.alert_key, now) : null,
+  };
+}
+
+export async function runFresherAlerts(env, now = new Date()) {
+  if (String(env.FRESHER_ALERTS).toLowerCase() !== 'on') return { skipped: 'off' };
+  const dryRun = String(env.DRY_RUN).toLowerCase() === 'true';
+  const mailOn = String(env.FRESHER_ALERTS_MAIL).toLowerCase() === 'on';
+  const max = Math.max(1, Math.min(Number(env.FRESHER_ALERTS_MAX) || ALERT_DEFAULT_MAX, 1000));
+  const window = lib.windowFor(now);
+  const day = lib.istDate(window.through);
+  const summary = { dryRun, day, students: 0, matched: 0, pushed: 0, pushFailed: 0, mailed: 0, marked: 0 };
+
+  try {
+    const students = await rpc(env, 'fresher_vacancy_alerts_due', { p_through: window.through.toISOString(), p_limit: max });
+    summary.students = students.length;
+    if (!students.length) return summary;
+    const posts = await readPosts(env, window.from, window.through);
+
+    const covered = [];
+    const sent = [];
+    const mails = [];
+    for (const student of students) {
+      const plan = planFor(student, posts, window, now);
+      covered.push(student.user_id);
+      if (!plan) continue;
+      summary.matched++;
+      if (dryRun) {
+        console.log(`[dry run] fresher alert ${student.user_id.slice(0, 8)}: ${plan.total} match(es)`, plan.push?.title || '', plan.ids);
+        continue;
+      }
+      if (plan.push) (await send(env, plan.push)) ? summary.pushed++ : summary.pushFailed++;
+      if (plan.mail && mailOn) {
+        mails.push({
+          event: OUTBOX_EVENT,
+          email: student.email,
+          payload: { ...plan.mail, user_id: student.user_id, day },
+          dedupe_key: `${OUTBOX_EVENT}:${student.user_id}:${day}`,
+        });
+      }
+      sent.push(student.user_id);
+    }
+    if (dryRun) return summary;
+
+    // A failed mail queue keeps those students uncovered, so the next tick tries them again (the push may repeat;
+    // the mail cannot, by its dedupe key).
+    if (!(await queueMails(env, mails))) {
+      const failed = new Set(mails.map(m => m.payload.user_id));
+      for (let i = covered.length - 1; i >= 0; i--) if (failed.has(covered[i])) covered.splice(i, 1);
+    } else summary.mailed = mails.length;
+    summary.marked = await rpc(env, 'fresher_vacancy_alerts_mark', {
+      p_users: covered, p_through: window.through.toISOString(), p_sent: sent.filter(id => covered.includes(id)),
+    });
+  } catch (error) {
+    console.error('fresher alerts failed', error);
+    summary.error = String(error?.message || error);
+  }
+  console.log('fresher alerts', JSON.stringify(summary));
+  return summary;
+}
+
 export default {
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(runDigest(env));
+    // The count pushes and the fresher programme's listed digest (fresher-alerts.mjs, off unless FRESHER_ALERTS = "on")
+    // run side by side; each logs and swallows its own errors.
+    ctx.waitUntil(Promise.all([runDigest(env), runFresherAlerts(env)]));
   },
 };
