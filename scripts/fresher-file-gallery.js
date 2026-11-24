@@ -7,9 +7,12 @@
  * (the bucket's read rule lets only this course's students read), then opens it (View) or downloads it (Download Word).
  * On localhost, ?files=<base url> serves the files from a folder instead, so builders can drive the page offline.
  *
- * Config (JSON): { title, kicker, heading, lead, situations:[{where,is,do}], story:{label,text}, paras:[text],
- *   listTitle, listNote, labels:{view,download,where,is,do}, bucket, prefix, catalogue:{label,note,file},
- *   items:[{n,title,tag,use,view,download,downloadName}], closing:{label,text}, back:{label,href} }
+ * Config (JSON): { title, kicker, heading, lead, situations:[{where,is,do,before}], story:{label,text}, paras:[text],
+ *   cards:[{title, lead, steps:[{label,text}], copy:{label,text}, sticky:{label,text}}],
+ *   listTitle, listNote, labels:{view,download,where,is,do,copy,copied}, bucket, prefix, catalogue:{label,note,file},
+ *   items:[{n,title,tag,use,view,download,downloadName}], closing:{label,text} }
+ * situations[].before: a short label shown above that row (e.g. "Otherwise"). cards[].copy: a text block with a Copy
+ * button (the browser's clipboard).
  * Every string is plain text (escaped here); no HTML comes from the JSON.
  *
  * Browser: window.MSCFresherFileGallery.start({ config: '<url of the JSON>' }).
@@ -44,7 +47,7 @@
     function renderHTML(config, opts) {
         const c = config || {};
         const o = opts || {};
-        const labels = Object.assign({ view: 'View', download: 'Download Word', where: 'Where you apply', is: 'The letter is', do: 'What I’d do' }, c.labels || {});
+        const labels = Object.assign({ view: 'View', download: 'Download Word', where: 'Where you apply', is: 'The letter is', do: 'What I’d do', copy: 'Copy', copied: 'Copied' }, c.labels || {});
         const href = path => (o.fileUrl ? o.fileUrl(path) : '#');
         const linkAttrs = (path, kind, name) => o.fileUrl
             ? `href="${esc(href(path))}"${kind === 'download' ? ` download="${esc(name || '')}"` : ' target="_blank" rel="noopener"'}`
@@ -57,6 +60,7 @@
         if (Array.isArray(c.situations) && c.situations.length) {
             out.push('<ul class="fg-sits">');
             for (const s of c.situations) {
+                if (s.before) out.push(`<li class="fg-sit-label">${esc(s.before)}</li>`);
                 out.push(`<li><p class="fg-where">${esc(s.where)}</p><p class="fg-is"><span>${esc(labels.is)}</span> ${esc(s.is)}</p><p class="fg-do"><span>${esc(labels.do)}</span> ${esc(s.do)}</p></li>`);
             }
             out.push('</ul>');
@@ -64,6 +68,24 @@
         if (c.story) out.push(`<div class="fg-sticky"><strong>${esc(c.story.label)}</strong> ${esc(c.story.text)}</div>`);
         for (const p of c.paras || []) out.push(`<p class="fg-p">${esc(p)}</p>`);
         out.push('</section>');
+
+        (c.cards || []).forEach((card, ci) => {
+            out.push('<section class="fg-guide fg-card ap-card">');
+            out.push(`<h2 class="fg-h2">${esc(card.title)}</h2>`);
+            if (card.lead) out.push(`<p class="fg-p">${esc(card.lead)}</p>`);
+            if (Array.isArray(card.steps) && card.steps.length) {
+                out.push('<ol class="fg-steps">');
+                for (const st of card.steps) out.push(`<li><strong>${esc(st.label)}</strong> ${esc(st.text)}</li>`);
+                out.push('</ol>');
+            }
+            if (card.copy) {
+                out.push(`<p class="fg-copy-label">${esc(card.copy.label)}</p>`
+                    + `<p class="fg-copytext" id="fg-copy-${ci}">${esc(card.copy.text)}</p>`
+                    + `<p class="fg-actions fg-copy-row"><button type="button" class="ap-btn is-secondary fg-copy" data-copy="fg-copy-${ci}">${esc(labels.copy)}</button></p>`);
+            }
+            if (card.sticky) out.push(`<div class="fg-sticky"><strong>${esc(card.sticky.label)}</strong> ${esc(card.sticky.text)}</div>`);
+            out.push('</section>');
+        });
 
         out.push('<section class="fg-list" aria-labelledby="fg-list-title">');
         out.push(`<h2 class="fg-h2" id="fg-list-title">${esc(c.listTitle || '')}</h2>`);
@@ -126,6 +148,39 @@
         } catch (_) { return null; }
     }
 
+    /** Copy buttons: the text of the element named in data-copy, to the clipboard. */
+    function bindCopy(doc, deps) {
+        const d = deps || {};
+        const win = d.window || root;
+        const labels = Object.assign({ copy: 'Copy', copied: 'Copied' }, (d.config && d.config.labels) || {});
+        doc.addEventListener('click', async event => {
+            const b = event.target && event.target.closest ? event.target.closest('button[data-copy]') : null;
+            if (!b) return;
+            const box = doc.getElementById(b.getAttribute('data-copy'));
+            if (!box) return;
+            const text = box.textContent;
+            let ok = false;
+            try {
+                if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+                    await win.navigator.clipboard.writeText(text);
+                    ok = true;
+                }
+            } catch (_) { ok = false; }
+            if (!ok) {
+                // No clipboard (an old WebView): select the text so a long press copies it.
+                try {
+                    const range = doc.createRange();
+                    range.selectNodeContents(box);
+                    const sel = win.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                } catch (_) { /* nothing more to do */ }
+            }
+            b.textContent = ok ? labels.copied : labels.copy;
+            if (ok && typeof win.setTimeout === 'function') win.setTimeout(() => { b.textContent = labels.copy; }, 2000);
+        });
+    }
+
     function bind(doc, config, deps) {
         const d = deps || {};
         const win = d.window || root;
@@ -180,6 +235,7 @@
             app.innerHTML = html;
             if (config.title) doc.title = config.title + ' | My Student Club';
             if (!base) bind(doc, config, opts);
+            bindCopy(doc, Object.assign({ config }, opts));
             return config;
         } catch (error) {
             if (app) app.innerHTML = '<div class="ap-card"><p>This page did not load. Check your connection and open it again.</p></div>';
@@ -188,5 +244,5 @@
         }
     }
 
-    return Object.freeze({ SIGN_SECONDS, esc, safePath, objectName, renderHTML, sign, bind, localBase, start });
+    return Object.freeze({ SIGN_SECONDS, esc, safePath, objectName, renderHTML, sign, bind, bindCopy, localBase, start });
 });

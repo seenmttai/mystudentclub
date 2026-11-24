@@ -2,12 +2,14 @@
  "title": "Cover Letters",
  "kicker": "Day 2 · Your CV",
  "heading": "When a cover letter matters",
- "lead": "By mail, the mail body is your cover letter. A separate letter is worth writing in four situations.",
+ "lead": "By mail, the mail body is your cover letter. A separate letter is worth writing in four situations. In the other two, this is what I do.",
  "labels": {
   "view": "View",
   "download": "Download Word",
   "is": "The letter is:",
-  "do": "What I’d do:"
+  "do": "What I’d do:",
+  "copy": "Copy",
+  "copied": "Copied"
  },
  "situations": [
   {
@@ -31,6 +33,7 @@
    "do": "Send it their way: a PDF, or pasted in their box."
   },
   {
+   "before": "Otherwise",
    "where": "Every other mail",
    "is": "The second attachment.",
    "do": "Attach your domain’s letter. The mail does the talking."
@@ -48,13 +51,45 @@
  "paras": [
   "Of the 16,000-odd CA fresher vacancies posted on MSC, fewer than one in five hundred asks for a cover letter. On our own hiring forms, four freshers in five leave the optional upload empty. The one who sends it stands out."
  ],
+ "cards": [
+  {
+   "title": "Write your own",
+   "lead": "Three questions, then one ask: who are you, why you, why this company. Four short paragraphs, 250 words at most, one page.",
+   "steps": [
+    {
+     "label": "1 · Who you are and the role.",
+     "text": "CA Final month and attempt, your firm, the role and its job ID. Result awaited? Write “I appeared for CA Final, both groups, in November 2026.”"
+    },
+    {
+     "label": "2 · What you did.",
+     "text": "Two or three pieces of your own work, with counts and amounts. One finding beats ten duties."
+    },
+    {
+     "label": "3 · Why this company.",
+     "text": "One fact you can check, from the JD, the annual report or a press release. Then one line that ties it to move 2."
+    },
+    {
+     "label": "4 · The ask.",
+     "text": "Your joining date, your city if it matters, “My CV is attached”, a meeting."
+    }
+   ],
+   "copy": {
+    "label": "Using AI? It may shape your facts, never add to them.",
+    "text": "Write a one-page cover letter for [role] at [company], [city]: four short paragraphs, under 220 words, plain Indian English. Use only these facts: [CA Final month and attempt]; [firm, my work, my numbers]; [one fact about the company or the JD]; [joining date]. No adjectives about me. Do not add any skill, number or experience I have not given."
+   },
+   "sticky": {
+    "label": "Before it goes:",
+    "text": "Read it aloud. Same numbers and font as your CV. Search it for the last company’s name. Save it as its own PDF: Firstname_Lastname_Cover_Letter_Company.pdf"
+   }
+  }
+ ],
  "listTitle": "The ten letters",
- "listNote": "Each is the letter of a fictional CA. View shows it with my notes beside every paragraph; Download Word gives you the letter alone, ready to edit. Yours isn’t here? Take the nearest and change para 2.",
+ "listNote": "View shows the letter with my notes beside every paragraph. Download Word gives you the letter alone: put your own facts in every line. Result awaited? Write “appeared”, and change it the day the result is out. Yours isn’t here? Take the nearest and change para 2.",
  "bucket": "fresher-program-resources",
  "prefix": "fresher-program-v1/day-2/cover-letters/",
  "catalogue": {
-  "label": "All ten, with the letter in four moves, to print.",
-  "note": "12 pages",
+  "label": "The letter in four moves, my AI brief and all ten letters in one file.",
+  "note": "12 pages, to read or print",
   "file": "Cover Letters.pdf"
  },
  "closing": {
@@ -140,7 +175,7 @@
   {
    "n": 9,
    "title": "Switching Domain",
-   "tag": "Management Consulting",
+   "tag": "Any switch · Consulting",
    "use": "For a role outside your articleship domain, and for every consulting role: there it is your writing sample.",
    "view": "pdf/cover-letter-09-switching-domain.pdf",
    "download": "docx/cover-letter-09-switching-domain.docx",

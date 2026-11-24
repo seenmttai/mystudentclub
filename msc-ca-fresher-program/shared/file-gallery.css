@@ -9,6 +9,15 @@
 .fg-sits p { margin: 0; font-size: 15px; line-height: 1.45; }
 .fg-where { font-weight: 700; color: var(--ap-navy); }
 .fg-is span, .fg-do span { font-family: var(--ap-hand); font-size: 18px; font-weight: 700; color: var(--ap-accent); margin-right: 2px; }
+.fg-sits li.fg-sit-label { display: block; padding: 8px 0 2px; border-top: 2px solid var(--ap-navy); border-bottom: 0; font-family: var(--ap-hand); font-size: 20px; font-weight: 700; color: var(--ap-navy); }
+.fg-card { margin-top: 16px; }
+.fg-card .fg-h2 { margin-bottom: 8px; }
+.fg-steps { margin: 0 0 12px; padding: 0; list-style: none; }
+.fg-steps li { margin: 0 0 6px; font-size: 15px; line-height: 1.45; }
+.fg-steps strong { color: var(--ap-navy); }
+.fg-copy-label { margin: 4px 0 6px; font-family: var(--ap-hand); font-size: 20px; font-weight: 700; color: var(--ap-navy); }
+.fg-copytext { margin: 0; padding: 12px; border: 1px dashed var(--ap-border-dark); border-radius: 10px; background: var(--ap-panel); font-size: 14.5px; line-height: 1.5; user-select: text; -webkit-user-select: text; }
+.fg-copy-row { grid-template-columns: 1fr; max-width: 220px; margin-bottom: 14px; }
 .fg-sticky { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--ap-sticky); font-size: 15px; line-height: 1.5; }
 .fg-sticky strong { font-family: var(--ap-hand); font-size: 20px; color: var(--ap-primary); }
 .fg-p { margin: 0 0 10px; font-size: 15px; line-height: 1.5; color: var(--ap-ink); }
@@ -36,6 +45,8 @@
     .fg-guide { padding: 26px 28px; }
     .fg-h1 { font-size: 44px; }
     .fg-sits li { display: grid; grid-template-columns: 1.1fr 1fr 1.3fr; gap: 14px; }
+    .fg-sits li.fg-sit-label { display: block; }
     .fg-items { grid-template-columns: 1fr 1fr; }
     .fg-item { align-content: start; }
 }
+.fg-sticky, .fg-copytext, .fg-p, .fg-use { overflow-wrap: anywhere; }
