@@ -191,7 +191,7 @@
     }
     const { data, error } = await client().from('enrollment').select('course').eq('uuid',user.id);
     if (error) throw new Error('Unable to verify program access. Please try again.');
-    return (data || []).some(row => ['industrial-training-mastery','msc-ca-freshers-program','msc-ca-articleship-program','articleship-program'].includes(row.course));
+    return (data || []).some(row => ['industrial-training-mastery','msc-ca-freshers-program','msc-ca-freshers-program-legacy','msc-ca-articleship-program','articleship-program'].includes(row.course));
   }
   async function persist(details, source, expectedUser, rpcName = 'submit_career_intake') {
     const user = await currentUser();
