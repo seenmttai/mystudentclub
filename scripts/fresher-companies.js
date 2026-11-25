@@ -258,14 +258,25 @@
         return all;
     }
 
-    function detail(c, model) {
+    /** Titles by domain, in the order of the company's openings there; the filtered domain first. */
+    function titlesByDomain(c, model, domain) {
+        const dn = model.domainName;
+        const tid = c.tid || {};
+        const order = c.d.slice().sort((a, b) => (c.od[b] || 0) - (c.od[a] || 0));
+        if (domain && order.includes(domain)) order.splice(order.indexOf(domain), 1), order.unshift(domain);
+        return order.filter(d => tid[d] && tid[d].length).map(d => `${dn[d]}: ${tid[d].join(', ')}`);
+    }
+
+    function detail(c, model, domain) {
         const t = model.text;
         const dn = model.domainName;
         const rows = [];
         const row = (k, v) => { if (v) rows.push(`<div class="cf-row"><dt>${esc(k)}</dt><dd>${v}</dd></div>`); };
         row(t.d_domains, c.d.map(id => `${esc(dn[id])}${c.od[id] ? ` <span class="cf-n">${c.od[id]}</span>` : ''}`).join(', '));
-        row(t.d_titles, c.campusOnly ? esc(t.campus_role) : esc(c.ti.join('; ')));
-        row(t.d_pay, '<ul class="cf-paylist">' + c.pay.map(p => {
+        const byDom = titlesByDomain(c, model, domain);
+        row(t.d_titles, c.campusOnly ? esc(t.campus_role) : byDom.map(esc).join(' · '));
+        if (c.pn) row(t.d_pay, esc(c.pn));
+        else row(t.d_pay, '<ul class="cf-paylist">' + c.pay.map(p => {
             const others = c.pay.some(x => x.ch === 'off' && x.d);
             const head = p.b === 'plus' ? t.pay_plus : p.ch === 'campus' ? t.pay_campus
                 : t.pay_off + (p.d ? ', ' + dn[p.d] : others ? ', ' + t.pay_off_other : '');
@@ -280,6 +291,7 @@
                 if (c.cam.tests && c.cam.tests.length) bits.push(esc(c.cam.tests.join(', ')));
             } else if (c.cam.plus) bits.push(esc(t.d_campus_plus));
             if (c.cam.vac) bits.push(esc(fill(t.d_campus_vac, { n: c.cam.vac })));
+            if (c.cam.mg && c.cam.mg.length) bits.push(esc(fill(t.d_campus_mg, { r: c.cam.mg.map(num).join(' to ') })));
             if (c.cam.centres && c.cam.centres.length) bits.push(esc(fill(t.d_campus_centres, { c: c.cam.centres.join(', ') })));
             row(t.d_campus, bits.join('; '));
         }
@@ -296,14 +308,15 @@
         const link = linkOf(c, t);
         const saved = !!(ui.saved && ui.saved[c.k]);
         const btn = ui.trackerLive ? (saved ? t.tracked : t.track) : (saved ? t.saved : t.save);
-        const titles = c.campusOnly ? [t.campus_role] : f.domain ? (c.tid[f.domain] || []) : c.ti;
+        const titles = c.campusOnly ? [] : f.domain ? ((c.tid || {})[f.domain] || []) : c.ti;
         const where = [titles.slice(0, 2).join('; '), c.ct.join(', ')].filter(Boolean).join(' · ');
         return `<article class="cf-card ap-card" data-key="${esc(c.k)}">
   <h3 class="cf-name">${esc(c.n)}</h3>
   <p class="cf-meta">${esc(model.typeName[c.t])} · ${esc(openingsLine(c, f, model))}</p>
   ${where ? `<p class="cf-titles">${esc(where)}</p>` : ''}
+  ${c.pn ? `<p class="cf-pays"><span class="cf-typ">${esc(c.pn)}</span></p>` : ''}
   <p class="cf-pays">${payLine(pay.off, t.pay_off + (!f.domain && pay.off && pay.off.d ? ', ' + model.domainName[pay.off.d] : ''), t)}${payLine(pay.campus, t.pay_campus, t)}${payLine(pay.plus, t.pay_plus, t)}</p>
-  <details class="cf-more" data-detail="${esc(c.k)}"><summary>${esc(t.details)}</summary>${ui.full ? detail(c, model) : ''}</details>
+  <details class="cf-more" data-detail="${esc(c.k)}"><summary>${esc(t.details)}</summary>${ui.full ? detail(c, model, f.domain) : ''}</details>
   <div class="cf-actions">
     <a class="cf-link" href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.label)}</a>
     <button type="button" class="cf-save${saved ? ' is-on' : ''}" data-save="${esc(c.k)}" aria-pressed="${saved}">${esc(btn)}</button>
@@ -448,7 +461,7 @@ ${top.length ? `<section class="ap-card cf-paycard">
             const d = e.target;
             if (!d || !d.matches || !d.matches('details[data-detail]') || !d.open || d.querySelector('.cf-dl')) return;
             const c = model.byKey[d.getAttribute('data-detail')];
-            if (c) d.insertAdjacentHTML('beforeend', detail(c, model));
+            if (c) d.insertAdjacentHTML('beforeend', detail(c, model, d.closest('#cf-also') ? '' : f.domain));
         }, true);
 
         let timer = null;
