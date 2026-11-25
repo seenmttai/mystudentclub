@@ -1,0 +1,1244 @@
+{
+ "title": "CV Templates",
+ "kicker": "Day 2 · Your CV",
+ "heading": "CV Templates",
+ "lead": "52 one-page CVs, each a complete example of a made-up newly qualified CA. Pick your strength first: it decides the order of your sections and the design that shows it best.",
+ "chooseTitle": "Choose your CV",
+ "chooseNote": "Tap your strength. The order is what goes after your name and a two-line summary.",
+ "situations": [
+  {
+   "key": "FA",
+   "title": "First attempt and marks",
+   "line": "Every level in one go, good marks",
+   "order": "Education, then work, skills and achievements",
+   "pick": 7,
+   "also": [
+    6,
+    38,
+    39,
+    43
+   ]
+  },
+  {
+   "key": "RK",
+   "title": "A rank",
+   "line": "An all-India rank, or a distinction",
+   "order": "Highlights, then education, achievements and work",
+   "pick": 18,
+   "also": [
+    16,
+    47,
+    48,
+    49
+   ]
+  },
+  {
+   "key": "B4",
+   "title": "Big 4 articleship",
+   "line": "Big clients, one area in depth",
+   "order": "Work client by client, then education and skills",
+   "pick": 3,
+   "also": [
+    1,
+    2,
+    8,
+    10,
+    19,
+    20,
+    35,
+    36,
+    37
+   ]
+  },
+  {
+   "key": "SF",
+   "title": "Small firm, wide work",
+   "line": "Audit, tax and GST end to end",
+   "order": "Work with a sub-heading per area, then education",
+   "pick": 13,
+   "also": [
+    5,
+    15,
+    32,
+    33,
+    34
+   ]
+  },
+  {
+   "key": "IT",
+   "title": "Industrial training",
+   "line": "9 to 12 months in a finance team",
+   "order": "Industrial training, then articleship and education",
+   "pick": 24,
+   "also": [
+    25,
+    26,
+    29,
+    30,
+    31,
+    50,
+    51,
+    52
+   ]
+  },
+  {
+   "key": "CD",
+   "title": "Changing domain",
+   "line": "Audit to forensic, IB or another",
+   "order": "Projects for the new domain, then work and education",
+   "pick": 40,
+   "also": [
+    11,
+    12,
+    41,
+    42
+   ]
+  },
+  {
+   "key": "MA",
+   "title": "Multiple attempts",
+   "line": "Work first, every sitting shown",
+   "order": "Work, projects and skills, then education with every sitting",
+   "pick": 22,
+   "also": [
+    23,
+    27,
+    28,
+    45,
+    46
+   ]
+  },
+  {
+   "key": "ATS",
+   "title": "A careers portal",
+   "line": "Plain files that software reads",
+   "order": "One plain column: the same order as your strength",
+   "pick": 4,
+   "also": [
+    9,
+    14,
+    17,
+    21,
+    44
+   ]
+  }
+ ],
+ "rules": [
+  "A block with nothing true in it is dropped, never filled.",
+  "Work experience keeps at least 40% of the page, whatever the order.",
+  "Education lower down is placement, not hiding: every sitting stays in the table."
+ ],
+ "tags": {
+  "ATS-safe": "One column, no tables: for careers portals and Naukri.",
+  "Print": "Tables and columns: for mails, referrals and walk-ins."
+ },
+ "listTitle": "All designs, by domain",
+ "listNote": "Every design is its own Word file and PDF, and opens in the CV Builder by its number.",
+ "filterAll": "All",
+ "labels": {
+  "view": "View",
+  "download": "Download Word",
+  "builder": "Open in CV Builder",
+  "zip": "Download all",
+  "pick": "My pick"
+ },
+ "bucket": "fresher-program-resources",
+ "prefix": "fresher-program-v1/day-2/cv-templates/",
+ "catalogue": {
+  "label": "All 52 in one file",
+  "note": "The printable catalogue, with how to choose.",
+  "file": "CV Templates.pdf"
+ },
+ "domains": [
+  {
+   "id": "sa",
+   "name": "Statutory Audit",
+   "items": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "zip": "zip/cv-templates-statutory-audit.zip",
+   "zipName": "CV Templates - Statutory Audit.zip"
+  },
+  {
+   "id": "ia",
+   "name": "Internal Audit",
+   "items": [
+    6,
+    7
+   ],
+   "zip": "zip/cv-templates-internal-audit.zip",
+   "zipName": "CV Templates - Internal Audit.zip"
+  },
+  {
+   "id": "ra",
+   "name": "Risk Advisory and IT Audit",
+   "items": [
+    8,
+    9,
+    10
+   ],
+   "zip": "zip/cv-templates-risk-advisory-and-it-audit.zip",
+   "zipName": "CV Templates - Risk Advisory and IT Audit.zip"
+  },
+  {
+   "id": "fo",
+   "name": "Forensic",
+   "items": [
+    11,
+    12
+   ],
+   "zip": "zip/cv-templates-forensic.zip",
+   "zipName": "CV Templates - Forensic.zip"
+  },
+  {
+   "id": "dt",
+   "name": "Direct Tax",
+   "items": [
+    13,
+    14,
+    15
+   ],
+   "zip": "zip/cv-templates-direct-tax.zip",
+   "zipName": "CV Templates - Direct Tax.zip"
+  },
+  {
+   "id": "tp",
+   "name": "Transfer Pricing",
+   "items": [
+    16,
+    17,
+    18
+   ],
+   "zip": "zip/cv-templates-transfer-pricing.zip",
+   "zipName": "CV Templates - Transfer Pricing.zip"
+  },
+  {
+   "id": "mt",
+   "name": "M&A and International Tax",
+   "items": [
+    19,
+    20
+   ],
+   "zip": "zip/cv-templates-ma-and-international-tax.zip",
+   "zipName": "CV Templates - M&A and International Tax.zip"
+  },
+  {
+   "id": "gst",
+   "name": "GST and Indirect Tax",
+   "items": [
+    21,
+    22,
+    23
+   ],
+   "zip": "zip/cv-templates-gst-and-indirect-tax.zip",
+   "zipName": "CV Templates - GST and Indirect Tax.zip"
+  },
+  {
+   "id": "fr",
+   "name": "Financial Reporting and Controllership",
+   "items": [
+    24,
+    25,
+    26,
+    27,
+    28
+   ],
+   "zip": "zip/cv-templates-financial-reporting-and-controllership.zip",
+   "zipName": "CV Templates - Financial Reporting and Controllership.zip"
+  },
+  {
+   "id": "fpa",
+   "name": "FP&A and Business Finance",
+   "items": [
+    29,
+    30,
+    31
+   ],
+   "zip": "zip/cv-templates-fpa-and-business-finance.zip",
+   "zipName": "CV Templates - FP&A and Business Finance.zip"
+  },
+  {
+   "id": "cr",
+   "name": "Banking, Credit and Treasury",
+   "items": [
+    32,
+    33,
+    34
+   ],
+   "zip": "zip/cv-templates-banking-credit-and-treasury.zip",
+   "zipName": "CV Templates - Banking, Credit and Treasury.zip"
+  },
+  {
+   "id": "fdd",
+   "name": "Financial Due Diligence",
+   "items": [
+    35,
+    36,
+    37
+   ],
+   "zip": "zip/cv-templates-financial-due-diligence.zip",
+   "zipName": "CV Templates - Financial Due Diligence.zip"
+  },
+  {
+   "id": "val",
+   "name": "Valuation",
+   "items": [
+    38,
+    39
+   ],
+   "zip": "zip/cv-templates-valuation.zip",
+   "zipName": "CV Templates - Valuation.zip"
+  },
+  {
+   "id": "ib",
+   "name": "Investment Banking",
+   "items": [
+    40,
+    41,
+    42
+   ],
+   "zip": "zip/cv-templates-investment-banking.zip",
+   "zipName": "CV Templates - Investment Banking.zip"
+  },
+  {
+   "id": "er",
+   "name": "Equity Research",
+   "items": [
+    43,
+    44
+   ],
+   "zip": "zip/cv-templates-equity-research.zip",
+   "zipName": "CV Templates - Equity Research.zip"
+  },
+  {
+   "id": "fa",
+   "name": "Fund Accounting",
+   "items": [
+    45,
+    46
+   ],
+   "zip": "zip/cv-templates-fund-accounting.zip",
+   "zipName": "CV Templates - Fund Accounting.zip"
+  },
+  {
+   "id": "mc",
+   "name": "Management Consulting",
+   "items": [
+    47,
+    48,
+    49
+   ],
+   "zip": "zip/cv-templates-management-consulting.zip",
+   "zipName": "CV Templates - Management Consulting.zip"
+  },
+  {
+   "id": "erp",
+   "name": "SAP and ERP Consulting",
+   "items": [
+    50,
+    51,
+    52
+   ],
+   "zip": "zip/cv-templates-sap-and-erp-consulting.zip",
+   "zipName": "CV Templates - SAP and ERP Consulting.zip"
+  }
+ ],
+ "items": [
+  {
+   "n": 1,
+   "name": "Classic table",
+   "domain": "sa",
+   "tag": "Print",
+   "sits": [
+    "B4"
+   ],
+   "best": "Big 4 articleship: experience first, client by client, under plain bars; the five-column table follows.",
+   "look": "Solid bars and a full five-column education table",
+   "person": "Ritika, made-up example",
+   "view": "pdf/cv-01-statutory-audit.pdf",
+   "download": "docx/cv-01-statutory-audit.docx",
+   "downloadName": "CV Template 01 - Statutory Audit.docx",
+   "thumb": "thumbs/cv-01.png",
+   "builder": "/cv-builder/?stage=fresher&design=1&example=1"
+  },
+  {
+   "n": 2,
+   "name": "Dark sidebar",
+   "domain": "sa",
+   "tag": "Print",
+   "sits": [
+    "B4"
+   ],
+   "best": "Big 4 articleship: clients fill the wide column; skills and roles sit in the dark one.",
+   "look": "A dark full-height column on the right",
+   "person": "Ritika, made-up example",
+   "view": "pdf/cv-02-statutory-audit.pdf",
+   "download": "docx/cv-02-statutory-audit.docx",
+   "downloadName": "CV Template 02 - Statutory Audit.docx",
+   "thumb": "thumbs/cv-02.png",
+   "builder": "/cv-builder/?stage=fresher&design=2&example=1"
+  },
+  {
+   "n": 3,
+   "name": "Selling box",
+   "domain": "sa",
+   "tag": "Print",
+   "sits": [
+    "B4"
+   ],
+   "best": "Big 4 articleship: the firm, the attempt and the joining date sit in a box beside your name.",
+   "look": "A boxed selling line at the top right",
+   "person": "Ritika, made-up example",
+   "view": "pdf/cv-03-statutory-audit.pdf",
+   "download": "docx/cv-03-statutory-audit.docx",
+   "downloadName": "CV Template 03 - Statutory Audit.docx",
+   "thumb": "thumbs/cv-03.png",
+   "builder": "/cv-builder/?stage=fresher&design=3&example=1"
+  },
+  {
+   "n": 4,
+   "name": "Portal plain",
+   "domain": "sa",
+   "tag": "ATS-safe",
+   "sits": [
+    "ATS"
+   ],
+   "best": "Careers portals and Naukri: one plain column that reads in order, education one line a row.",
+   "look": "No tables at all; each qualification on one line",
+   "person": "Tejas, made-up example",
+   "view": "pdf/cv-04-statutory-audit.pdf",
+   "download": "docx/cv-04-statutory-audit.docx",
+   "downloadName": "CV Template 04 - Statutory Audit.docx",
+   "thumb": "thumbs/cv-04.png",
+   "builder": "/cv-builder/?stage=fresher&design=4&example=1"
+  },
+  {
+   "n": 5,
+   "name": "Dates on the left",
+   "domain": "sa",
+   "tag": "Print",
+   "sits": [
+    "SF"
+   ],
+   "best": "Small firm, wide work: every block’s dates line up in a quiet left column, so three years read at a glance.",
+   "look": "A borderless date column down the left",
+   "person": "Tejas, made-up example",
+   "view": "pdf/cv-05-statutory-audit.pdf",
+   "download": "docx/cv-05-statutory-audit.docx",
+   "downloadName": "CV Template 05 - Statutory Audit.docx",
+   "thumb": "thumbs/cv-05.png",
+   "builder": "/cv-builder/?stage=fresher&design=5&example=1"
+  },
+  {
+   "n": 6,
+   "name": "Serif ledger",
+   "domain": "ia",
+   "tag": "Print",
+   "sits": [
+    "FA"
+   ],
+   "best": "First attempt and marks: education leads, and every later block sits in a ruled grid.",
+   "look": "Every section in a grid with a label column",
+   "person": "Ishita, made-up example",
+   "view": "pdf/cv-06-internal-audit.pdf",
+   "download": "docx/cv-06-internal-audit.docx",
+   "downloadName": "CV Template 06 - Internal Audit.docx",
+   "thumb": "thumbs/cv-06.png",
+   "builder": "/cv-builder/?stage=fresher&design=6&example=1"
+  },
+  {
+   "n": 7,
+   "name": "Highlights box",
+   "domain": "ia",
+   "tag": "Print",
+   "sits": [
+    "FA"
+   ],
+   "best": "First attempt and marks: three key lines before anything else, then the table.",
+   "look": "A Key highlights block under the name",
+   "person": "Ishita, made-up example",
+   "view": "pdf/cv-07-internal-audit.pdf",
+   "download": "docx/cv-07-internal-audit.docx",
+   "downloadName": "CV Template 07 - Internal Audit.docx",
+   "thumb": "thumbs/cv-07.png",
+   "builder": "/cv-builder/?stage=fresher&design=7&example=1"
+  },
+  {
+   "n": 8,
+   "name": "Banner and two columns",
+   "domain": "ra",
+   "tag": "Print",
+   "sits": [
+    "B4"
+   ],
+   "best": "Big 4 articleship: a strong name band, then the work in the wide column and skills beside it.",
+   "look": "A dark name band over two columns",
+   "person": "Kabir, made-up example",
+   "view": "pdf/cv-08-risk-advisory-and-it-audit.pdf",
+   "download": "docx/cv-08-risk-advisory-and-it-audit.docx",
+   "downloadName": "CV Template 08 - Risk Advisory and IT Audit.docx",
+   "thumb": "thumbs/cv-08.png",
+   "builder": "/cv-builder/?stage=fresher&design=8&example=1"
+  },
+  {
+   "n": 9,
+   "name": "Portal with skill line",
+   "domain": "ra",
+   "tag": "ATS-safe",
+   "sits": [
+    "ATS"
+   ],
+   "best": "Careers portals: your domain’s words in one line under the name, the rest in plain order.",
+   "look": "A skills line under the name; headings with a side bar",
+   "person": "Kabir, made-up example",
+   "view": "pdf/cv-09-risk-advisory-and-it-audit.pdf",
+   "download": "docx/cv-09-risk-advisory-and-it-audit.docx",
+   "downloadName": "CV Template 09 - Risk Advisory and IT Audit.docx",
+   "thumb": "thumbs/cv-09.png",
+   "builder": "/cv-builder/?stage=fresher&design=9&example=1"
+  },
+  {
+   "n": 10,
+   "name": "Boxed sections",
+   "domain": "ra",
+   "tag": "Print",
+   "sits": [
+    "B4"
+   ],
+   "best": "Big 4 articleship with several kinds of work: each block in its own box, so SOX and IT work never run together.",
+   "look": "Every section inside its own box",
+   "person": "Kabir, made-up example",
+   "view": "pdf/cv-10-risk-advisory-and-it-audit.pdf",
+   "download": "docx/cv-10-risk-advisory-and-it-audit.docx",
+   "downloadName": "CV Template 10 - Risk Advisory and IT Audit.docx",
+   "thumb": "thumbs/cv-10.png",
+   "builder": "/cv-builder/?stage=fresher&design=10&example=1"
+  },
+  {
+   "n": 11,
+   "name": "Grey side column",
+   "domain": "fo",
+   "tag": "Print",
+   "sits": [
+    "CD"
+   ],
+   "best": "Changing domain: the new domain’s project leads the main column; education moves to the side.",
+   "look": "A centred band and a grey column on the left",
+   "person": "Zoya, made-up example",
+   "view": "pdf/cv-11-forensic.pdf",
+   "download": "docx/cv-11-forensic.docx",
+   "downloadName": "CV Template 11 - Forensic.docx",
+   "thumb": "thumbs/cv-11.png",
+   "builder": "/cv-builder/?stage=fresher&design=11&example=1"
+  },
+  {
+   "n": 12,
+   "name": "Overline headings",
+   "domain": "fo",
+   "tag": "Print",
+   "sits": [
+    "CD"
+   ],
+   "best": "Changing domain: a light page where the project and the findings lead, education in short entries.",
+   "look": "Rules over the headings; education as entries",
+   "person": "Zoya, made-up example",
+   "view": "pdf/cv-12-forensic.pdf",
+   "download": "docx/cv-12-forensic.docx",
+   "downloadName": "CV Template 12 - Forensic.docx",
+   "thumb": "thumbs/cv-12.png",
+   "builder": "/cv-builder/?stage=fresher&design=12&example=1"
+  },
+  {
+   "n": 13,
+   "name": "Framed bars",
+   "domain": "dt",
+   "tag": "Print",
+   "sits": [
+    "SF"
+   ],
+   "best": "Small firm, wide work: a framed page with centred bars, so tax audit, returns and appeals read as separate blocks.",
+   "look": "A page frame and centred bars",
+   "person": "Nidhi, made-up example",
+   "view": "pdf/cv-13-direct-tax.pdf",
+   "download": "docx/cv-13-direct-tax.docx",
+   "downloadName": "CV Template 13 - Direct Tax.docx",
+   "thumb": "thumbs/cv-13.png",
+   "builder": "/cv-builder/?stage=fresher&design=13&example=1"
+  },
+  {
+   "n": 14,
+   "name": "Plain columns",
+   "domain": "dt",
+   "tag": "ATS-safe",
+   "sits": [
+    "ATS"
+   ],
+   "best": "Careers portals with a formal look: education in tab columns, no table, no colour.",
+   "look": "A rule under the name; education in tab columns",
+   "person": "Nidhi, made-up example",
+   "view": "pdf/cv-14-direct-tax.pdf",
+   "download": "docx/cv-14-direct-tax.docx",
+   "downloadName": "CV Template 14 - Direct Tax.docx",
+   "thumb": "thumbs/cv-14.png",
+   "builder": "/cv-builder/?stage=fresher&design=14&example=1"
+  },
+  {
+   "n": 15,
+   "name": "Two columns",
+   "domain": "dt",
+   "tag": "Print",
+   "sits": [
+    "SF"
+   ],
+   "best": "Small firm, wide work: the wide left column takes three kinds of work; skills and roles stay on the right.",
+   "look": "A dark band; skills in a narrow right column",
+   "person": "Nidhi, made-up example",
+   "view": "pdf/cv-15-direct-tax.pdf",
+   "download": "docx/cv-15-direct-tax.docx",
+   "downloadName": "CV Template 15 - Direct Tax.docx",
+   "thumb": "thumbs/cv-15.png",
+   "builder": "/cv-builder/?stage=fresher&design=15&example=1"
+  },
+  {
+   "n": 16,
+   "name": "Framed tinted ledger",
+   "domain": "tp",
+   "tag": "Print",
+   "sits": [
+    "RK"
+   ],
+   "best": "A rank: the result line sits on a tinted header, the table follows, everything else in a framed grid.",
+   "look": "A tinted header, a frame and a grid",
+   "person": "Aakash, made-up example",
+   "view": "pdf/cv-16-transfer-pricing.pdf",
+   "download": "docx/cv-16-transfer-pricing.docx",
+   "downloadName": "CV Template 16 - Transfer Pricing.docx",
+   "thumb": "thumbs/cv-16.png",
+   "builder": "/cv-builder/?stage=fresher&design=16&example=1"
+  },
+  {
+   "n": 17,
+   "name": "Portal highlights",
+   "domain": "tp",
+   "tag": "ATS-safe",
+   "sits": [
+    "ATS"
+   ],
+   "best": "A rank on a careers portal: the rank is the first line software and people read.",
+   "look": "Key highlights first; double rules; no tables",
+   "person": "Aakash, made-up example",
+   "view": "pdf/cv-17-transfer-pricing.pdf",
+   "download": "docx/cv-17-transfer-pricing.docx",
+   "downloadName": "CV Template 17 - Transfer Pricing.docx",
+   "thumb": "thumbs/cv-17.png",
+   "builder": "/cv-builder/?stage=fresher&design=17&example=1"
+  },
+  {
+   "n": 18,
+   "name": "Framed selling box",
+   "domain": "tp",
+   "tag": "Print",
+   "sits": [
+    "RK"
+   ],
+   "best": "A rank: AIR in the box beside your name, your domain’s words under it.",
+   "look": "A framed page with a boxed selling line",
+   "person": "Aakash, made-up example",
+   "view": "pdf/cv-18-transfer-pricing.pdf",
+   "download": "docx/cv-18-transfer-pricing.docx",
+   "downloadName": "CV Template 18 - Transfer Pricing.docx",
+   "thumb": "thumbs/cv-18.png",
+   "builder": "/cv-builder/?stage=fresher&design=18&example=1"
+  },
+  {
+   "n": 19,
+   "name": "Banner with contacts",
+   "domain": "mt",
+   "tag": "Print",
+   "sits": [
+    "B4"
+   ],
+   "best": "Big 4 articleship: name and contacts on one dark band, then light centred headings.",
+   "look": "A dark band with contacts on the right",
+   "person": "Ketaki, made-up example",
+   "view": "pdf/cv-19-ma-and-international-tax.pdf",
+   "download": "docx/cv-19-ma-and-international-tax.docx",
+   "downloadName": "CV Template 19 - M&A and International Tax.docx",
+   "thumb": "thumbs/cv-19.png",
+   "builder": "/cv-builder/?stage=fresher&design=19&example=1"
+  },
+  {
+   "n": 20,
+   "name": "Paired blocks",
+   "domain": "mt",
+   "tag": "Print",
+   "sits": [
+    "B4"
+   ],
+   "best": "Big 4 articleship with a full page: short blocks sit side by side, so the deal work keeps its room.",
+   "look": "Short sections side by side at the foot",
+   "person": "Ketaki, made-up example",
+   "view": "pdf/cv-20-ma-and-international-tax.pdf",
+   "download": "docx/cv-20-ma-and-international-tax.docx",
+   "downloadName": "CV Template 20 - M&A and International Tax.docx",
+   "thumb": "thumbs/cv-20.png",
+   "builder": "/cv-builder/?stage=fresher&design=20&example=1"
+  },
+  {
+   "n": 21,
+   "name": "Portal with highlights list",
+   "domain": "gst",
+   "tag": "ATS-safe",
+   "sits": [
+    "ATS"
+   ],
+   "best": "Multiple attempts, applying on portals: work highlights first, every sitting shown below.",
+   "look": "Key highlights first; dashed rules; no tables",
+   "person": "Farhan, made-up example",
+   "view": "pdf/cv-21-gst-and-indirect-tax.pdf",
+   "download": "docx/cv-21-gst-and-indirect-tax.docx",
+   "downloadName": "CV Template 21 - GST and Indirect Tax.docx",
+   "thumb": "thumbs/cv-21.png",
+   "builder": "/cv-builder/?stage=fresher&design=21&example=1"
+  },
+  {
+   "n": 22,
+   "name": "Side panel",
+   "domain": "gst",
+   "tag": "Print",
+   "sits": [
+    "MA"
+   ],
+   "best": "Multiple attempts: work leads the main column; education, with every sitting, sits in the side panel.",
+   "look": "A tinted panel on the left; the name in the main column",
+   "person": "Farhan, made-up example",
+   "view": "pdf/cv-22-gst-and-indirect-tax.pdf",
+   "download": "docx/cv-22-gst-and-indirect-tax.docx",
+   "downloadName": "CV Template 22 - GST and Indirect Tax.docx",
+   "thumb": "thumbs/cv-22.png",
+   "builder": "/cv-builder/?stage=fresher&design=22&example=1"
+  },
+  {
+   "n": 23,
+   "name": "Accent gutter",
+   "domain": "gst",
+   "tag": "Print",
+   "sits": [
+    "MA"
+   ],
+   "best": "Multiple attempts: dates in a left column and work at the top, so the work is read before the dates.",
+   "look": "A date column with side-bar headings",
+   "person": "Farhan, made-up example",
+   "view": "pdf/cv-23-gst-and-indirect-tax.pdf",
+   "download": "docx/cv-23-gst-and-indirect-tax.docx",
+   "downloadName": "CV Template 23 - GST and Indirect Tax.docx",
+   "thumb": "thumbs/cv-23.png",
+   "builder": "/cv-builder/?stage=fresher&design=23&example=1"
+  },
+  {
+   "n": 24,
+   "name": "Banner and side column",
+   "domain": "fr",
+   "tag": "Print",
+   "sits": [
+    "IT"
+   ],
+   "best": "Industrial training: the training leads the main column; skills and roles sit in the side column.",
+   "look": "A banner over a tinted left column",
+   "person": "Aparna, made-up example",
+   "view": "pdf/cv-24-financial-reporting-and-controllership.pdf",
+   "download": "docx/cv-24-financial-reporting-and-controllership.docx",
+   "downloadName": "CV Template 24 - Financial Reporting and Controllership.docx",
+   "thumb": "thumbs/cv-24.png",
+   "builder": "/cv-builder/?stage=fresher&design=24&example=1"
+  },
+  {
+   "n": 25,
+   "name": "Tinted header",
+   "domain": "fr",
+   "tag": "Print",
+   "sits": [
+    "IT"
+   ],
+   "best": "Industrial training: a soft header with your tools in one line, then the training block first.",
+   "look": "A tinted header and tag headings",
+   "person": "Aparna, made-up example",
+   "view": "pdf/cv-25-financial-reporting-and-controllership.pdf",
+   "download": "docx/cv-25-financial-reporting-and-controllership.docx",
+   "downloadName": "CV Template 25 - Financial Reporting and Controllership.docx",
+   "thumb": "thumbs/cv-25.png",
+   "builder": "/cv-builder/?stage=fresher&design=25&example=1"
+  },
+  {
+   "n": 26,
+   "name": "Split ledger",
+   "domain": "fr",
+   "tag": "Print",
+   "sits": [
+    "IT"
+   ],
+   "best": "Industrial training: each block in a grid with its dates on the left, contacts on the right.",
+   "look": "Contacts on the right; a dated grid",
+   "person": "Aparna, made-up example",
+   "view": "pdf/cv-26-financial-reporting-and-controllership.pdf",
+   "download": "docx/cv-26-financial-reporting-and-controllership.docx",
+   "downloadName": "CV Template 26 - Financial Reporting and Controllership.docx",
+   "thumb": "thumbs/cv-26.png",
+   "builder": "/cv-builder/?stage=fresher&design=26&example=1"
+  },
+  {
+   "n": 27,
+   "name": "Square markers",
+   "domain": "fr",
+   "tag": "Print",
+   "sits": [
+    "MA"
+   ],
+   "best": "Multiple attempts and a gap: work first, the gap in one true line, every sitting in the table.",
+   "look": "Square markers in the headings; a page frame",
+   "person": "Devika, made-up example",
+   "view": "pdf/cv-27-financial-reporting-and-controllership.pdf",
+   "download": "docx/cv-27-financial-reporting-and-controllership.docx",
+   "downloadName": "CV Template 27 - Financial Reporting and Controllership.docx",
+   "thumb": "thumbs/cv-27.png",
+   "builder": "/cv-builder/?stage=fresher&design=27&example=1"
+  },
+  {
+   "n": 28,
+   "name": "Boxed with tags",
+   "domain": "fr",
+   "tag": "Print",
+   "sits": [
+    "MA"
+   ],
+   "best": "Multiple attempts: boxes keep the close work, the project and the table apart.",
+   "look": "Boxed sections with tag headings",
+   "person": "Devika, made-up example",
+   "view": "pdf/cv-28-financial-reporting-and-controllership.pdf",
+   "download": "docx/cv-28-financial-reporting-and-controllership.docx",
+   "downloadName": "CV Template 28 - Financial Reporting and Controllership.docx",
+   "thumb": "thumbs/cv-28.png",
+   "builder": "/cv-builder/?stage=fresher&design=28&example=1"
+  },
+  {
+   "n": 29,
+   "name": "Name in the panel",
+   "domain": "fpa",
+   "tag": "Print",
+   "sits": [
+    "IT"
+   ],
+   "best": "Industrial training: your name heads a side column, the training fills the main one.",
+   "look": "The name inside the side column",
+   "person": "Siddharth, made-up example",
+   "view": "pdf/cv-29-fpa-and-business-finance.pdf",
+   "download": "docx/cv-29-fpa-and-business-finance.docx",
+   "downloadName": "CV Template 29 - FP&A and Business Finance.docx",
+   "thumb": "thumbs/cv-29.png",
+   "builder": "/cv-builder/?stage=fresher&design=29&example=1"
+  },
+  {
+   "n": 30,
+   "name": "Quiet two columns",
+   "domain": "fpa",
+   "tag": "Print",
+   "sits": [
+    "IT"
+   ],
+   "best": "Industrial training: no bars at all; the training leads the wide column, skills sit on the left.",
+   "look": "Plain headings; skills in a left column",
+   "person": "Siddharth, made-up example",
+   "view": "pdf/cv-30-fpa-and-business-finance.pdf",
+   "download": "docx/cv-30-fpa-and-business-finance.docx",
+   "downloadName": "CV Template 30 - FP&A and Business Finance.docx",
+   "thumb": "thumbs/cv-30.png",
+   "builder": "/cv-builder/?stage=fresher&design=30&example=1"
+  },
+  {
+   "n": 31,
+   "name": "Dark banner",
+   "domain": "fpa",
+   "tag": "Print",
+   "sits": [
+    "IT"
+   ],
+   "best": "Industrial training: a dark banner and centred bars give a firm start to a busy page.",
+   "look": "A centred dark banner and centred bars",
+   "person": "Siddharth, made-up example",
+   "view": "pdf/cv-31-fpa-and-business-finance.pdf",
+   "download": "docx/cv-31-fpa-and-business-finance.docx",
+   "downloadName": "CV Template 31 - FP&A and Business Finance.docx",
+   "thumb": "thumbs/cv-31.png",
+   "builder": "/cv-builder/?stage=fresher&design=31&example=1"
+  },
+  {
+   "n": 32,
+   "name": "Quiet centred",
+   "domain": "cr",
+   "tag": "Print",
+   "sits": [
+    "SF"
+   ],
+   "best": "Small firm, wide work: a formal page for banks, the credit words under the name.",
+   "look": "Centred name, plain headings, a skills line",
+   "person": "Megha, made-up example",
+   "view": "pdf/cv-32-banking-credit-and-treasury.pdf",
+   "download": "docx/cv-32-banking-credit-and-treasury.docx",
+   "downloadName": "CV Template 32 - Banking, Credit and Treasury.docx",
+   "thumb": "thumbs/cv-32.png",
+   "builder": "/cv-builder/?stage=fresher&design=32&example=1"
+  },
+  {
+   "n": 33,
+   "name": "Banner ledger",
+   "domain": "cr",
+   "tag": "Print",
+   "sits": [
+    "SF"
+   ],
+   "best": "Small firm, wide work: bank audits, stock audits and loan work each in a dated grid under a banner.",
+   "look": "A banner over a dated grid",
+   "person": "Megha, made-up example",
+   "view": "pdf/cv-33-banking-credit-and-treasury.pdf",
+   "download": "docx/cv-33-banking-credit-and-treasury.docx",
+   "downloadName": "CV Template 33 - Banking, Credit and Treasury.docx",
+   "thumb": "thumbs/cv-33.png",
+   "builder": "/cv-builder/?stage=fresher&design=33&example=1"
+  },
+  {
+   "n": 34,
+   "name": "Dotted two columns",
+   "domain": "cr",
+   "tag": "Print",
+   "sits": [
+    "SF"
+   ],
+   "best": "Small firm, wide work: work takes the wide left column; skills sit beside it.",
+   "look": "Dashed headings and two columns",
+   "person": "Megha, made-up example",
+   "view": "pdf/cv-34-banking-credit-and-treasury.pdf",
+   "download": "docx/cv-34-banking-credit-and-treasury.docx",
+   "downloadName": "CV Template 34 - Banking, Credit and Treasury.docx",
+   "thumb": "thumbs/cv-34.png",
+   "builder": "/cv-builder/?stage=fresher&design=34&example=1"
+  },
+  {
+   "n": 35,
+   "name": "Framed tinted header",
+   "domain": "fdd",
+   "tag": "Print",
+   "sits": [
+    "B4"
+   ],
+   "best": "Big 4 articleship: a framed page, the deal work first, contacts on the right of a soft header.",
+   "look": "A frame and a tinted split header",
+   "person": "Anirudh, made-up example",
+   "view": "pdf/cv-35-financial-due-diligence.pdf",
+   "download": "docx/cv-35-financial-due-diligence.docx",
+   "downloadName": "CV Template 35 - Financial Due Diligence.docx",
+   "thumb": "thumbs/cv-35.png",
+   "builder": "/cv-builder/?stage=fresher&design=35&example=1"
+  },
+  {
+   "n": 36,
+   "name": "Name on the right",
+   "domain": "fdd",
+   "tag": "Print",
+   "sits": [
+    "B4"
+   ],
+   "best": "Big 4 articleship: the deal work starts at the top left, your name and contacts in the right column.",
+   "look": "The name in a right-hand column",
+   "person": "Anirudh, made-up example",
+   "view": "pdf/cv-36-financial-due-diligence.pdf",
+   "download": "docx/cv-36-financial-due-diligence.docx",
+   "downloadName": "CV Template 36 - Financial Due Diligence.docx",
+   "thumb": "thumbs/cv-36.png",
+   "builder": "/cv-builder/?stage=fresher&design=36&example=1"
+  },
+  {
+   "n": 37,
+   "name": "Framed pairs",
+   "domain": "fdd",
+   "tag": "Print",
+   "sits": [
+    "B4"
+   ],
+   "best": "Big 4 articleship: a formal framed page where short blocks pair up at the foot.",
+   "look": "A frame and paired sections",
+   "person": "Anirudh, made-up example",
+   "view": "pdf/cv-37-financial-due-diligence.pdf",
+   "download": "docx/cv-37-financial-due-diligence.docx",
+   "downloadName": "CV Template 37 - Financial Due Diligence.docx",
+   "thumb": "thumbs/cv-37.png",
+   "builder": "/cv-builder/?stage=fresher&design=37&example=1"
+  },
+  {
+   "n": 38,
+   "name": "Selling-box ledger",
+   "domain": "val",
+   "tag": "Print",
+   "sits": [
+    "FA"
+   ],
+   "best": "First attempt and marks: the attempt in a box by your name; work in a dated grid.",
+   "look": "A boxed selling line over a dated grid",
+   "person": "Manasi, made-up example",
+   "view": "pdf/cv-38-valuation.pdf",
+   "download": "docx/cv-38-valuation.docx",
+   "downloadName": "CV Template 38 - Valuation.docx",
+   "thumb": "thumbs/cv-38.png",
+   "builder": "/cv-builder/?stage=fresher&design=38&example=1"
+  },
+  {
+   "n": 39,
+   "name": "Double rules",
+   "domain": "val",
+   "tag": "Print",
+   "sits": [
+    "FA"
+   ],
+   "best": "First attempt and marks: highlights, then the table, under double rules.",
+   "look": "Double rules and a Key highlights block",
+   "person": "Manasi, made-up example",
+   "view": "pdf/cv-39-valuation.pdf",
+   "download": "docx/cv-39-valuation.docx",
+   "downloadName": "CV Template 39 - Valuation.docx",
+   "thumb": "thumbs/cv-39.png",
+   "builder": "/cv-builder/?stage=fresher&design=39&example=1"
+  },
+  {
+   "n": 40,
+   "name": "Selling box, two columns",
+   "domain": "ib",
+   "tag": "Print",
+   "sits": [
+    "CD"
+   ],
+   "best": "Changing domain: the switch in the box by your name; the model and the deal desk first.",
+   "look": "A selling box and two columns",
+   "person": "Rehan, made-up example",
+   "view": "pdf/cv-40-investment-banking.pdf",
+   "download": "docx/cv-40-investment-banking.docx",
+   "downloadName": "CV Template 40 - Investment Banking.docx",
+   "thumb": "thumbs/cv-40.png",
+   "builder": "/cv-builder/?stage=fresher&design=40&example=1"
+  },
+  {
+   "n": 41,
+   "name": "Banner, right column",
+   "domain": "ib",
+   "tag": "Print",
+   "sits": [
+    "CD"
+   ],
+   "best": "Changing domain: the project leads under a banner; education sits in the right column.",
+   "look": "A banner with contacts over a right column",
+   "person": "Rehan, made-up example",
+   "view": "pdf/cv-41-investment-banking.pdf",
+   "download": "docx/cv-41-investment-banking.docx",
+   "downloadName": "CV Template 41 - Investment Banking.docx",
+   "thumb": "thumbs/cv-41.png",
+   "builder": "/cv-builder/?stage=fresher&design=41&example=1"
+  },
+  {
+   "n": 42,
+   "name": "Accent bars",
+   "domain": "ib",
+   "tag": "Print",
+   "sits": [
+    "CD"
+   ],
+   "best": "Changing domain: a framed page where side-bar headings mark the new domain’s proof first.",
+   "look": "Side-bar headings in a frame",
+   "person": "Rehan, made-up example",
+   "view": "pdf/cv-42-investment-banking.pdf",
+   "download": "docx/cv-42-investment-banking.docx",
+   "downloadName": "CV Template 42 - Investment Banking.docx",
+   "thumb": "thumbs/cv-42.png",
+   "builder": "/cv-builder/?stage=fresher&design=42&example=1"
+  },
+  {
+   "n": 43,
+   "name": "Ledger with highlights",
+   "domain": "er",
+   "tag": "Print",
+   "sits": [
+    "FA"
+   ],
+   "best": "First attempt and marks: three key lines, the table, then a dated grid for audit and research.",
+   "look": "Key highlights over a dated grid",
+   "person": "Trisha, made-up example",
+   "view": "pdf/cv-43-equity-research.pdf",
+   "download": "docx/cv-43-equity-research.docx",
+   "downloadName": "CV Template 43 - Equity Research.docx",
+   "thumb": "thumbs/cv-43.png",
+   "builder": "/cv-builder/?stage=fresher&design=43&example=1"
+  },
+  {
+   "n": 44,
+   "name": "Portal centred",
+   "domain": "er",
+   "tag": "ATS-safe",
+   "sits": [
+    "ATS"
+   ],
+   "best": "Careers portals: centred name, a skills line, rules over the headings, one line a qualification.",
+   "look": "A skills line and overline headings; no tables",
+   "person": "Trisha, made-up example",
+   "view": "pdf/cv-44-equity-research.pdf",
+   "download": "docx/cv-44-equity-research.docx",
+   "downloadName": "CV Template 44 - Equity Research.docx",
+   "thumb": "thumbs/cv-44.png",
+   "builder": "/cv-builder/?stage=fresher&design=44&example=1"
+  },
+  {
+   "n": 45,
+   "name": "Banner and boxes",
+   "domain": "fa",
+   "tag": "Print",
+   "sits": [
+    "MA"
+   ],
+   "best": "Result awaited or multiple attempts: work and the project in boxes first, every sitting below.",
+   "look": "A banner and boxed sections",
+   "person": "Uday, made-up example",
+   "view": "pdf/cv-45-fund-accounting.pdf",
+   "download": "docx/cv-45-fund-accounting.docx",
+   "downloadName": "CV Template 45 - Fund Accounting.docx",
+   "thumb": "thumbs/cv-45.png",
+   "builder": "/cv-builder/?stage=fresher&design=45&example=1"
+  },
+  {
+   "n": 46,
+   "name": "Gutter with squares",
+   "domain": "fa",
+   "tag": "Print",
+   "sits": [
+    "MA"
+   ],
+   "best": "Multiple attempts: dates in a left column, the gap in one true line.",
+   "look": "A date column and square markers",
+   "person": "Uday, made-up example",
+   "view": "pdf/cv-46-fund-accounting.pdf",
+   "download": "docx/cv-46-fund-accounting.docx",
+   "downloadName": "CV Template 46 - Fund Accounting.docx",
+   "thumb": "thumbs/cv-46.png",
+   "builder": "/cv-builder/?stage=fresher&design=46&example=1"
+  },
+  {
+   "n": 47,
+   "name": "Consulting form",
+   "domain": "mc",
+   "tag": "Print",
+   "sits": [
+    "RK"
+   ],
+   "best": "Strategy consulting: the one-page form some consulting firms send for CA hiring. Keep its rows; add no section; nothing under 10 pt.",
+   "look": "The prescribed form: labelled rows from Class X up",
+   "person": "Shruti, made-up example",
+   "view": "pdf/cv-47-management-consulting.pdf",
+   "download": "docx/cv-47-management-consulting.docx",
+   "downloadName": "CV Template 47 - Management Consulting.docx",
+   "thumb": "thumbs/cv-47.png",
+   "builder": "/cv-builder/?stage=fresher&design=47&example=1"
+  },
+  {
+   "n": 48,
+   "name": "Tinted centre",
+   "domain": "mc",
+   "tag": "Print",
+   "sits": [
+    "RK"
+   ],
+   "best": "A rank: a soft centred header with your rank in the table’s first row.",
+   "look": "A tinted centred header and a skills line",
+   "person": "Shruti, made-up example",
+   "view": "pdf/cv-48-management-consulting.pdf",
+   "download": "docx/cv-48-management-consulting.docx",
+   "downloadName": "CV Template 48 - Management Consulting.docx",
+   "thumb": "thumbs/cv-48.png",
+   "builder": "/cv-builder/?stage=fresher&design=48&example=1"
+  },
+  {
+   "n": 49,
+   "name": "Framed boxes",
+   "domain": "mc",
+   "tag": "Print",
+   "sits": [
+    "RK"
+   ],
+   "best": "A rank: the rank in the box beside your name, each block boxed on a framed page.",
+   "look": "A frame, a selling box and boxed sections",
+   "person": "Shruti, made-up example",
+   "view": "pdf/cv-49-management-consulting.pdf",
+   "download": "docx/cv-49-management-consulting.docx",
+   "downloadName": "CV Template 49 - Management Consulting.docx",
+   "thumb": "thumbs/cv-49.png",
+   "builder": "/cv-builder/?stage=fresher&design=49&example=1"
+  },
+  {
+   "n": 50,
+   "name": "Tags, two columns",
+   "domain": "erp",
+   "tag": "Print",
+   "sits": [
+    "IT"
+   ],
+   "best": "Industrial training: the SAP project in the wide column, tools in the narrow one.",
+   "look": "Tag headings and two columns",
+   "person": "Vivek, made-up example",
+   "view": "pdf/cv-50-sap-and-erp-consulting.pdf",
+   "download": "docx/cv-50-sap-and-erp-consulting.docx",
+   "downloadName": "CV Template 50 - SAP and ERP Consulting.docx",
+   "thumb": "thumbs/cv-50.png",
+   "builder": "/cv-builder/?stage=fresher&design=50&example=1"
+  },
+  {
+   "n": 51,
+   "name": "Underlined pairs",
+   "domain": "erp",
+   "tag": "Print",
+   "sits": [
+    "IT"
+   ],
+   "best": "Industrial training: the project first, short blocks paired at the foot.",
+   "look": "Side-bar headings and paired sections",
+   "person": "Vivek, made-up example",
+   "view": "pdf/cv-51-sap-and-erp-consulting.pdf",
+   "download": "docx/cv-51-sap-and-erp-consulting.docx",
+   "downloadName": "CV Template 51 - SAP and ERP Consulting.docx",
+   "thumb": "thumbs/cv-51.png",
+   "builder": "/cv-builder/?stage=fresher&design=51&example=1"
+  },
+  {
+   "n": 52,
+   "name": "Banner with entries",
+   "domain": "erp",
+   "tag": "Print",
+   "sits": [
+    "IT"
+   ],
+   "best": "Industrial training: a banner, the training first, education as short entries.",
+   "look": "A banner; education as entries",
+   "person": "Vivek, made-up example",
+   "view": "pdf/cv-52-sap-and-erp-consulting.pdf",
+   "download": "docx/cv-52-sap-and-erp-consulting.docx",
+   "downloadName": "CV Template 52 - SAP and ERP Consulting.docx",
+   "thumb": "thumbs/cv-52.png",
+   "builder": "/cv-builder/?stage=fresher&design=52&example=1"
+  }
+ ],
+ "closing": {
+  "label": "Before you send",
+  "text": "Change the phone, the mail and the LinkedIn link first. Then replace every line with your own work: never keep a line you did not do."
+ },
+ "back": {
+  "label": "Back to Day 2",
+  "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3"
+ }
+}

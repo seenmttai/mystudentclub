@@ -1,0 +1,37 @@
+/* CV Templates: the strength chips, domain groups and design cards. Phone first (390 px); builds on
+   articleship-tools.css and ../shared/file-gallery.css. */
+.ct-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.ct-chip { min-height: 40px; padding: 6px 12px; border: 1.5px solid var(--ap-border-dark); border-radius: 999px; background: var(--ap-panel); color: var(--ap-navy); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.ct-chip[aria-pressed="true"] { background: var(--ap-navy); border-color: var(--ap-navy); color: #fff; }
+.ct-chip:focus-visible { outline: 3px solid color-mix(in srgb, var(--ap-primary) 40%, transparent); outline-offset: 2px; }
+.ct-sit { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: var(--ap-sticky); }
+.ct-sit[hidden] { display: none; }
+.ct-sit p { margin: 0 0 4px; font-size: 15px; line-height: 1.45; }
+.ct-sit p:last-child { margin-bottom: 0; }
+.ct-sit span { font-family: var(--ap-hand); font-size: 19px; font-weight: 700; color: var(--ap-accent); margin-right: 4px; }
+.ct-sit a { color: var(--ap-primary); font-weight: 700; }
+.ct-rules { margin: 0 0 12px; padding-left: 20px; font-size: 15px; line-height: 1.5; }
+.ct-tags { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ap-ink); }
+.ct-tag { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--ap-navy); background: var(--ap-hover); }
+.ct-domain { margin: 18px 0 0; }
+.ct-domain[hidden] { display: none; }
+.ct-dhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; padding-top: 8px; border-top: 2px solid var(--ap-navy); }
+.ct-dname { margin: 0; font-family: var(--ap-hand); font-size: 24px; line-height: 1.1; color: var(--ap-navy); }
+.ct-zip { min-height: 40px; padding: 6px 12px; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.ct-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ct-item { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 12px; }
+.ct-item[hidden] { display: none; }
+.ct-thumb { display: block; align-self: start; border: 1px solid var(--ap-border); border-radius: 4px; overflow: hidden; background: #fff; }
+.ct-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 210 / 297; background: #f4f4f4; }
+.ct-num { margin: 0; font-family: var(--ap-hand); font-size: 26px; font-weight: 700; line-height: 1; color: var(--ap-accent); }
+.ct-name { margin: 2px 0 4px; font-size: 16.5px; line-height: 1.25; color: var(--ap-navy); }
+.ct-meta { margin: 0 0 6px; font-size: 13.5px; color: var(--ap-muted); }
+.ct-best { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ap-ink); overflow-wrap: anywhere; }
+.ct-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 2px 0 0; }
+.ct-actions .ap-btn { justify-content: center; text-align: center; text-decoration: none; min-height: 44px; }
+.ct-actions .ct-builder { grid-column: 1 / -1; }
+.ct-actions a[aria-busy="true"], .ct-zip[aria-busy="true"] { opacity: .6; pointer-events: none; }
+@media (min-width: 700px) {
+    .ct-items { grid-template-columns: 1fr 1fr; }
+    .ct-item { grid-template-columns: 120px 1fr; align-content: start; }
+}
