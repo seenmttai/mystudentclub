@@ -98,7 +98,8 @@
   "result_one": "One group (the other cleared)",
   "cv_pasted": "My pasted CV",
   "saved_sent_on": "Sent on",
-  "saved_redated": "Follow-up dates moved to match."
+  "saved_redated": "Follow-up dates moved to match.",
+  "saved_sent_edited": "Sent {date}"
  },
  "errors": {
   "role_or_company": "Add the role or the company.",
@@ -117,9 +118,11 @@
   "retry": "Try again",
   "exam": "Add the month and year of your CA Final exam, like May 2026.",
   "exam_bad": "Write the exam as a month and a year, like May 2026.",
-  "exam_not_declared": "The {exam} result is not out yet. Pick Result awaited.",
+  "exam_not_declared": "ICAI has not declared the {exam} result on this page yet. If it is out today, tell us in your batch group and we update this page the same day; until then, pick Result awaited.",
   "exam_declared": "The {exam} result is out. Pick Cleared if you cleared it.",
-  "cv_thin_paste": "I could not find your work lines. Put each articleship point on its own line, starting with what you did."
+  "cv_thin_paste": "I could not find your work lines. Put each articleship point on its own line, starting with what you did.",
+  "exam_future": "You have not written the {exam} exam yet. Write the month you last wrote CA Final.",
+  "exam_not_sitting": "There was no CA Final exam in {exam}. Write the month you wrote it, like May 2026."
  },
  "status": {
   "cleared_first": "I cleared CA Final in {exam} in my first attempt.",
@@ -134,7 +137,15 @@
    "January 2026",
    "May 2026"
   ],
-  "open_after_days": 100
+  "open_after_days": 70,
+  "sittings_since": "May 2025",
+  "sittings": [
+   "May 2025",
+   "September 2025",
+   "January 2026",
+   "May 2026",
+   "November 2026"
+  ]
  },
  "mail": {
   "greeting_named": "Dear {name},",
@@ -278,12 +289,12 @@
   "filed"
  ],
  "joinNowWords": [
-  "immediately",
   "immediate",
+  "immediately",
   "now",
+  "asap",
   "right away",
   "at once",
-  "asap",
   "any time",
   "anytime"
  ],
@@ -6770,6 +6781,170 @@
   },
   {
    "name": "Guwahati",
+   "also": []
+  },
+  {
+   "name": "Nashik",
+   "also": []
+  },
+  {
+   "name": "Raipur",
+   "also": []
+  },
+  {
+   "name": "Bhopal",
+   "also": []
+  },
+  {
+   "name": "Rajkot",
+   "also": []
+  },
+  {
+   "name": "Ludhiana",
+   "also": []
+  },
+  {
+   "name": "Dehradun",
+   "also": []
+  },
+  {
+   "name": "Kanpur",
+   "also": []
+  },
+  {
+   "name": "Mysuru",
+   "also": []
+  },
+  {
+   "name": "Mangaluru",
+   "also": []
+  },
+  {
+   "name": "Madurai",
+   "also": []
+  },
+  {
+   "name": "Thiruvananthapuram",
+   "also": []
+  },
+  {
+   "name": "Ranchi",
+   "also": []
+  },
+  {
+   "name": "Patna",
+   "also": []
+  },
+  {
+   "name": "Udaipur",
+   "also": []
+  },
+  {
+   "name": "Jodhpur",
+   "also": []
+  },
+  {
+   "name": "Goa",
+   "also": []
+  },
+  {
+   "name": "Aurangabad",
+   "also": []
+  },
+  {
+   "name": "Kolhapur",
+   "also": []
+  },
+  {
+   "name": "Ajmer",
+   "also": []
+  },
+  {
+   "name": "Hubballi",
+   "also": []
+  },
+  {
+   "name": "Vijayawada",
+   "also": []
+  },
+  {
+   "name": "Siliguri",
+   "also": []
+  },
+  {
+   "name": "Jamshedpur",
+   "also": []
+  },
+  {
+   "name": "Amritsar",
+   "also": []
+  },
+  {
+   "name": "Jalandhar",
+   "also": []
+  },
+  {
+   "name": "Agra",
+   "also": []
+  },
+  {
+   "name": "Varanasi",
+   "also": []
+  },
+  {
+   "name": "Trichy",
+   "also": []
+  },
+  {
+   "name": "Salem",
+   "also": []
+  },
+  {
+   "name": "Belagavi",
+   "also": []
+  },
+  {
+   "name": "Sangli",
+   "also": []
+  },
+  {
+   "name": "Ichalkaranji",
+   "also": []
+  },
+  {
+   "name": "Bhilai",
+   "also": []
+  },
+  {
+   "name": "Gwalior",
+   "also": []
+  },
+  {
+   "name": "Jabalpur",
+   "also": []
+  },
+  {
+   "name": "Kota",
+   "also": []
+  },
+  {
+   "name": "Bikaner",
+   "also": []
+  },
+  {
+   "name": "Navsari",
+   "also": []
+  },
+  {
+   "name": "Anand",
+   "also": []
+  },
+  {
+   "name": "Bharuch",
+   "also": []
+  },
+  {
+   "name": "Vapi",
    "also": []
   }
  ],

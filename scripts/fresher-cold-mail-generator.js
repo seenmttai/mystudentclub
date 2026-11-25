@@ -254,6 +254,31 @@
     const BULLET = /^[-•*·●▪◦–—‣➢►▸➤✓✔○■□‣●▪◦]+\s*(.+)$/;
     const HEADING = /^(?:(?:work|professional|relevant)\s+)?(?:experience|articleship(?:\s+(?:experience|training))?|employment(?:\s+history)?|internships?|industrial\s+training|work\s+history|projects?(?:\s+and\s+job\s+simulations)?|job\s+simulations?|education(?:al)?(?:\s+(?:qualifications?|background))?|academic(?:\s+(?:qualifications?|record|details))?|qualifications?|skills?|key\s+skills|technical\s+skills|achievements?|awards?|certifications?|courses|summary|profile|professional\s+summary|career\s+objective|objective|extra[-\s]?curricular(?:\s+activities)?|positions?\s+of\s+responsibility|interests|hobbies|languages|personal\s+(?:details|information)|declaration)\s*:?$/i;
 
+    const DATE_RANGE = /\(?\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*['’]?\d{2,4}|\d{1,2}\/\d{2,4}|(?:19|20)\d{2})\s*(?:–|—|-|to)\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*['’]?\d{2,4}|\d{1,2}\/\d{2,4}|(?:19|20)\d{2}|present|now|date|till\s+date)\s*\)?/i;
+    const ROLE_START = /^(?:articled\s+(?:assistant|trainee|clerk)|article\s+(?:assistant|trainee|clerk)|articleship\b|industrial\s+trainee|intern\b|trainee\b)/i;
+    const ROLE_WORDS = /\b(?:articled|article\s+assistant|articleship|trainee|intern|executive|associate|analyst|assistant|accountant|manager|consultant|auditor|officer)\b/i;
+    const FIRM_WORDS = /&|\b(?:co\.?|company|associates|llp|ltd|limited|pvt|private|chartered\s+accountants|partners|advisors|advisory|consultants|services|bank|industries|group)\b/i;
+
+    /** "Articled Assistant, Thakkar Nair & Co., Pune (Mar 2022 – Feb 2025)", "Firm | Role | dates", "Firm — Pune" → parts. */
+    function roleLine(r) {
+        const dated = DATE_RANGE.test(r);
+        const parts = r.replace(DATE_RANGE, ' ').split(/\s*\|\s*|\s+[—–]\s+|\s+-\s+|,\s+(?![^()]*\))/).map(x => x.replace(/[()]/g, '').trim()).filter(Boolean);
+        let role = '';
+        let firm = '';
+        let city = '';
+        const rest = [];
+        const AREA = /\b(?:audit|assurance|tax|taxation|gst|advisory|finance|accounts|accounting|risk|valuation|treasury|consulting|reporting|controllership|diligence|transaction|forensic|compliance|banking|credit|research)\b/i;
+        parts.forEach(x => {
+            // "Articled Assistant, Statutory Audit": the area stays with the role, as the CV Builder writes it
+            if (role && !firm && !city && AREA.test(x) && !FIRM_WORDS.test(x) && role.indexOf(',') < 0) { role = role + ', ' + x; return; }
+            if (!role && ROLE_WORDS.test(x) && !FIRM_WORDS.test(x)) role = x;
+            else if (!firm && FIRM_WORDS.test(x)) firm = x;
+            else rest.push(x);
+        });
+        rest.forEach(x => { if (/^(?:chartered accountants?|ca firm)$/i.test(x)) return; if (!city && countWords(x) <= 3 && /^[A-Z]/.test(x)) city = x; else if (!firm && /^[A-Z]/.test(x)) firm = x; });
+        return { role, firm, city, dated };
+    }
+
     /** A pasted CV (the CV Builder's plain version, or text copied from any PDF or Word file) → the shape the generator reads. */
     function cvFromText(text) {
         const rows = String(text || '').replace(/\r/g, '').split('\n').map(r => r.replace(/\s+/g, ' ').trim());
@@ -268,7 +293,7 @@
             else if (/linkedin\.com/i.test(part)) cv.personal.linkedin = part.trim();
             else if (/\d{5,}|X{4,}/.test(part.replace(/\s/g, '')) && !cv.personal.phone) cv.personal.phone = part.trim();
         });
-        const pastVerb = r => { const w = (r.match(/^[A-Za-z]+/) || [''])[0]; return /[a-z]ed$/i.test(w) || /^(ran|led|built|wrote|made|drew|set|found|took|did|held|met|kept|sent|won|gave|chose|began|cut|put|saw|spoke|taught|brought|oversaw|drove|got)$/i.test(w); };
+        const pastVerb = r => { const w = (r.match(/^[A-Za-z]+/) || [''])[0]; if (/^(articled|qualified|certified|chartered)$/i.test(w)) return false; return /[a-z]ed$/i.test(w) || /^(ran|led|built|wrote|made|drew|set|found|took|did|held|met|kept|sent|won|gave|chose|began|cut|put|saw|spoke|taught|brought|oversaw|drove|got)$/i.test(w); };
         let section = '';
         let current = null;
         rows.forEach(r => {
@@ -283,16 +308,23 @@
             }
             const bm = r.match(BULLET);
             let bullet = bm ? bm[1].trim() : null;
-            // a plain line under an experience heading that says what was done is a work line too
-            if (!bullet && (section === 'experience' || section === 'projects') && countWords(r) >= 6 && pastVerb(r)) bullet = r;
+            // a plain line under an experience heading that says what was done is a work line too; a title line
+            // ("Articled Assistant, ...", a line with dates, "Firm | Role") is never a work line
+            const titleLike = ROLE_START.test(r) || DATE_RANGE.test(r) || (!bm && /\s\|\s/.test(r));
+            if (bullet && titleLike && !bm) bullet = null;
+            if (!bullet && !titleLike && (section === 'experience' || section === 'projects') && countWords(r) >= 6 && pastVerb(r)) bullet = r;
             if (section === 'education') { cv.education.push({ degree: bullet || r, year: '', marks: '', remarks: '' }); return; }
             if (section === 'experience' || section === 'projects') {
                 if (bullet) {
                     if (!current) { current = section === 'projects' ? { title: '', bullets: [] } : { role: '', company: '', bullets: [] }; cv[section].push(current); }
                     current.bullets.push(bullet);
                 } else if (section === 'experience') {
-                    if (!current || current.bullets.length) { current = { role: r, company: '', bullets: [] }; cv.experience.push(current); }
-                    else if (!current.company) current.company = r.replace(/,\s*(?=[^,]*$)/, ' | ');
+                    const info = roleLine(r);
+                    if (!current || current.bullets.length) { current = { role: '', company: '', bullets: [] }; cv.experience.push(current); }
+                    if (info.role && !current.role) current.role = info.role;
+                    if (info.firm && !current.company) current.company = info.firm + (info.city ? ' | ' + info.city : '');
+                    else if (info.city && current.company && !/\|/.test(current.company)) current.company += ' | ' + info.city;
+                    if (!info.role && !info.firm && !current.role) current.role = r;
                 } else {
                     current = { title: r, bullets: [] };
                     cv.projects.push(current);
@@ -312,7 +344,7 @@
 
     // ---------------------------------------------------------------- the post
 
-    const LABELS = 'Job Title|Title|Position|Role|Designation|Opening|Company Name|Company|Organi[sz]ation|Firm|Employer|Client|Location|Job Location|Salary|CTC|Experience|Exp|Min Exp|Qualification|Job Description|Job Type|Company Type|Shift|Eligibility|Responsibilities|Key Responsibilities|Requirements|Apply|Email|Mail|Contact|Industry|Department|Team';
+    const LABELS = 'Job Title|Title|Position|Role|Designation|Opening|Company Name|Company|Organi[sz]ation|Firm Name|Firm|Employer|Client|Location|Job Location|Salary|CTC|Experience|Exp|Min Exp|Qualification|Job Description|Job Type|Company Type|Shift|Eligibility|Responsibilities|Key Responsibilities|Requirements|Apply|Email|Mail|Contact|Industry|Department|Team';
     const NOT_COMPANY = /^(?:dear|hi|hello|greetings|we|our|they|their|the|this|it|job|role|position|opening|hiring|urgent|urgently|qualified|chartered|accountants?|ca|cas|fresher|freshers|candidates?|connections?|everyone|all|team|location|india|big 4|big four|one|leading|reputed|top|mnc|exciting|interested|join|about|company|client|firm|congratulations|note|apply|immediate|looking|kindly|please)\b/i;
 
     /** The post as plain lines: no markdown, hashtags or emoji; labels LinkedIn glued to the previous word split off. */
@@ -322,6 +354,9 @@
             .replace(/[*_`~]+/g, '')
             .replace(/[\u{1F000}-\u{1FAFF}☀-➿️‍⭐✅❌]/gu, ' ')
             .replace(new RegExp('(\\S)(?=(?:' + LABELS + ')\\s*[:\\-–])', 'g'), (m, c) => c + '\n')
+            // " | " separates fields; a label after a sentence end ("... Mumbai. Firm: X") starts its own line
+            .replace(/[ \t]+\|[ \t]+/g, '\n')
+            .replace(new RegExp('([.!?;])[ \\t]+(?=(?:' + LABELS + '|Ref|Reference|Req ID|Job Code)[ \\t]*:)', 'g'), '$1\n')
             .replace(/[ \t]+/g, ' ')
             .split('\n').map(l => l.trim()).join('\n');
     }
@@ -329,7 +364,8 @@
     function labelled(t, labels) {
         const m = t.match(new RegExp('(?:^|\\n)\\s*(?:' + labels + ')\\s*[:\\-–]\\s*([^\\n]{2,90})', 'i'));
         if (!m) return '';
-        return m[1].split(new RegExp('\\s*(?:\\||\\b(?:' + LABELS + ')\\s*[:\\-–])', 'i'))[0].trim()
+        return m[1].split(new RegExp('\\s*(?:\\||\\b(?:' + LABELS + ')\\s*[:\\-–])', 'i'))[0]
+            .split(/(?<!\b(?:Co|Ltd|Pvt|Inc|Bros|Corp|Dr|Mr|Ms|St|No))\.\s+(?=[A-Z])/)[0].trim()
             .replace(/(\b(?:Co|Ltd|Pvt|Inc|Bros|Corp)\.)[.,;:\-–]*$|[.,;:\-–]+$/, (m0, keep) => keep || '').trim();
     }
 
@@ -348,7 +384,7 @@
     /** A company name read as the post wrote it, with a trailing city or legal tail taken off. */
     function trimCompany(data, c) {
         let out = String(c || '').replace(/\s+/g, ' ').replace(/^(?:Dear Connections|Hello Connections|Hi All|Hello All)[,!]?\s*/i, '').trim();
-        out = out.replace(/,\s*(?:a\s+)?Chartered Accountants?(?:\s+firm)?$/i, '').replace(/\s+\([A-Z][A-Za-z&]{1,8}\)$/, '').replace(/[,;:\-–]+$/, '').trim();
+        out = out.replace(/(?<!\b(?:Co|Ltd|Pvt|Inc|Bros|Corp))\.$/, '').replace(/,\s*(?:a\s+)?Chartered Accountants?(?:\s+firm)?$/i, '').replace(/\s+\([A-Z][A-Za-z&]{1,8}\)$/, '').replace(/[,;:\-–]+$/, '').trim();
         for (const city of data.cityList) {
             const rx = new RegExp('\\s+(?:in\\s+)?' + city.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
             if (rx.test(out) && out.replace(rx, '').trim().length >= 2) { out = out.replace(rx, '').trim(); break; }
@@ -364,7 +400,8 @@
         if (!t.trim()) return out;
         const mails = t.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || [];
         if (mails.length) out.to = mails[0].replace(/\.$/, '');
-        const job = t.match(/\b(?:job|req(?:uisition)?|requisition|reference|ref|vacancy|position)\s*(?:id|code|no\.?|number|#)\s*[:#.-]?\s*([A-Z0-9][A-Z0-9_/-]{2,19})\b/i);
+        const job = t.match(/\b(?:job|req(?:uisition)?|requisition|reference|ref|vacancy|position)\s*(?:id|code|no\.?|number|#)\s*[:#.-]?\s*([A-Z0-9][A-Z0-9_/-]{2,19})\b/i)
+            || t.match(/\b(?:ref|reference|req)\s*[:#.]\s*([A-Z0-9][A-Z0-9_/-]{2,19})\b/i);
         if (job) out.jobId = job[1];
         const subj = t.match(/subject(?:\s+line)?\s*(?:as|is|:|-|–|should\s+be|must\s+be)?\s*[:\-–]?\s*["“']([^"”'\n]{5,140})["”']/i)
             || t.match(/subject(?:\s+line)?\s*(?:as|:|-|–|should\s+be|must\s+be)\s*[:\-–]?\s*([^\n]{5,140})/i);
@@ -380,7 +417,7 @@
 
         // role: a label first, then the words around "hiring / seeking / as a", then a known entry title
         const roleWord = /(associate|analyst|executive|manager|consultant|officer|accountant|auditor|trainee|specialist|controller|senior|assistant|fresher|lead|partner|staff|article|qualified\s+ca\b)/i;
-        const cleanRole = r => String(r || '').replace(/\((?:fresher|freshers|qualified|ca)\)/ig, '').split(/\.\s|[!?]/)[0]
+        const cleanRole = r => String(r || '').replace(/\((?:ca\s*)?(?:fresher|freshers|qualified|ca)\)/ig, '').split(/\.\s|[!?]/)[0]
             .replace(/\s+/g, ' ').replace(/\s+(?:and|or|with|to|who|the)$/i, '').replace(/[,;:.\-–]+$/, '').trim();
         let role = labelled(t, 'Job Title|Title|Position|Role|Designation|Opening for|Opening|Profile');
         if (role && (!roleWord.test(role) || countWords(role) > 9)) role = '';
@@ -486,9 +523,11 @@
             let score = 0;
             const hits = [];
             if (dom) dom.keywords.forEach(k => {
-                if (k.rx.some(rx => rx.test(line.text))) {
+                let lineText = '';
+                for (const rx of k.rx) { const m = line.text.match(rx); if (m) { lineText = m[0].trim(); break; } }
+                if (lineText) {
                     score += postKw.has(k.id) ? 4 : 1.5;
-                    hits.push({ id: k.id, t: k.t, r: k.r, a: k.a, inPost: postKw.has(k.id), postText: postKw.get(k.id) || '' });
+                    hits.push({ id: k.id, t: k.t, r: k.r, a: k.a, inPost: postKw.has(k.id), postText: postKw.get(k.id) || '', lineText });
                 }
             });
             let shared = 0;
@@ -507,7 +546,7 @@
         const m = data.mail;
         const text = line.text.replace(/\s*[.;:]\s*$/, '');
         const first = (text.match(/^[A-Za-z]+/) || [''])[0];
-        const verb = first && (/[a-z]ed$/i.test(first) || data.pastVerbs.has(first.toLowerCase())) && !/^(Based|Need|Seed|Speed|Shed|Red)$/i.test(first);
+        const verb = first && (/[a-z]ed$/i.test(first) || data.pastVerbs.has(first.toLowerCase())) && !/^(Based|Need|Seed|Speed|Shed|Red|Articled|Qualified|Certified|Chartered|Detailed|Advanced|Limited|Listed|Related|Integrated|Unaudited)$/i.test(first);
         const rest = verb ? first.toLowerCase() + text.slice(first.length) : '';
         if (line.kind === 'sim') return verb ? endStop(fill(m.line_sim, { rest })) : endStop(fill(m.line_plain, { line: text }));
         if (!verb) return endStop(bare ? text : fill(m.line_plain, { line: text }));
@@ -620,6 +659,10 @@
         const at = examIndex(e.full);
         const latest = Math.max.apply(null, (S.declared || []).map(examIndex).filter(n => n != null));
         const t = parseIso(today || todayIso());
+        // a month not reached yet was not written; from the first listed sitting on, only real sitting months count
+        if (t && at > t.getUTCFullYear() * 12 + t.getUTCMonth()) return { key: 'exam_future', values: { exam: e.full } };
+        const since = examIndex(S.sittings_since);
+        if (since != null && at >= since && !(S.sittings || []).map(examIndex).includes(at)) return { key: 'exam_not_sitting', values: { exam: e.full } };
         const monthStart = new Date(Date.UTC(Math.floor(at / 12), at % 12, 1));
         const aged = t && (t - monthStart) / 86400000 > (S.open_after_days || 100);
         const declared = at <= latest || aged;
@@ -632,7 +675,8 @@
         const data = prepare(dataIn);
         const j = plain(join);
         if (!j) return { line: '', subject: '' };
-        const now = (data.joinNowWords || []).some(w => j.toLowerCase().replace(/[.!]$/, '') === w);
+        const low = j.toLowerCase();
+        const now = !/\d/.test(low) && (data.joinNowWords || []).some(w => new RegExp('\\b' + w.replace(/\s+/g, '\\s+') + '\\b').test(low));
         return now ? { line: data.mail.join_now, subject: data.mail.subject_join_now }
             : { line: fill(data.mail.join_from, { join: j }), subject: fill(data.mail.subject_join_from, { join: j }) };
     }
@@ -710,7 +754,8 @@
         if (art && (art.firm || art.area)) {
             const cityPart = art.city ? fill(M.art_city, { city: art.city }) : '';
             p2 += ' ' + (!art.firm ? fill(M.art_area_only, { area: art.area, cityPart })
-                : art.area ? fill(M.art_full, { area: art.area, firm: art.firm, cityPart }) : fill(M.art_no_area, { firm: art.firm, cityPart }));
+                : art.area ? fill(M.art_full, { area: art.area, firm: art.firm, cityPart }) : fill(M.art_no_area, { firm: art.firm, cityPart }))
+                .replace(/\.\.$/, '.'); // "& Co." at the end of the sentence keeps one full stop
         }
         const closeFull = posted ? (join ? fill(M.close_posted_join, { joinLine: jb.line }) : M.close_posted)
             : name ? M.close_named : (join ? fill(M.close_inbox_join, { joinLine: jb.line }) : M.close_inbox);
@@ -763,14 +808,22 @@
         const rest2 = spare.slice(1);
         const topHit = l => l.hits.find(h => h.r <= 8 && !/^(Tools|Compliance)$/.test(h.a || ''));
         const f2Line = rest2.find(l => l.hits.some(h => h.inPost)) || rest2.find(topHit) || rest2[0] || null;
-        const postHit = f2Line ? f2Line.hits.find(h => h.inPost && !/^(Tools)$/.test(h.a || '')) : null;
+        // "Your post asks for X:" only when the line itself says X (word stems); "On X:" names the line's own words
+        const saysIt = (l, words) => { const ls = stems(l.text); const ws = [...stems(words)]; return ws.length > 0 && ws.every(w => ls.has(w)); };
+        const postHit = f2Line ? f2Line.hits.find(h => h.inPost && !/^(Tools)$/.test(h.a || '') && saysIt(f2Line, h.postText)) : null;
         const domHit = f2Line && !postHit ? topHit(f2Line) : null;
+        let domTerm = '';
+        if (domHit) {
+            const named = midSentence(data, domHit.t);
+            const own = String(domHit.lineText || '');
+            domTerm = saysIt(f2Line, named) ? named : (own && !/(?:ed|ing)$/i.test(own) ? midSentence(data, own) : '');
+        }
         const f1New = spare[0] ? fill(F.f1_new_work, { line: lineSentence(data, spare[0], false, true) }) : F.f1_new_blank;
         let f2New = F.f2_new_blank;
         if (f2Line) {
             const line = lineSentence(data, f2Line, false, true);
             f2New = postHit ? fill(F.f2_new_post, { term: midSentence(data, postHit.postText || postHit.t), line })
-                : domHit ? fill(F.f2_new_work, { term: midSentence(data, domHit.t), line })
+                : domTerm ? fill(F.f2_new_work, { term: domTerm, line })
                     : fill(F.f2_new_more, { line });
         }
         const sent = dayMonth(sentOn);
@@ -815,7 +868,7 @@
         const to = 'on ' + dayMonth(sentOn);
         const ons = [f1On, f2On];
         return Object.assign({}, entry, {
-            sentOn,
+            sentOn, sentEdited: true,
             followups: entry.followups.map((f, i) => ({ on: ons[i], body: String(f.body).split(from).join(to) }))
         });
     }
@@ -1016,7 +1069,7 @@ ${pointer('3.7', 'HR Mail IDs by Domain and City', 3, t.pointer_ids)}${pointer('
             const next = m.followups.find(fu => fu.on >= today);
             const label = next ? fill(t.saved_next, { date: shortDate(next.on) }) : t.saved_done;
             return `<details class="ap-card cm-saved-item" data-id="${esc(m.id)}">
-  <summary><span class="cm-saved-co">${esc(m.company || m.role || m.to)}</span><span class="cm-saved-meta">${esc(m.role && m.company ? m.role + ' · ' : '')}${esc(fill(t.saved_sent, { date: shortDate(m.sentOn) }))} · <strong>${esc(label)}</strong></span></summary>
+  <summary><span class="cm-saved-co">${esc(m.company || m.role || m.to)}</span><span class="cm-saved-meta">${esc(m.role && m.company ? m.role + ' · ' : '')}${esc(fill(m.sentEdited ? t.saved_sent_edited : t.saved_sent, { date: shortDate(m.sentOn) }))} · <strong>${esc(label)}</strong></span></summary>
   <label class="cm-label" for="cm-sent-${esc(m.id)}">${esc(t.saved_sent_on)}</label>
   <input class="cm-input cm-date" type="date" id="cm-sent-${esc(m.id)}" data-sent="${esc(m.id)}" value="${esc(m.sentOn)}">
   <p class="cm-label">${esc(t.subject)}</p><p class="cm-saved-sub">${esc(m.subject)}</p>
