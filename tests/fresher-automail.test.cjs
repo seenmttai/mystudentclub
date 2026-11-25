@@ -46,6 +46,7 @@ test('fresher-automail.make-my-copy-waits-for-the-master-link', () => {
   assert.equal(btn.getAttribute('aria-disabled'), 'true');
   assert.equal(btn.getAttribute('href'), null);
   assert.equal(p.warnings.length, 1, 'a console line for the team, nothing on screen');
+  assert.ok(!/\.md|AUTOMAIL-SETUP/.test(p.warnings[0]), 'no internal file name on a public page');
   assert.ok(text(p.doc).indexOf('PASTE') === -1);
   p = page({ config: { copyLink: 'https://docs.google.com/spreadsheets/d/' + ID + '/edit#gid=0' } });
   assert.equal(p.doc.getElementById('make-copy').getAttribute('href'), 'https://docs.google.com/spreadsheets/d/' + ID + '/copy');
@@ -80,8 +81,11 @@ test('fresher-automail.every-permission-is-shown-with-why', () => {
   });
   const t = text(doc);
   assert.match(t, /Go to CA Fresher Automail \(unsafe\)/);
-  assert.match(t, /Gmail: read, write, send and delete your mail/);
+  // Google's own words, quoted, where Google publishes them; then what each is for.
+  assert.match(t, /“Read, compose, send, and permanently delete all your email from Gmail”/);
+  assert.match(t, /“See and download all your Google Drive files”/);
   assert.match(t, /It deletes nothing\./);
+  assert.match(t, /It opens only the CV you pick and MSC’s list/);
   const link = doc.querySelector('.am-remove a');
   assert.equal(link.getAttribute('href'), 'https://myaccount.google.com/linkedapps');
 });
@@ -91,6 +95,9 @@ test('fresher-automail.the-rules-printed-are-the-engines', () => {
   assert.deepEqual(DATA.rules.followupGapsWorkingDays, [4, 6]);
   assert.match(t, /after 4 working days and 6 more/);
   assert.match(t, /10 am to 6 pm/);
+  assert.match(t, /never on a public holiday/i);
+  assert.match(t, /how a mailbox starts treating you as spam/);
+  assert.match(t, /Type one company a row on the Status board\./, 'no bulk import is live yet: the step says only what works');
   assert.equal(DATA.rules.windowStart, '10:00');
   assert.equal(DATA.rules.windowEnd, '18:00');
 });

@@ -62,7 +62,7 @@
       if (consoleLike && typeof consoleLike.warn === 'function') {
         consoleLike.warn(state.reason === 'invalid'
           ? '[Automail] config.js copyLink is not a Google Sheets link or file ID, so "Make my copy" stays disabled.'
-          : '[Automail] config.js has no master Sheet link yet, so "Make my copy" stays disabled (AUTOMAIL-SETUP.md).');
+          : '[Automail] config.js has no master Sheet link yet, so "Make my copy" stays disabled.');
       }
     }
     return state;
@@ -168,7 +168,7 @@
       if (i === 0) pic = '<figure class="am-pic">' + drawCopy(D.copy) + '</figure>';
       if (i === 2) {
         extra = '<p class="muted">' + esc(s.muted) + '</p><dl class="am-perms">' + p.permissions.map(function (x) {
-          return '<div class="am-perm"><dt>' + esc(x.see) + '</dt><dd>' + esc(x.why) + '</dd></div>';
+          return '<div class="am-perm"><dt>' + (x.google ? '“' + esc(x.see) + '”' : esc(x.see)) + '</dt><dd>' + esc(x.why) + '</dd></div>';
         }).join('') + '</dl>';
         pic = drawAuth(D.auth, D.consent);
       }

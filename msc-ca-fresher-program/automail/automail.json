@@ -6,7 +6,7 @@
   "lead": "Your applications, sent from your own Gmail and followed up for you.",
   "does": [
    "One mail a company, each with your own line and the CV for its domain.",
-   "Monday to Friday, 10 am to 6 pm, one mail at a time.",
+   "Monday to Friday, 10 am to 6 pm, never on a public holiday, one mail at a time.",
    "Two follow-ups after 4 working days and 6 more, as replies to your first mail. A reply stops them."
   ],
   "button": "Make my copy",
@@ -47,7 +47,7 @@
    },
    {
     "h": "Add companies",
-    "p": "Type a company on the Status board, or add them in bulk."
+    "p": "Type one company a row on the Status board."
    },
    {
     "h": "Write, test, start",
@@ -58,12 +58,14 @@
   "generatorLine": "",
   "permissions": [
    {
-    "see": "Gmail: read, write, send and delete your mail",
+    "see": "Read, compose, send, and permanently delete all your email from Gmail",
+    "google": true,
     "why": "To send each mail and follow-up from your Gmail, and to spot replies, automatic replies and bounces. It deletes nothing."
    },
    {
-    "see": "Google Drive: see and download your files",
-    "why": "To attach the CV you pick, and to read MSC’s list of hiring IDs. It changes nothing in your Drive."
+    "see": "See and download all your Google Drive files",
+    "google": true,
+    "why": "To attach your CV and read MSC’s list of hiring IDs. It opens only the CV you pick and MSC’s list, and changes nothing in your Drive."
    },
    {
     "see": "This sheet: see and edit it",
@@ -85,9 +87,9 @@
   "week": {
    "h": "Each weekday",
    "items": [
-    "You mark rows Ready. Automail sends one mail at a time, 10 am to 6 pm, Monday to Friday, even with your laptop off.",
+    "You mark rows Ready. Automail sends one mail at a time, 10 am to 6 pm, Monday to Friday, even with your laptop off. Never on a public holiday.",
     "New mails stop at the number you set for a day. Follow-ups go on top of it.",
-    "Follow-ups go as text in the same thread, without the CV again. Each carries one new line of yours.",
+    "Follow-ups go as text in the same thread, without the CV again: three mails with the same PDF in two weeks is how a mailbox starts treating you as spam. Your first mail, with the CV, sits right below. Each follow-up carries one new line of yours.",
     "A reply stops them. An automatic reply is marked and they go on. A bounce stops the row and says so."
    ]
   },
