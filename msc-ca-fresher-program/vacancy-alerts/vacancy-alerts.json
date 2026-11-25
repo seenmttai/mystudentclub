@@ -1109,7 +1109,6 @@
   "cancel": "Cancel",
   "switch_saved": "Alerts saved",
   "push_title_mixed_one": "1 new vacancy for you",
-  "since_morning": "Since this morning",
   "alert_today": "This morning's alert",
   "alert_on": "Alert of {date}",
   "rest_week": "Rest of the week",
@@ -1117,6 +1116,10 @@
   "push_body_label": "{company} ({place}){more}. Tap to see and apply.",
   "mail_subject_mixed": "{n} new vacancies for you",
   "too_many_domains": "Three domains at most. Untick one first.",
-  "too_many_cities": "Five cities at most. Untick one first."
+  "too_many_cities": "Five cities at most. Untick one first.",
+  "since_today": "Since this morning's alert",
+  "since_yesterday": "Since yesterday's alert",
+  "since_on": "Since the alert of {date}",
+  "alert_yesterday": "Yesterday's alert"
  }
 }

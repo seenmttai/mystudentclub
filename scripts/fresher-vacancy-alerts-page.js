@@ -184,8 +184,9 @@ ${hero(t, false)}
     }
 
     /**
-     * The vacancies, freshest first: "Since this morning" (posts after today's 07:59 IST cut-off, when there are any),
-     * then the alert ("This morning's alert" or "Alert of 22 Nov": ten, then "Show n more"), then "Rest of the week",
+     * The vacancies, freshest first: "Since this morning's alert" / "Since yesterday's alert" (posts after the latest
+     * 07:59 IST cut-off, when there are any), then the alert ("This morning's alert", "Yesterday's alert" or "Alert of
+     * 22 Nov": ten, then "Show n more"), then "Rest of the week",
      * newest first. Every card says its own day and time, so no heading sits over a card that contradicts it.
      * groups = { since: [], alertTitle, alert: {items, rest}, alertEmpty, rest: [] }.
      */
@@ -193,7 +194,7 @@ ${hero(t, false)}
         const t = config.text;
         let html = '';
         if (groups.since.length) {
-            html += `<section class="va-since"><h2 class="ap-h2">${esc(t.since_morning)}</h2><ul class="va-list">${renderCards(config, groups.since)}</ul></section>`;
+            html += `<section class="va-since"><h2 class="ap-h2">${esc(groups.sinceTitle)}</h2><ul class="va-list">${renderCards(config, groups.since)}</ul></section>`;
         }
         html += `<section class="va-day-group" id="va-day"><h2 class="ap-h2">${esc(groups.alertTitle)}</h2>`;
         if (groups.alert.items.length) {
@@ -211,7 +212,7 @@ ${hero(t, false)}
 
     // An empty or flat list (a load error, or a first visit before anything is saved).
     function renderItems(config, items) {
-        return renderGroups(config, { since: [], alertTitle: config.text.alert_today, alert: { items, rest: [] }, alertEmpty: config.text.none_today, rest: [] });
+        return renderGroups(config, { since: [], sinceTitle: '', alertTitle: config.text.alert_today, alert: { items, rest: [] }, alertEmpty: config.text.none_today, rest: [] });
     }
 
     function renderCard(title, body, button, href) {
@@ -361,13 +362,19 @@ ${hero(t, false)}
                 for (const p of shown) if (byId.has(String(p.id))) p.Description = byId.get(String(p.id));
             } catch (_) { /* cards show without pay */ }
         }
-        const isLatest = lib.istDate(w.through) === lib.istDate(latest.through);
-        const label = new Date(w.through.getTime() + 330 * 60000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+        // Name each group after the alert it follows, by its day against today (IST): before 07:59 the latest alert
+        // is yesterday's, and the headings say so.
+        const today = lib.istDate(now);
+        const yesterday = lib.istDate(new Date(now.getTime() - 86400000));
+        const dayOf = win => lib.istDate(win.through);
+        const label = win => new Date(win.through.getTime() + 330 * 60000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+        const title = (win, k) => (dayOf(win) === today ? t[`${k}_today`] : dayOf(win) === yesterday ? t[`${k}_yesterday`] : t[`${k}_on`].replace('{date}', label(win)));
         const card = post => lib.item(post, now, prefs);
         return {
             since: since.map(card),
-            alertTitle: isLatest ? t.alert_today : t.alert_on.replace('{date}', label),
-            alertEmpty: isLatest ? t.none_today : t.none_on,
+            sinceTitle: title(latest, 'since'),
+            alertTitle: title(w, 'alert'),
+            alertEmpty: dayOf(w) === today ? t.none_today : t.none_on,
             alert: { items: alert.slice(0, rules.max_items).map(card), rest: alert.slice(rules.max_items).map(card) },
             rest: rest.map(card),
         };

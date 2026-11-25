@@ -284,26 +284,42 @@
         const RANGE_LAKH = new RegExp(`${RS}${NUM}\\s*(?:${LAKH})?${DASH}${RS}${NUM}\\s*${LAKH}`, 'i');
         const RANGE_RUPEES = new RegExp(`${RS}(\\d{1,2}(?:,\\d{2})*,\\d{3}|\\d{5,8})\\s*(?:\\/-)?${DASH}${RS}(\\d{1,2}(?:,\\d{2})*,\\d{3}|\\d{5,8})\\s*(?:\\/-)?`, 'i');
         const ONE_LAKH = new RegExp(`${RS}${NUM}\\s*${LAKH}`, 'i');
-        const UP_TO = /\b(?:up\s*to|upto|max(?:imum)?|not\s*more\s*than)\s*(?:of\s*)?(?:₹|rs\.?|inr)?\s*$/i;
+        const ONE_RUPEE = new RegExp(`${RS}(\\d{1,3}(?:,\\d{2,3})+|\\d{4,6})\\s*(?:\\/-)?`, 'gi');
+        // "up to", "maximum", "max", "not more than" anywhere in the same clause, up to 40 characters before the
+        // figure ("Maximum CTC is approximately Rs 12 LPA").
+        const UP_TO = /\b(?:up\s*to|upto|max(?:imum)?|not\s*more\s*than)\b/i;
+        function upToBefore(s, at) {
+            const before = s.slice(Math.max(0, at - 40), at);
+            const clause = before.split(/[.;!?]\s/).pop();
+            return UP_TO.test(clause);
+        }
 
-        /** [low, high, upTo] in rupees a year from a line of text, or null. */
+        /** [low, high, upTo, monthly] in rupees a year from a line of text, or null. */
         function payFromText(raw) {
             const s = String(raw || '').replace(/\s+/g, ' ');
             if (!s) return null;
             const found = [];
             let m = RANGE_LAKH.exec(s);
-            if (m) found.push({ at: m.index, pay: [Number(m[1]) * 100000, Number(m[2]) * 100000, false] });
+            if (m) found.push({ at: m.index, pay: [Number(m[1]) * 100000, Number(m[2]) * 100000, false, false] });
             m = RANGE_RUPEES.exec(s);
             if (m) {
                 let lo = Number(m[1].replace(/,/g, ''));
                 let hi = Number(m[2].replace(/,/g, ''));
                 const tail = s.slice(m.index + m[0].length);
                 // A month's pay: said so, or too small to be a year's CTC for a qualified CA.
-                if (MONTHLY.test(tail) || hi < 200000) { lo *= 12; hi *= 12; }
-                found.push({ at: m.index, pay: [lo, hi, false] });
+                const monthly = MONTHLY.test(tail) || hi < 200000;
+                if (monthly) { lo *= 12; hi *= 12; }
+                found.push({ at: m.index, pay: [lo, hi, false, monthly] });
             }
             m = ONE_LAKH.exec(s);
-            if (m) found.push({ at: m.index, pay: [Number(m[1]) * 100000, Number(m[1]) * 100000, UP_TO.test(s.slice(Math.max(0, m.index - 20), m.index))], single: true });
+            if (m) found.push({ at: m.index, pay: [Number(m[1]) * 100000, Number(m[1]) * 100000, upToBefore(s, m.index), false], single: true });
+            // A single monthly figure: "₹90,000 per month", "Rs 30,000 pm".
+            for (const one of s.matchAll(ONE_RUPEE)) {
+                const v = Number(one[1].replace(/,/g, ''));
+                if (v < 5000 || v > 500000 || !MONTHLY.test(s.slice(one.index + one[0].length))) continue;
+                found.push({ at: one.index, pay: [v * 12, v * 12, upToBefore(s, one.index), true], single: true });
+                break;
+            }
             if (!found.length) return null;
             // The first pay phrase in the text; a range wins over a single figure that is part of it.
             found.sort((x, y) => x.at - y.at || (x.single ? 1 : 0) - (y.single ? 1 : 0));
@@ -317,23 +333,24 @@
             if (fromText) return fromText;
             const lo = Number(post.pay_min) || 0;
             const hi = Number(post.pay_max) || 0;
-            if (lo && hi && lo < hi) return [lo, hi, false];
+            if (lo && hi && lo < hi) return [lo, hi, false, false];
             return null;
         }
 
         /**
-         * "₹7.2–9 lakh", "₹10 lakh" or "up to ₹12 lakh"; null when the post states no pay, or a figure under the floor
-         * (a month's pay typed as the CTC) or over the ceiling.
+         * "₹7.2–9 lakh", "₹10 lakh" or "up to ₹12 lakh", a year; null when the post states no pay, or a yearly figure
+         * under the floor (a month's pay typed as the CTC) or over the ceiling. A figure the post marks as monthly is
+         * shown as its year (×12) whatever its size: the floor is only for unmarked figures.
          */
         function payText(post) {
             const pay = payRupees(post);
             if (!pay) return null;
-            let [lo, hi, upTo] = pay;
+            let [lo, hi, upTo, monthly] = pay;
             if (lo > hi) [lo, hi] = [hi, lo];
-            if (lo < rules.pay_floor_rupees || hi > rules.pay_ceiling_rupees) return null;
+            if ((!monthly && lo < rules.pay_floor_rupees) || hi > rules.pay_ceiling_rupees) return null;
             const a = lakh(lo);
             const b = lakh(hi);
-            if (upTo) return fill(text.pay_up_to, { a: b });
+            if (upTo && a === b) return fill(text.pay_up_to, { a: b });
             return a === b ? fill(text.pay_one, { a }) : fill(text.pay_range, { a, b });
         }
 
@@ -446,7 +463,9 @@
                 : fill(n === 1 ? text.push_title_mixed_one : text.push_title_mixed, { n });
             const more = n > 1 ? fill(text.push_more, { n: n - 1 }) : '';
             const company = String(first.Company || '').trim();
-            const place = placeText(first, prefs);
+            // Only the student's own city here ("Deloitte India in Kolkata and 4 more"): a second "+ n more" for the
+            // post's other cities would read as more vacancies. The card and the mail keep "Kolkata + 2 more".
+            const place = placeText(first, prefs).replace(/ \+ \d+ more$/, '');
             // "Triolt Energy (Pan India) and 4 more", never "in Pan India" / "in Remote".
             const label = [text.place_pan, text.place_remote].find(l => place === l || place.startsWith(`${l} (`));
             const description = label
