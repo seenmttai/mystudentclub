@@ -75,3 +75,4 @@
 .va-rest summary { cursor: pointer; font-weight: 600; color: var(--ap-primary); padding: 6px 0; }
 .va-rest[open] summary { margin-bottom: 10px; }
 .va-week { margin-top: 8px; }
+#va-day { scroll-margin-top: 72px; }
