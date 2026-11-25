@@ -26,7 +26,8 @@
  *
  * The CA Fresher Program's CV Checklist (/msc-ca-fresher-program/cv-checklist/) runs on this same file: its page sets
  * <html data-programme="fresher"> and boots with its own content URL; the content names its CVs (namesFor) and its
- * closing card's line before 100% (done.pending_title / pending_text). Without those keys nothing changes.
+ * closing card's line before 100% and the bar's last label (done.pending_title / pending_text / next_label). Without
+ * those keys nothing changes.
  *
  * Browser: window.MSCArticleshipCvChecklist (boot() is called by the page). Node (tests): require('./scripts/articleship-cv-checklist.js').
  */
@@ -283,9 +284,12 @@
      * What the button in the progress row offers: nothing before the first tick (check 1 is in view), the next unticked
      * check while some are left, and the two reviews once all are ticked.
      */
-    function nextStep(model, summary) {
+    function nextStep(model, summary, endLabel) {
         if (!summary.done) return null;
-        if (summary.complete) return { kind: 'end', label: 'Next: two reviews', aria: 'Next: two reviews, after the checklist' };
+        if (summary.complete) {
+            const label = (typeof endLabel === 'string' && endLabel.trim()) || 'Next: two reviews';
+            return { kind: 'end', label, aria: label + ', after the checklist' };
+        }
         const item = nextItem(model, summary);
         return item ? { kind: 'check', id: item.id, no: item.no, label: item.label, aria: 'Jump to check ' + item.no } : null;
     }
@@ -361,9 +365,12 @@
             const frag = doc.createDocumentFragment();
             parts.forEach(part => {
                 if (part.length >= 16 && part.includes('_')) {
-                    part.split(/(?<=_)/).forEach((bit, i, all) => {
-                        frag.appendChild(doc.createTextNode(bit));
-                        if (i < all.length - 1) frag.appendChild(doc.createElement('wbr'));
+                    // No regex lookbehind here: Safari before 16.4 rejects the whole file at parse time.
+                    const bits = part.split('_');
+                    bits.forEach((bit, i) => {
+                        const last = i === bits.length - 1;
+                        frag.appendChild(doc.createTextNode(last ? bit : bit + '_'));
+                        if (!last) frag.appendChild(doc.createElement('wbr'));
                     });
                 } else if (part) frag.appendChild(doc.createTextNode(part));
             });
@@ -540,6 +547,7 @@
         const names = namesFor(content);
         const rawDone = content && !Array.isArray(content) ? content.done : null;
         const pending = rawDone && typeof rawDone === 'object' ? { title: rawDone.pending_title, text: rawDone.pending_text } : null;
+        const endLabel = rawDone && typeof rawDone === 'object' ? rawDone.next_label : null;
         const view = cvStore(store, () => cvList(readDomains(), names));
 
         if (opts.lede) opts.lede.textContent = introText(full.intro, full.total);
@@ -582,7 +590,7 @@
         next.type = 'button';
         if (progressText) progressText.insertBefore(next, progressText.querySelector('.ap-progress-pct'));
         next.addEventListener('click', () => {
-            const step = nextStep(model, list.summary());
+            const step = nextStep(model, list.summary(), endLabel);
             if (!step) return;
             if (step.kind === 'end') jumpToEnd(); else jump(step.id);
         });
@@ -861,7 +869,7 @@
         }
 
         function paint(summary) {
-            const step = nextStep(model, summary);
+            const step = nextStep(model, summary, endLabel);
             next.textContent = step ? step.label : '';
             next.hidden = !step;
             next.classList.toggle('is-end', Boolean(step && step.kind === 'end'));

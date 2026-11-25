@@ -119,10 +119,10 @@
    "id": "linkedin",
    "section": "Header",
    "check": "LinkedIn as a link, with your edited URL",
-   "why": "Edit your public profile URL to your name, then link the word “LinkedIn” to it: Ctrl+K in Word or Docs, Cmd+K on a Mac.",
+   "why": "Edit your public profile URL to your name, write it in the header as linkedin.com/in/your-name and make it a link: Ctrl+K, or Cmd+K on a Mac.",
    "example": [
-    "✅ The word LinkedIn, linked to linkedin.com/in/mitali-kulkarni",
-    "❌ linkedin.com/in/mitali-kulkarni-a83b2147 typed as plain text",
+    "✅ linkedin.com/in/mitali-kulkarni, and it opens when clicked in the PDF",
+    "❌ linkedin.com/in/mitali-kulkarni-a83b2147, the URL LinkedIn gave you, or one that does not open",
     "Marks, dates and firm name on LinkedIn match the CV line for line. A mismatch is what background verification catches."
    ],
    "fix": {
@@ -137,8 +137,8 @@
   {
    "id": "city",
    "section": "Header",
-   "check": "City and cities you’ll move to, no address",
-   "why": "One line: “Pune | Open to Mumbai and Bengaluru”. The flat, the society and the pin code stay off.",
+   "check": "Your city only, no address or pin code",
+   "why": "Will you move? Add it in the same line: “Pune | Open to Mumbai and Bengaluru”. The flat, the society and the pin code stay off.",
    "example": [
     "✅ Pune | Open to Mumbai and Bengaluru",
     "❌ Flat 4, Gulmohar Kunj, Kothrud, Pune 4110XX"
@@ -191,11 +191,12 @@
   {
    "id": "education-table",
    "section": "Education",
-   "check": "Education table, newest first, down to Class X",
+   "check": "Education newest first, nothing below Class X",
    "why": "Five columns: course, month and year, institute or board, marks, remarks. CA Final sits in the top row.",
    "example": [
     "Course · Month and year · Institute or board · Marks · Remarks",
     "Marks over total, then the percentage to two decimals; CGPA stays CGPA; one format in every row. Under 55%: marks only.",
+    "Class X is the last row, and the first to go when the page is full.",
     "Every other section newest first too: articleship, then industrial training, then anything older."
    ],
    "fix": {
@@ -280,9 +281,9 @@
    "why": "Partners, staff, cities and kind of clients in numbers. Never “leading”, “reputed” or “renowned”.",
    "example": [
     "✅ Deodhar Paranjpe & Co., Pune · Articleship · Jul 2023 to Jun 2025",
-    "✅ 6 partners, 70 staff; audit and tax for about 40 manufacturing companies, 9 of them listed",
+    "✅ 6-partner firm in Pune, 70 people: audit and tax for 40 manufacturing companies, 9 of them listed",
     "❌ A leading CA firm with a reputed clientele",
-    "Two in three firm lines on the CVs that reached MSC said “leading”, “reputed” or the like."
+    "Almost three in four firm lines on the CVs that reached MSC said “leading”, “reputed”, “top” or the like."
    ],
    "fix": {
     "label": "Open How to Describe Your CA Firm",
@@ -321,6 +322,7 @@
     "✅ Tested 25 revenue cut-off entries and drafted 4 observations for the manager’s review",
     "❌ Spearheaded the statutory audit of a listed company (as an article)",
     "❌ Prepared… Prepared… Prepared… three bullets in a row",
+    "❌ A bullet kept from a template or a friend’s CV. Every line is work you did, in your numbers.",
     "One in eight bullets on those CVs opened with led, managed or spearheaded. Each one gets asked: “How many people reported to you?”"
    ],
    "fix": {
@@ -329,7 +331,7 @@
    },
    "rubric": {
     "by": "reviewer",
-    "pass": "No inflated verb (led, managed, spearheaded, headed, advised, audited as an article) for trainee work; no opening verb repeated in consecutive bullets."
+    "pass": "No spearheaded, headed, advised or “audited” as the opening verb for trainee work; “led” or “managed” only with the people or scope stated (a team of 3); no opening verb repeated in consecutive bullets; no line left from a template."
    }
   },
   {
@@ -397,11 +399,12 @@
   {
    "id": "section-order",
    "section": "Skills and the rest",
-   "check": "Education or experience first, nothing above them",
-   "why": "Marks, a rank or first attempts: education on top. A Big 4 or wide articleship with average marks: experience on top.",
+   "check": "Top block: education, work, a rank or projects",
+   "why": "Marks or first attempts: education. Big 4 or wide work: work. A rank: highlights. Changing domain: projects. Skills are never first.",
    "example": [
-    "Skills, projects and simulations, certificates and extracurriculars come after both.",
-    "Industrial training goes under experience, as its own block."
+    "The education table stays whole wherever it sits: every sitting, month and year.",
+    "Industrial training goes under work, as its own block.",
+    "Skills, certificates, extracurriculars and hobbies come after the top block, never above it."
    ],
    "fix": {
     "label": "Open CV Templates",
@@ -409,13 +412,13 @@
    },
    "rubric": {
     "by": "reviewer",
-    "pass": "The first section after the header and summary is Education or Work Experience; no skills, certificates or personal block above them."
+    "pass": "The first block after the header and summary is Education, Work Experience or Industrial Training, a Highlights block that states a rank, marks or attempts, or Projects for the target domain; never Skills, Certifications, Extracurriculars or a personal block. The education table is present in full."
    }
   },
   {
    "id": "projects-simulations",
    "section": "Skills and the rest",
-   "check": "Projects and simulations: own section, two max",
+   "check": "Projects and simulations: own section, 2 sims max",
    "why": "Title it “Projects and Job Simulations”, put “simulation” in the first bullet, never under Work Experience.",
    "example": [
     "✅ Statutory audit job simulation (MSC): tested 40 sales invoices for cut-off and drafted 3 observations",
@@ -440,8 +443,8 @@
   {
    "id": "skills-certificates",
    "section": "Skills and the rest",
-   "check": "Skills you can show; four certificates at most",
-   "why": "Excel, Tally Prime, SAP, Power BI: each one you can open and use in the interview. Soft skills show in your lines.",
+   "check": "Skills you can show; certificates for your domain",
+   "why": "Excel, Tally Prime, SAP, Power BI: each one you can open and use in the interview. A certificate only where your domain asks for it, four at the very most.",
    "example": [
     "✅ Excel (XLOOKUP, pivot tables, Power Query) · Tally Prime · SAP FICO (postings, reports)",
     "❌ Skills: Communication, Teamwork, Hardworking, MS Office",
@@ -454,14 +457,14 @@
    },
    "rubric": {
     "by": "reviewer",
-    "pass": "Skills are named tools or methods, no adjectives; four certificates or fewer, all relevant to the domain."
+    "pass": "Skills are named tools or methods, no adjectives; certificates relevant to the target domain, four or fewer."
    }
   },
   {
    "id": "extracurriculars",
    "section": "Skills and the rest",
    "check": "Extracurriculars with your role and a number",
-   "why": "Treasurer, organiser, speaker, a ranked sport, with what you ran and how big. School prizes only at state level or above.",
+   "why": "Treasurer, organiser, speaker, a ranked sport, with what you ran and how big. From school, only a district, state or national result.",
    "example": [
     "✅ Speaker, ICAI branch students’ seminar on GST e-invoicing, 120 attendees (2024)",
     "❌ Participated in college fest",
@@ -473,7 +476,7 @@
    },
    "rubric": {
     "by": "reviewer",
-    "pass": "Each extracurricular line names a role and a size or result; no school item below state level; no bare hobbies list."
+    "pass": "Each extracurricular line names a role and a size or result; a school item only when it is a district, state or national result; no bare hobbies list."
    }
   },
   {
@@ -533,11 +536,12 @@
    "id": "links-and-text",
    "section": "The file",
    "check": "Links open, text copies in order, zero typos",
-   "why": "Click every link, paste all the text into a notes app, then read it aloud, bottom line first.",
+   "why": "Click every link. Paste the text of the file you upload to portals into a notes app: it must read top to bottom. Then read it aloud.",
    "example": [
-    "Two columns, text boxes and pictures of text scramble the order. The CV Builder’s plain export reads clean.",
+    "A designed CV with columns is for mails, referrals and campus, where a person reads it. For a portal, send the plain one-column file: same facts, two files.",
     "Jumbled lines in the notes app are jumbled for a portal too.",
-    "One typo in a CA’s CV is read as carelessness with numbers. Match every number with your papers."
+    "One typo in a CA’s CV is read as carelessness with numbers. Read it aloud, bottom line first, and match every number with your papers.",
+    "Search the file for “[” and “XX”: nothing from the template is left."
    ],
    "fix": {
     "label": "Open the CV Builder",
@@ -545,15 +549,16 @@
    },
    "rubric": {
     "by": "student",
-    "pass": "The student clicks each link, pastes the text into a notes app to see the order, and reads it aloud for typos; the reviewer flags any spelling slip it sees."
+    "pass": "The student clicks each link, pastes the text of the portal file into a notes app to see the order (the order test applies to the file sent to a portal), and reads it aloud for typos; the reviewer flags any spelling slip, a “[” left from a template or a sample name it sees."
    }
   }
  ],
  "done": {
-  "title": "All 24 ticked? Two more reads",
+  "title": "All 24 ticked? Now get it read",
   "text": "Run the AI CV Reviewer on your PDF and fix what makes sense. Put it beside a selected CV for your domain in Company-wise Selected CVs, Day 2, and ask one batchmate to read it. Then send it for your Personal CV Review. Run this list again on every new version.",
-  "pending_title": "Then, two more reads",
-  "pending_text": "The AI CV Reviewer, then your Personal CV Review, once all 24 are ticked.",
+  "pending_title": "Then, get it read",
+  "pending_text": "The AI CV Reviewer, a selected CV beside yours, one batchmate, then your Personal CV Review, once all 24 are ticked.",
+  "next_label": "Next: get it read",
   "links": [
    {
     "label": "Run the AI CV Reviewer",
