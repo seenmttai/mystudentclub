@@ -120,7 +120,7 @@ ${hero(t, true)}
     <div class="va-chips">${cityChips}${prefs.home_town ? `<span class="va-chip is-on va-shut-only">${esc(prefs.home_town)}</span>` : ''}</div>
     <label class="va-field va-open-only"><span class="va-toggle-label">${esc(t.home_town_label)}</span>
       <span class="va-hint">${esc(t.home_town_hint)}</span>
-      <input type="text" name="home_town" maxlength="${config.rules.home_town_max}" autocomplete="address-level2" placeholder="${esc(t.home_town_placeholder)}" value="${esc(prefs.home_town)}"></label>
+      <input type="text" name="home_town" maxlength="${config.rules.home_town_max}" autocomplete="address-level2" placeholder="${esc(t.home_town_example)}" value="${esc(prefs.home_town)}"></label>
   </fieldset>
   <details class="ap-card va-set va-filters"${filtersOn ? ' open' : ''}><summary>${esc(t.more_filters)}</summary>
     ${toggle('include_pan_india', t.pan_india_label, t.pan_india_hint, prefs.include_pan_india)}

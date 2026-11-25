@@ -1096,7 +1096,7 @@
   "pay_up_to": "up to ₹{a} lakh",
   "home_town_label": "Your home town",
   "home_town_hint": "Not in the list? Type it, and posts that name it reach you too.",
-  "home_town_placeholder": "e.g. Bhopal",
+  "home_town_example": "e.g. Bhopal",
   "off_failed_title": "That link did not work",
   "new_today": "New today",
   "new_on": "New on {date}",
