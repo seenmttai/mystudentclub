@@ -25,7 +25,7 @@
     const DATA_URL = '/msc-ca-fresher-program/linkedin-profile-optimiser/linkedin-profile-optimiser.json';
     const HEADLINE_MAX = 220;
     const ABOUT_MAX = 2000;
-    const SHOWN_ON_PHONE = 45;
+    const SHOWN_ON_PHONE = 50;
     const MONTHS = { jan: 'January', feb: 'February', mar: 'March', apr: 'April', may: 'May', jun: 'June', jul: 'July',
         aug: 'August', sep: 'September', sept: 'September', oct: 'October', nov: 'November', dec: 'December' };
 
@@ -108,21 +108,56 @@
 
     // ---------- facts ----------
     function emptyFacts() {
-        return { domain: '', status: 'cleared', sitting: '', rank: '', firstAttempt: false, firm: '', years: '', city: '', mail: '',
-            role: '', dates: '', headline: '', about: '', entry: '', it: '', work: 'same', source: 'form' };
+        return { domain: '', status: '', sitting: '', rank: '', firstAttempt: false, firm: '', years: '', city: '', mail: '',
+            role: '', dates: '', headline: '', about: '', entry: '', it: '', itCompany: '', you: '', work: 'same', source: 'form' };
     }
-    /** Normalise a facts object (from the form, the store or a test): strings trimmed, unknown status → cleared. */
+    /** Normalise a facts object (from the form, the store or a test): strings trimmed, an unknown status left empty. */
     function normaliseFacts(raw) {
         const f = Object.assign(emptyFacts(), raw || {});
         Object.keys(f).forEach(k => { if (typeof f[k] === 'string') f[k] = f[k].replace(/\r/g, ''); });
-        ['domain', 'sitting', 'rank', 'firm', 'years', 'city', 'mail', 'role', 'dates'].forEach(k => { f[k] = oneLine(f[k]); });
-        if (!['cleared', 'awaited', 'member'].includes(f.status)) f.status = 'cleared';
+        ['domain', 'sitting', 'rank', 'firm', 'years', 'city', 'mail', 'role', 'dates', 'itCompany', 'you'].forEach(k => { f[k] = oneLine(f[k]); });
+        f.you = f.you.slice(0, 160);
+        // Status is never assumed: empty until the student (or a CV line that says so) gives it.
+        if (!['cleared', 'awaited', 'member'].includes(f.status)) f.status = '';
+        const sm = /^([A-Za-z]{3})[A-Za-z]*\.?\s*'?(\d{2}|\d{4})$/.exec(f.sitting);
+        if (sm) f.sitting = sm[1].charAt(0).toUpperCase() + sm[1].slice(1, 3).toLowerCase() + ' ' + (sm[2].length === 2 ? '20' + sm[2] : sm[2]);
         if (f.work !== 'other') f.work = 'same';
         f.rank = f.rank.replace(/^AIR\s*/i, '');
         if (!/^\d{1,3}$/.test(f.rank)) f.rank = '';
         f.firstAttempt = f.firstAttempt === true || f.firstAttempt === 'true' || f.firstAttempt === 'on';
         if (!/^\d{1,2}$/.test(f.years)) f.years = '';
         return f;
+    }
+
+    /** "May 2026" → a month number for comparing sittings; null when it does not read as a sitting. */
+    function sittingKey(sitting) {
+        const m = /^([A-Za-z]{3})\w*\.?\s+(\d{4})$/.exec(String(sitting || '').trim());
+        if (!m) return null;
+        const i = Object.keys(MONTHS).indexOf(m[1].toLowerCase());
+        return i < 0 ? null : Number(m[2]) * 12 + Math.min(i, 11);
+    }
+    /**
+     * Is this sitting's result out? Yes if ICAI has declared it (data.resultsDeclared) or it is older than every declared
+     * sitting on the list. Any other sitting (the one this batch wrote, a future one, or one that does not read) is not.
+     */
+    function resultOut(data, sitting) {
+        const k = sittingKey(sitting);
+        const list = ((data && data.resultsDeclared) || []).map(r => sittingKey(r.sitting)).filter(x => x !== null);
+        if (k === null || !list.length) return false;
+        return list.includes(k) || k < Math.min.apply(null, list);
+    }
+    /**
+     * The status the tool may print. "Cleared" or "Member" for a sitting whose result is not out becomes "result awaited"
+     * (notOut true). An empty sitting with "Result awaited" takes the batch's sitting. Returns { status, sitting, notOut }.
+     */
+    function effectiveStatus(data, f) {
+        let status = f.status;
+        let sitting = f.sitting;
+        let notOut = false;
+        if (!status && sitting && !resultOut(data, sitting)) status = 'awaited';
+        if ((status === 'cleared' || status === 'member') && sitting && !resultOut(data, sitting)) { status = 'awaited'; notOut = true; }
+        if (status === 'awaited' && !sitting) sitting = (data && data.defaultSitting) || '';
+        return { status, sitting, notOut };
     }
 
     /** Several "Mon YYYY – Mon YYYY" spans → one span from the earliest start to the latest end. */
@@ -194,7 +229,8 @@
             f.city = oneLine(p.location);
         }
         if (itBlock) {
-            f.it = [companyOf(itBlock)].concat((itBlock.bullets || []).map(plain)).filter(Boolean).join('\n');
+            f.itCompany = companyOf(itBlock);
+            f.it = (itBlock.bullets || []).map(plain).filter(Boolean).join('\n');
         }
         const edu = Array.isArray(cv.education) ? cv.education : [];
         const fin = edu.find(e => /\bCA Final\b|^Final$/i.test(oneLine(e.degree)));
@@ -203,7 +239,10 @@
             const m = y.match(/[A-Za-z]{3,9}\.?\s*\d{4}/);
             f.sitting = m ? m[0].replace(/^([A-Za-z]{3})[A-Za-z]*\.?\s*/, '$1 ') : '';
             const said = [fin.marks, fin.remarks, fin.year].map(oneLine).join(' ');
-            if (/await|pending|due/i.test(said)) f.status = 'awaited';
+            // "Cleared" only when the row says so or carries marks; anything that reads as written-not-declared is awaited;
+            // otherwise the status stays empty and the student picks it.
+            if (/await|pending|\bdue\b|appear|expected|result (?:in|on|by)\b|written|writing|declared in/i.test(said)) f.status = 'awaited';
+            else if (/\b(?:passed|cleared|qualified)\b/i.test(said) || /\d+\s*\/\s*\d{3}|\d+(?:\.\d+)?\s*%/.test(oneLine(fin.marks))) f.status = 'cleared';
             if (/first attempt/i.test(said)) f.firstAttempt = true;
             const air = said.match(/\bAIR\s*(\d{1,3})\b/i);
             if (air) f.rank = air[1];
@@ -221,7 +260,7 @@
 
     /** Everything the student wrote, as one text: the only source facts may come from. */
     function sourceText(f) {
-        return [f.headline, f.about, f.entry, f.it, f.firm, f.role, f.dates, f.city, f.mail, f.sitting, f.rank ? 'AIR ' + f.rank : '',
+        return [f.headline, f.about, f.entry, f.it, f.itCompany, f.you, f.firm, f.role, f.dates, f.city, f.mail, f.sitting, f.rank ? 'AIR ' + f.rank : '',
             f.firstAttempt ? 'first attempt' : '', f.years ? f.years + ' years' : '', f.extra || ''].filter(Boolean).join('\n');
     }
 
@@ -278,13 +317,16 @@
 
     // ---------- outputs ----------
     function statusOf(data, f) {
-        return (data.status || []).find(s => s.id === f.status) || (data.status || [])[0] || { line: '', about: '' };
+        return (data.status || []).find(s => s.id === f.status) || { line: '', about: '' };
     }
+    /** The status part alone ("Cleared CA Final (May 2026)"): a rank and first attempt go after the domain, not here. */
     function statusLine(data, f) {
-        const s = statusOf(data, f);
-        let line = fill(s.line, { sitting: f.sitting || data.defaultSitting });
-        if (f.firstAttempt && f.status !== 'awaited') line += ', first attempt';
-        return f.rank ? line + ' | AIR ' + f.rank : line;
+        return fill(statusOf(data, f).line, { sitting: f.sitting || data.defaultSitting });
+    }
+    /** "AIR 17, First attempt": only after a declared result, and only what the student gave. */
+    function extrasPart(f) {
+        if (f.status === 'awaited') return '';
+        return [f.rank ? 'AIR ' + f.rank : '', f.firstAttempt ? 'First attempt' : ''].filter(Boolean).join(', ');
     }
     /** "Mehta Vyas & Associates, Chartered Accountants" → "Mehta Vyas & Associates": the short form people search. */
     function shortFirm(firm) {
@@ -293,57 +335,75 @@
     function joinParts(parts) { return parts.filter(Boolean).join(' | '); }
     /** Drop optional parts (from the end, never the first two) until the headline fits. */
     function fit(parts, keep) {
-        const p = parts.slice();
+        const p = parts.filter(Boolean);
         while (joinParts(p).length > HEADLINE_MAX && p.length > keep) p.splice(p.length - 1, 1);
         return joinParts(p);
     }
-
-    /** Three headlines: [{ text, label, pick }]. Each ≤ 220 characters; the first is the pick. */
-    function headlines(data, f, dom) {
-        const lines = splitLines(f.entry);
-        const best = ranked(lines, dom);
-        const itLines = splitLines(f.it).slice(1);
-        const itCompany = splitLines(f.it)[0] || '';
-        // The student says whether the articleship was in this domain. If not, industrial training (when there is
-        // one) leads, and the articleship's count stays beside the articleship.
-        const artIn = f.work !== 'other';
-        const itFirst = !artIn && itLines.length > 0;
-        const proof = bestProof(ranked(itFirst ? itLines : lines, dom).slice(0, 3).concat(artIn ? splitLines(f.about) : []));
-        const src = sourceText(f);
-        const head = dom.head.toLowerCase();
-        // Three different skills: none that repeats a word stem of one already picked ("GST reconciliation" after "Reconciliations").
+    // Skills that say nothing on their own in a headline.
+    const PLAIN_TOOLS = /^MS (?:Excel|Office)$|^PowerPoint$|^Advanced Excel$/i;
+    /** Up to three different skills, none repeating a word stem of one already picked ("GST reconciliation" after "Reconciliations"). */
+    function distinctSkills(names, head) {
         const stems = t => t.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3).map(w => w.slice(0, 6));
         const used = new Set();
-        const skills = shown(dom.vocab, src).map(s => s.s)
-            .filter(s => !/^MS (?:Excel|Office)$|^PowerPoint$/i.test(s) && !head.includes(s.toLowerCase()) && !s.toLowerCase().includes(head))
-            .filter(s => { const st = stems(s); if (st.some(x => used.has(x))) return false; st.forEach(x => used.add(x)); return true; })
+        const h = head.toLowerCase();
+        return names.filter(n => !PLAIN_TOOLS.test(n) && !h.includes(n.toLowerCase()) && !n.toLowerCase().includes(h))
+            .filter(n => { const st = stems(n); if (st.some(x => used.has(x))) return false; st.forEach(x => used.add(x)); return true; })
             .slice(0, 3);
-        const S = statusLine(data, f);
-        const D = dom.head;
-        const firm = shortFirm(f.firm);
-        // Work outside the target domain is never written as if it were in it: the domain part says you are moving in,
-        // and the count stays with the articleship it came from.
-        const onDomain = artIn || itFirst;
-        const Dpart = onDomain ? (proof ? D + ' (' + proof + ')' : D) : 'Moving into ' + D;
-        const F = itFirst ? 'Industrial training at ' + itCompany
-            : (firm ? 'Articleship at ' + firm + (!onDomain && proof ? ' (' + proof + ')' : '') : '');
-        const C = f.city;
-        const T = (dom.titles || [])[0] || '';
-        const out = [];
-        out.push({ label: 'Search words first', text: fit([S, Dpart, F, C], 2) });
-        const D0 = onDomain ? D : 'Moving into ' + D;
-        const F0 = itFirst ? F : (firm ? 'Articleship at ' + firm : '');
-        out.push({ label: 'Skills first', text: fit([S, D0, skills.length ? skills.join(', ') : '', F0, C], 2) });
-        out.push({ label: 'Role first', text: fit([S, D0, F0, T ? 'Open to ' + T + ' roles' + (C ? ' in ' + C : '') : C], 2) });
-        const seen = new Set();
-        return out.filter(h => h.text && !seen.has(h.text) && seen.add(h.text)).map((h, i) => Object.assign(h, { pick: i === 0 }));
     }
 
-    /** The About: an array of paragraphs (three to five, depending on what the student gave). */
+    /**
+     * Three headlines: [{ text, label, pick, guess }]. Each ≤ 220 characters; the first is the pick. Status and domain
+     * come first so a phone's first 40 to 50 characters carry both. When the student's text shows no skill, the third
+     * uses the domain's top skills and says "keep only skills you have" (guess: true).
+     */
+    function headlines(data, f, dom) {
+        const O = data.out || {};
+        const lines = splitLines(f.entry);
+        const itLines = splitLines(f.it);
+        // The student says whether the articleship was in this domain. If not, industrial training (with its company
+        // named) leads, and the articleship's count stays beside the articleship.
+        const artIn = f.work !== 'other';
+        const itFirst = !artIn && itLines.length > 0 && !!f.itCompany;
+        const proof = bestProof(ranked(itFirst ? itLines : lines, dom).slice(0, 3).concat(artIn ? splitLines(f.about) : []));
+        let skillNames = distinctSkills(shown(dom.vocab, sourceText(f)).map(s => s.s), dom.head);
+        const guess = !skillNames.length;
+        if (guess) skillNames = distinctSkills(dom.skills.map(s => s.s), dom.head);
+        const S = statusLine(data, f);
+        const X = extrasPart(f);
+        const D = dom.head;
+        const firm = shortFirm(f.firm);
+        // Work outside the target domain is never written as if it were in it.
+        const onDomain = artIn || itFirst;
+        const Dpart = onDomain ? (proof ? D + ' (' + proof + ')' : D) : 'Moving into ' + D;
+        const D0 = onDomain ? D : 'Moving into ' + D;
+        const F = itFirst ? 'Industrial training at ' + f.itCompany
+            : (firm ? 'Articleship at ' + firm + (!onDomain && proof ? ' (' + proof + ')' : '') : '');
+        const F0 = itFirst ? F : (firm ? 'Articleship at ' + firm : '');
+        const C = f.city;
+        const T = (dom.titles || [])[0] || '';
+        return [
+            { label: 'Search words first', text: fit([S, Dpart, X, F, C], 2), pick: true },
+            { label: guess ? (O.skills_guess || 'Skills first') : 'Skills first', text: fit([S, D0, X, skillNames.join(', '), F0, C], 2), guess },
+            { label: 'Role first', text: fit([S, D0, X, F0, T ? 'Open to ' + T + ' roles' + (C ? ' in ' + C : '') : C], 2) }
+        ].map(h => Object.assign({ pick: false, guess: false }, h));
+    }
+
+    /** "Working papers" → "working papers"; names and acronyms keep their capitals. */
+    function skillWord(name) { return lowerFirst(name).replace(/,\s*/g, '/'); }
+    function andList(items) {
+        return items.length <= 1 ? items.join('') : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+    }
+
+    /**
+     * The About: three to five short paragraphs. 1 status and articleship; 2 the strongest work lines as "I …" sentences
+     * (lines that are not "I did" lines stay in the entry); 3 industrial training or the next line, joined to 2 when either
+     * is short; the student's own line about themselves, if given; the skills as a sentence; the ask and the mail.
+     */
     function about(data, f, dom) {
         const A = data.about || {};
         const s = statusOf(data, f);
-        const extra = (f.firstAttempt && f.status !== 'awaited' ? ', in the first attempt' : '') + (f.rank ? ', with AIR ' + f.rank : '');
+        const extra = f.status === 'awaited' ? '' :
+            (f.firstAttempt ? ', in the first attempt' : '') + (f.rank ? ', with AIR ' + f.rank : '');
         const paras = [];
         let p1 = fill(s.about, { sitting_long: sittingLong(f.sitting || data.defaultSitting), extra });
         if (f.firm) {
@@ -352,49 +412,98 @@
             p1 += ' ' + fill(A[key], { years: f.years, domain_about: dom.about, firm: shortFirm(f.firm) });
         }
         paras.push(p1);
-        const art = ranked(splitLines(f.entry), dom);
-        if (art.length) paras.push(art.slice(0, 2).map(firstPerson).join(' '));
-        const it = splitLines(f.it);
-        if (it.length >= 2) {
-            const itBest = ranked(it.slice(1), dom)[0];
-            paras.push(fill(A.it_line, { company: it[0], line: lowerFirst(firstPerson(itBest).replace(/^I /, '')) }));
+        const art = ranked(splitLines(f.entry), dom).filter(l => startsWithDoneVerb(l) && !isWeak(l));
+        const p2 = art.slice(0, 2).map(firstPerson).join(' ');
+        const it = ranked(splitLines(f.it), dom).filter(l => startsWithDoneVerb(l) && !isWeak(l));
+        let p3 = '';
+        if (it.length) {
+            const line = lowerFirst(firstPerson(it[0]).replace(/^I /, ''));
+            p3 = f.itCompany ? fill(A.it_line, { company: f.itCompany, line }) : fill(A.it_line_plain, { line });
         } else if (art.length >= 3) {
-            paras.push(firstPerson(art[2]));
+            p3 = firstPerson(art[2]);
         }
-        const words = shown(dom.vocab, sourceText(f)).map(x => x.s).slice(0, 8);
-        if (words.length >= 2) paras.push(fill(A.skills_line, { skills: words.join(' · ') }));
-        paras.push(fill(A.ask_line, {
-            title: (dom.titles || [])[0] || '', domain_about: dom.about, city: f.city ? ' in ' + f.city : '',
-            mail: f.mail || A.mail_blank
+        if (p2 && p3 && (p2.length < 90 || p3.length < 90)) paras.push(p2 + ' ' + p3);
+        else [p2, p3].filter(Boolean).forEach(p => paras.push(p));
+        if (f.you) paras.push(/[.!?]$/.test(f.you) ? f.you : f.you + '.');
+        const words = shown(dom.vocab, sourceText(f)).map(x => x.s).filter(n => !PLAIN_TOOLS.test(n)).slice(0, 4).map(skillWord);
+        if (words.length >= 2) paras.push(fill(A.skills_line, { skills: andList(words) }));
+        const title = (dom.titles || [])[0] || '';
+        const aboutWords = dom.about.toLowerCase().split(/[^a-z&]+/).filter(w => w.length > 2 && w !== 'and');
+        const titleNamesDomain = title.toLowerCase().split(/[^a-z&]+/).some(w => w.length > 2 && aboutWords.includes(w));
+        paras.push(fill(titleNamesDomain ? A.ask_line_short : A.ask_line, {
+            title, domain_about: dom.about, city: f.city ? ' in ' + f.city : '', mail: f.mail || A.mail_blank
         }));
         let text = paras.join('\n\n');
         while (text.length > ABOUT_MAX && paras.length > 3) { paras.splice(paras.length - 2, 1); text = paras.join('\n\n'); }
         return paras;
     }
 
-    /** One LinkedIn Experience entry from a block of work lines. */
+    // A weak opener turned into a done-verb, from the line's own words. Never a number: the count is left as a bracket.
+    const GERUND_PAST = { making: 'made', doing: 'did', writing: 'wrote', building: 'built', running: 'ran', taking: 'took',
+        setting: 'set', getting: 'got', meeting: 'met', sending: 'sent', reading: 'read', putting: 'put', cutting: 'cut' };
+    const NOUN_PAST = { audit: 'Audited', audits: 'Audited', preparation: 'Prepared', filing: 'Filed', reconciliation: 'Reconciled',
+        reconciliations: 'Reconciled', vouching: 'Vouched', verification: 'Verified', review: 'Reviewed', finalisation: 'Finalised',
+        finalization: 'Finalised', computation: 'Computed', drafting: 'Drafted', testing: 'Tested', analysis: 'Analysed',
+        compliance: 'Handled the compliance', documentation: 'Documented', valuation: 'Valued', scrutiny: 'Scrutinised' };
+    function pastOf(gerund) {
+        const g = gerund.toLowerCase();
+        if (GERUND_PAST[g]) return GERUND_PAST[g];
+        if (/ying$/.test(g)) return g.replace(/ying$/, 'ied');
+        if (/ing$/.test(g) && g.length > 5) return g.replace(/ing$/, 'ed').replace(/eed$/, 'ed');
+        return '';
+    }
+    /** "Responsible for vouching of expenses" → "Vouched expenses [how many, for whom]"; '' when it cannot be done safely. */
+    function rewriteWeak(line, fillText) {
+        const m = /^(?:responsible for|worked on|involved in|handled various|exposure to|was part of|part of|got exposure to)\s+(.*)$/i.exec(String(line || '').trim());
+        if (!m) return '';
+        const rest = m[1].replace(/^(?:the|all|various)\s+/i, '');
+        const words = rest.split(/\s+/);
+        let head = words[0] || '';
+        let tail = words.slice(1).join(' ');
+        let verb = '';
+        if (/ing$/i.test(head)) verb = pastOf(head);
+        // "statutory audit of manufacturing clients": the noun after one qualifier word.
+        const ofAt = words.findIndex(w => /^of$/i.test(w));
+        if (!verb && ofAt > 0 && ofAt <= 2 && NOUN_PAST[words[ofAt - 1].toLowerCase()]) {
+            verb = NOUN_PAST[words[ofAt - 1].toLowerCase()];
+            // "statutory audit of X" → "Audited X (statutory audit)": the qualifier is kept, never dropped.
+            tail = words.slice(ofAt + 1).join(' ') + (ofAt === 2 ? ' (' + words[0].toLowerCase() + ' ' + words[1].toLowerCase() + ')' : '');
+        } else if (!verb && NOUN_PAST[head.toLowerCase()]) {
+            verb = NOUN_PAST[head.toLowerCase()];
+        }
+        if (!verb) return '';
+        tail = tail.replace(/^of\s+/i, '').trim();
+        const v = verb.charAt(0).toUpperCase() + verb.slice(1);
+        return (v + (tail ? ' ' + tail : '') + ' ' + fillText).replace(/\s+/g, ' ').trim();
+    }
+
+    /** One LinkedIn Experience entry from a block of work lines. Weak lines carry a suggested rewrite from their own words. */
     function entry(data, dom, kind, f) {
         const E = data.entry || {};
+        const O = data.out || {};
         let lines;
         let company;
         let title;
         if (kind === 'it') {
-            const it = splitLines(f.it);
-            if (it.length < 2) return null;
-            company = it[0];
-            lines = it.slice(1);
+            lines = splitLines(f.it);
+            if (!lines.length) return null;
+            company = f.itCompany;
             title = E.it_title;
         } else {
             lines = splitLines(f.entry);
             if (!lines.length) return null;
             company = f.firm;
+            // The CV's own title, so the card and the CV say the same thing.
             title = f.role && /artic/i.test(f.role) ? f.role : E.articleship_title;
         }
         const best = ranked(lines, dom).slice(0, 6);
         const text = best.join('\n');
         return {
             kind, title, company, type: E.type, dates: kind === 'it' ? '' : f.dates,
-            lines: best.map(line => ({ text: line, weak: isWeak(line) })),
+            lines: best.map(line => {
+                const weak = isWeak(line);
+                return { text: line, weak, suggest: weak ? (rewriteWeak(line, O.fill_count || '[how many, for whom]') || O.weak_generic || '') : '' };
+            }),
             skills: shown(dom.vocab, text).map(x => x.s).slice(0, 3)
         };
     }
@@ -402,18 +511,36 @@
         return [entry(data, dom, 'articleship', f), entry(data, dom, 'it', f)].filter(Boolean);
     }
 
-    /** The domain's 15 skills: { s, on } (on = the student's text shows it), and the three to put first. */
+    /**
+     * The domain's 15 skills: { s, on, own } (on = the student's text shows it; own = the domain's own skill, on when the
+     * articleship was in this domain), and the three to put first.
+     */
     function skills(f, dom) {
         const src = sourceText(f);
-        const list = dom.skills.map(item => ({ s: item.s, on: mentions(item, src) }));
+        const head = (dom.head + ' ' + dom.about).toLowerCase();
+        const list = dom.skills.map(item => {
+            const own = f.work !== 'other' && head.includes(item.s.toLowerCase());
+            return { s: item.s, on: own || mentions(item, src), own };
+        });
         const top = list.filter(x => x.on).slice(0, 3).map(x => x.s);
         return { list, top };
     }
 
+    /**
+     * Everything for one set of facts. When the status is missing, or there is neither a firm nor a work line, only
+     * `needs` is set and no outputs are drawn (a thin headline is never offered as finished).
+     */
     function buildAll(data, rawFacts) {
         const f = normaliseFacts(rawFacts);
         const dom = domainOf(data, f.domain);
-        return { facts: f, domain: dom, headlines: headlines(data, f, dom), about: about(data, f, dom), entries: entries(data, f, dom), skills: skills(f, dom) };
+        const eff = effectiveStatus(data, f);
+        f.status = eff.status;
+        f.sitting = eff.sitting;
+        const base = { facts: f, domain: dom, notOut: eff.notOut, headlines: [], about: [], entries: [], skills: skills(f, dom), needs: '' };
+        if (!f.status) return Object.assign(base, { needs: 'status' });
+        if ((f.status === 'cleared' || f.status === 'member') && !f.sitting) return Object.assign(base, { needs: 'sitting' });
+        if (!f.firm && !splitLines(f.entry).length) return Object.assign(base, { needs: 'work' });
+        return Object.assign(base, { headlines: headlines(data, f, dom), about: about(data, f, dom), entries: entries(data, f, dom) });
     }
 
     // ---------- the fact guard ----------
@@ -470,11 +597,17 @@
         const claims = [[/first attempt/i, /first attempt/i], [/\bAIR\b|\brank\b/i, /\bAIR\b|\brank\b/i],
             [/\b(?:led|managed|headed|supervised)\b/i, /\b(?:led|managed|headed|supervised)\b/i]];
         claims.forEach(([inOut, inSrc]) => { if (inOut.test(output) && !inSrc.test(src)) bad.push(output.match(inOut)[0]); });
+        // The status: "cleared" only for a declared result the student says they cleared; "Chartered Accountant" only for a member.
+        const eff = effectiveStatus(data, normaliseFacts(f));
+        if (/\bcleared CA Final\b/i.test(output) && !(eff.status === 'cleared' || eff.status === 'member')) bad.push('Cleared CA Final');
+        if (/\bChartered Accountant\b/.test(output) && eff.status !== 'member') bad.push('Chartered Accountant');
         return bad;
     }
     function outputText(result) {
-        return [].concat(result.headlines.map(h => h.text), result.about,
-            result.entries.flatMap(e => [e.title, e.company, e.dates].concat(e.lines.map(l => l.text), e.skills))).join('\n');
+        // A "keep only skills you have" headline is offered as a guess, so it is not held to the student's text.
+        return [].concat(result.headlines.filter(h => !h.guess).map(h => h.text), result.about,
+            result.entries.flatMap(e => [e.title, e.company, e.dates].concat(e.lines.map(l => l.text), e.lines.map(l => l.suggest || ''), e.skills)))
+            .filter(Boolean).join('\n');
     }
 
     // ---------- the optional wording polish ----------
@@ -649,7 +782,7 @@
         return {
             domain: get('domain'), status: get('status'), sitting: get('sitting'), rank: get('rank'), firstAttempt: get('firstAttempt'),
             firm: get('firm'), work: get('work'), years: get('years'), city: get('city'), mail: get('mail'),
-            headline: get('headline'), about: get('about'), entry: get('entry'), it: get('it')
+            headline: get('headline'), about: get('about'), entry: get('entry'), it: get('it'), itCompany: get('itCompany'), you: get('you')
         };
     }
 
@@ -668,8 +801,9 @@
             form.appendChild(b);
         }
         const grid = el(doc, 'div', 'lo-grid');
-        grid.appendChild(field(doc, L.status, select(doc, 'status', data.status.map(s => ({ value: s.id, label: s.label })), f.status)));
-        grid.appendChild(field(doc, L.sitting, input(doc, 'sitting', f.sitting || data.defaultSitting)));
+        // No status is assumed: the student picks it (or the CV says it).
+        grid.appendChild(field(doc, L.status, select(doc, 'status', [{ value: '', label: L.pick_status }].concat(data.status.map(s => ({ value: s.id, label: s.label }))), f.status)));
+        grid.appendChild(field(doc, L.sitting, input(doc, 'sitting', f.sitting), H.sitting));
         grid.appendChild(field(doc, L.firm, input(doc, 'firm', f.firm), H.firm));
         grid.appendChild(field(doc, L.work, select(doc, 'work', data.work.map(w => ({ value: w.id, label: w.label })), f.work)));
         grid.appendChild(field(doc, L.years, select(doc, 'years', [{ value: '', label: '–' }].concat(data.years.map(y => ({ value: y, label: y }))), f.years)));
@@ -682,11 +816,15 @@
         tick.appendChild(input(doc, 'firstAttempt', f.firstAttempt, 'checkbox'));
         tick.appendChild(el(doc, 'span', '', L.first));
         grid.appendChild(tick);
+        const you = field(doc, L.you, input(doc, 'you', f.you), H.you);
+        you.classList.add('lo-wide');
+        grid.appendChild(you);
         form.appendChild(grid);
         const paste = el(doc, 'details', 'lo-paste');
         if (f.entry || !handlers.cv) paste.open = true;
         paste.appendChild(el(doc, 'summary', '', L.paste));
         paste.appendChild(field(doc, L.entry, input(doc, 'entry', f.entry, 'area'), H.entry));
+        paste.appendChild(field(doc, L.it_company, input(doc, 'itCompany', f.itCompany), H.it_company));
         paste.appendChild(field(doc, L.it, input(doc, 'it', f.it, 'area'), H.it));
         paste.appendChild(field(doc, L.headline, input(doc, 'headline', f.headline)));
         paste.appendChild(field(doc, L.about, input(doc, 'about', f.about, 'area')));
@@ -722,6 +860,13 @@
         const O = data.out;
         const wrap = el(doc, 'div', 'lo-result');
         if (opts && opts.exampleNote) wrap.appendChild(el(doc, 'p', 'ap-sticky lo-example-note', O.example_note));
+        // Not enough to write from: say what is missing and draw no outputs.
+        if (result.needs) {
+            wrap.appendChild(el(doc, 'p', 'ap-sticky lo-need', result.needs === 'status' ? O.status_needed
+                : result.needs === 'sitting' ? O.sitting_needed : O.need_more));
+            return wrap;
+        }
+        if (result.notOut) wrap.appendChild(el(doc, 'p', 'ap-sticky lo-need lo-not-out', fill(O.not_out, { sitting: result.facts.sitting })));
         if (opts && opts.onPolish && data.ai && data.ai.enabled && splitLines(result.facts.entry).length) {
             const bar = el(doc, 'div', 'lo-polish');
             const b = el(doc, 'button', 'ap-btn is-secondary', O.polish);
@@ -734,8 +879,7 @@
             bar.appendChild(note);
             wrap.appendChild(bar);
         }
-        if (!splitLines(result.facts.entry).length) wrap.appendChild(el(doc, 'p', 'ap-sticky lo-need', O.need_more));
-        else if (!splitLines(result.facts.entry).some(proofIn)) wrap.appendChild(el(doc, 'p', 'ap-sticky lo-need', O.no_proof));
+        if (splitLines(result.facts.entry).length && !splitLines(result.facts.entry).some(proofIn)) wrap.appendChild(el(doc, 'p', 'ap-sticky lo-need', O.no_proof));
 
         const h = section(doc, O.headlines, O.headlines_lede);
         result.headlines.forEach(item => {
@@ -778,12 +922,16 @@
                 const ul = el(doc, 'ul', 'lo-lines');
                 ent.lines.forEach(line => {
                     const li = el(doc, 'li', line.weak ? 'is-weak' : '', line.text);
-                    if (line.weak) li.appendChild(el(doc, 'span', 'lo-warn', O.weak));
+                    if (line.weak) {
+                        li.appendChild(el(doc, 'span', 'lo-warn', O.weak));
+                        if (line.suggest) li.appendChild(el(doc, 'span', 'lo-try', O.try + line.suggest));
+                    }
                     ul.appendChild(li);
                 });
                 box.appendChild(ul);
                 if (ent.skills.length) { box.appendChild(el(doc, 'p', 'lo-sub', F[5])); box.appendChild(el(doc, 'p', 'lo-skills-line', ent.skills.join(' · '))); }
-                box.appendChild(copyButton(doc, () => ent.lines.map(l => '• ' + l.text).join('\n'), O));
+                // The copy carries the suggested rewrite in place of a weak line, with its [bracket] to fill.
+                box.appendChild(copyButton(doc, () => ent.lines.map(l => '• ' + (l.suggest || l.text)).join('\n'), O));
                 e.appendChild(box);
             });
             wrap.appendChild(e);

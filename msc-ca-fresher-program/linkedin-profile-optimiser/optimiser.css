@@ -88,3 +88,5 @@
 }
 .lo-polish { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .lo-polish-note { margin: 0; font-size: 13px; color: var(--ap-muted); }
+.lo-wide { grid-column: 1 / -1; }
+.lo-try { display: block; margin-top: 4px; font-size: 13px; color: var(--ap-ink); background: var(--ap-sticky); padding: 4px 8px; border-radius: 6px; }

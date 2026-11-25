@@ -21,6 +21,9 @@
   "about": "Current About",
   "entry": "Articleship entry",
   "it": "Industrial training",
+  "it_company": "Training company",
+  "you": "Something about you",
+  "pick_status": "Pick one",
   "from_cv": "Use my saved CV",
   "from_cv_done": "Filled from your CV",
   "paste": "Or paste from LinkedIn",
@@ -32,7 +35,10 @@
   "rank": "Only a rank ICAI gave you",
   "firm": "As on your CV",
   "entry": "One work line per line",
-  "it": "Leave empty if you did not do it",
+  "it": "One work line per line. Empty if you did not do it",
+  "it_company": "As on your CV",
+  "you": "Optional, one true line: a rank, a sport, writing, teaching",
+  "sitting": "The sitting you wrote, e.g. May 2026",
   "mail": "The mail on your CV"
  },
  "status": [
@@ -56,6 +62,24 @@
   }
  ],
  "defaultSitting": "Nov 2026",
+ "resultsDeclared": [
+  {
+   "sitting": "May 2026",
+   "declared": "2026-06-18"
+  },
+  {
+   "sitting": "Jan 2026",
+   "declared": "2026-03-01"
+  },
+  {
+   "sitting": "Sep 2025",
+   "declared": "2025-11-03"
+  },
+  {
+   "sitting": "May 2025",
+   "declared": "2025-07-06"
+  }
+ ],
  "years": [
   "2",
   "3"
@@ -101,7 +125,7 @@
   "entries": "Your experience",
   "entries_lede": "Your strongest line first. Paste the lines into the description.",
   "skills": "15 skills for {domain}",
-  "skills_lede": "Ticked ones are on your CV. Add the rest only if you can take three questions on each.",
+  "skills_lede": "Green ones are on your CV. Add the rest only if you can take three questions on each.",
   "on_cv": "On your CV",
   "add_if_true": "Add if true",
   "pin": "Top three",
@@ -111,6 +135,13 @@
   "chars": "{n} characters",
   "too_long": "Too long for LinkedIn. Cut a part.",
   "weak": "Start this line with what you did",
+  "try": "Try: ",
+  "weak_generic": "[What you did] [what] [how many, for whom]",
+  "fill_count": "[how many, for whom]",
+  "skills_guess": "Skills first: keep only skills you have",
+  "status_needed": "Pick your CA Final status first: cleared, result awaited or member. I never guess it.",
+  "sitting_needed": "Write the sitting you cleared, e.g. May 2026.",
+  "not_out": "The {sitting} result is not out yet, so I write it as result awaited. Change it the day you clear.",
   "no_proof": "No number in your lines yet. Add counts from your CV (clients, returns, entities) and write again.",
   "checks": "12 checks",
   "checks_lede": "Open your profile, fix one, come back and tick it. Your ticks stay.",
@@ -121,7 +152,7 @@
   "polish_busy": "Polishing",
   "polish_kept": "Kept your version: the polished one added something that is not on your CV.",
   "polish_failed": "Could not polish just now. Your version is ready to use.",
-  "need_more": "Add your articleship lines, or use your saved CV, and I can write the rest.",
+  "need_more": "Add your articleship firm and your work lines, or use your saved CV, and I write the rest. The 12 checks below work now.",
   "example_note": "An example person, not you. Put in your own facts."
  },
  "entry": {
@@ -144,8 +175,10 @@
   "years_line_plain": "Before that, {years} years of articleship at {firm}.",
   "no_years_line_plain": "My articleship was at {firm}.",
   "it_line": "In industrial training at {company}, I {line}",
-  "skills_line": "What I work with: {skills}.",
+  "it_line_plain": "In industrial training, I {line}",
+  "skills_line": "My work covered {skills}.",
   "ask_line": "I'm looking for {title} roles in {domain_about}{city}. Write to me at {mail}.",
+  "ask_line_short": "I'm looking for {title} roles{city}. Write to me at {mail}.",
   "mail_blank": "[your mail]"
  },
  "checks": [
@@ -155,8 +188,9 @@
    "how": "Your profile, then the pencil beside your name.",
    "guide": [
     "First name and surname, capital first letters. No nickname, no father's name.",
-    "No \"CA\" before your name until your membership number comes. Until then the headline says \"Cleared CA Final\".",
-    "Membership number in? Then \"CA\" before your name is yours to use."
+    "No \"CA\" before your name until your membership number comes. Until then your status goes in the headline: \"Cleared CA Final (May 2026)\" or \"CA Final, Nov 2026 (result awaited)\".",
+    "Membership number in? Then \"CA\" before your name is yours to use.",
+    "Your main button must say Connect. If your profile shows Follow instead: Settings & Privacy, Visibility, Followers, switch off Make follow primary."
    ]
   },
   {
@@ -169,8 +203,8 @@
     "3. Daylight on your face, a plain light wall behind you.",
     "4. A formal shirt or kurta, and a real smile.",
     "5. At least 400 × 400 pixels. Shrink it to the size of a fingernail: still clearly you?",
-    "6. Banner at 1584 × 396 pixels: one line on a plain colour, your domain and city. Never blank.",
-    "7. Keep the banner's left side empty, your photo sits there. No phone number on it.",
+    "6. Banner at 1584 × 396 pixels: one line on a plain colour with your domain, city and mail. Never blank.",
+    "7. Keep the banner's left side empty, your photo sits there. Leave your phone number off it: anyone can read it.",
     "Note: An AI touch-up is fine, as long as the face in it is the face that walks into the interview."
    ]
   },
@@ -198,7 +232,7 @@
    "how": "Add profile section, then Add position or Add education.",
    "guide": [
     "Start typing the firm's name and choose it from the drop-down; then its logo appears. An entry without a logo looks made up.",
-    "Same firm name and dates as your CV. Title: Article Assistant.",
+    "Same firm name, dates and title as your CV (Article Assistant or Articled Assistant).",
     "Education: ICAI and your college, each chosen from the drop-down. A rank or merit goes under Honours and awards.",
     "Courses you finished go under Licences and certifications, with the issuer chosen from the drop-down."
    ]
@@ -209,7 +243,8 @@
    "how": "Add profile section, then Add skills.",
    "guide": [
     "Tie each skill to the articleship entry where you used it.",
-    "Ask two colleagues from your articleship team to endorse your top three."
+    "Ask two colleagues from your articleship team to endorse your top three.",
+    "Ask your articleship senior for one recommendation: their profile, More, Request a recommendation. Pick how you worked together honestly, and name two things to mention, e.g. the stock count at two plants."
    ],
    "pointer": {
     "day": 2,
@@ -249,7 +284,8 @@
    "how": "Jobs, then Preferences.",
    "guide": [
     "Same titles, same cities, Full-time.",
-    "Upload this domain's one-page CV where LinkedIn asks for one, so an application carries the right file."
+    "Resumes and application data: upload this domain's one-page CV, then turn on Share resume data with recruiters if it is off.",
+    "Follow your target companies. Where a company page shows I'm interested, tap it: their recruiters can then find you."
    ]
   },
   {
@@ -276,7 +312,7 @@
    "how": "Add profile section, then Recommended, then Add featured.",
    "guide": [
     "Best: a model or schedule you made yourself, client names removed, or a post where you explain one new rule in plain words.",
-    "One strong sample beats five. Keep your CV out of it: your phone number is on it."
+    "One strong sample beats five. Your CV can go here too, with the phone number taken out first."
    ],
    "pointer": {
     "day": 1,
@@ -288,7 +324,7 @@
  "notes": [
   {
    "title": "Then test it",
-   "text": "Download your profile as a PDF from the More menu on your profile and lay it beside your CV. Same firm, same dates, same numbers? If they differ, the interviewer believes neither."
+   "text": "On a laptop, open your profile, then More (or Resources), then Save to PDF. Lay it beside your CV. Same firm, same dates, same numbers? If they differ, the interviewer believes neither."
   },
   {
    "title": "How you know it works",
@@ -870,14 +906,14 @@
     "firm": "Mehra Kapoor & Co.",
     "city": "Pune",
     "years": "3",
-    "status": "cleared",
+    "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "ishaan.rao@email.com",
     "lines": [
-     "Checked 9 clients' financial statements and notes against Schedule III",
-     "Checked Ind AS 116 lease workings for 3 leases; corrected 14 lease terms",
+     "Checked 12 clients' financial statements and notes against Schedule III",
+     "Checked Ind AS 116 lease workings for 14 leases; corrected 3 lease terms",
      "Built Excel lead schedules and ageing for 6 audit areas"
     ]
    }
@@ -1464,14 +1500,14 @@
     "city": "Chennai",
     "years": "2",
     "status": "cleared",
-    "sitting": "Nov 2026",
+    "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "meher.joshi@email.com",
     "lines": [
-     "Internal audit of purchase and payroll for 9 clients; 3 observations",
-     "Drafted 14 internal audit reports: observation, risk, action, owner",
-     "Built Excel samples and exception lists for 6 audit areas"
+     "Internal audit of purchase and payroll for 8 clients; 27 observations",
+     "Drafted 9 internal audit reports: observation, risk, action, owner",
+     "Built Excel samples and exception lists for 5 audit areas"
     ]
    }
   },
@@ -1966,15 +2002,15 @@
     "firm": "Desai Shah & Co.",
     "city": "Mumbai",
     "years": "3",
-    "status": "cleared",
+    "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "arnav.bhatt@email.com",
     "lines": [
-     "Internal audit of 9 processes: tested the controls, wrote up 3 gaps",
-     "Tested 14 SOX key controls in order to cash; logged 6 exceptions",
-     "Walkthroughs of 40 purchases from requisition to payment; drew the flow"
+     "Internal audit of 6 processes: tested the controls, wrote up 11 gaps",
+     "Tested 24 SOX key controls in order to cash; logged 4 exceptions",
+     "Walkthroughs of 30 purchases from requisition to payment; drew the flow"
     ]
    }
   },
@@ -2300,14 +2336,14 @@
     "city": "Kolkata",
     "years": "3",
     "status": "cleared",
-    "sitting": "Nov 2026",
+    "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "ritika.nair@email.com",
     "lines": [
-     "Forensic audit: traced fund flows in 9 bank statements; 3 links found",
-     "Fraud risk assessment of vendor payments: 14 red flags listed",
-     "Financial analysis of 6 years of a company's accounts behind a fraud complaint"
+     "Forensic audit: traced fund flows in 18 bank statements; 7 links found",
+     "Fraud risk assessment of vendor payments: 9 red flags listed",
+     "Financial analysis of 3 years of a company's accounts behind a fraud complaint"
     ]
    }
   },
@@ -2842,15 +2878,15 @@
     "firm": "Arora Sethi & Associates",
     "city": "Delhi NCR",
     "years": "3",
-    "status": "cleared",
+    "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "kabir.malhotra@email.com",
     "lines": [
-     "Handled tax compliance for 9 companies: computation, advance tax, return",
-     "Tax advisory: researched 3 client queries; drafted the first cut of the opinion",
-     "International tax: checked 14 foreign remittances for treaty relief"
+     "Handled tax compliance for 22 companies: computation, advance tax, return",
+     "Tax advisory: researched 15 client queries; drafted the first cut of the opinion",
+     "International tax: checked 40 foreign remittances for treaty relief"
     ]
    }
   },
@@ -3276,14 +3312,14 @@
     "city": "Pune",
     "years": "2",
     "status": "cleared",
-    "sitting": "Nov 2026",
+    "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "vihaan.kulkarni@email.com",
     "lines": [
-     "Prepared transfer pricing documentation for 9 Indian subsidiaries",
-     "International tax: checked 3 cross-border transactions for TP",
-     "TP study for 14 entities: FAR analysis and benchmark"
+     "Prepared transfer pricing documentation for 7 Indian subsidiaries",
+     "International tax: checked 60 cross-border transactions for TP",
+     "TP study for 5 entities: FAR analysis and benchmark"
     ]
    }
   },
@@ -3668,15 +3704,15 @@
     "firm": "Kothari Vora & Co.",
     "city": "Mumbai",
     "years": "3",
-    "status": "cleared",
+    "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "sanya.mehta@email.com",
     "lines": [
-     "M&A tax working: share sale versus slump sale for a ₹9 crore deal",
-     "Prepared the data request list and tracker for an M&A deal of ₹3 crore",
-     "International tax: checked 14 cross-border payments for withholding"
+     "M&A tax working: share sale versus slump sale for a ₹85 crore deal",
+     "Prepared the data request list and tracker for an M&A deal of ₹120 crore",
+     "International tax: checked 35 cross-border payments for withholding"
     ]
    }
   },
@@ -4152,14 +4188,14 @@
     "city": "Ahmedabad",
     "years": "3",
     "status": "cleared",
-    "sitting": "Nov 2026",
+    "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "ira.patel@email.com",
     "lines": [
-     "GST returns for 9 clients a month: GSTR-1, GSTR-3B, tax paid",
-     "Reconciliations of 3 ledgers a month: bank, GST, TDS, intercompany",
-     "Drafted replies to 14 GST tax notices with reconciliations"
+     "GST returns for 40 clients a month: GSTR-1, GSTR-3B, tax paid",
+     "Reconciliations of 25 ledgers a month: bank, GST, TDS, intercompany",
+     "Drafted replies to 12 GST tax notices with reconciliations"
     ]
    }
   },
@@ -4784,15 +4820,15 @@
     "firm": "Raghavan Rao & Co.",
     "city": "Hyderabad",
     "years": "2",
-    "status": "cleared",
+    "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "neel.reddy@email.com",
     "lines": [
      "Drafted financial statements with notes for 9 companies from the trial balance",
-     "Reconciliations of 3 ledgers a month: bank, GST, TDS, intercompany",
-     "Built Excel close checklists and schedules for 14 entities"
+     "Reconciliations of 25 ledgers a month: bank, GST, TDS, intercompany",
+     "Built Excel close checklists and schedules for 4 entities"
     ]
    }
   },
@@ -5318,13 +5354,13 @@
     "city": "Delhi NCR",
     "years": "3",
     "status": "cleared",
-    "sitting": "Nov 2026",
+    "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "amaira.singh@email.com",
     "lines": [
-     "Budgeting for 9 cost centres: annual budget built from drivers",
-     "Forecasting: updated the rolling forecast each month for 3 business units",
+     "Budgeting for 14 cost centres: annual budget built from drivers",
+     "Forecasting: updated the rolling forecast each month for 6 business units",
      "Built the budget model in Excel for 14 cost centres"
     ]
    }
@@ -5840,15 +5876,15 @@
     "firm": "Jain Goyal & Co.",
     "city": "Jaipur",
     "years": "3",
-    "status": "cleared",
+    "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "siddhant.agarwal@email.com",
     "lines": [
-     "Credit appraisal of 9 loan proposals: cash flows, security, repayment",
-     "Tracked the daily cash position and 3 deposits for treasury",
-     "Analysed 14 years of borrowers' financial statements for credit notes"
+     "Credit appraisal of 30 loan proposals: cash flows, security, repayment",
+     "Tracked the daily cash position and 12 deposits for treasury",
+     "Analysed 3 years of borrowers' financial statements for credit notes"
     ]
    }
   },
@@ -6174,14 +6210,14 @@
     "city": "Bengaluru",
     "years": "3",
     "status": "cleared",
-    "sitting": "Nov 2026",
+    "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "tara.menon@email.com",
     "lines": [
-     "Ran due diligence on 9 areas of a ₹3 crore target: revenue, payables, tax",
-     "Built the data book for a transaction services report: 14 years of P&L",
-     "Wrote the diligence findings section for 6 M&A deals"
+     "Ran due diligence on 6 areas of a ₹120 crore target: revenue, payables, tax",
+     "Built the data book for a transaction services report: 3 years of P&L",
+     "Wrote the diligence findings section for 4 M&A deals"
     ]
    }
   },
@@ -6526,15 +6562,15 @@
     "firm": "Dalal Mistry & Co.",
     "city": "Mumbai",
     "years": "2",
-    "status": "cleared",
+    "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "mihika.shah@email.com",
     "lines": [
-     "Financial modelling: 9 valuation models from audited accounts",
-     "Financial analysis of 3 companies: margins, debt, cash conversion",
-     "Built a DCF with WACC and terminal value; ran sensitivity on 14 inputs"
+     "Financial modelling: 11 valuation models from audited accounts",
+     "Financial analysis of 16 companies: margins, debt, cash conversion",
+     "Built a DCF with WACC and terminal value; ran sensitivity on 5 inputs"
     ]
    }
   },
@@ -6930,14 +6966,14 @@
     "city": "Delhi NCR",
     "years": "3",
     "status": "cleared",
-    "sitting": "Nov 2026",
+    "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "reyansh.gupta@email.com",
     "lines": [
-     "Built buyer lists and models for 9 corporate finance mandates",
-     "Financial analysis of 3 companies: margins, debt, cash conversion",
-     "Valuation of 14 companies by DCF and multiples for pitch books"
+     "Built buyer lists and models for 4 corporate finance mandates",
+     "Financial analysis of 16 companies: margins, debt, cash conversion",
+     "Valuation of 10 companies by DCF and multiples for pitch books"
     ]
    }
   },
@@ -7272,15 +7308,15 @@
     "firm": "Gokhale Apte & Co.",
     "city": "Mumbai",
     "years": "3",
-    "status": "cleared",
+    "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "anaya.deshpande@email.com",
     "lines": [
-     "Financial analysis of 9 companies: margins, debt, cash conversion",
-     "Built 3 company models for an investment research team",
-     "Pulled 14 peers' data from Bloomberg for a comparables table"
+     "Financial analysis of 20 companies: margins, debt, cash conversion",
+     "Built 8 company models for an investment research team",
+     "Pulled 12 peers' data from Bloomberg for a comparables table"
     ]
    }
   },
@@ -7736,14 +7772,14 @@
     "city": "Bengaluru",
     "years": "2",
     "status": "cleared",
-    "sitting": "Nov 2026",
+    "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "trisha.fernandes@email.com",
     "lines": [
-     "Fund accounting for 9 funds: trades, income, expenses, NAV",
-     "Prepared daily NAV for 3 funds; explained day-on-day moves",
-     "PE funds: reconciled capital accounts of 14 investors in a private equity fund"
+     "Fund accounting for 6 funds: trades, income, expenses, NAV",
+     "Prepared daily NAV for 6 funds; explained day-on-day moves",
+     "PE funds: reconciled capital accounts of 140 investors in a private equity fund"
     ]
    }
   },
@@ -8068,15 +8104,15 @@
     "firm": "Tandon Khanna & Co.",
     "city": "Gurugram",
     "years": "3",
-    "status": "cleared",
+    "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "advait.saxena@email.com",
     "lines": [
-     "Listed 9 manual finance steps to automate in a digital transformation review",
-     "Mapped 3 cost and process gaps in a business consulting review",
-     "Mapped 14 close activities as-is and to-be for a finance transformation project"
+     "Listed 18 manual finance steps to automate in a digital transformation review",
+     "Mapped 9 cost and process gaps in a business consulting review",
+     "Mapped 42 close activities as-is and to-be for a finance transformation project"
     ]
    }
   },
@@ -8602,14 +8638,14 @@
     "city": "Bengaluru",
     "years": "3",
     "status": "cleared",
-    "sitting": "Nov 2026",
+    "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "myra.hegde@email.com",
     "lines": [
-     "Tested 9 finance transactions in SAP before go-live",
-     "Pulled ledger reports from Oracle Fusion for 3 entities",
-     "ERP implementation for 14 entities: master data, tests, go-live"
+     "Tested 180 finance transactions in SAP before go-live",
+     "Pulled ledger reports from Oracle Fusion for 7 entities",
+     "ERP implementation for 7 entities: master data, tests, go-live"
     ]
    }
   }
