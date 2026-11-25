@@ -1,0 +1,72 @@
+/* Company-wise Selected CVs: the gallery of anonymised CVs (phone first, 390 px). */
+.scv-stats { margin: 6px 0 0; font-size: 13px; font-weight: 600; color: var(--ap-navy); }
+
+.scv-filters { display: grid; gap: 10px; padding: 14px; margin: 0 0 12px; }
+.scv-field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ap-muted); }
+.scv-field select {
+    width: 100%; min-height: 46px; padding: 0 36px 0 12px; font: inherit; font-size: 15px; font-weight: 500;
+    color: var(--ap-ink); background: var(--ap-panel); border: 1px solid var(--ap-border-dark); border-radius: var(--ap-radius-sm);
+    appearance: none; -webkit-appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--ap-muted) 50%), linear-gradient(135deg, var(--ap-muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.scv-field select:focus-visible { outline: 3px solid color-mix(in srgb, var(--ap-accent) 40%, transparent); outline-offset: 1px; }
+
+.scv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.scv-clear[hidden], .scv-error[hidden] { display: none; }
+.scv-count { margin: 0 auto 0 0; font-size: 14px; font-weight: 700; color: var(--ap-navy); }
+.scv-error { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--ap-radius-sm); background: #fdecec; color: var(--ap-danger); font-size: 14px; }
+
+.scv-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.scv-card { min-width: 0; }
+.scv-open {
+    display: flex; flex-direction: column; gap: 3px; width: 100%; height: 100%; padding: 8px; text-align: left; font: inherit;
+    color: inherit; background: var(--ap-panel); border: 1px solid var(--ap-border); border-radius: var(--ap-radius);
+    box-shadow: var(--ap-shadow-sm); cursor: pointer;
+}
+.scv-open:hover { border-color: var(--ap-border-dark); box-shadow: var(--ap-shadow-md); }
+.scv-open:focus-visible { outline: 3px solid color-mix(in srgb, var(--ap-accent) 45%, transparent); outline-offset: 2px; }
+.scv-thumb { position: relative; display: block; aspect-ratio: 380 / 537; overflow: hidden; border-radius: 6px; background: var(--ap-hover); border: 1px solid var(--ap-border); margin-bottom: 4px; }
+.scv-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.scv-co { font-weight: 700; font-size: 14px; line-height: 1.25; color: var(--ap-navy); overflow-wrap: anywhere; }
+.scv-tags { font-size: 12.5px; line-height: 1.3; color: var(--ap-ink); }
+.scv-sub { font-size: 12px; line-height: 1.3; color: var(--ap-muted); }
+.scv-none { grid-column: 1 / -1; color: var(--ap-muted); }
+
+/* View only: no long-press save, no selection, no drag-out on the CV pictures */
+.scv-thumb img, .scv-page img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; pointer-events: none; }
+
+/* The reader: one CV, its three notes, previous and next */
+.scv-viewer { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--ap-bg); -webkit-overflow-scrolling: touch; }
+body.scv-viewing { overflow: hidden; }
+.scv-vbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; background: rgba(255,255,255,.97); border-bottom: 1px solid var(--ap-border); }
+.scv-pos { font-size: 13px; font-weight: 700; color: var(--ap-muted); }
+.scv-vbody { max-width: 1180px; margin: 0 auto; padding: 14px 16px 8px; display: grid; gap: 14px; }
+.scv-vco { margin: 0; font-family: var(--ap-hand); font-size: 32px; line-height: 1.05; color: var(--ap-navy); }
+.scv-vtags { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--ap-ink); }
+.scv-vperson { margin: 2px 0 0; font-size: 13px; color: var(--ap-muted); }
+.scv-notes { display: grid; gap: 8px; }
+.scv-note { padding: 10px 12px; border-radius: var(--ap-radius-sm); background: var(--ap-panel); border: 1px solid var(--ap-border); border-left: 4px solid var(--ap-accent); }
+.scv-note p { margin: 0; font-size: 14.5px; line-height: 1.45; }
+.scv-note .scv-note-label { font-family: var(--ap-hand); font-size: 21px; font-weight: 700; line-height: 1.1; color: var(--ap-accent); margin-bottom: 2px; }
+.scv-note-f { border-left-color: #E5487F; }
+.scv-note-f .scv-note-label { color: #C4325F; }
+.scv-note-c { background: var(--ap-sticky); border-color: #f0dd75; border-left-color: #C98A04; }
+.scv-note-c .scv-note-label { color: #8a5d00; }
+.scv-pages { display: grid; gap: 12px; }
+.scv-page { position: relative; margin: 0; background: #fff; border: 1px solid var(--ap-border-dark); border-radius: 6px; overflow: hidden; box-shadow: var(--ap-shadow-md); min-height: 120px; }
+.scv-page img { display: block; width: 100%; height: auto; }
+.scv-shield { position: absolute; inset: 0; }
+.scv-vnav { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; gap: 10px; padding: 8px 16px 32px; }
+
+@media (min-width: 640px) {
+    .scv-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .scv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 1024px) {
+    .scv-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .scv-vbody { grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); grid-template-areas: "head head" "pages notes"; align-items: start; column-gap: 24px; }
+    .scv-vhead { grid-area: head; }
+    .scv-pages { grid-area: pages; }
+    .scv-notes { grid-area: notes; position: sticky; top: 72px; }
+}
