@@ -60,12 +60,12 @@
    {
     "see": "Read, compose, send, and permanently delete all your email from Gmail",
     "google": true,
-    "why": "To send each mail and follow-up from your Gmail, and to spot replies, automatic replies and bounces. It deletes nothing."
+    "why": "To send each mail and follow-up from your Gmail, and to spot replies, automatic replies and bounces. It deletes nothing you wrote."
    },
    {
     "see": "See and download all your Google Drive files",
     "google": true,
-    "why": "To attach your CV and read MSC’s list of hiring IDs. It opens only the CV you pick and MSC’s list, and changes nothing in your Drive."
+    "why": "To attach your CV. It opens only the CV you pick, and changes nothing in your Drive."
    },
    {
     "see": "This sheet: see and edit it",

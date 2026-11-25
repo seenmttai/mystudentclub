@@ -84,8 +84,10 @@ test('fresher-automail.every-permission-is-shown-with-why', () => {
   // Google's own words, quoted, where Google publishes them; then what each is for.
   assert.match(t, /“Read, compose, send, and permanently delete all your email from Gmail”/);
   assert.match(t, /“See and download all your Google Drive files”/);
-  assert.match(t, /It deletes nothing\./);
-  assert.match(t, /It opens only the CV you pick and MSC’s list/);
+  assert.match(t, /It deletes nothing you wrote\./);
+  // HR Mail IDs is not live yet: the Drive line names only the CV.
+  assert.match(t, /To attach your CV\. It opens only the CV you pick, and changes nothing in your Drive\./);
+  assert.ok(!/MSC’s list/.test(t), 'no pointer to a list the copy does not offer yet');
   const link = doc.querySelector('.am-remove a');
   assert.equal(link.getAttribute('href'), 'https://myaccount.google.com/linkedapps');
 });
