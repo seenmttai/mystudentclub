@@ -49,3 +49,29 @@
 @media (min-width: 720px) {
     .va-list { grid-template-columns: 1fr 1fr; }
 }
+
+/* Round 2: a filled block shows only its picks until "Change"; the setting under one line; the day's digest first. */
+.va-block { position: relative; }
+.va-block.is-shut .va-chip:not(.is-on),
+.va-block.is-shut .va-group:not(:has(.is-on)),
+.va-block.is-shut .va-group-name,
+.va-block.is-shut .va-open-only { display: none; }
+.va-block:not(.is-shut) .va-shut-only { display: none; }
+.va-change { position: absolute; top: 14px; right: 14px; border: 0; background: none; padding: 4px 0; font: inherit;
+    font-size: 14px; font-weight: 600; color: var(--ap-primary); cursor: pointer; }
+.va-field { display: grid; gap: 4px; }
+.va-field input { font: inherit; padding: 10px 12px; border: 1px solid var(--ap-border-dark); border-radius: var(--ap-radius-sm); }
+.va-field input:focus { outline: 2px solid var(--ap-accent); outline-offset: 1px; }
+.va-filters { display: grid; gap: 10px; }
+.va-filters summary { cursor: pointer; font-weight: 700; color: var(--ap-navy); }
+.va-filters[open] summary { margin-bottom: 4px; }
+.va-filters .va-toggle-label { margin: 6px 0 0; }
+.va-summary { margin: 10px 0 0; font-size: 14px; color: var(--ap-muted); }
+.va-edit, .va-notify { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.va-device { margin: 8px 0 0; font-size: 14px; }
+.va-device.is-error { color: var(--ap-danger); }
+.va-tag { color: var(--ap-accent); font-weight: 600; }
+.va-rest { margin-top: 10px; }
+.va-rest summary { cursor: pointer; font-weight: 600; color: var(--ap-primary); padding: 6px 0; }
+.va-rest[open] summary { margin-bottom: 10px; }
+.va-week { margin-top: 8px; }

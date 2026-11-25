@@ -20,12 +20,14 @@ PUSH_WORKER_URL = "https://auth-check.bhansalimanan55.workers.dev"
 # Dry run checked 2026-11-07 14:00 IST (13 Fresher + 1 Semi Qualified counted). Before the first live deploy run:
 #   update job_digest_state set announced_through = now();
 DRY_RUN = "false"
-# MSC CA Fresher Program Vacancy Alerts (fresher-alerts.mjs): the daily listed digest by domain and city.
-# "on" runs it on every tick; the first tick after 8:00 IST covers everyone up to FRESHER_ALERTS_MAX, later ticks
-# the rest. Off until the go. Mail needs the msc-mail "fresher_vacancy_alert" handler live first.
+# MSC CA Fresher Program Vacancy Alerts (runFresherAlerts in index.mjs): the daily listed digest by domain and city.
+# FRESHER_ALERTS: "off" (until the go), "dry" (reads, matches and logs; sends, queues and marks nothing), "on" (sends).
+# Its own switch: DRY_RUN above stays the switch of the count pushes. The first tick after 8:00 IST sends up to
+# FRESHER_ALERTS_MAX pushes; later ticks the rest. FRESHER_ALERTS_MAIL "on" also queues the mail (msc-mail's
+# "fresher-alerts" scope sends it).
 FRESHER_ALERTS = "off"
 FRESHER_ALERTS_MAIL = "off"
-FRESHER_ALERTS_MAX = "400"
+FRESHER_ALERTS_MAX = "900"
 
 # Secrets (never in this file): set with `npx wrangler secret put <NAME>`
 #   SUPABASE_SERVICE_ROLE_KEY  reads the job tables and job_digest_state

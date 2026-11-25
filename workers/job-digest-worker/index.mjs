@@ -212,20 +212,27 @@ export async function runDigest(env, now = new Date()) {
 // The matching rules live in scripts/fresher-vacancy-alerts.js (shared with the alerts page); the data in
 // msc-ca-fresher-program/vacancy-alerts/vacancy-alerts.json. Both are generated or reviewed outside this file.
 //
-// The day: posts created in (yesterday 07:59 IST, today 07:59 IST]. The run at 8:00 IST covers everyone it can; a
-// student it could not reach (the per-run cap) is covered by the next tick the same day, with the same window, so
-// nobody gets two digests for one day and nobody is skipped. covered_through on the student's row says how far they
-// were covered; it only moves after their push and mail were handed over.
+// The day: posts created in (yesterday 07:59 IST, today 07:59 IST]. The tick at 8:00 IST covers every due student
+// until it has sent FRESHER_ALERTS_MAX pushes; anyone left is covered by the next tick the same day, with the same
+// window, so nobody gets two digests for one day and nobody is skipped. A student who saved their setting after
+// 07:59 IST is first due the next morning (the database sets covered_through when they turn alerts on).
+// covered_through moves only after the student's push went through (and their mail was queued, when mail is on);
+// a rejected push or a failed queue leaves them due, and the next tick tries again.
 //
-// Switches (wrangler.toml [vars]):
-//   FRESHER_ALERTS        "on" runs this pass; anything else skips it (the default until the go).
-//   FRESHER_ALERTS_MAIL   "on" also queues the mail (needs the msc-mail handler "fresher_vacancy_alert" live first).
-//   FRESHER_ALERTS_MAX    students per run (default 400; each costs one push request).
-//   DRY_RUN               "true": log what would be sent; send nothing, queue nothing, mark nothing.
+// Switches (wrangler.toml [vars]). This pass has its own: DRY_RUN stays the switch of the count pushes above.
+//   FRESHER_ALERTS        "on" sends; "dry" reads, matches and logs what it would send, and sends, queues and marks
+//                         nothing; anything else skips the pass (the default until the go). DRY_RUN = "true" also
+//                         keeps this pass dry.
+//   FRESHER_ALERTS_MAIL   "on" also queues the mail (msc-mail's "fresher_vacancy_alert" job sends it).
+//   FRESHER_ALERTS_MAX    pushes per tick (default 900: the paid plan allows 1,000 requests per run, about 10 go to
+//                         reading and marking). Students with no match cost nothing.
 
 export const OUTBOX_EVENT = 'fresher_vacancy_alert';
 const ALERT_MAX_PAGES = 5;
-const ALERT_DEFAULT_MAX = 400;
+const ALERT_DEFAULT_MAX = 900;
+const ALERT_DUE_PAGE = 1000;
+const ALERT_DUE_PAGES = 3;
+const ALERT_PUSH_PARALLEL = 6;
 // Only the columns the page and the mail show or the matcher reads; never Description, hirer_email or apply details.
 export const POST_COLUMNS = [
   'id', 'Company', 'Job_Title', 'Location', 'Created_At', 'Category', '"Primary Domain"', '"Secondary Domain"',
@@ -286,55 +293,75 @@ export function planFor(student, posts, window, now) {
   };
 }
 
+/** "on" | "dry" | "off" for this pass. */
+export function alertsMode(env) {
+  const v = String(env.FRESHER_ALERTS ?? '').trim().toLowerCase();
+  if (v !== 'on' && v !== 'dry') return 'off';
+  return v === 'on' && String(env.DRY_RUN).toLowerCase() === 'true' ? 'dry' : v;
+}
+
 export async function runFresherAlerts(env, now = new Date()) {
-  if (String(env.FRESHER_ALERTS).toLowerCase() !== 'on') return { skipped: 'off' };
-  const dryRun = String(env.DRY_RUN).toLowerCase() === 'true';
+  const mode = alertsMode(env);
+  if (mode === 'off') return { skipped: 'off' };
+  const dryRun = mode === 'dry';
   const mailOn = String(env.FRESHER_ALERTS_MAIL).toLowerCase() === 'on';
-  const max = Math.max(1, Math.min(Number(env.FRESHER_ALERTS_MAX) || ALERT_DEFAULT_MAX, 1000));
+  const maxPushes = Math.max(1, Math.min(Number(env.FRESHER_ALERTS_MAX) || ALERT_DEFAULT_MAX, 950));
   const window = lib.windowFor(now);
   const day = lib.istDate(window.through);
-  const summary = { dryRun, day, students: 0, matched: 0, pushed: 0, pushFailed: 0, mailed: 0, marked: 0 };
+  const summary = { dryRun, day, students: 0, matched: 0, pushed: 0, pushFailed: 0, mailed: 0, marked: 0, left: 0 };
 
   try {
-    const students = await rpc(env, 'fresher_vacancy_alerts_due', { p_through: window.through.toISOString(), p_limit: max });
-    summary.students = students.length;
-    if (!students.length) return summary;
-    const posts = await readPosts(env, window.from, window.through);
+    let posts = null;
+    for (let page = 0; page < ALERT_DUE_PAGES; page++) {
+      const students = await rpc(env, 'fresher_vacancy_alerts_due', { p_through: window.through.toISOString(), p_limit: ALERT_DUE_PAGE });
+      if (!students.length) break;
+      summary.students += students.length;
+      if (!posts) posts = await readPosts(env, window.from, window.through);
 
-    const covered = [];
-    const sent = [];
-    const mails = [];
-    for (const student of students) {
-      const plan = planFor(student, posts, window, now);
-      covered.push(student.user_id);
-      if (!plan) continue;
-      summary.matched++;
-      if (dryRun) {
-        console.log(`[dry run] fresher alert ${student.user_id.slice(0, 8)}: ${plan.total} match(es)`, plan.push?.title || '', plan.ids);
-        continue;
+      const plans = [];
+      const covered = [];
+      let capped = false;
+      for (const student of students) {
+        const plan = planFor(student, posts, window, now);
+        if (!plan) { covered.push(student.user_id); continue; }
+        if (plan.push && summary.pushed + summary.pushFailed + plans.filter(x => x.plan.push).length >= maxPushes) { capped = true; summary.left++; continue; }
+        summary.matched++;
+        plans.push({ student, plan });
       }
-      if (plan.push) (await send(env, plan.push)) ? summary.pushed++ : summary.pushFailed++;
-      if (plan.mail && mailOn) {
-        mails.push({
+      if (dryRun) {
+        for (const { student, plan } of plans) console.log(`[dry run] fresher alert ${student.user_id.slice(0, 8)}: ${plan.total} match(es)`, plan.push?.title || '', plan.ids);
+        break; // a dry run marks nobody, so the same students would come back: one page is enough to read
+      }
+
+      // Pushes, a few at a time. A rejected push leaves the student due for the next tick.
+      const pushedOk = new Set();
+      for (let i = 0; i < plans.length; i += ALERT_PUSH_PARALLEL) {
+        const batch = plans.slice(i, i + ALERT_PUSH_PARALLEL);
+        const results = await Promise.all(batch.map(({ plan }) => (plan.push ? send(env, plan.push) : Promise.resolve(true))));
+        batch.forEach(({ student, plan }, k) => {
+          if (results[k]) { pushedOk.add(student.user_id); if (plan.push) summary.pushed++; } else summary.pushFailed++;
+        });
+      }
+      const mails = plans
+        .filter(({ student, plan }) => mailOn && plan.mail && pushedOk.has(student.user_id))
+        .map(({ student, plan }) => ({
           event: OUTBOX_EVENT,
           email: student.email,
           payload: { ...plan.mail, user_id: student.user_id, day },
           dedupe_key: `${OUTBOX_EVENT}:${student.user_id}:${day}`,
-        });
-      }
-      sent.push(student.user_id);
+        }));
+      // A failed mail queue keeps those students uncovered, so the next tick tries them again (the push may repeat;
+      // the mail cannot, by its dedupe key).
+      let mailFailed = new Set();
+      if (await queueMails(env, mails)) summary.mailed += mails.length;
+      else mailFailed = new Set(mails.map(m => m.payload.user_id));
+      const sent = [...pushedOk].filter(id => !mailFailed.has(id));
+      covered.push(...sent);
+      summary.marked += await rpc(env, 'fresher_vacancy_alerts_mark', { p_users: covered, p_through: window.through.toISOString(), p_sent: sent });
+      // Students we could not reach this tick (cap, rejected push, failed queue) are due again: stop paging, or the
+      // next page would hand them straight back.
+      if (capped || covered.length < students.length || students.length < ALERT_DUE_PAGE) break;
     }
-    if (dryRun) return summary;
-
-    // A failed mail queue keeps those students uncovered, so the next tick tries them again (the push may repeat;
-    // the mail cannot, by its dedupe key).
-    if (!(await queueMails(env, mails))) {
-      const failed = new Set(mails.map(m => m.payload.user_id));
-      for (let i = covered.length - 1; i >= 0; i--) if (failed.has(covered[i])) covered.splice(i, 1);
-    } else summary.mailed = mails.length;
-    summary.marked = await rpc(env, 'fresher_vacancy_alerts_mark', {
-      p_users: covered, p_through: window.through.toISOString(), p_sent: sent.filter(id => covered.includes(id)),
-    });
   } catch (error) {
     console.error('fresher alerts failed', error);
     summary.error = String(error?.message || error);
@@ -345,7 +372,7 @@ export async function runFresherAlerts(env, now = new Date()) {
 
 export default {
   async scheduled(_event, env, ctx) {
-    // The count pushes and the fresher programme's listed digest (fresher-alerts.mjs, off unless FRESHER_ALERTS = "on")
+    // The count pushes and the fresher programme's listed digest (runFresherAlerts above, off unless FRESHER_ALERTS is set)
     // run side by side; each logs and swallows its own errors.
     ctx.waitUntil(Promise.all([runDigest(env), runFresherAlerts(env)]));
   },

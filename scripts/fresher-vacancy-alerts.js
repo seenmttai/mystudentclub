@@ -41,7 +41,7 @@
 
         // ---- what a post is ----
 
-        /** Keywords match on " title " (padded, lower case), so F.03 keywords such as "TP " keep their meaning. */
+        /** Keywords match on " title " (padded, lower case), so the domain master's keywords such as "TP " keep their meaning. */
         function splitDomain(key, title) {
             const hay = ` ${norm(title)} `;
             for (const rule of config.splits[key] || []) {
@@ -59,12 +59,22 @@
             return id ? [id] : [];
         }
 
-        /** Domain ids of a post, from its Category, "Primary Domain" and "Secondary Domain" labels (union). */
-        function postDomains(post) {
+        /**
+         * A post's domains, split by where they come from: `primary` from its Category and "Primary Domain", `secondary`
+         * from "Secondary Domain" only (a post can match through either, but only a primary match names the domain).
+         */
+        function postDomainSets(post) {
             const title = post.Job_Title || '';
-            const labels = [post.Category, post['Primary Domain'], post['Secondary Domain']].filter(Boolean);
-            const ids = uniq(labels.flatMap(label => labelDomains(label, title)));
-            return domainIds.filter(id => ids.includes(id));
+            const ids = labels => uniq(labels.filter(Boolean).flatMap(label => labelDomains(label, title)));
+            const primary = ids([post.Category, post['Primary Domain']]);
+            const secondary = ids([post['Secondary Domain']]).filter(id => !primary.includes(id));
+            return { primary: domainIds.filter(id => primary.includes(id)), secondary: domainIds.filter(id => secondary.includes(id)) };
+        }
+
+        /** Domain ids of a post (primary and secondary together), in screen order. */
+        function postDomains(post) {
+            const sets = postDomainSets(post);
+            return domainIds.filter(id => sets.primary.includes(id) || sets.secondary.includes(id));
         }
 
         function postCities(post) {
@@ -108,6 +118,18 @@
 
         // ---- the student's setting ----
 
+        /** A typed home town: letters, spaces, dots and dashes, at most rules.home_town_max; '' when unusable or already a listed city. */
+        function homeTown(value) {
+            const t = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+            if (!t || t.length > rules.home_town_max || !/^[A-Za-z][A-Za-z .-]*$/.test(t) || t.length < 3) return '';
+            return cityByAlias(t) ? '' : t;
+        }
+        function homeTownMatches(prefs, post) {
+            if (!prefs.home_town) return false;
+            const re = new RegExp(`(^|[^a-z])${escapeRe(norm(prefs.home_town))}([^a-z]|$)`);
+            return re.test(norm(post.Location));
+        }
+
         function normalisePrefs(raw) {
             const p = raw || {};
             const pick = (list, allowed, max) => uniq((Array.isArray(list) ? list : []).filter(v => allowed.includes(v))).slice(0, max);
@@ -117,6 +139,7 @@
                 domains: pick(p.domains, domainIds, rules.max_domains),
                 cities: pick(p.cities, cityNames, rules.max_cities),
                 employer_types: pick(p.employer_types, employerIds, employerIds.length),
+                home_town: homeTown(p.home_town),
                 include_pan_india: flag(p.include_pan_india, true),
                 include_remote: flag(p.include_remote, true),
                 freshers_only: flag(p.freshers_only, false),
@@ -128,7 +151,7 @@
         /** The first problem with a setting, as a text key, or null. */
         function problem(prefs) {
             if (!prefs.domains.length) return 'need_domain';
-            if (!prefs.cities.length && !prefs.include_pan_india && !prefs.include_remote) return 'need_city';
+            if (!prefs.cities.length && !prefs.home_town && !prefs.include_pan_india && !prefs.include_remote) return 'need_city';
             if (!prefs.by_push && !prefs.by_mail) return 'need_channel';
             return null;
         }
@@ -170,6 +193,7 @@
 
         function placeMatches(prefs, post) {
             if (prefs.cities.length && postCities(post).some(c => prefs.cities.includes(c))) return true;
+            if (homeTownMatches(prefs, post)) return true;
             if (prefs.include_pan_india && isPanIndia(post)) return true;
             if (prefs.include_remote && isRemote(post)) return true;
             return false;
@@ -188,6 +212,15 @@
         }
 
         const timeOf = post => Date.parse(post.Created_At);
+        // The portal groups several openings in one row titled "3 Statutory Audit roles"; the next such row from the same
+        // company ("4 Statutory Audit roles") is the same listing, so the count is left out of the key.
+        const GROUPED = /^\d+\s+(.+?)\s+roles?$/i;
+        function dedupeKey(post) {
+            const company = norm(post.company_key || post.Company);
+            const title = String(post.Job_Title || '').trim();
+            const grouped = GROUPED.exec(title);
+            return grouped ? `${company}|group:${norm(grouped[1])}` : `${company}|${norm(title)}`;
+        }
         const newestFirst = (a, b) => (timeOf(b) - timeOf(a)) || (Number(b.id) - Number(a.id));
 
         /**
@@ -203,7 +236,7 @@
                 const t = timeOf(post);
                 if (!(t > lo && t <= hi)) continue;
                 if (!matches(prefs, post)) continue;
-                const key = `${norm(post.company_key || post.Company)}|${norm(post.Job_Title)}`;
+                const key = dedupeKey(post);
                 if (seen.has(key)) continue;
                 seen.add(key);
                 all.push(post);
@@ -240,29 +273,41 @@
             return String(v).replace(/\.0$/, '');
         };
 
+        const NUM = '(\\d+(?:\\.\\d+)?)';
+        const LAKH = '(?:lpa|lakhs?|l\\b)';
+        const RANGE_LAKH = new RegExp(`${NUM}\\s*(?:${LAKH})?\\s*(?:–|-|to)\\s*₹?\\s*${NUM}\\s*${LAKH}`, 'i');
+        const RANGE_RUPEES = /([\d,]{7,9})\s*(?:–|-|to)\s*₹?\s*([\d,]{7,9})/;
+        const ONE_LAKH = new RegExp(`${NUM}\\s*${LAKH}`, 'i');
+        const UP_TO = /\b(?:up\s*to|upto|max(?:imum)?)\b/i;
+
+        /** [low, high, upTo] in rupees a year, from the post's CTC text first (the trigger's pay_min is often the top), else pay_min/pay_max. */
         function payRupees(post) {
             const range = String(post['CTC Range'] || '');
-            let m = range.match(/(\d+(?:\.\d+)?)\s*(?:–|-|to)\s*₹?\s*(\d+(?:\.\d+)?)\s*(?:lpa|lakhs?|l\b)/i);
-            if (m) return [Number(m[1]) * 100000, Number(m[2]) * 100000];
-            m = range.match(/([\d,]{7,9})\s*(?:–|-|to)\s*₹?\s*([\d,]{7,9})/);
-            if (m) return [Number(m[1].replace(/,/g, '')), Number(m[2].replace(/,/g, ''))];
-            m = range.match(/(\d+(?:\.\d+)?)\s*(?:lpa|lakhs?)/i);
-            if (m) return [Number(m[1]) * 100000, Number(m[1]) * 100000];
+            let m = range.match(RANGE_LAKH);
+            if (m) return [Number(m[1]) * 100000, Number(m[2]) * 100000, false];
+            m = range.match(RANGE_RUPEES);
+            if (m) return [Number(m[1].replace(/,/g, '')), Number(m[2].replace(/,/g, '')), false];
+            m = range.match(ONE_LAKH);
+            if (m) return [Number(m[1]) * 100000, Number(m[1]) * 100000, UP_TO.test(range)];
             const lo = Number(post.pay_min) || null;
             const hi = Number(post.pay_max) || lo;
-            if (lo || hi) return [lo || hi, hi];
+            if (lo || hi) return [lo || hi, hi, false];
             return null;
         }
 
-        /** "₹7.2–9 lakh" or "₹10 lakh", or null when the post states no pay or a figure that cannot be a year's CTC. */
+        /**
+         * "₹7.2–9 lakh", "₹10 lakh" or "up to ₹12 lakh"; null when the post states no pay, or a figure under the floor
+         * (a month's pay typed as the CTC) or over the ceiling.
+         */
         function payText(post) {
             const pay = payRupees(post);
             if (!pay) return null;
-            let [lo, hi] = pay;
+            let [lo, hi, upTo] = pay;
             if (lo > hi) [lo, hi] = [hi, lo];
             if (lo < rules.pay_floor_rupees || hi > rules.pay_ceiling_rupees) return null;
             const a = lakh(lo);
             const b = lakh(hi);
+            if (upTo) return fill(text.pay_up_to, { a: b });
             return a === b ? fill(text.pay_one, { a }) : fill(text.pay_range, { a, b });
         }
 
@@ -270,11 +315,24 @@
             return `${rules.jobs_url}?id=${encodeURIComponent(post.id)}&type=fresher`;
         }
 
-        function cityText(post) {
+        /**
+         * Where the vacancy is, as this student should read it: their own city first ("Kolkata + 2 more"), their typed
+         * home town, else why it reached them ("Pan India (Bengaluru)", "Remote"). Without a setting: the post's cities.
+         */
+        function placeText(post, prefs) {
             const cities = postCities(post);
-            if (cities.length) return cities.slice(0, 2).join(', ');
-            const loc = String(post.Location || '').split(',')[0].trim();
-            return loc || 'India';
+            const more = (first, n) => (n > 0 ? fill(text.place_more, { city: first, n }) : first);
+            if (prefs && prefs.cities && prefs.cities.length) {
+                const own = cities.filter(c => prefs.cities.includes(c));
+                if (own.length) return more(own[0], cities.length - 1);
+            }
+            if (prefs && homeTownMatches(prefs, post)) {
+                return more(prefs.home_town, cities.length);
+            }
+            const where = cities.length ? more(cities[0], cities.length - 1) : String(post.Location || '').split(',')[0].trim();
+            if (prefs && prefs.include_remote && isRemote(post)) return where && !/remote/i.test(where) ? fill(text.place_own, { label: text.place_remote, city: where }) : text.place_remote;
+            if (isPanIndia(post)) return where && !panIndia.has(norm(where)) ? fill(text.place_own, { label: text.place_pan, city: where }) : text.place_pan;
+            return where || text.place_pan;
         }
 
         function postedText(post, now) {
@@ -292,13 +350,24 @@
             return fill(text.apply_by, { date: label });
         }
 
-        /** One vacancy as the page and the mail show it. */
-        function item(post, now) {
+        /** "also Statutory Audit" when the post reached this student only through its secondary domain, else null. */
+        function secondaryTag(post, prefs) {
+            if (!prefs || !prefs.domains) return null;
+            const sets = postDomainSets(post);
+            if (sets.primary.some(d => prefs.domains.includes(d))) return null;
+            const via = sets.secondary.find(d => prefs.domains.includes(d));
+            return via ? fill(text.also_domain, { domain: domainById[via].name }) : null;
+        }
+
+        /** One vacancy as the page and the mail show it, for this student's setting. */
+        function item(post, now, prefs) {
             return {
                 id: post.id,
                 company: String(post.Company || '').trim(),
                 role: String(post.Job_Title || '').trim(),
-                city: cityText(post),
+                city: placeText(post, prefs),
+                place: placeText(post, prefs),
+                tag: secondaryTag(post, prefs),
                 pay: payText(post),
                 posted: postedText(post, now || Date.now()),
                 deadline: deadlineText(post),
@@ -311,9 +380,9 @@
             return ids.map(id => (domainById[id] ? domainById[id].name : id));
         }
 
-        /** The one domain all the items share, or null. */
+        /** The one domain every item matched as its primary domain, or null (then the push names no domain). */
         function sharedDomain(prefs, posts) {
-            const per = posts.map(p => postDomains(p).filter(d => prefs.domains.includes(d)));
+            const per = posts.map(p => postDomainSets(p).primary.filter(d => prefs.domains.includes(d)));
             const first = per[0] || [];
             const common = first.filter(d => per.every(list => list.includes(d)));
             return common.length ? domainById[common[0]] : null;
@@ -331,17 +400,18 @@
         /** The push for one student's day: one message to their own topic, opening the alerts page. */
         function pushMessage(prefs, result, alertKey, now) {
             if (!result.total) return null;
-            const n = result.total;
+            // The same ten-capped list the page's "New today" shows.
+            const n = result.items.length;
             const first = result.items[0];
             const domain = sharedDomain(prefs, result.items);
             const title = domain
                 ? fill(n === 1 ? text.push_title_one : text.push_title_many, { n, domain: domain.name })
-                : fill(text.push_title_mixed, { n });
+                : fill(n === 1 ? text.push_title_mixed_one : text.push_title_mixed, { n });
             const more = n > 1 ? fill(text.push_more, { n: n - 1 }) : '';
             return {
                 topic: topicFor(alertKey),
                 title,
-                description: fill(text.push_body, { company: String(first.Company || '').trim(), city: cityText(first), more }),
+                description: fill(text.push_body, { company: String(first.Company || '').trim(), city: placeText(first, prefs), more }),
                 link: pageUrl({ day: istDate(now || Date.now()) }),
             };
         }
@@ -349,8 +419,8 @@
         /** The mail for one student's day, as the msc-mail outbox payload. */
         function mailPayload(prefs, result, alertKey, now) {
             if (!result.total) return null;
-            const n = result.total;
-            const items = result.items.map(post => item(post, now));
+            const items = result.items.map(post => item(post, now, prefs));
+            const n = items.length;
             const subject = n === 1
                 ? fill(text.mail_subject_one, { role: items[0].role, company: items[0].company })
                 : fill(text.mail_subject_many, { n, domains: domainNames(prefs.domains.slice(0, 2)).join(' and ') });
@@ -358,8 +428,8 @@
                 subject,
                 intro: text.mail_intro,
                 items,
-                total: n,
-                more: n > items.length ? fill(text.mail_more, { n: n - items.length }) : '',
+                total: result.total,
+                more: result.total > n ? fill(text.mail_more, { n: result.total - n }) : '',
                 settings_url: pageUrl(),
                 settings_label: text.mail_settings,
                 off_url: pageUrl({ off: alertKey }),
@@ -372,6 +442,9 @@
             norm,
             labelDomains,
             postDomains,
+            postDomainSets,
+            placeText,
+            dedupeKey,
             postCities,
             isPanIndia,
             isRemote,

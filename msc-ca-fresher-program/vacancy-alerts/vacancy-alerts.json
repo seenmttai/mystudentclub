@@ -161,61 +161,130 @@
    {
     "name": "Mumbai",
     "aliases": [
+     "airoli",
+     "andheri",
+     "badlapur",
+     "bandra",
+     "bandra kurla complex",
+     "belapur",
+     "bkc",
      "bombay",
+     "borivali",
+     "cbd belapur",
+     "dombivli",
+     "ghatkopar",
+     "goregaon",
+     "kalyan",
+     "kharghar",
+     "kurla",
+     "lower parel",
+     "mahape",
+     "malad",
+     "mira road",
      "mumbai",
+     "nariman point",
      "navi mumbai",
-     "thane"
+     "panvel",
+     "powai",
+     "thane",
+     "turbhe",
+     "vashi",
+     "vikhroli",
+     "worli"
     ]
    },
    {
     "name": "Delhi NCR",
     "aliases": [
+     "cyber city",
      "delhi",
      "delhi ncr",
      "faridabad",
+     "gautam buddha nagar",
      "ghaziabad",
      "greater noida",
      "gurgaon",
      "gurugram",
+     "kundli",
+     "loni",
+     "manesar",
      "ncr",
      "new delhi",
-     "noida"
+     "noida",
+     "okhla",
+     "sonipat",
+     "udyog vihar"
     ]
    },
    {
     "name": "Bengaluru",
     "aliases": [
      "bangalore",
-     "bengaluru"
+     "bellandur",
+     "bengaluru",
+     "bommasandra",
+     "electronic city",
+     "hebbal",
+     "koramangala",
+     "marathahalli",
+     "outer ring road",
+     "whitefield",
+     "yelahanka"
     ]
    },
    {
     "name": "Hyderabad",
     "aliases": [
+     "gachibowli",
+     "hitec city",
+     "hitech city",
      "hyderabad",
+     "kondapur",
+     "madhapur",
+     "nanakramguda",
      "secunderabad"
     ]
    },
    {
     "name": "Chennai",
     "aliases": [
+     "ambattur",
      "chennai",
-     "madras"
+     "guindy",
+     "madras",
+     "perungudi",
+     "sholinganallur",
+     "sriperumbudur"
     ]
    },
    {
     "name": "Pune",
     "aliases": [
+     "baner",
+     "chakan",
+     "hadapsar",
+     "hinjewadi",
+     "kharadi",
+     "magarpatta",
      "pimpri chinchwad",
      "pimpri-chinchwad",
-     "pune"
+     "pune",
+     "ranjangaon",
+     "talegaon",
+     "viman nagar",
+     "wakad",
+     "yerwada"
     ]
    },
    {
     "name": "Kolkata",
     "aliases": [
      "calcutta",
-     "kolkata"
+     "howrah",
+     "kolkata",
+     "new town",
+     "rajarhat",
+     "salt lake"
     ]
    },
    {
@@ -223,7 +292,8 @@
     "aliases": [
      "ahmedabad",
      "gandhinagar",
-     "gift city"
+     "gift city",
+     "sanand"
     ]
    }
   ],
@@ -272,7 +342,8 @@
     "aliases": [
      "chandigarh",
      "mohali",
-     "panchkula"
+     "panchkula",
+     "zirakpur"
     ]
    },
    {
@@ -930,7 +1001,7 @@
   "fresher_experience": "Freshers",
   "fresher_max_yoe": 1,
   "freshers_only_max_yoe": 0,
-  "pay_floor_rupees": 240000,
+  "pay_floor_rupees": 300000,
   "pay_ceiling_rupees": 6000000,
   "window_hours": 24,
   "cutoff_ist": "08:00",
@@ -938,7 +1009,8 @@
   "jobs_url": "https://www.mystudentclub.com/ca-fresher-jobs",
   "page_url": "https://www.mystudentclub.com/msc-ca-fresher-program/vacancy-alerts/",
   "topic_prefix": "fva-",
-  "mail_live": false
+  "mail_live": false,
+  "home_town_max": 30
  },
  "text": {
   "page_title": "Vacancy Alerts",
@@ -969,7 +1041,7 @@
   "channel_mail": "My mail",
   "save": "Save alerts",
   "saving": "Saving",
-  "saved": "Saved. Your first alert comes at 8 tomorrow morning if anything matches.",
+  "saved": "Saved. Your alerts come at 8 in the morning, on days when something matches.",
   "save_failed": "Could not save. Check your connection and try again.",
   "need_domain": "Pick at least one domain.",
   "need_city": "Pick a city, Pan India or Remote.",
@@ -977,7 +1049,6 @@
   "push_blocked": "Notifications are blocked in this browser. Turn them on in the browser's site settings, then save again.",
   "push_failed": "This browser could not be set up for notifications. Save again, or open this page in the MSC app.",
   "prefilled": "Filled from your profile. Change anything, then save.",
-  "matches_title": "This week's matches",
   "matches_empty": "Nothing has matched in the last seven days. Most fresher posts are in Financial Reporting and Controllership, Statutory Audit and Direct Tax, in Mumbai, Delhi NCR and Bengaluru: one of those as a backup widens the net.",
   "matches_more": "Open the job board",
   "apply": "Apply",
@@ -992,12 +1063,12 @@
   "off_title": "Alerts are off",
   "off_body": "You will get no more vacancy alerts.",
   "off_again": "Turn them back on",
-  "off_failed": "That link did not work. Sign in and switch alerts off here.",
+  "off_failed": "Sign in and switch your alerts off on this page.",
   "login_title": "Sign in to set your alerts",
-  "login_body": "Your alerts follow your MSC account on every device.",
+  "login_body": "Your setting is saved to your MSC account.",
   "login_button": "Sign in",
   "enrol_title": "Vacancy Alerts are part of the MSC CA Fresher Program",
-  "enrol_body": "Join the programme to get vacancies for your domain and city every morning.",
+  "enrol_body": "Join the programme to hear about new vacancies in your domain and city the morning after they are posted.",
   "enrol_button": "See the programme",
   "enrol_url": "/msc-ca-fresher-program/",
   "retry_title": "Could not check your account",
@@ -1016,6 +1087,30 @@
   "mail_settings": "Change domains or cities",
   "mail_off": "Stop these alerts",
   "pay_one": "₹{a} lakh",
-  "pay_range": "₹{a}–{b} lakh"
+  "pay_range": "₹{a}–{b} lakh",
+  "place_more": "{city} + {n} more",
+  "place_pan": "Pan India",
+  "place_remote": "Remote",
+  "place_own": "{label} ({city})",
+  "also_domain": "also {domain}",
+  "pay_up_to": "up to ₹{a} lakh",
+  "home_town_label": "Your home town",
+  "home_town_hint": "Not in the list? Type it, and posts that name it reach you too.",
+  "home_town_placeholder": "e.g. Bhopal",
+  "off_failed_title": "That link did not work",
+  "new_today": "New today",
+  "new_on": "New on {date}",
+  "none_today": "Nothing new matched this morning.",
+  "earlier": "Earlier this week",
+  "show_more": "Show {n} more",
+  "change": "Change",
+  "more_filters": "More filters",
+  "your_setting": "Your alerts",
+  "cannot_notify": "This browser cannot notify you. Open this page in the MSC app to get your alerts.",
+  "notify_off_here": "Notifications are off on this phone or browser.",
+  "notify_turn_on": "Turn on notifications here",
+  "cancel": "Cancel",
+  "switch_saved": "Alerts saved",
+  "push_title_mixed_one": "1 new vacancy for you"
  }
 }
