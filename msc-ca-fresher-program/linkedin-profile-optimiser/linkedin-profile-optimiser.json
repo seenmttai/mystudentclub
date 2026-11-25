@@ -118,10 +118,10 @@
  ],
  "out": {
   "headlines": "Your headline",
-  "headlines_lede": "Three ways to say it. Front-load: a phone shows only the first 40 to 50 characters on your request.",
+  "headlines_lede": "Three ways to say it. The first 40 to 50 characters do the work; a phone shows even fewer.",
   "pick": "My pick",
   "about": "Your About",
-  "about_lede": "Short paragraphs, in your own words from your CV. Only the first two lines show before see more.",
+  "about_lede": "Short paragraphs, in your own words from your CV. Only the opening lines show before see more.",
   "entries": "Your experience",
   "entries_lede": "Your strongest line first. Paste the lines into the description.",
   "skills": "15 skills for {domain}",
@@ -136,9 +136,13 @@
   "too_long": "Too long for LinkedIn. Cut a part.",
   "weak": "Start this line with what you did",
   "try": "Try: ",
-  "weak_generic": "[What you did] [what] [how many, for whom]",
+  "weak_generic": "Say what you did on it: Tested, Vouched or Reconciled … [what] [how many]",
   "fill_count": "[how many, for whom]",
   "skills_guess": "Skills first: keep only skills you have",
+  "work_needed": "Was your articleship in this domain? Pick one under Articleship work. I never guess it.",
+  "no_lines": "Add your work lines and I write the proof paragraph.",
+  "about_thin": "Add one line that starts with what you did, and I write the proof paragraph.",
+  "mail_bad": "That does not look like a mail ID. Check it; till then the About says [your mail].",
   "status_needed": "Pick your CA Final status first: cleared, result awaited or member. I never guess it.",
   "sitting_needed": "Write the sitting you cleared, e.g. May 2026.",
   "not_out": "The {sitting} result is not out yet, so I write it as result awaited. Change it the day you clear.",
@@ -146,7 +150,7 @@
   "checks": "12 checks",
   "checks_lede": "Open your profile, fix one, come back and tick it. Your ticks stay.",
   "done_of": "{n} of 12 done",
-  "all_done": "All 12 done. Now your requests get accepted. Next: the right people.",
+  "all_done": "All 12 done. Your profile is ready for requests. Next: the right people.",
   "open_profile": "Open my profile",
   "polish": "Polish the wording",
   "polish_busy": "Polishing",
@@ -190,7 +194,8 @@
     "First name and surname, capital first letters. No nickname, no father's name.",
     "No \"CA\" before your name until your membership number comes. Until then your status goes in the headline: \"Cleared CA Final (May 2026)\" or \"CA Final, Nov 2026 (result awaited)\".",
     "Membership number in? Then \"CA\" before your name is yours to use.",
-    "Your main button must say Connect. If your profile shows Follow instead: Settings & Privacy, Visibility, Followers, switch off Make follow primary."
+    "Your main button must say Connect. If your profile shows Follow instead: Settings & Privacy, Visibility, Followers, switch off Make follow primary.",
+    "Add the verification badge beside your name: Verify now on your profile. It is free, in India it uses DigiLocker, and your profile name must match your ID."
    ]
   },
   {
@@ -255,7 +260,7 @@
   {
    "id": "url",
    "check": "Your profile address is just your name",
-   "how": "Your profile, then Public profile & URL, then the pencil under Edit your custom URL.",
+   "how": "On the app: your profile, More beside Add section, Contact info, the pencil, then Profile URL. On a laptop: your profile, then Public profile & URL.",
    "guide": [
     "e.g. linkedin.com/in/{example_slug}. Taken? Add your middle initial or your city.",
     "No birth year, no random digits, no \"ca\" in it before your membership number.",
@@ -906,6 +911,9 @@
     "firm": "Mehra Kapoor & Co.",
     "city": "Pune",
     "years": "3",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -1499,6 +1507,9 @@
     "firm": "Sundaram Iyer & Associates",
     "city": "Chennai",
     "years": "2",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -2002,6 +2013,9 @@
     "firm": "Desai Shah & Co.",
     "city": "Mumbai",
     "years": "3",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -2335,6 +2349,9 @@
     "firm": "Banerjee Ghosh & Co.",
     "city": "Kolkata",
     "years": "3",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -2878,6 +2895,9 @@
     "firm": "Arora Sethi & Associates",
     "city": "Delhi NCR",
     "years": "3",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -3311,6 +3331,9 @@
     "firm": "Patwardhan & Co.",
     "city": "Pune",
     "years": "2",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -3704,6 +3727,9 @@
     "firm": "Kothari Vora & Co.",
     "city": "Mumbai",
     "years": "3",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -4187,6 +4213,9 @@
     "firm": "Trivedi Parikh & Co.",
     "city": "Ahmedabad",
     "years": "3",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -4820,6 +4849,9 @@
     "firm": "Raghavan Rao & Co.",
     "city": "Hyderabad",
     "years": "2",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -5353,15 +5385,21 @@
     "firm": "Chawla Bedi & Associates",
     "city": "Delhi NCR",
     "years": "3",
+    "work": "other",
+    "it": [
+     "Budgeting for 14 cost centres: annual budget built from drivers",
+     "Forecasting: updated the rolling forecast each month for 6 business units",
+     "Built the budget model in Excel for 14 cost centres"
+    ],
+    "itCompany": "Kesari Consumer Goods Ltd",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "amaira.singh@email.com",
     "lines": [
-     "Budgeting for 14 cost centres: annual budget built from drivers",
-     "Forecasting: updated the rolling forecast each month for 6 business units",
-     "Built the budget model in Excel for 14 cost centres"
+     "Checked 12 clients' financial statements and notes against Schedule III",
+     "Checked Ind AS 116 lease workings for 14 leases; corrected 3 lease terms"
     ]
    }
   },
@@ -5876,6 +5914,9 @@
     "firm": "Jain Goyal & Co.",
     "city": "Jaipur",
     "years": "3",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -6209,6 +6250,9 @@
     "firm": "Pillai Varghese & Co.",
     "city": "Bengaluru",
     "years": "3",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -6562,6 +6606,9 @@
     "firm": "Dalal Mistry & Co.",
     "city": "Mumbai",
     "years": "2",
+    "work": "same",
+    "it": [],
+    "itCompany": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -6965,15 +7012,17 @@
     "firm": "Bansal Mittal & Co.",
     "city": "Delhi NCR",
     "years": "3",
+    "work": "other",
+    "it": [],
+    "itCompany": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "reyansh.gupta@email.com",
     "lines": [
-     "Built buyer lists and models for 4 corporate finance mandates",
-     "Financial analysis of 16 companies: margins, debt, cash conversion",
-     "Valuation of 10 companies by DCF and multiples for pitch books"
+     "Checked 12 clients' financial statements and notes against Schedule III",
+     "Checked Ind AS 116 lease workings for 14 leases; corrected 3 lease terms"
     ]
    }
   },
@@ -7308,15 +7357,17 @@
     "firm": "Gokhale Apte & Co.",
     "city": "Mumbai",
     "years": "3",
+    "work": "other",
+    "it": [],
+    "itCompany": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "anaya.deshpande@email.com",
     "lines": [
-     "Financial analysis of 20 companies: margins, debt, cash conversion",
-     "Built 8 company models for an investment research team",
-     "Pulled 12 peers' data from Bloomberg for a comparables table"
+     "Handled tax compliance for 22 companies: computation, advance tax, return",
+     "Tax advisory: researched 15 client queries; drafted the first cut of the opinion"
     ]
    }
   },
@@ -7771,15 +7822,21 @@
     "firm": "D'Souza Pinto & Co.",
     "city": "Bengaluru",
     "years": "2",
+    "work": "other",
+    "it": [
+     "Fund accounting for 6 funds: trades, income, expenses, NAV",
+     "Prepared daily NAV for 6 funds; explained day-on-day moves",
+     "PE funds: reconciled capital accounts of 140 investors in a private equity fund"
+    ],
+    "itCompany": "Tapti Fund Services Pvt Ltd",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "trisha.fernandes@email.com",
     "lines": [
-     "Fund accounting for 6 funds: trades, income, expenses, NAV",
-     "Prepared daily NAV for 6 funds; explained day-on-day moves",
-     "PE funds: reconciled capital accounts of 140 investors in a private equity fund"
+     "Handled tax compliance for 22 companies: computation, advance tax, return",
+     "Tax advisory: researched 15 client queries; drafted the first cut of the opinion"
     ]
    }
   },
@@ -8102,17 +8159,19 @@
     "first": "Advait",
     "last": "Saxena",
     "firm": "Tandon Khanna & Co.",
-    "city": "Gurugram",
+    "city": "Delhi NCR",
     "years": "3",
+    "work": "other",
+    "it": [],
+    "itCompany": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "advait.saxena@email.com",
     "lines": [
-     "Listed 18 manual finance steps to automate in a digital transformation review",
-     "Mapped 9 cost and process gaps in a business consulting review",
-     "Mapped 42 close activities as-is and to-be for a finance transformation project"
+     "Checked 12 clients' financial statements and notes against Schedule III",
+     "Checked Ind AS 116 lease workings for 14 leases; corrected 3 lease terms"
     ]
    }
   },
@@ -8637,15 +8696,21 @@
     "firm": "Shenoy Kamath & Co.",
     "city": "Bengaluru",
     "years": "3",
+    "work": "other",
+    "it": [
+     "Tested 180 finance transactions in SAP before go-live",
+     "Pulled ledger reports from Oracle Fusion for 7 entities",
+     "ERP implementation for 7 entities: master data, tests, go-live"
+    ],
+    "itCompany": "Vindhya Auto Parts Ltd",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
     "rank": "",
     "mail": "myra.hegde@email.com",
     "lines": [
-     "Tested 180 finance transactions in SAP before go-live",
-     "Pulled ledger reports from Oracle Fusion for 7 entities",
-     "ERP implementation for 7 entities: master data, tests, go-live"
+     "Checked 12 clients' financial statements and notes against Schedule III",
+     "Checked Ind AS 116 lease workings for 14 leases; corrected 3 lease terms"
     ]
    }
   }

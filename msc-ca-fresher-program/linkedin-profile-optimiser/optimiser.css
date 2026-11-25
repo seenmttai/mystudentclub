@@ -90,3 +90,10 @@
 .lo-polish-note { margin: 0; font-size: 13px; color: var(--ap-muted); }
 .lo-wide { grid-column: 1 / -1; }
 .lo-try { display: block; margin-top: 4px; font-size: 13px; color: var(--ap-ink); background: var(--ap-sticky); padding: 4px 8px; border-radius: 6px; }
+/* Fields in one row line up: every control the same height, cells aligned to the top. */
+.lo-grid { align-items: start; }
+.lo-field input:not([type="checkbox"]), .lo-field select { height: 46px; line-height: 1.2; }
+.lo-field select { -webkit-appearance: none; appearance: none; padding-right: 32px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center; }
+.lo-field.is-bad input { border-color: var(--ap-danger); }
+.lo-field.is-bad .lo-hint { color: var(--ap-danger); }
