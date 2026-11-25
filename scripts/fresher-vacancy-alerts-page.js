@@ -150,14 +150,15 @@ ${hero(t, true)}
     function deviceLine(t, state, mailLive) {
         if (!state) return '';
         if (state === 'need_permission') return `<p class="va-device">${esc(t.notify_off_here)} <button type="button" class="ap-link va-notify" id="va-notify">${esc(t.notify_turn_on)}</button></p>`;
-        const key = mailLive ? state : 'cannot_notify';
+        // Only a browser that really cannot notify is sent to the app; a passing error says "save again".
+        const key = state === 'push_failed' ? 'push_failed' : (mailLive ? state : 'cannot_notify');
         return `<p class="va-device is-error">${esc(t[key] || t.cannot_notify)}</p>`;
     }
 
     /** A saved setting: the vacancies first, the setting in one line under them. */
     function renderView(config, prefs, deviceState) {
         const t = config.text;
-        const noDevice = prefs.is_on && deviceState && deviceState !== 'need_permission' && !config.rules.mail_live;
+        const noDevice = prefs.is_on && (deviceState === 'unsupported' || deviceState === 'push_blocked') && !config.rules.mail_live;
         const label = prefs.is_on ? (noDevice ? t.switch_saved : t.switch_on) : t.switch_off;
         return `
 ${hero(t, false)}
@@ -183,28 +184,34 @@ ${hero(t, false)}
     }
 
     /**
-     * The vacancies: the day's digest first (ten, then "Show n more" for the rest of that day), then the rest of the
-     * week. groups = { dayTitle, day: {items, rest}, earlier: [] }.
+     * The vacancies, freshest first: "Since this morning" (posts after today's 07:59 IST cut-off, when there are any),
+     * then the alert ("This morning's alert" or "Alert of 22 Nov": ten, then "Show n more"), then "Rest of the week",
+     * newest first. Every card says its own day and time, so no heading sits over a card that contradicts it.
+     * groups = { since: [], alertTitle, alert: {items, rest}, alertEmpty, rest: [] }.
      */
     function renderGroups(config, groups) {
         const t = config.text;
-        let html = `<section class="va-day-group" id="va-day"><h2 class="ap-h2">${esc(groups.dayTitle)}</h2>`;
-        if (groups.day.items.length) {
-            html += `<ul class="va-list">${renderCards(config, groups.day.items)}</ul>`;
-            if (groups.day.rest.length) {
-                html += `<details class="va-rest"><summary>${esc(t.show_more.replace('{n}', groups.day.rest.length))}</summary><ul class="va-list">${renderCards(config, groups.day.rest)}</ul></details>`;
+        let html = '';
+        if (groups.since.length) {
+            html += `<section class="va-since"><h2 class="ap-h2">${esc(t.since_morning)}</h2><ul class="va-list">${renderCards(config, groups.since)}</ul></section>`;
+        }
+        html += `<section class="va-day-group" id="va-day"><h2 class="ap-h2">${esc(groups.alertTitle)}</h2>`;
+        if (groups.alert.items.length) {
+            html += `<ul class="va-list">${renderCards(config, groups.alert.items)}</ul>`;
+            if (groups.alert.rest.length) {
+                html += `<details class="va-rest"><summary>${esc(t.show_more.replace('{n}', groups.alert.rest.length))}</summary><ul class="va-list">${renderCards(config, groups.alert.rest)}</ul></details>`;
             }
-        } else html += `<p class="ap-card va-empty">${esc(groups.earlier.length ? t.none_today : t.matches_empty)}</p>`;
+        } else html += `<p class="ap-card va-empty">${esc(groups.since.length || groups.rest.length ? groups.alertEmpty : t.matches_empty)}</p>`;
         html += '</section>';
-        if (groups.earlier.length) {
-            html += `<section class="va-week"><h2 class="ap-h2">${esc(t.earlier)}</h2><ul class="va-list">${renderCards(config, groups.earlier)}</ul></section>`;
+        if (groups.rest.length) {
+            html += `<section class="va-week"><h2 class="ap-h2">${esc(t.rest_week)}</h2><ul class="va-list">${renderCards(config, groups.rest)}</ul></section>`;
         }
         return html + `<p class="va-more-link"><a class="ap-link" href="${esc(config.rules.jobs_url)}">${esc(t.matches_more)}</a></p>`;
     }
 
-    // kept for callers of round 1: a flat list
+    // An empty or flat list (a load error, or a first visit before anything is saved).
     function renderItems(config, items) {
-        return renderGroups(config, { dayTitle: config.text.new_today, day: { items, rest: [] }, earlier: [] });
+        return renderGroups(config, { since: [], alertTitle: config.text.alert_today, alert: { items, rest: [] }, alertEmpty: config.text.none_today, rest: [] });
     }
 
     function renderCard(title, body, button, href) {
@@ -339,17 +346,30 @@ ${hero(t, false)}
             .limit(1000);
         if (error) throw error;
         const posts = data || [];
+        const latest = lib.windowFor(now);
         const w = dayWindow(lib, now, day);
-        const today = lib.digest(prefs, posts, w.from, w.through, 1000);
-        const shown = new Set(today.items.map(p => lib.dedupeKey(p)));
-        const week = lib.digest(prefs, posts, from, now, 1000).items.filter(p => !shown.has(lib.dedupeKey(p)));
-        const isLatest = lib.istDate(w.through) === lib.istDate(lib.windowFor(now).through);
+        const since = lib.digest(prefs, posts, latest.through, now, 1000).items;
+        const alert = lib.digest(prefs, posts, w.from, w.through, 1000).items;
+        const taken = new Set(since.concat(alert).map(p => lib.dedupeKey(p)));
+        const rest = lib.digest(prefs, posts, from, now, 1000).items.filter(p => !taken.has(lib.dedupeKey(p))).slice(0, rules.page_max_items);
+        // The pay phrase is in the post's description: read it for the cards on screen only, to parse, never to show.
+        const shown = since.concat(alert, rest);
+        if (shown.length) {
+            try {
+                const res = await db.from('Fresher Jobs').select('id,Description').in('id', shown.map(p => p.id)).limit(shown.length);
+                const byId = new Map((res.data || []).map(r => [String(r.id), r.Description]));
+                for (const p of shown) if (byId.has(String(p.id))) p.Description = byId.get(String(p.id));
+            } catch (_) { /* cards show without pay */ }
+        }
+        const isLatest = lib.istDate(w.through) === lib.istDate(latest.through);
         const label = new Date(w.through.getTime() + 330 * 60000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
         const card = post => lib.item(post, now, prefs);
         return {
-            dayTitle: isLatest ? t.new_today : t.new_on.replace('{date}', label),
-            day: { items: today.items.slice(0, rules.max_items).map(card), rest: today.items.slice(rules.max_items).map(card) },
-            earlier: week.slice(0, rules.page_max_items).map(card),
+            since: since.map(card),
+            alertTitle: isLatest ? t.alert_today : t.alert_on.replace('{date}', label),
+            alertEmpty: isLatest ? t.none_today : t.none_on,
+            alert: { items: alert.slice(0, rules.max_items).map(card), rest: alert.slice(rules.max_items).map(card) },
+            rest: rest.map(card),
         };
     }
 
@@ -509,6 +529,8 @@ ${hero(t, false)}
                     if (picked > limits[input.name]) {
                         input.checked = false;
                         if (label) label.classList.remove('is-on');
+                        status(input.name === 'domains' ? 'too_many_domains' : 'too_many_cities', 'error');
+                        return;
                     }
                 }
                 status('');

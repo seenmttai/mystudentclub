@@ -269,29 +269,55 @@
         // ---- what a student sees ----
 
         const lakh = rupees => {
-            const v = Math.round((rupees / 100000) * 10) / 10;
-            return String(v).replace(/\.0$/, '');
+            const v = Math.round((rupees / 100000) * 100) / 100;
+            return String(v);
         };
 
+        // Pay as a post states it. Read from the post's "CTC Range" first, then from its Description (read only to find
+        // this phrase; the description itself is never shown). pay_min/pay_max are used only when they differ: the
+        // trigger that fills them keeps the LOW end of a stated range in both, so a single figure from them is not a CTC.
         const NUM = '(\\d+(?:\\.\\d+)?)';
-        const LAKH = '(?:lpa|lakhs?|l\\b)';
-        const RANGE_LAKH = new RegExp(`${NUM}\\s*(?:${LAKH})?\\s*(?:–|-|to)\\s*₹?\\s*${NUM}\\s*${LAKH}`, 'i');
-        const RANGE_RUPEES = /([\d,]{7,9})\s*(?:–|-|to)\s*₹?\s*([\d,]{7,9})/;
-        const ONE_LAKH = new RegExp(`${NUM}\\s*${LAKH}`, 'i');
-        const UP_TO = /\b(?:up\s*to|upto|max(?:imum)?)\b/i;
+        const LAKH = '(?:lpa|lakhs?|lacs?|l\\b)';
+        const RS = '(?:₹|rs\\.?|inr)?\\s*';
+        const DASH = '\\s*(?:–|—|-|to)\\s*';
+        const MONTHLY = /^\s*(?:\/-\s*)?(?:per\s*month|\/\s*month|p\.?\s*m\.?(?![a-z])|a\s*month|monthly|pm\b)/i;
+        const RANGE_LAKH = new RegExp(`${RS}${NUM}\\s*(?:${LAKH})?${DASH}${RS}${NUM}\\s*${LAKH}`, 'i');
+        const RANGE_RUPEES = new RegExp(`${RS}(\\d{1,2}(?:,\\d{2})*,\\d{3}|\\d{5,8})\\s*(?:\\/-)?${DASH}${RS}(\\d{1,2}(?:,\\d{2})*,\\d{3}|\\d{5,8})\\s*(?:\\/-)?`, 'i');
+        const ONE_LAKH = new RegExp(`${RS}${NUM}\\s*${LAKH}`, 'i');
+        const UP_TO = /\b(?:up\s*to|upto|max(?:imum)?|not\s*more\s*than)\s*(?:of\s*)?(?:₹|rs\.?|inr)?\s*$/i;
 
-        /** [low, high, upTo] in rupees a year, from the post's CTC text first (the trigger's pay_min is often the top), else pay_min/pay_max. */
+        /** [low, high, upTo] in rupees a year from a line of text, or null. */
+        function payFromText(raw) {
+            const s = String(raw || '').replace(/\s+/g, ' ');
+            if (!s) return null;
+            const found = [];
+            let m = RANGE_LAKH.exec(s);
+            if (m) found.push({ at: m.index, pay: [Number(m[1]) * 100000, Number(m[2]) * 100000, false] });
+            m = RANGE_RUPEES.exec(s);
+            if (m) {
+                let lo = Number(m[1].replace(/,/g, ''));
+                let hi = Number(m[2].replace(/,/g, ''));
+                const tail = s.slice(m.index + m[0].length);
+                // A month's pay: said so, or too small to be a year's CTC for a qualified CA.
+                if (MONTHLY.test(tail) || hi < 200000) { lo *= 12; hi *= 12; }
+                found.push({ at: m.index, pay: [lo, hi, false] });
+            }
+            m = ONE_LAKH.exec(s);
+            if (m) found.push({ at: m.index, pay: [Number(m[1]) * 100000, Number(m[1]) * 100000, UP_TO.test(s.slice(Math.max(0, m.index - 20), m.index))], single: true });
+            if (!found.length) return null;
+            // The first pay phrase in the text; a range wins over a single figure that is part of it.
+            found.sort((x, y) => x.at - y.at || (x.single ? 1 : 0) - (y.single ? 1 : 0));
+            return found[0].pay;
+        }
+
         function payRupees(post) {
-            const range = String(post['CTC Range'] || '');
-            let m = range.match(RANGE_LAKH);
-            if (m) return [Number(m[1]) * 100000, Number(m[2]) * 100000, false];
-            m = range.match(RANGE_RUPEES);
-            if (m) return [Number(m[1].replace(/,/g, '')), Number(m[2].replace(/,/g, '')), false];
-            m = range.match(ONE_LAKH);
-            if (m) return [Number(m[1]) * 100000, Number(m[1]) * 100000, UP_TO.test(range)];
-            const lo = Number(post.pay_min) || null;
-            const hi = Number(post.pay_max) || lo;
-            if (lo || hi) return [lo || hi, hi, false];
+            const fromRange = payFromText(post['CTC Range']);
+            if (fromRange) return fromRange;
+            const fromText = payFromText(post.Description);
+            if (fromText) return fromText;
+            const lo = Number(post.pay_min) || 0;
+            const hi = Number(post.pay_max) || 0;
+            if (lo && hi && lo < hi) return [lo, hi, false];
             return null;
         }
 
@@ -335,10 +361,21 @@
             return where || text.place_pan;
         }
 
+        /** "4 pm", "12:30 pm" in IST. */
+        function istTime(moment) {
+            const d = new Date(Number(moment) + IST_MS);
+            const h = d.getUTCHours();
+            const m = d.getUTCMinutes();
+            const h12 = h % 12 === 0 ? 12 : h % 12;
+            return `${h12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'am' : 'pm'}`;
+        }
+
+        /** "Today, 12 pm", "Yesterday, 4 pm", "3 days ago": the same calendar a heading uses (IST). */
         function postedText(post, now) {
-            const days = Math.round((Date.parse(`${istDate(now)}T00:00:00Z`) - Date.parse(`${istDate(Date.parse(post.Created_At))}T00:00:00Z`)) / DAY_MS);
-            if (days <= 0) return text.posted_today;
-            if (days === 1) return text.posted_yesterday;
+            const at = Date.parse(post.Created_At);
+            const days = Math.round((Date.parse(`${istDate(now)}T00:00:00Z`) - Date.parse(`${istDate(at)}T00:00:00Z`)) / DAY_MS);
+            if (days <= 0) return fill(text.posted_today, { time: istTime(at) });
+            if (days === 1) return fill(text.posted_yesterday, { time: istTime(at) });
             return fill(text.posted_days, { n: days });
         }
 
@@ -408,10 +445,17 @@
                 ? fill(n === 1 ? text.push_title_one : text.push_title_many, { n, domain: domain.name })
                 : fill(n === 1 ? text.push_title_mixed_one : text.push_title_mixed, { n });
             const more = n > 1 ? fill(text.push_more, { n: n - 1 }) : '';
+            const company = String(first.Company || '').trim();
+            const place = placeText(first, prefs);
+            // "Triolt Energy (Pan India) and 4 more", never "in Pan India" / "in Remote".
+            const label = [text.place_pan, text.place_remote].find(l => place === l || place.startsWith(`${l} (`));
+            const description = label
+                ? fill(text.push_body_label, { company, place: label, more })
+                : fill(text.push_body, { company, city: place, more });
             return {
                 topic: topicFor(alertKey),
                 title,
-                description: fill(text.push_body, { company: String(first.Company || '').trim(), city: placeText(first, prefs), more }),
+                description,
                 link: pageUrl({ day: istDate(now || Date.now()) }),
             };
         }
@@ -421,9 +465,13 @@
             if (!result.total) return null;
             const items = result.items.map(post => item(post, now, prefs));
             const n = items.length;
+            // Like the push: a domain is named only when every item matched it as its primary domain.
+            const domain = sharedDomain(prefs, result.items);
             const subject = n === 1
                 ? fill(text.mail_subject_one, { role: items[0].role, company: items[0].company })
-                : fill(text.mail_subject_many, { n, domains: domainNames(prefs.domains.slice(0, 2)).join(' and ') });
+                : domain
+                    ? fill(text.mail_subject_many, { n, domain: domain.name })
+                    : fill(text.mail_subject_mixed, { n });
             return {
                 subject,
                 intro: text.mail_intro,
@@ -459,6 +507,8 @@
             windowFor,
             istDate,
             payText,
+            payFromText,
+            postedText,
             item,
             pushMessage,
             mailPayload,

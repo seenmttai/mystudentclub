@@ -23,11 +23,12 @@ DRY_RUN = "false"
 # MSC CA Fresher Program Vacancy Alerts (runFresherAlerts in index.mjs): the daily listed digest by domain and city.
 # FRESHER_ALERTS: "off" (until the go), "dry" (reads, matches and logs; sends, queues and marks nothing), "on" (sends).
 # Its own switch: DRY_RUN above stays the switch of the count pushes. The first tick after 8:00 IST sends up to
-# FRESHER_ALERTS_MAX pushes; later ticks the rest. FRESHER_ALERTS_MAIL "on" also queues the mail (msc-mail's
+# FRESHER_ALERTS_MAX pushes (at most 880: it shares the run's 1,000 requests with the count pushes); later ticks
+# the rest. FRESHER_ALERTS_MAIL "on" also queues the mail (msc-mail's
 # "fresher-alerts" scope sends it).
 FRESHER_ALERTS = "off"
 FRESHER_ALERTS_MAIL = "off"
-FRESHER_ALERTS_MAX = "900"
+FRESHER_ALERTS_MAX = "850"
 
 # Secrets (never in this file): set with `npx wrangler secret put <NAME>`
 #   SUPABASE_SERVICE_ROLE_KEY  reads the job tables and job_digest_state

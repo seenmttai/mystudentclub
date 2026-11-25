@@ -213,7 +213,7 @@ export async function runDigest(env, now = new Date()) {
 // msc-ca-fresher-program/vacancy-alerts/vacancy-alerts.json. Both are generated or reviewed outside this file.
 //
 // The day: posts created in (yesterday 07:59 IST, today 07:59 IST]. The tick at 8:00 IST covers every due student
-// until it has sent FRESHER_ALERTS_MAX pushes; anyone left is covered by the next tick the same day, with the same
+// until it has sent FRESHER_ALERTS_MAX pushes (850); anyone left is covered by the next tick the same day, with the same
 // window, so nobody gets two digests for one day and nobody is skipped. A student who saved their setting after
 // 07:59 IST is first due the next morning (the database sets covered_through when they turn alerts on).
 // covered_through moves only after the student's push went through (and their mail was queued, when mail is on);
@@ -224,20 +224,24 @@ export async function runDigest(env, now = new Date()) {
 //                         nothing; anything else skips the pass (the default until the go). DRY_RUN = "true" also
 //                         keeps this pass dry.
 //   FRESHER_ALERTS_MAIL   "on" also queues the mail (msc-mail's "fresher_vacancy_alert" job sends it).
-//   FRESHER_ALERTS_MAX    pushes per tick (default 900: the paid plan allows 1,000 requests per run, about 10 go to
-//                         reading and marking). Students with no match cost nothing.
+//   FRESHER_ALERTS_MAX    pushes per tick (default 850, at most 880). The paid plan allows 1,000 requests per run, and
+//                         this pass shares the run with runDigest above (about 75 on a busy tick: 5 portals × read,
+//                         portal push, up to 11 city pushes, marker write) and its own reads, queue and marks (about
+//                         12). 880 + 75 + 12 stays under 1,000. Students with no match cost nothing.
 
 export const OUTBOX_EVENT = 'fresher_vacancy_alert';
 const ALERT_MAX_PAGES = 5;
-const ALERT_DEFAULT_MAX = 900;
+const ALERT_DEFAULT_MAX = 850;
+const ALERT_MAX_CAP = 880;
 const ALERT_DUE_PAGE = 1000;
 const ALERT_DUE_PAGES = 3;
 const ALERT_PUSH_PARALLEL = 6;
-// Only the columns the page and the mail show or the matcher reads; never Description, hirer_email or apply details.
+// Only the columns the page and the mail show or the matcher reads; never hirer_email or apply details. Description is
+// read only so the matcher can find the pay phrase the post states; it is never put in a push or a mail.
 export const POST_COLUMNS = [
   'id', 'Company', 'Job_Title', 'Location', 'Created_At', 'Category', '"Primary Domain"', '"Secondary Domain"',
   'Experience', 'yoe', 'pqe_required', 'employer_type', '"Company Type"', 'work_mode', 'is_pan_india',
-  'pay_min', 'pay_max', '"CTC Range"', 'deadline', 'company_key', 'hidden',
+  'pay_min', 'pay_max', '"CTC Range"', 'Description', 'deadline', 'company_key', 'hidden',
 ].join(',');
 
 export const lib = alertsLib.create(alertsConfig);
@@ -305,7 +309,7 @@ export async function runFresherAlerts(env, now = new Date()) {
   if (mode === 'off') return { skipped: 'off' };
   const dryRun = mode === 'dry';
   const mailOn = String(env.FRESHER_ALERTS_MAIL).toLowerCase() === 'on';
-  const maxPushes = Math.max(1, Math.min(Number(env.FRESHER_ALERTS_MAX) || ALERT_DEFAULT_MAX, 950));
+  const maxPushes = Math.max(1, Math.min(Number(env.FRESHER_ALERTS_MAX) || ALERT_DEFAULT_MAX, ALERT_MAX_CAP));
   const window = lib.windowFor(now);
   const day = lib.istDate(window.through);
   const summary = { dryRun, day, students: 0, matched: 0, pushed: 0, pushFailed: 0, mailed: 0, marked: 0, left: 0 };
