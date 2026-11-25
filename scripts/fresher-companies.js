@@ -264,7 +264,7 @@
         const tid = c.tid || {};
         const order = c.d.slice().sort((a, b) => (c.od[b] || 0) - (c.od[a] || 0));
         if (domain && order.includes(domain)) order.splice(order.indexOf(domain), 1), order.unshift(domain);
-        return order.filter(d => tid[d] && tid[d].length).map(d => `${dn[d]}: ${tid[d].join(', ')}`);
+        return order.filter(d => tid[d] && tid[d].length).map(d => `${dn[d]}: ${tid[d].join('; ')}`);
     }
 
     function detail(c, model, domain) {
@@ -286,7 +286,8 @@
             const bits = [];
             if (c.cam.last) {
                 bits.push(esc(c.cam.last) + ' batch');
-                if (c.cam.rounds > 1) bits.push(esc(fill(t.d_campus_rounds, { n: c.cam.rounds, y: c.cam.since })));
+                if (c.cam.rounds > 1) bits.push(esc(c.cam.since ? fill(t.d_campus_rounds, { n: c.cam.rounds, y: c.cam.since })
+                    : fill(t.d_campus_rounds_n, { n: c.cam.rounds })));
                 if (c.cam.slot) bits.push(esc(c.cam.slot));
                 if (c.cam.tests && c.cam.tests.length) bits.push(esc(c.cam.tests.join(', ')));
             } else if (c.cam.plus) bits.push(esc(t.d_campus_plus));
