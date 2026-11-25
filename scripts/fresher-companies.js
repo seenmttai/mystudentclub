@@ -32,9 +32,30 @@
 
     // ---------------- model (pure) ----------------
 
+    // Up to two decimals, as stated (ICAI's 13.39 stays 13.39; 14.95 stays 14.95); ranges are already one decimal.
     function num(x) {
-        const r = Math.round(Number(x) * 10) / 10;
+        const r = Math.round((Number(x) + 1e-9) * 100) / 100;
         return String(r);
+    }
+
+    /** Lower case, letters and digits only: "S.R. Batliboi", "SR Batliboi" and "srbatliboi" are one string. */
+    function norm(x) {
+        return String(x || '').toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]/g, '');
+    }
+
+    /** One typo allowed in a word of four letters or more ("deloite" finds Deloitte). */
+    function nearWord(q, words) {
+        if (q.length < 4) return false;
+        return words.some(w => {
+            if (Math.abs(w.length - q.length) > 1) return false;
+            let i = 0, j = 0, edits = 0;
+            while (i < q.length && j < w.length) {
+                if (q[i] === w[j]) { i++; j++; continue; }
+                if (++edits > 1) return false;
+                if (q.length > w.length) i++; else if (q.length < w.length) j++; else { i++; j++; }
+            }
+            return edits + (q.length - i) + (w.length - j) <= 1;
+        });
     }
     function rangeText(cell) {
         return cell.lo === cell.hi ? num(cell.lo) : num(cell.lo) + ' to ' + num(cell.hi);
@@ -46,18 +67,24 @@
         const typeName = {};
         data.types.forEach(t => { typeName[t.id] = t.name; });
         const byKey = {};
-        data.companies.forEach((c, i) => { c._i = i; c._name = c.n.toLowerCase(); byKey[c.k] = c; });
+        data.companies.forEach((c, i) => {
+            c._i = i;
+            c._name = c.n.toLowerCase();
+            c._hay = [norm(c.n)].concat(c.a ? c.a.split('|') : []);
+            c._words = (c.n + ' ' + (c.a || '').replace(/\|/g, ' ')).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+            byKey[c.k] = c;
+        });
         return { data, domainName, typeName, byKey, text: data.text };
     }
 
     /** The pay cells to show for a company under the current domain filter. */
     function payFor(company, domain) {
-        const campus = company.pay.filter(p => p.ch === 'campus');
+        const campus = company.pay.filter(p => p.ch === 'campus' && p.b !== 'plus');
         const offs = company.pay.filter(p => p.ch === 'off');
         // A domain's own cell; else the employer type's all-domain cell that covers the domains without one.
         const off = domain ? (offs.find(p => p.d === domain) || offs.find(p => !p.d && (!p.ds || p.ds.includes(domain))))
             : offs[0];
-        return { campus: campus[0] || null, off: off || null };
+        return { campus: campus[0] || null, off: off || null, plus: company.pay.find(p => p.b === 'plus') || null };
     }
 
     function inBand(cell, band) {
@@ -80,11 +107,21 @@
                 if (!cells.some(c => inBand(c, band))) return false;
             }
         }
-        if (f.q) {
-            const q = String(f.q).trim().toLowerCase();
-            if (q && !company._name.includes(q)) return false;
-        }
+        if (f.q && !nameMatches(company, f.q)) return false;
         return true;
+    }
+
+    /** The name or any spelling F.04 merged into it (SRBC, BSR, MSKA, Walker Chandiok find the parent card). */
+    function nameMatches(company, query) {
+        const q = norm(query);
+        if (!q) return true;
+        return company._hay.some(h => h.includes(q));
+    }
+
+    /** Typo search: only when the exact search finds nothing, each typed word may be one letter off. */
+    function nearMatches(company, query) {
+        const words = String(query || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+        return words.length > 0 && words.every(w => company._words.some(x => x.startsWith(w)) || nearWord(w, company._words));
     }
 
     function topPay(company, f) {
@@ -94,7 +131,11 @@
     }
 
     function select(model, f) {
-        const list = model.data.companies.filter(c => matches(c, f, model));
+        let list = model.data.companies.filter(c => matches(c, f, model));
+        if (!list.length && f.q) {
+            const g = Object.assign({}, f, { q: '' });
+            list = model.data.companies.filter(c => matches(c, g, model) && nearMatches(c, f.q));
+        }
         const openings = c => (f.domain ? (c.od[f.domain] || 0) : c.o);
         if (f.sort === 'name') list.sort((a, b) => a._name.localeCompare(b._name));
         else if (f.sort === 'pay') list.sort((a, b) => topPay(b, f) - topPay(a, f) || openings(b) - openings(a) || a._i - b._i);
@@ -121,6 +162,15 @@
         };
         return model.data.types.map(t => ({ type: t, campus: pick(t.id, 'campus'), off: pick(t.id, 'off') }))
             .filter(r => r.campus || r.off);
+    }
+
+    /** With a domain set: the ICAI campus employers whose campus role is tied to no domain (no fresher post of
+     * their own), under the other filters, so a domain filter never hides them. */
+    function campusOnly(model, f) {
+        if (!f.domain || f.channel === 'off') return [];
+        const g = Object.assign({}, f, { domain: '', channel: 'campus' });
+        return model.data.companies.filter(c => c.campusOnly && matches(c, g, model))
+            .sort((a, b) => a._i - b._i);
     }
 
     /** Companies in a domain (or all) with a figure stated at ICAI campus, highest first. */
@@ -193,7 +243,7 @@
 
     function payLine(cell, label, t) {
         if (!cell) return '';
-        const typical = cell.b === 'td' || cell.b === 'ta';
+        const typical = cell.b === 'td' || cell.b === 'ta' || cell.b === 'tc';
         return `<span class="cf-pay"><span class="cf-pay-k">${esc(label)}</span> <b>${esc(fill(t.lakh, { r: rangeText(cell) }))}</b>`
             + (typical ? ` <span class="cf-typ">${esc(t.typical)}</span>` : '') + '</span>';
     }
@@ -214,10 +264,10 @@
         const rows = [];
         const row = (k, v) => { if (v) rows.push(`<div class="cf-row"><dt>${esc(k)}</dt><dd>${v}</dd></div>`); };
         row(t.d_domains, c.d.map(id => `${esc(dn[id])}${c.od[id] ? ` <span class="cf-n">${c.od[id]}</span>` : ''}`).join(', '));
-        row(t.d_titles, esc(c.ti.join('; ')));
+        row(t.d_titles, c.campusOnly ? esc(t.campus_role) : esc(c.ti.join('; ')));
         row(t.d_pay, '<ul class="cf-paylist">' + c.pay.map(p => {
             const others = c.pay.some(x => x.ch === 'off' && x.d);
-            const head = p.ch === 'campus' ? t.pay_campus
+            const head = p.b === 'plus' ? t.pay_plus : p.ch === 'campus' ? t.pay_campus
                 : t.pay_off + (p.d ? ', ' + dn[p.d] : others ? ', ' + t.pay_off_other : '');
             return `<li><b>${esc(head)}: ${esc(fill(t.lakh, { r: rangeText(p) }))}</b><span class="cf-lab">${esc(p.lab)}</span></li>`;
         }).join('') + '</ul>');
@@ -229,6 +279,7 @@
                 if (c.cam.slot) bits.push(esc(c.cam.slot));
                 if (c.cam.tests && c.cam.tests.length) bits.push(esc(c.cam.tests.join(', ')));
             } else if (c.cam.plus) bits.push(esc(t.d_campus_plus));
+            if (c.cam.vac) bits.push(esc(fill(t.d_campus_vac, { n: c.cam.vac })));
             if (c.cam.centres && c.cam.centres.length) bits.push(esc(fill(t.d_campus_centres, { c: c.cam.centres.join(', ') })));
             row(t.d_campus, bits.join('; '));
         }
@@ -245,12 +296,13 @@
         const link = linkOf(c, t);
         const saved = !!(ui.saved && ui.saved[c.k]);
         const btn = ui.trackerLive ? (saved ? t.tracked : t.track) : (saved ? t.saved : t.save);
-        const titles = (f.domain && c.tid[f.domain]) || c.ti;
+        const titles = c.campusOnly ? [t.campus_role] : f.domain ? (c.tid[f.domain] || []) : c.ti;
+        const where = [titles.slice(0, 2).join('; '), c.ct.join(', ')].filter(Boolean).join(' · ');
         return `<article class="cf-card ap-card" data-key="${esc(c.k)}">
   <h3 class="cf-name">${esc(c.n)}</h3>
   <p class="cf-meta">${esc(model.typeName[c.t])} · ${esc(openingsLine(c, f, model))}</p>
-  <p class="cf-titles">${esc(titles.slice(0, 2).join('; '))}${c.ct.length ? ' · ' + esc(c.ct.join(', ')) : ''}</p>
-  <p class="cf-pays">${payLine(pay.off, t.pay_off + (!f.domain && pay.off && pay.off.d ? ', ' + model.domainName[pay.off.d] : ''), t)}${payLine(pay.campus, t.pay_campus, t)}</p>
+  ${where ? `<p class="cf-titles">${esc(where)}</p>` : ''}
+  <p class="cf-pays">${payLine(pay.off, t.pay_off + (!f.domain && pay.off && pay.off.d ? ', ' + model.domainName[pay.off.d] : ''), t)}${payLine(pay.campus, t.pay_campus, t)}${payLine(pay.plus, t.pay_plus, t)}</p>
   <details class="cf-more" data-detail="${esc(c.k)}"><summary>${esc(t.details)}</summary>${ui.full ? detail(c, model) : ''}</details>
   <div class="cf-actions">
     <a class="cf-link" href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.label)}</a>
@@ -267,19 +319,26 @@
         const active = FILTER_KEYS.some(k => k !== 'sort' && f[k]) || !!f.q;
         const cards = list.slice(0, shown).map(c => card(c, f, model, ui)).join('');
         const rest = n - Math.min(n, shown);
+        const extra = campusOnly(model, f);
         return `<p class="cf-count" id="cf-count" aria-live="polite">${esc(count)}${active ? ` <button type="button" class="cf-clear" data-clear>${esc(t.clear)}</button>` : ''}</p>`
             + (n ? cards : `<p class="cf-none ap-card">${esc(t.none)}</p>`)
-            + (rest > 0 ? `<button type="button" class="ap-btn cf-morebtn" data-more>${esc(fill(t.more, { n: Math.min(PAGE, rest) }))}</button>` : '');
+            + (rest > 0 ? `<button type="button" class="ap-btn cf-morebtn" data-more>${esc(fill(t.more, { n: Math.min(PAGE, rest) }))}</button>` : '')
+            + (extra.length ? `<details class="cf-also" id="cf-also"><summary>${esc(fill(t.also_campus, { n: extra.length }))}</summary>`
+                + `<p class="cf-sub">${esc(t.also_campus_lede)}</p>` + extra.map(c => card(c, Object.assign({}, f, { domain: '' }), model, ui)).join('') + '</details>' : '');
     }
 
     function renderPay(model, domain, city, ui) {
         const t = model.text;
         const d = model.data;
         const rows = payView(model, domain, city);
-        const cellHtml = cell => {
+        // With a domain: types with that domain's own off-campus range first; the rest (all-domain range) folded.
+        const main = domain ? rows.filter(r => r.off && !r.off.wide) : rows;
+        const folded = domain ? rows.filter(r => !(r.off && !r.off.wide)) : [];
+        const cellHtml = (cell, campusCol) => {
             if (!cell) return `<td class="cf-dash">${esc(t.pay_dash)}</td>`;
-            return `<td><b>${esc(rangeText(cell))}${cell.wide ? '*' : ''}</b><span class="cf-n">${esc(fill(t.pay_figures, { n: cell.n }))}${cell.cityOwn ? ', ' + esc(cell.city) : ''}</span></td>`;
+            return `<td><b>${esc(rangeText(cell))}</b><span class="cf-n">${esc(fill(t.pay_figures, { n: cell.n }))}${cell.cityOwn ? ', ' + esc(cell.city) : ''}${campusCol && cell.last2 ? ', ' + esc(t.pay_last2) : ''}</span></td>`;
         };
+        const row = r => `<tr><th scope="row">${esc(r.type.name)}</th>${cellHtml(r.campus, true)}${cellHtml(r.off)}</tr>`;
         const domains = d.domains.map(x => ({ v: x.id, l: x.name }));
         const cities = d.metros.map(x => ({ v: x, l: x }));
         const top = campusTop(model, domain, 15);
@@ -292,10 +351,11 @@
   <h2 class="ap-h2">${esc(t.pay_h)}</h2>
   <p class="cf-sub">${esc(t.pay_lede)}</p>
   <div class="cf-tablewrap"><table class="cf-table">
-    <thead><tr><th scope="col">${esc(t.pay_col_type)}</th><th scope="col">${esc(t.pay_col_campus)}</th><th scope="col">${esc(t.pay_col_off)}</th></tr></thead>
-    <tbody>${rows.map(r => `<tr><th scope="row">${esc(r.type.name)}</th>${cellHtml(r.campus)}${cellHtml(r.off)}</tr>`).join('')}</tbody>
+    <thead><tr><th scope="col">${esc(t.pay_col_type)}</th><th scope="col">${esc(domain ? t.pay_col_campus_all : t.pay_col_campus)}</th><th scope="col">${esc(domain ? fill(t.pay_col_off_dom, { d: model.domainName[domain] }) : t.pay_col_off)}</th></tr></thead>
+    <tbody>${main.map(row).join('')}</tbody>
   </table></div>
-  ${domain && rows.some(r => (r.campus && r.campus.wide) || (r.off && r.off.wide)) ? `<p class="cf-sub">${esc(t.pay_domain_note)}</p>` : ''}
+  ${folded.length ? `<details class="cf-fold"><summary>${esc(fill(t.pay_fold, { n: folded.length }))}</summary>
+  <div class="cf-tablewrap"><table class="cf-table"><tbody>${folded.map(row).join('')}</tbody></table></div></details>` : ''}
   ${city ? `<p class="cf-sub">${esc(fill(t.pay_city_note, { c: city }))}</p>` : ''}
 </section>
 ${top.length ? `<section class="ap-card cf-paycard">
@@ -494,6 +554,6 @@ ${top.length ? `<section class="ap-card cf-paycard">
         return mount(container, data, { store, progress: P, initial });
     }
 
-    return Object.freeze({ DATA_URL, SHEET_URL, TOOL, PAGE, prepare, payFor, inBand, matches, select, payView, campusTop,
+    return Object.freeze({ DATA_URL, SHEET_URL, TOOL, PAGE, prepare, payFor, inBand, matches, select, payView, campusTop, campusOnly, norm,
         prefill, rangeText, renderList, renderPay, renderSaved, mount, start });
 });

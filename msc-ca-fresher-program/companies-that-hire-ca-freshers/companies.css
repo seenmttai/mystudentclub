@@ -57,3 +57,6 @@
   .cf-grid { grid-template-columns: repeat(3, 1fr); }
   .cf-tab { flex: 0 0 auto; padding: 8px 18px; }
 }
+.cf-also, .cf-fold { margin: 12px 0 20px; }
+.cf-also > summary, .cf-fold > summary { cursor: pointer; min-height: 44px; line-height: 1.4; padding: 10px 0; font-weight: 600; color: var(--ap-day-3, #7A5AF0); }
+.cf-fold .cf-table tbody th { width: 40%; }
