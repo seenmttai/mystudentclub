@@ -77,3 +77,7 @@ textarea.cm-input { resize: vertical; }
 .cm-pre { white-space: pre-wrap; word-break: break-word; font: 14px/1.5 var(--ap-sans); background: var(--ap-bg); border: 1px solid var(--ap-border); border-radius: var(--ap-radius-sm); padding: 10px; margin: 6px 0; }
 .cm-auto { overflow: hidden; min-height: 44px; }
 .cm-subject { resize: none; }
+.cm-groups { margin-top: 6px; }
+.cm-chip-sm { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+.cm-date { max-width: 220px; }
+.cm-chips[hidden] { display: none; }

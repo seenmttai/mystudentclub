@@ -46,7 +46,7 @@
   "result_cleared_first": "Cleared, first attempt",
   "result_cleared": "Cleared",
   "result_awaited": "Result awaited",
-  "exam": "CA Final exam",
+  "exam": "CA Final exam (month and year)",
   "exam_ph": "e.g. November 2026",
   "join": "Can join from",
   "join_ph": "e.g. 2 February",
@@ -91,7 +91,14 @@
   "pointer_mails": "Every mail situation, one a page: Application Mails, Day 3.",
   "pointer_followups": "Reply came, or a date was given? Follow-up Mails, Day 3.",
   "hoja": "Hojayega.",
-  "fill_brackets_fu": "Fill the words in [brackets] before you send it: your CV had no further line for this."
+  "fill_brackets_fu": "Fill the words in [brackets] before you send it: your CV had no further line for this.",
+  "paste_site": "No company name in the post. The mail ID is at {site}: check the name there.",
+  "role_from_domain": "CA Fresher, {phrase}",
+  "result_both": "Both groups",
+  "result_one": "One group (the other cleared)",
+  "cv_pasted": "My pasted CV",
+  "saved_sent_on": "Sent on",
+  "saved_redated": "Follow-up dates moved to match."
  },
  "errors": {
   "role_or_company": "Add the role or the company.",
@@ -107,7 +114,12 @@
   "line_stock": "That line could go to any company. Say what you know about this team.",
   "line_from_cv": "That line is from your CV. Say why this team, in new words.",
   "load": "The page did not load. Check your connection and try again.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "exam": "Add the month and year of your CA Final exam, like May 2026.",
+  "exam_bad": "Write the exam as a month and a year, like May 2026.",
+  "exam_not_declared": "The {exam} result is not out yet. Pick Result awaited.",
+  "exam_declared": "The {exam} result is out. Pick Cleared if you cleared it.",
+  "cv_thin_paste": "I could not find your work lines. Put each articleship point on its own line, starting with what you did."
  },
  "status": {
   "cleared_first": "I cleared CA Final in {exam} in my first attempt.",
@@ -115,7 +127,14 @@
   "awaited": "I appeared for both groups of CA Final in {exam}; the result is awaited.",
   "subject_cleared": "CA Final cleared, {examShort}",
   "subject_awaited": "CA Final, {examShort} (result awaited)",
-  "default_exam": "November 2026"
+  "awaited_one": "I cleared one group of CA Final earlier and wrote the other in {exam}; the result is awaited.",
+  "declared": [
+   "May 2025",
+   "September 2025",
+   "January 2026",
+   "May 2026"
+  ],
+  "open_after_days": 100
  },
  "mail": {
   "greeting_named": "Dear {name},",
@@ -135,10 +154,10 @@
   "line_also": "I also {rest}",
   "line_plain": "From my CV: {line}",
   "line_sim": "In a job simulation, I {rest}",
-  "close_posted_join": "I can join from {join}. My CV is attached. I would be glad to interview at a time that suits you.",
+  "close_posted_join": "{joinLine} My CV is attached. I would be glad to interview at a time that suits you.",
   "close_posted": "My CV is attached. I would be glad to interview at a time that suits you.",
   "close_named": "My CV is attached. If someone else handles hiring, I would be grateful for their name.",
-  "close_inbox_join": "I can join from {join}. My CV is attached. Please forward it if a colleague handles hiring.",
+  "close_inbox_join": "{joinLine} My CV is attached. Please forward it if a colleague handles hiring.",
   "close_inbox": "My CV is attached. Please forward it if a colleague handles hiring.",
   "signoff": "Regards,",
   "subject_posted": [
@@ -150,12 +169,16 @@
   "subject_cold": [
    "{status}",
    "{domain}",
-   "Can join {join}"
+   "{joinSubject}"
   ],
-  "close_posted_join_short": "I can join from {join}. My CV is attached.",
+  "close_posted_join_short": "{joinLine} My CV is attached.",
   "close_posted_short": "My CV is attached.",
-  "close_inbox_join_short": "I can join from {join}. My CV is attached.",
-  "art_area_only": "I did my articleship in {area}{cityPart}."
+  "close_inbox_join_short": "{joinLine} My CV is attached.",
+  "art_area_only": "I did my articleship in {area}{cityPart}.",
+  "join_from": "I can join from {join}.",
+  "join_now": "I can join immediately.",
+  "subject_join_from": "Can join {join}",
+  "subject_join_now": "Can join immediately"
  },
  "followups": {
   "f1_posted": "I applied for {role}{jobRef} on {sent}.",
@@ -163,7 +186,7 @@
   "f1_job_ref": ", Job ID {jobId},",
   "f1_new_work": "One more piece of my work: {line}",
   "f1_new_blank": "[One true thing that has changed since I wrote: a result, a new skill, an earlier joining date.]",
-  "f1_close_join": "My CV is attached again. I can join from {join}.",
+  "f1_close_join": "My CV is attached again. {joinLine}",
   "f1_close": "My CV is attached again.",
   "f2_open_posted": "Writing once more about {role}{jobRef2}.",
   "f2_open_cold": "Writing once more about a CA fresher role in {area}.",
@@ -171,7 +194,10 @@
   "f2_new_post": "Your post asks for {term}: {line}",
   "f2_new_work": "On {term}: {line}",
   "f2_new_blank": "[One line of the post, answered by your work.]",
-  "f2_close": "My CV is attached again. Thank you for your time."
+  "f2_close": "My CV is attached again. Thank you for your time.",
+  "f2_new_more": "Another piece of my work: {line}",
+  "cv_in_thread": "My CV is with my first mail, below.",
+  "cv_in_thread_join": "My CV is with my first mail, below. {joinLine}"
  },
  "automailHeaders": [
   "Company",
@@ -251,6 +277,37 @@
   "cleared",
   "filed"
  ],
+ "joinNowWords": [
+  "immediately",
+  "immediate",
+  "now",
+  "right away",
+  "at once",
+  "asap",
+  "any time",
+  "anytime"
+ ],
+ "properTerms": [
+  "Excel",
+  "MS Excel",
+  "Tally",
+  "Oracle",
+  "Power BI",
+  "Ind AS",
+  "IFRS",
+  "SAP",
+  "Companies Act",
+  "Income-tax",
+  "CARO",
+  "SOX",
+  "GST",
+  "TDS",
+  "Python",
+  "Alteryx",
+  "Bloomberg",
+  "Capital IQ",
+  "Zoho"
+ ],
  "domains": [
   {
    "id": "sa",
@@ -262,8 +319,13 @@
     "Assurance Associate",
     "Audit Senior Assistant",
     "Audit Consultant",
-    "Senior",
     "Assistant Manager (Audit)"
+   ],
+   "phrases": [
+    "Statutory Audit",
+    "Assurance",
+    "Audit and Assurance",
+    "External Audit"
    ],
    "keywords": [
     {
@@ -275,7 +337,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "The audit file"
     },
     {
      "id": "sa-financial-statements",
@@ -286,7 +349,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Reports and law"
     },
     {
      "id": "sa-ind-as",
@@ -297,7 +361,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Standards"
     },
     {
      "id": "sa-ms-excel",
@@ -308,7 +373,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Tools"
     },
     {
      "id": "sa-accounting-standards-as",
@@ -319,7 +385,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Standards"
     },
     {
      "id": "sa-audit-documentation-working-papers",
@@ -330,7 +397,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "The audit file"
     },
     {
      "id": "sa-ifrs",
@@ -341,7 +409,8 @@
        ""
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Standards"
     },
     {
      "id": "sa-audit-reports-any-audit",
@@ -352,7 +421,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Reports and law"
     },
     {
      "id": "sa-companies-act",
@@ -363,7 +433,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Reports and law"
     },
     {
      "id": "sa-us-gaap",
@@ -374,7 +445,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Standards"
     },
     {
      "id": "sa-internal-audit",
@@ -385,7 +457,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Other audits"
     },
     {
      "id": "sa-tax-audit",
@@ -396,7 +469,8 @@
        "i"
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Other audits"
     },
     {
      "id": "sa-audit-sampling-substantive-testing",
@@ -407,7 +481,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "The audit file"
     },
     {
      "id": "sa-indian-gaap",
@@ -418,7 +493,8 @@
        "i"
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Standards"
     },
     {
      "id": "sa-tally",
@@ -429,7 +505,8 @@
        "i"
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Tools"
     },
     {
      "id": "sa-powerpoint",
@@ -440,7 +517,8 @@
        ""
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Tools"
     },
     {
      "id": "sa-gaas",
@@ -451,7 +529,8 @@
        ""
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Standards"
     },
     {
      "id": "sa-standards-on-auditing-sa",
@@ -462,7 +541,8 @@
        ""
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Standards"
     },
     {
      "id": "sa-bank-concurrent-stock-audit",
@@ -473,7 +553,8 @@
        "i"
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Other audits"
     },
     {
      "id": "sa-uk-gaap",
@@ -484,7 +565,8 @@
        "i"
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Standards"
     },
     {
      "id": "sa-ifc-internal-financial-controls",
@@ -495,7 +577,8 @@
        ""
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "The audit file"
     },
     {
      "id": "sa-tds-tcs",
@@ -506,7 +589,8 @@
        ""
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Reports and law"
     },
     {
      "id": "sa-data-analytics",
@@ -517,7 +601,8 @@
        "i"
       ]
      ],
-     "r": 23
+     "r": 23,
+     "a": "The audit file"
     },
     {
      "id": "sa-pcaob",
@@ -528,7 +613,8 @@
        ""
       ]
      ],
-     "r": 24
+     "r": 24,
+     "a": "Standards"
     },
     {
      "id": "sa-reconciliations",
@@ -539,7 +625,8 @@
        "i"
       ]
      ],
-     "r": 25
+     "r": 25,
+     "a": "The audit file"
     },
     {
      "id": "sa-finalisation-of-accounts",
@@ -550,7 +637,8 @@
        "i"
       ]
      ],
-     "r": 26
+     "r": 26,
+     "a": "The audit file"
     },
     {
      "id": "sa-limited-review",
@@ -561,7 +649,8 @@
        "i"
       ]
      ],
-     "r": 27
+     "r": 27,
+     "a": "Other audits"
     },
     {
      "id": "sa-advanced-excel-pivots-lookups",
@@ -572,7 +661,8 @@
        ""
       ]
      ],
-     "r": 28
+     "r": 28,
+     "a": "Tools"
     },
     {
      "id": "sa-sap",
@@ -583,7 +673,8 @@
        ""
       ]
      ],
-     "r": 29
+     "r": 29,
+     "a": "Tools"
     },
     {
      "id": "sa-caro",
@@ -594,7 +685,8 @@
        ""
       ]
      ],
-     "r": 30
+     "r": 30,
+     "a": "Reports and law"
     },
     {
      "id": "sa-test-of-design-operating-effectiveness",
@@ -605,7 +697,8 @@
        ""
       ]
      ],
-     "r": 31
+     "r": 31,
+     "a": "The audit file"
     },
     {
      "id": "sa-sox",
@@ -616,7 +709,8 @@
        ""
       ]
      ],
-     "r": 32
+     "r": 32,
+     "a": "Standards"
     },
     {
      "id": "sa-process-walkthroughs",
@@ -627,7 +721,8 @@
        "i"
       ]
      ],
-     "r": 33
+     "r": 33,
+     "a": "The audit file"
     },
     {
      "id": "sa-llp-act-roc-compliance",
@@ -638,7 +733,8 @@
        ""
       ]
      ],
-     "r": 34
+     "r": 34,
+     "a": "Reports and law"
     },
     {
      "id": "sa-oracle-fusion-ebs-netsuite",
@@ -649,7 +745,8 @@
        "i"
       ]
      ],
-     "r": 35
+     "r": 35,
+     "a": "Tools"
     },
     {
      "id": "sa-schedule-iii",
@@ -660,7 +757,8 @@
        "i"
       ]
      ],
-     "r": 36
+     "r": 36,
+     "a": "Reports and law"
     },
     {
      "id": "sa-isa-international-standards-on-auditing",
@@ -671,7 +769,8 @@
        ""
       ]
      ],
-     "r": 37
+     "r": 37,
+     "a": "Standards"
     },
     {
      "id": "sa-audit-tools-caseware-idea-acl",
@@ -682,7 +781,8 @@
        ""
       ]
      ],
-     "r": 38
+     "r": 38,
+     "a": "Tools"
     },
     {
      "id": "sa-audit-trail",
@@ -693,7 +793,8 @@
        "i"
       ]
      ],
-     "r": 39
+     "r": 39,
+     "a": "Reports and law"
     }
    ]
   },
@@ -707,9 +808,13 @@
     "Internal Audit Executive",
     "Management Trainee (Internal Audit)",
     "Internal Audit Analyst",
-    "Consultant",
     "Assistant Manager (Internal Audit)",
     "Management Trainee (IA)"
+   ],
+   "phrases": [
+    "Internal Audit",
+    "Concurrent Audit",
+    "Process Audit"
    ],
    "keywords": [
     {
@@ -721,7 +826,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Audit work"
     },
     {
      "id": "ia-audit-reports-any-audit",
@@ -732,7 +838,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Reports and law"
     },
     {
      "id": "ia-ms-excel",
@@ -743,7 +850,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Tools"
     },
     {
      "id": "ia-ifc-internal-financial-controls",
@@ -754,7 +862,8 @@
        ""
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Frameworks"
     },
     {
      "id": "ia-process-walkthroughs",
@@ -765,7 +874,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Audit work"
     },
     {
      "id": "ia-sops",
@@ -776,7 +886,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Audit work"
     },
     {
      "id": "ia-risk-based-audit",
@@ -787,7 +898,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Audit work"
     },
     {
      "id": "ia-process-improvement",
@@ -798,7 +910,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Audit work"
     },
     {
      "id": "ia-sap",
@@ -809,7 +922,8 @@
        ""
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Tools"
     },
     {
      "id": "ia-bank-concurrent-stock-audit",
@@ -820,7 +934,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Audit work"
     },
     {
      "id": "ia-sox",
@@ -831,7 +946,8 @@
        ""
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Frameworks"
     },
     {
      "id": "ia-data-analytics",
@@ -842,7 +958,8 @@
        "i"
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Audit work"
     },
     {
      "id": "ia-audit-documentation-working-papers",
@@ -853,7 +970,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Audit work"
     },
     {
      "id": "ia-test-of-design-operating-effectiveness",
@@ -864,7 +982,8 @@
        ""
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Audit work"
     },
     {
      "id": "ia-powerpoint",
@@ -875,7 +994,8 @@
        ""
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Tools"
     },
     {
      "id": "ia-governance-risk-and-compliance-grc",
@@ -886,7 +1006,8 @@
        ""
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Frameworks"
     },
     {
      "id": "ia-advanced-excel-pivots-lookups",
@@ -897,7 +1018,8 @@
        ""
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Tools"
     },
     {
      "id": "ia-inventory-stock",
@@ -908,7 +1030,8 @@
        "i"
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Processes"
     },
     {
      "id": "ia-board-audit-committee-reports",
@@ -919,7 +1042,8 @@
        "i"
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Reports and law"
     },
     {
      "id": "ia-enterprise-risk-management",
@@ -930,7 +1054,8 @@
        ""
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Frameworks"
     },
     {
      "id": "ia-mis-reporting",
@@ -941,7 +1066,8 @@
        ""
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Reports and law"
     },
     {
      "id": "ia-gst-compliance-returns",
@@ -952,7 +1078,8 @@
        "i"
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Processes"
     },
     {
      "id": "ia-forensic-audit-investigations",
@@ -963,7 +1090,8 @@
        "i"
       ]
      ],
-     "r": 23
+     "r": 23,
+     "a": "Audit work"
     },
     {
      "id": "ia-report-writing",
@@ -974,7 +1102,8 @@
        "i"
       ]
      ],
-     "r": 24
+     "r": 24,
+     "a": "Reports and law"
     },
     {
      "id": "ia-rbi-regulations",
@@ -985,7 +1114,8 @@
        ""
       ]
      ],
-     "r": 25
+     "r": 25,
+     "a": "Reports and law"
     },
     {
      "id": "ia-tally",
@@ -996,7 +1126,8 @@
        "i"
       ]
      ],
-     "r": 26
+     "r": 26,
+     "a": "Tools"
     },
     {
      "id": "ia-treasury-cash-management",
@@ -1007,7 +1138,8 @@
        "i"
       ]
      ],
-     "r": 27
+     "r": 27,
+     "a": "Processes"
     },
     {
      "id": "ia-risk-control-matrix-rcm",
@@ -1018,7 +1150,8 @@
        ""
       ]
      ],
-     "r": 28
+     "r": 28,
+     "a": "Audit work"
     },
     {
      "id": "ia-sebi-regulations-lodr-icdr",
@@ -1029,7 +1162,8 @@
        ""
       ]
      ],
-     "r": 29
+     "r": 29,
+     "a": "Reports and law"
     },
     {
      "id": "ia-companies-act",
@@ -1040,7 +1174,8 @@
        "i"
       ]
      ],
-     "r": 30
+     "r": 30,
+     "a": "Reports and law"
     },
     {
      "id": "ia-icfr",
@@ -1051,7 +1186,8 @@
        ""
       ]
      ],
-     "r": 31
+     "r": 31,
+     "a": "Frameworks"
     },
     {
      "id": "ia-procure-to-pay-p2p",
@@ -1062,7 +1198,8 @@
        ""
       ]
      ],
-     "r": 32
+     "r": 32,
+     "a": "Processes"
     },
     {
      "id": "ia-order-to-cash-o2c",
@@ -1073,7 +1210,8 @@
        ""
       ]
      ],
-     "r": 33
+     "r": 33,
+     "a": "Processes"
     },
     {
      "id": "ia-statutory-compliance",
@@ -1084,7 +1222,8 @@
        "i"
       ]
      ],
-     "r": 34
+     "r": 34,
+     "a": "Processes"
     },
     {
      "id": "ia-coso",
@@ -1095,7 +1234,8 @@
        ""
       ]
      ],
-     "r": 35
+     "r": 35,
+     "a": "Frameworks"
     },
     {
      "id": "ia-power-bi",
@@ -1106,7 +1246,8 @@
        "i"
       ]
      ],
-     "r": 36
+     "r": 36,
+     "a": "Tools"
     },
     {
      "id": "ia-fraud-risk-assessment",
@@ -1117,7 +1258,8 @@
        "i"
       ]
      ],
-     "r": 37
+     "r": 37,
+     "a": "Audit work"
     },
     {
      "id": "ia-payroll",
@@ -1128,7 +1270,8 @@
        "i"
       ]
      ],
-     "r": 38
+     "r": 38,
+     "a": "Processes"
     },
     {
      "id": "ia-fixed-assets",
@@ -1139,7 +1282,8 @@
        ""
       ]
      ],
-     "r": 39
+     "r": 39,
+     "a": "Processes"
     },
     {
      "id": "ia-irac-npa-norms",
@@ -1150,7 +1294,8 @@
        ""
       ]
      ],
-     "r": 40
+     "r": 40,
+     "a": "Reports and law"
     },
     {
      "id": "ia-oracle-fusion-ebs-netsuite",
@@ -1161,7 +1306,8 @@
        "i"
       ]
      ],
-     "r": 41
+     "r": 41,
+     "a": "Tools"
     }
    ]
   },
@@ -1178,6 +1324,14 @@
     "SOX Analyst",
     "Tech Assurance Associate"
    ],
+   "phrases": [
+    "Risk Advisory",
+    "IT Audit",
+    "SOX",
+    "ITGC",
+    "Internal Controls",
+    "Technology Risk"
+   ],
    "keywords": [
     {
      "id": "ra-internal-audit",
@@ -1188,7 +1342,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Audit and reporting"
     },
     {
      "id": "ra-sox",
@@ -1199,7 +1354,8 @@
        ""
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Frameworks"
     },
     {
      "id": "ra-process-walkthroughs",
@@ -1210,7 +1366,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Control testing"
     },
     {
      "id": "ra-internal-controls",
@@ -1221,7 +1378,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Frameworks"
     },
     {
      "id": "ra-test-of-design-operating-effectiveness",
@@ -1232,7 +1390,8 @@
        ""
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Control testing"
     },
     {
      "id": "ra-data-analytics",
@@ -1243,7 +1402,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Control testing"
     },
     {
      "id": "ra-enterprise-risk-management",
@@ -1254,7 +1414,8 @@
        ""
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Frameworks"
     },
     {
      "id": "ra-governance-risk-and-compliance-grc",
@@ -1265,7 +1426,8 @@
        ""
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Frameworks"
     },
     {
      "id": "ra-sops",
@@ -1276,7 +1438,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Control testing"
     },
     {
      "id": "ra-audit-documentation-working-papers",
@@ -1287,7 +1450,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Control testing"
     },
     {
      "id": "ra-audit-tools-caseware-idea-acl",
@@ -1298,7 +1462,8 @@
        ""
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Tools"
     },
     {
      "id": "ra-ifc-internal-financial-controls",
@@ -1309,7 +1474,8 @@
        ""
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Frameworks"
     },
     {
      "id": "ra-itgc-it-controls",
@@ -1320,7 +1486,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Control testing"
     },
     {
      "id": "ra-ms-excel",
@@ -1331,7 +1498,8 @@
        "i"
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Tools"
     },
     {
      "id": "ra-risk-control-matrix-rcm",
@@ -1342,7 +1510,8 @@
        ""
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Control testing"
     },
     {
      "id": "ra-risk-assessment",
@@ -1353,7 +1522,8 @@
        "i"
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Control testing"
     },
     {
      "id": "ra-control-gaps",
@@ -1364,7 +1534,8 @@
        "i"
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Control testing"
     },
     {
      "id": "ra-financial-statements",
@@ -1375,7 +1546,8 @@
        "i"
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Audit and reporting"
     },
     {
      "id": "ra-sap",
@@ -1386,7 +1558,8 @@
        ""
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Tools"
     },
     {
      "id": "ra-icfr",
@@ -1397,7 +1570,8 @@
        ""
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Frameworks"
     },
     {
      "id": "ra-statutory-audit",
@@ -1408,7 +1582,8 @@
        "i"
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Audit and reporting"
     },
     {
      "id": "ra-powerpoint",
@@ -1419,7 +1594,8 @@
        ""
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Tools"
     },
     {
      "id": "ra-ms-office-word",
@@ -1430,7 +1606,8 @@
        "i"
       ]
      ],
-     "r": 23
+     "r": 23,
+     "a": "Tools"
     },
     {
      "id": "ra-audit-sampling-substantive-testing",
@@ -1441,7 +1618,8 @@
        "i"
       ]
      ],
-     "r": 24
+     "r": 24,
+     "a": "Control testing"
     },
     {
      "id": "ra-audit-reports-any-audit",
@@ -1452,7 +1630,8 @@
        "i"
       ]
      ],
-     "r": 25
+     "r": 25,
+     "a": "Audit and reporting"
     },
     {
      "id": "ra-forensic-audit-investigations",
@@ -1463,7 +1642,8 @@
        "i"
       ]
      ],
-     "r": 26
+     "r": 26,
+     "a": "Audit and reporting"
     },
     {
      "id": "ra-coso",
@@ -1474,7 +1654,8 @@
        ""
       ]
      ],
-     "r": 27
+     "r": 27,
+     "a": "Frameworks"
     },
     {
      "id": "ra-ind-as",
@@ -1485,7 +1666,8 @@
        "i"
       ]
      ],
-     "r": 28
+     "r": 28,
+     "a": "Audit and reporting"
     },
     {
      "id": "ra-sql",
@@ -1496,7 +1678,8 @@
        ""
       ]
      ],
-     "r": 29
+     "r": 29,
+     "a": "Tools"
     },
     {
      "id": "ra-board-audit-committee-reports",
@@ -1507,7 +1690,8 @@
        "i"
       ]
      ],
-     "r": 30
+     "r": 30,
+     "a": "Audit and reporting"
     },
     {
      "id": "ra-ifrs",
@@ -1518,7 +1702,8 @@
        ""
       ]
      ],
-     "r": 31
+     "r": 31,
+     "a": "Audit and reporting"
     },
     {
      "id": "ra-accounting-standards-as",
@@ -1529,7 +1714,8 @@
        "i"
       ]
      ],
-     "r": 32
+     "r": 32,
+     "a": "Audit and reporting"
     }
    ]
   },
@@ -1541,8 +1727,12 @@
     "Forensic Associate",
     "Forensic Consultant",
     "Investigations Consultant",
-    "Forensic Analyst",
-    "Analyst"
+    "Forensic Analyst"
+   ],
+   "phrases": [
+    "Forensic",
+    "Fraud",
+    "Investigation"
    ],
    "keywords": [
     {
@@ -1554,7 +1744,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Investigations"
     },
     {
      "id": "fo-fraud-risk-assessment",
@@ -1565,7 +1756,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Investigations"
     },
     {
      "id": "fo-financial-analysis",
@@ -1576,7 +1768,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Analysis"
     },
     {
      "id": "fo-ms-excel",
@@ -1587,7 +1780,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Reporting and tools"
     },
     {
      "id": "fo-regulatory-investigations-misconduct",
@@ -1598,7 +1792,8 @@
        ""
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Investigations"
     },
     {
      "id": "fo-internal-audit",
@@ -1609,7 +1804,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Analysis"
     },
     {
      "id": "fo-disputes-litigation-support",
@@ -1620,7 +1816,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Investigations"
     },
     {
      "id": "fo-financial-statements",
@@ -1631,7 +1828,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Analysis"
     },
     {
      "id": "fo-document-and-evidence-review",
@@ -1642,7 +1840,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Investigations"
     },
     {
      "id": "fo-powerpoint",
@@ -1653,7 +1852,8 @@
        ""
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Reporting and tools"
     },
     {
      "id": "fo-data-analytics",
@@ -1664,7 +1864,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Analysis"
     },
     {
      "id": "fo-irac-npa-norms",
@@ -1675,7 +1876,8 @@
        ""
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Analysis"
     },
     {
      "id": "fo-report-writing",
@@ -1686,7 +1888,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Reporting and tools"
     }
    ]
   },
@@ -1700,8 +1903,16 @@
     "Tax Analyst",
     "Tax Executive",
     "Management Trainee (Tax)",
-    "Consultant",
     "Assistant Manager (Taxation)"
+   ],
+   "phrases": [
+    "Direct Tax",
+    "Direct Taxation",
+    "Income Tax",
+    "Corporate Tax",
+    "US Tax",
+    "Tax Audit",
+    "TDS Returns"
    ],
    "keywords": [
     {
@@ -1713,7 +1924,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Compliance"
     },
     {
      "id": "dt-tax-advisory-opinions",
@@ -1724,7 +1936,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Notices and advice"
     },
     {
      "id": "dt-international-tax",
@@ -1735,7 +1948,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Cross-border"
     },
     {
      "id": "dt-tds-tcs",
@@ -1746,7 +1960,8 @@
        ""
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Compliance"
     },
     {
      "id": "dt-itr",
@@ -1757,7 +1972,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Compliance"
     },
     {
      "id": "dt-tax-audit",
@@ -1768,7 +1984,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Compliance"
     },
     {
      "id": "dt-tax-assessments-and-appeals",
@@ -1779,7 +1996,8 @@
        ""
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Notices and advice"
     },
     {
      "id": "dt-tax-notices-and-litigation",
@@ -1790,7 +2008,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Notices and advice"
     },
     {
      "id": "dt-transfer-pricing",
@@ -1801,7 +2020,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Cross-border"
     },
     {
      "id": "dt-ms-excel",
@@ -1812,7 +2032,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Tools"
     },
     {
      "id": "dt-tax-computation-provision",
@@ -1823,7 +2044,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Compliance"
     },
     {
      "id": "dt-financial-statements",
@@ -1834,7 +2056,8 @@
        "i"
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Accounts side"
     },
     {
      "id": "dt-reconciliations",
@@ -1845,7 +2068,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Accounts side"
     },
     {
      "id": "dt-advance-tax",
@@ -1856,7 +2080,8 @@
        "i"
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Compliance"
     },
     {
      "id": "dt-us-tax-1040-1065-1120",
@@ -1867,7 +2092,8 @@
        "i"
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Cross-border"
     },
     {
      "id": "dt-income-tax-act",
@@ -1878,7 +2104,8 @@
        "i"
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Notices and advice"
     },
     {
      "id": "dt-fema",
@@ -1889,7 +2116,8 @@
        ""
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Cross-border"
     },
     {
      "id": "dt-tds-returns-24q-26q-27q",
@@ -1900,7 +2128,8 @@
        "i"
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Compliance"
     },
     {
      "id": "dt-tally",
@@ -1911,7 +2140,8 @@
        "i"
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Tools"
     },
     {
      "id": "dt-disputes-litigation-support",
@@ -1922,7 +2152,8 @@
        "i"
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Notices and advice"
     },
     {
      "id": "dt-withholding-tax",
@@ -1933,7 +2164,8 @@
        ""
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Compliance"
     },
     {
      "id": "dt-llp-act-roc-compliance",
@@ -1944,7 +2176,8 @@
        ""
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Accounts side"
     },
     {
      "id": "dt-form-15ca-15cb",
@@ -1955,7 +2188,8 @@
        "i"
       ]
      ],
-     "r": 23
+     "r": 23,
+     "a": "Compliance"
     },
     {
      "id": "dt-sap",
@@ -1966,7 +2200,8 @@
        ""
       ]
      ],
-     "r": 24
+     "r": 24,
+     "a": "Tools"
     },
     {
      "id": "dt-ind-as-12-deferred-tax",
@@ -1977,7 +2212,8 @@
        "i"
       ]
      ],
-     "r": 25
+     "r": 25,
+     "a": "Accounts side"
     },
     {
      "id": "dt-form-3cd-3ca-3cb",
@@ -1988,7 +2224,8 @@
        "i"
       ]
      ],
-     "r": 26
+     "r": 26,
+     "a": "Compliance"
     },
     {
      "id": "dt-vat-gulf-uk",
@@ -1999,7 +2236,8 @@
        ""
       ]
      ],
-     "r": 27
+     "r": 27,
+     "a": "Cross-border"
     },
     {
      "id": "dt-dtaa-tax-treaties",
@@ -2010,7 +2248,8 @@
        "i"
       ]
      ],
-     "r": 28
+     "r": 28,
+     "a": "Cross-border"
     },
     {
      "id": "dt-labour-codes-pf-esi-gratuity",
@@ -2021,7 +2260,8 @@
        ""
       ]
      ],
-     "r": 29
+     "r": 29,
+     "a": "Accounts side"
     },
     {
      "id": "dt-advanced-excel-pivots-lookups",
@@ -2032,7 +2272,8 @@
        ""
       ]
      ],
-     "r": 30
+     "r": 30,
+     "a": "Tools"
     },
     {
      "id": "dt-tax-software-computax-winman-cleartax",
@@ -2043,7 +2284,8 @@
        ""
       ]
      ],
-     "r": 31
+     "r": 31,
+     "a": "Tools"
     },
     {
      "id": "dt-government-portals-gst-traces-income-tax",
@@ -2054,7 +2296,8 @@
        ""
       ]
      ],
-     "r": 32
+     "r": 32,
+     "a": "Tools"
     },
     {
      "id": "dt-mat-amt",
@@ -2065,7 +2308,8 @@
        ""
       ]
      ],
-     "r": 33
+     "r": 33,
+     "a": "Compliance"
     },
     {
      "id": "dt-corporate-tax-uae",
@@ -2076,7 +2320,8 @@
        "i"
       ]
      ],
-     "r": 34
+     "r": 34,
+     "a": "Cross-border"
     },
     {
      "id": "dt-ita25",
@@ -2087,7 +2332,8 @@
        "i"
       ]
      ],
-     "r": 35
+     "r": 35,
+     "a": "Notices and advice"
     },
     {
      "id": "dt-tax-year",
@@ -2098,7 +2344,8 @@
        "i"
       ]
      ],
-     "r": 36
+     "r": 36,
+     "a": "Notices and advice"
     }
    ]
   },
@@ -2111,9 +2358,10 @@
     "Transfer Pricing Associate",
     "Transfer Pricing Analyst",
     "Transfer Pricing Executive",
-    "TP Associate",
-    "Analyst",
-    "Consultant"
+    "TP Associate"
+   ],
+   "phrases": [
+    "Transfer Pricing"
    ],
    "keywords": [
     {
@@ -2125,7 +2373,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "TP work"
     },
     {
      "id": "tp-international-tax",
@@ -2136,7 +2385,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Tax around it"
     },
     {
      "id": "tp-tp-documentation-study",
@@ -2147,7 +2397,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "TP work"
     },
     {
      "id": "tp-tax-advisory-opinions",
@@ -2158,7 +2409,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Tax around it"
     },
     {
      "id": "tp-benchmarking-tp",
@@ -2169,7 +2421,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "TP work"
     },
     {
      "id": "tp-tax-compliance",
@@ -2180,7 +2433,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Tax around it"
     },
     {
      "id": "tp-ms-office-word",
@@ -2191,7 +2445,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Tools"
     },
     {
      "id": "tp-tds-tcs",
@@ -2202,7 +2457,8 @@
        ""
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Tax around it"
     },
     {
      "id": "tp-tax-notices-and-litigation",
@@ -2213,7 +2469,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Tax around it"
     },
     {
      "id": "tp-ms-excel",
@@ -2224,7 +2481,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Tools"
     },
     {
      "id": "tp-tp-assessments-tpo",
@@ -2235,7 +2493,8 @@
        ""
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "TP work"
     },
     {
      "id": "tp-intercompany",
@@ -2246,7 +2505,8 @@
        "i"
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "TP work"
     },
     {
      "id": "tp-tds-returns-24q-26q-27q",
@@ -2257,7 +2517,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Tax around it"
     },
     {
      "id": "tp-powerpoint",
@@ -2268,7 +2529,8 @@
        ""
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Tools"
     },
     {
      "id": "tp-tax-assessments-and-appeals",
@@ -2279,7 +2541,8 @@
        ""
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Tax around it"
     },
     {
      "id": "tp-tax-audit",
@@ -2290,7 +2553,8 @@
        "i"
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Tax around it"
     },
     {
      "id": "tp-intercompany-agreements-pricing",
@@ -2301,7 +2565,8 @@
        "i"
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "TP work"
     },
     {
      "id": "tp-form-3ceb",
@@ -2312,7 +2577,8 @@
        "i"
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "TP work"
     },
     {
      "id": "tp-fema",
@@ -2323,7 +2589,8 @@
        ""
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Tax around it"
     },
     {
      "id": "tp-itr",
@@ -2334,7 +2601,8 @@
        "i"
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Tax around it"
     },
     {
      "id": "tp-disputes-litigation-support",
@@ -2345,7 +2613,8 @@
        "i"
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Tax around it"
     },
     {
      "id": "tp-withholding-tax",
@@ -2356,7 +2625,8 @@
        ""
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Tax around it"
     },
     {
      "id": "tp-dtaa-tax-treaties",
@@ -2367,7 +2637,8 @@
        "i"
       ]
      ],
-     "r": 23
+     "r": 23,
+     "a": "Tax around it"
     },
     {
      "id": "tp-beps-pillar-two",
@@ -2378,7 +2649,8 @@
        ""
       ]
      ],
-     "r": 24
+     "r": 24,
+     "a": "Tax around it"
     },
     {
      "id": "tp-tax-computation-provision",
@@ -2389,7 +2661,8 @@
        "i"
       ]
      ],
-     "r": 25
+     "r": 25,
+     "a": "Tax around it"
     }
    ]
   },
@@ -2404,6 +2677,11 @@
     "International Tax Associate",
     "International Tax Executive"
    ],
+   "phrases": [
+    "International Tax",
+    "M&A Tax",
+    "Deal Tax"
+   ],
    "keywords": [
     {
      "id": "mt-manda-tax-deal-tax",
@@ -2414,7 +2692,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Deal tax"
     },
     {
      "id": "mt-manda",
@@ -2425,7 +2704,8 @@
        ""
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Deal tax"
     },
     {
      "id": "mt-international-tax",
@@ -2436,7 +2716,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "International"
     },
     {
      "id": "mt-tax-advisory-opinions",
@@ -2447,7 +2728,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Compliance"
     },
     {
      "id": "mt-restructuring-mergers-demergers",
@@ -2458,7 +2740,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Deal tax"
     },
     {
      "id": "mt-global-mobility-expat-tax",
@@ -2469,7 +2752,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "International"
     },
     {
      "id": "mt-due-diligence",
@@ -2480,7 +2764,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Deal tax"
     },
     {
      "id": "mt-ms-excel",
@@ -2491,7 +2776,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Tools"
     },
     {
      "id": "mt-tax-compliance",
@@ -2502,7 +2788,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Compliance"
     },
     {
      "id": "mt-tds-tcs",
@@ -2513,7 +2800,8 @@
        ""
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Compliance"
     },
     {
      "id": "mt-tds-returns-24q-26q-27q",
@@ -2524,7 +2812,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Compliance"
     },
     {
      "id": "mt-powerpoint",
@@ -2535,7 +2824,8 @@
        ""
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Tools"
     },
     {
      "id": "mt-ms-office-word",
@@ -2546,7 +2836,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Tools"
     },
     {
      "id": "mt-fema",
@@ -2557,7 +2848,8 @@
        ""
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "International"
     },
     {
      "id": "mt-deal-structuring",
@@ -2568,7 +2860,8 @@
        "i"
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Deal tax"
     },
     {
      "id": "mt-dtaa-tax-treaties",
@@ -2579,7 +2872,8 @@
        "i"
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "International"
     },
     {
      "id": "mt-deal-execution",
@@ -2590,7 +2884,8 @@
        "i"
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Deal tax"
     },
     {
      "id": "mt-payroll",
@@ -2601,7 +2896,8 @@
        "i"
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Compliance"
     },
     {
      "id": "mt-withholding-tax",
@@ -2612,7 +2908,8 @@
        ""
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "International"
     },
     {
      "id": "mt-itr",
@@ -2623,7 +2920,8 @@
        "i"
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Compliance"
     },
     {
      "id": "mt-forms145",
@@ -2634,7 +2932,8 @@
        "i"
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Compliance"
     }
    ]
   },
@@ -2648,8 +2947,16 @@
     "Indirect Tax Executive",
     "Indirect Tax Analyst",
     "Management Trainee (Indirect Tax)",
-    "Consultant",
     "Assistant Manager (GST)"
+   ],
+   "phrases": [
+    "GST",
+    "GST Advisory",
+    "GST Compliance",
+    "GST Litigation",
+    "Indirect Tax",
+    "Indirect Taxation",
+    "GST Audit"
    ],
    "keywords": [
     {
@@ -2661,7 +2968,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Returns and credit"
     },
     {
      "id": "gst-reconciliations",
@@ -2672,7 +2980,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Returns and credit"
     },
     {
      "id": "gst-tax-notices-and-litigation",
@@ -2683,7 +2992,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Audit and disputes"
     },
     {
      "id": "gst-tax-advisory-opinions",
@@ -2694,7 +3004,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Audit and disputes"
     },
     {
      "id": "gst-tax-compliance",
@@ -2705,7 +3016,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Around GST"
     },
     {
      "id": "gst-customs",
@@ -2716,7 +3028,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Customs and trade"
     },
     {
      "id": "gst-ms-excel",
@@ -2727,7 +3040,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Tools"
     },
     {
      "id": "gst-gst-audit-reconciliation",
@@ -2738,7 +3052,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Audit and disputes"
     },
     {
      "id": "gst-gst-law",
@@ -2749,7 +3064,8 @@
        ""
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Audit and disputes"
     },
     {
      "id": "gst-tax-audit",
@@ -2760,7 +3076,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Around GST"
     },
     {
      "id": "gst-foreign-trade-policy-dgft",
@@ -2771,7 +3088,8 @@
        ""
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Customs and trade"
     },
     {
      "id": "gst-gstr-1",
@@ -2782,7 +3100,8 @@
        "i"
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Returns and credit"
     },
     {
      "id": "gst-gst-refunds-lut",
@@ -2793,7 +3112,8 @@
        ""
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Returns and credit"
     },
     {
      "id": "gst-tax-assessments-and-appeals",
@@ -2804,7 +3124,8 @@
        ""
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Audit and disputes"
     },
     {
      "id": "gst-input-tax-credit-itc",
@@ -2815,7 +3136,8 @@
        ""
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Returns and credit"
     },
     {
      "id": "gst-sap",
@@ -2826,7 +3148,8 @@
        ""
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Tools"
     },
     {
      "id": "gst-vat-gulf-uk",
@@ -2837,7 +3160,8 @@
        ""
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Customs and trade"
     },
     {
      "id": "gst-gstr-3b",
@@ -2848,7 +3172,8 @@
        "i"
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Returns and credit"
     },
     {
      "id": "gst-gstr-2a-2b",
@@ -2859,7 +3184,8 @@
        "i"
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Returns and credit"
     },
     {
      "id": "gst-e-invoicing-e-way-bill",
@@ -2870,7 +3196,8 @@
        "i"
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Returns and credit"
     },
     {
      "id": "gst-ms-office-word",
@@ -2881,7 +3208,8 @@
        "i"
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Tools"
     },
     {
      "id": "gst-gstr-9-9c",
@@ -2892,7 +3220,8 @@
        "i"
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Returns and credit"
     },
     {
      "id": "gst-tds-tcs",
@@ -2903,7 +3232,8 @@
        ""
       ]
      ],
-     "r": 23
+     "r": 23,
+     "a": "Around GST"
     },
     {
      "id": "gst-powerpoint",
@@ -2914,7 +3244,8 @@
        ""
       ]
      ],
-     "r": 24
+     "r": 24,
+     "a": "Tools"
     },
     {
      "id": "gst-tax-computation-provision",
@@ -2925,7 +3256,8 @@
        "i"
       ]
      ],
-     "r": 25
+     "r": 25,
+     "a": "Around GST"
     },
     {
      "id": "gst-tally",
@@ -2936,7 +3268,8 @@
        "i"
       ]
      ],
-     "r": 26
+     "r": 26,
+     "a": "Tools"
     },
     {
      "id": "gst-reverse-charge",
@@ -2947,7 +3280,8 @@
        ""
       ]
      ],
-     "r": 27
+     "r": 27,
+     "a": "Returns and credit"
     },
     {
      "id": "gst-trade-remedies-anti-dumping",
@@ -2958,7 +3292,8 @@
        "i"
       ]
      ],
-     "r": 28
+     "r": 28,
+     "a": "Customs and trade"
     },
     {
      "id": "gst-ims",
@@ -2969,7 +3304,8 @@
        ""
       ]
      ],
-     "r": 29
+     "r": 29,
+     "a": "Returns and credit"
     },
     {
      "id": "gst-74a",
@@ -2980,7 +3316,8 @@
        "i"
       ]
      ],
-     "r": 30
+     "r": 30,
+     "a": "Audit and disputes"
     }
    ]
   },
@@ -2999,6 +3336,17 @@
     "Management Trainee (Finance)",
     "Accounting Advisory Associate"
    ],
+   "phrases": [
+    "Financial Reporting",
+    "Controllership",
+    "Controllers",
+    "Record to Report",
+    "R2R",
+    "Month-end Close",
+    "Accounts and Finance",
+    "Finance and Accounts",
+    "Financial Accounting"
+   ],
    "keywords": [
     {
      "id": "fr-financial-statements",
@@ -3009,7 +3357,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Reporting"
     },
     {
      "id": "fr-reconciliations",
@@ -3020,7 +3369,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Books and close"
     },
     {
      "id": "fr-ms-excel",
@@ -3031,7 +3381,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Tools"
     },
     {
      "id": "fr-tds-tcs",
@@ -3042,7 +3393,8 @@
        ""
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Compliance"
     },
     {
      "id": "fr-budgeting",
@@ -3053,7 +3405,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Cost and cash"
     },
     {
      "id": "fr-mis-reporting",
@@ -3064,7 +3417,8 @@
        ""
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Reporting"
     },
     {
      "id": "fr-accounting-standards-as",
@@ -3075,7 +3429,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Reporting"
     },
     {
      "id": "fr-month-end-close",
@@ -3086,7 +3441,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Books and close"
     },
     {
      "id": "fr-tally",
@@ -3097,7 +3453,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Tools"
     },
     {
      "id": "fr-statutory-compliance",
@@ -3108,7 +3465,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Compliance"
     },
     {
      "id": "fr-ind-as",
@@ -3119,7 +3477,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Reporting"
     },
     {
      "id": "fr-general-ledger",
@@ -3130,7 +3489,8 @@
        ""
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Books and close"
     },
     {
      "id": "fr-sap",
@@ -3141,7 +3501,8 @@
        ""
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Tools"
     },
     {
      "id": "fr-ifrs",
@@ -3152,7 +3513,8 @@
        ""
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Reporting"
     },
     {
      "id": "fr-cash-flow",
@@ -3163,7 +3525,8 @@
        "i"
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Cost and cash"
     },
     {
      "id": "fr-gst-compliance-returns",
@@ -3174,7 +3537,8 @@
        "i"
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Compliance"
     },
     {
      "id": "fr-tax-audit",
@@ -3185,7 +3549,8 @@
        "i"
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Compliance"
     },
     {
      "id": "fr-bookkeeping",
@@ -3196,7 +3561,8 @@
        "i"
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Books and close"
     },
     {
      "id": "fr-finalisation-of-accounts",
@@ -3207,7 +3573,8 @@
        "i"
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Books and close"
     },
     {
      "id": "fr-accounts-payable",
@@ -3218,7 +3585,8 @@
        ""
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Books and close"
     },
     {
      "id": "fr-llp-act-roc-compliance",
@@ -3229,7 +3597,8 @@
        ""
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Compliance"
     },
     {
      "id": "fr-variance-analysis",
@@ -3240,7 +3609,8 @@
        "i"
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Cost and cash"
     },
     {
      "id": "fr-consolidation",
@@ -3251,7 +3621,8 @@
        "i"
       ]
      ],
-     "r": 23
+     "r": 23,
+     "a": "Reporting"
     },
     {
      "id": "fr-record-to-report-r2r",
@@ -3262,7 +3633,8 @@
        ""
       ]
      ],
-     "r": 24
+     "r": 24,
+     "a": "Books and close"
     },
     {
      "id": "fr-journal-entries",
@@ -3273,7 +3645,8 @@
        "i"
       ]
      ],
-     "r": 25
+     "r": 25,
+     "a": "Books and close"
     },
     {
      "id": "fr-advanced-excel-pivots-lookups",
@@ -3284,7 +3657,8 @@
        ""
       ]
      ],
-     "r": 26
+     "r": 26,
+     "a": "Tools"
     },
     {
      "id": "fr-us-gaap",
@@ -3295,7 +3669,8 @@
        "i"
       ]
      ],
-     "r": 27
+     "r": 27,
+     "a": "Reporting"
     },
     {
      "id": "fr-bank-reconciliation",
@@ -3306,7 +3681,8 @@
        ""
       ]
      ],
-     "r": 28
+     "r": 28,
+     "a": "Books and close"
     },
     {
      "id": "fr-costing",
@@ -3317,7 +3693,8 @@
        ""
       ]
      ],
-     "r": 29
+     "r": 29,
+     "a": "Cost and cash"
     },
     {
      "id": "fr-oracle-fusion-ebs-netsuite",
@@ -3328,7 +3705,8 @@
        "i"
       ]
      ],
-     "r": 30
+     "r": 30,
+     "a": "Tools"
     },
     {
      "id": "fr-intercompany",
@@ -3339,7 +3717,8 @@
        "i"
       ]
      ],
-     "r": 31
+     "r": 31,
+     "a": "Books and close"
     },
     {
      "id": "fr-treasury-cash-management",
@@ -3350,7 +3729,8 @@
        "i"
       ]
      ],
-     "r": 32
+     "r": 32,
+     "a": "Cost and cash"
     },
     {
      "id": "fr-accruals-and-provisions",
@@ -3361,7 +3741,8 @@
        "i"
       ]
      ],
-     "r": 33
+     "r": 33,
+     "a": "Books and close"
     },
     {
      "id": "fr-quickbooks",
@@ -3372,7 +3753,8 @@
        "i"
       ]
      ],
-     "r": 34
+     "r": 34,
+     "a": "Tools"
     },
     {
      "id": "fr-inventory-stock",
@@ -3383,7 +3765,8 @@
        "i"
       ]
      ],
-     "r": 35
+     "r": 35,
+     "a": "Cost and cash"
     },
     {
      "id": "fr-fixed-assets",
@@ -3394,7 +3777,8 @@
        ""
       ]
      ],
-     "r": 36
+     "r": 36,
+     "a": "Books and close"
     },
     {
      "id": "fr-zoho-books",
@@ -3405,7 +3789,8 @@
        "i"
       ]
      ],
-     "r": 37
+     "r": 37,
+     "a": "Tools"
     },
     {
      "id": "fr-asc-606-revenue-recognition",
@@ -3416,7 +3801,8 @@
        "i"
       ]
      ],
-     "r": 38
+     "r": 38,
+     "a": "Reporting"
     },
     {
      "id": "fr-labour-codes-pf-esi-gratuity",
@@ -3427,7 +3813,8 @@
        ""
       ]
      ],
-     "r": 39
+     "r": 39,
+     "a": "Compliance"
     },
     {
      "id": "fr-procure-to-pay-p2p",
@@ -3438,7 +3825,8 @@
        ""
       ]
      ],
-     "r": 40
+     "r": 40,
+     "a": "Books and close"
     },
     {
      "id": "fr-ind-as-115-ifrs-15",
@@ -3449,7 +3837,8 @@
        "i"
       ]
      ],
-     "r": 41
+     "r": 41,
+     "a": "Reporting"
     },
     {
      "id": "fr-sap-fico",
@@ -3460,7 +3849,8 @@
        ""
       ]
      ],
-     "r": 42
+     "r": 42,
+     "a": "Tools"
     },
     {
      "id": "fr-blackline",
@@ -3471,7 +3861,8 @@
        "i"
       ]
      ],
-     "r": 43
+     "r": 43,
+     "a": "Tools"
     },
     {
      "id": "fr-schedule-iii",
@@ -3482,7 +3873,8 @@
        "i"
       ]
      ],
-     "r": 44
+     "r": 44,
+     "a": "Reporting"
     },
     {
      "id": "fr-ind-as-116-ifrs-16",
@@ -3493,7 +3885,8 @@
        "i"
       ]
      ],
-     "r": 45
+     "r": 45,
+     "a": "Reporting"
     }
    ]
   },
@@ -3510,6 +3903,13 @@
     "Management Trainee (Finance)",
     "Assistant Manager (FP&A)"
    ],
+   "phrases": [
+    "FP&A",
+    "Business Finance",
+    "Financial Planning",
+    "MIS",
+    "Budgeting"
+   ],
    "keywords": [
     {
      "id": "fpa-budgeting",
@@ -3520,7 +3920,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Planning"
     },
     {
      "id": "fpa-forecasting",
@@ -3531,7 +3932,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Planning"
     },
     {
      "id": "fpa-ms-excel",
@@ -3542,7 +3944,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Tools"
     },
     {
      "id": "fpa-mis-reporting",
@@ -3553,7 +3956,8 @@
        ""
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Reporting"
     },
     {
      "id": "fpa-variance-analysis",
@@ -3564,7 +3968,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Planning"
     },
     {
      "id": "fpa-management-reports-mis-packs",
@@ -3575,7 +3980,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Reporting"
     },
     {
      "id": "fpa-financial-modelling",
@@ -3586,7 +3992,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Planning"
     },
     {
      "id": "fpa-financial-analysis",
@@ -3597,7 +4004,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Reporting"
     },
     {
      "id": "fpa-month-end-close",
@@ -3608,7 +4016,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Reporting"
     },
     {
      "id": "fpa-dashboards",
@@ -3619,7 +4028,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Reporting"
     },
     {
      "id": "fpa-financial-statements",
@@ -3630,7 +4040,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Reporting"
     },
     {
      "id": "fpa-automation",
@@ -3641,7 +4052,8 @@
        "i"
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Tools"
     },
     {
      "id": "fpa-cash-flow",
@@ -3652,7 +4064,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Planning"
     },
     {
      "id": "fpa-reconciliations",
@@ -3663,7 +4076,8 @@
        "i"
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Reporting"
     },
     {
      "id": "fpa-sap",
@@ -3674,7 +4088,8 @@
        ""
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Tools"
     },
     {
      "id": "fpa-pricing-deal-pricing",
@@ -3685,7 +4100,8 @@
        "i"
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Planning"
     },
     {
      "id": "fpa-power-bi",
@@ -3696,7 +4112,8 @@
        "i"
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Tools"
     },
     {
      "id": "fpa-powerpoint",
@@ -3707,7 +4124,8 @@
        ""
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Tools"
     },
     {
      "id": "fpa-advanced-excel-pivots-lookups",
@@ -3718,7 +4136,8 @@
        ""
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Tools"
     },
     {
      "id": "fpa-costing",
@@ -3729,7 +4148,8 @@
        ""
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Planning"
     },
     {
      "id": "fpa-data-analytics",
@@ -3740,7 +4160,8 @@
        "i"
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Reporting"
     },
     {
      "id": "fpa-consolidation",
@@ -3751,7 +4172,8 @@
        "i"
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Reporting"
     },
     {
      "id": "fpa-aop-annual-operating-plan",
@@ -3762,7 +4184,8 @@
        ""
       ]
      ],
-     "r": 23
+     "r": 23,
+     "a": "Planning"
     },
     {
      "id": "fpa-ind-as",
@@ -3773,7 +4196,8 @@
        "i"
       ]
      ],
-     "r": 24
+     "r": 24,
+     "a": "Reporting"
     },
     {
      "id": "fpa-working-capital",
@@ -3784,7 +4208,8 @@
        "i"
       ]
      ],
-     "r": 25
+     "r": 25,
+     "a": "Planning"
     },
     {
      "id": "fpa-sql",
@@ -3795,7 +4220,8 @@
        ""
       ]
      ],
-     "r": 26
+     "r": 26,
+     "a": "Tools"
     },
     {
      "id": "fpa-excel-macros-vba",
@@ -3806,7 +4232,8 @@
        ""
       ]
      ],
-     "r": 27
+     "r": 27,
+     "a": "Tools"
     },
     {
      "id": "fpa-business-case-strategy-decks",
@@ -3817,7 +4244,8 @@
        "i"
       ]
      ],
-     "r": 28
+     "r": 28,
+     "a": "Planning"
     },
     {
      "id": "fpa-tableau",
@@ -3828,7 +4256,8 @@
        "i"
       ]
      ],
-     "r": 29
+     "r": 29,
+     "a": "Tools"
     },
     {
      "id": "fpa-asc-606-revenue-recognition",
@@ -3839,7 +4268,8 @@
        "i"
       ]
      ],
-     "r": 30
+     "r": 30,
+     "a": "Reporting"
     },
     {
      "id": "fpa-oracle-fusion-ebs-netsuite",
@@ -3850,7 +4280,8 @@
        "i"
       ]
      ],
-     "r": 31
+     "r": 31,
+     "a": "Tools"
     },
     {
      "id": "fpa-us-gaap",
@@ -3861,7 +4292,8 @@
        "i"
       ]
      ],
-     "r": 32
+     "r": 32,
+     "a": "Reporting"
     },
     {
      "id": "fpa-sap-fico",
@@ -3872,7 +4304,8 @@
        ""
       ]
      ],
-     "r": 33
+     "r": 33,
+     "a": "Tools"
     },
     {
      "id": "fpa-hyperion-oracle-epm",
@@ -3883,7 +4316,8 @@
        ""
       ]
      ],
-     "r": 34
+     "r": 34,
+     "a": "Tools"
     },
     {
      "id": "fpa-unit-economics",
@@ -3894,7 +4328,8 @@
        "i"
       ]
      ],
-     "r": 35
+     "r": 35,
+     "a": "Planning"
     }
    ]
   },
@@ -3908,8 +4343,14 @@
     "Relationship Manager",
     "Credit Associate",
     "Treasury Analyst",
-    "Analyst",
     "Rating Analyst"
+   ],
+   "phrases": [
+    "Credit",
+    "Underwriting",
+    "Treasury",
+    "Banking",
+    "Lending"
    ],
    "keywords": [
     {
@@ -3921,7 +4362,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Credit work"
     },
     {
      "id": "cr-treasury-cash-management",
@@ -3932,7 +4374,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Treasury and markets"
     },
     {
      "id": "cr-financial-statements",
@@ -3943,7 +4386,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Credit work"
     },
     {
      "id": "cr-financial-analysis",
@@ -3954,7 +4398,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Credit work"
     },
     {
      "id": "cr-working-capital",
@@ -3965,7 +4410,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Credit work"
     },
     {
      "id": "cr-ms-excel",
@@ -3976,7 +4422,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Tools"
     },
     {
      "id": "cr-cash-flow",
@@ -3987,7 +4434,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Credit work"
     },
     {
      "id": "cr-credit-risk",
@@ -3998,7 +4446,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Credit work"
     },
     {
      "id": "cr-credit-notes-proposals",
@@ -4009,7 +4458,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Credit work"
     },
     {
      "id": "cr-mis-reporting",
@@ -4020,7 +4470,8 @@
        ""
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Monitoring and rules"
     },
     {
      "id": "cr-portfolio-monitoring",
@@ -4031,7 +4482,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Monitoring and rules"
     },
     {
      "id": "cr-rbi-regulations",
@@ -4042,7 +4494,8 @@
        ""
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Monitoring and rules"
     },
     {
      "id": "cr-due-diligence",
@@ -4053,7 +4506,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Credit work"
     },
     {
      "id": "cr-business-banking",
@@ -4064,7 +4518,8 @@
        "i"
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Credit work"
     },
     {
      "id": "cr-financial-modelling",
@@ -4075,7 +4530,8 @@
        "i"
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Credit work"
     },
     {
      "id": "cr-loan-against-property",
@@ -4086,7 +4542,8 @@
        "i"
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Credit work"
     },
     {
      "id": "cr-regulatory-reporting",
@@ -4097,7 +4554,8 @@
        "i"
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Monitoring and rules"
     },
     {
      "id": "cr-credit-rating",
@@ -4108,7 +4566,8 @@
        "i"
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Credit work"
     },
     {
      "id": "cr-forex-and-hedging",
@@ -4119,7 +4578,8 @@
        "i"
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Treasury and markets"
     },
     {
      "id": "cr-project-finance",
@@ -4130,7 +4590,8 @@
        "i"
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Credit work"
     },
     {
      "id": "cr-powerpoint",
@@ -4141,7 +4602,8 @@
        ""
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Tools"
     },
     {
      "id": "cr-financial-spreading-ratio-analysis",
@@ -4152,7 +4614,8 @@
        "i"
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Credit work"
     },
     {
      "id": "cr-fund-raising",
@@ -4163,7 +4626,8 @@
        "i"
       ]
      ],
-     "r": 23
+     "r": 23,
+     "a": "Treasury and markets"
     },
     {
      "id": "cr-fixed-income-credit-research",
@@ -4174,7 +4638,8 @@
        "i"
       ]
      ],
-     "r": 24
+     "r": 24,
+     "a": "Treasury and markets"
     },
     {
      "id": "cr-bank-concurrent-stock-audit",
@@ -4185,7 +4650,8 @@
        "i"
       ]
      ],
-     "r": 25
+     "r": 25,
+     "a": "Monitoring and rules"
     },
     {
      "id": "cr-advanced-excel-pivots-lookups",
@@ -4196,7 +4662,8 @@
        ""
       ]
      ],
-     "r": 26
+     "r": 26,
+     "a": "Tools"
     },
     {
      "id": "cr-promoter-founder-interaction",
@@ -4207,7 +4674,8 @@
        "i"
       ]
      ],
-     "r": 27
+     "r": 27,
+     "a": "Credit work"
     },
     {
      "id": "cr-expected-credit-loss-ecl",
@@ -4218,7 +4686,8 @@
        ""
       ]
      ],
-     "r": 28
+     "r": 28,
+     "a": "Monitoring and rules"
     },
     {
      "id": "cr-kyc-aml",
@@ -4229,7 +4698,8 @@
        ""
       ]
      ],
-     "r": 29
+     "r": 29,
+     "a": "Monitoring and rules"
     },
     {
      "id": "cr-structured-finance-securitisation",
@@ -4240,7 +4710,8 @@
        "i"
       ]
      ],
-     "r": 30
+     "r": 30,
+     "a": "Treasury and markets"
     },
     {
      "id": "cr-cma-data-bank-loans",
@@ -4251,7 +4722,8 @@
        "i"
       ]
      ],
-     "r": 31
+     "r": 31,
+     "a": "Credit work"
     },
     {
      "id": "cr-capital-markets",
@@ -4262,7 +4734,8 @@
        ""
       ]
      ],
-     "r": 32
+     "r": 32,
+     "a": "Treasury and markets"
     },
     {
      "id": "cr-excel-macros-vba",
@@ -4273,7 +4746,8 @@
        ""
       ]
      ],
-     "r": 33
+     "r": 33,
+     "a": "Tools"
     },
     {
      "id": "cr-sap",
@@ -4284,7 +4758,8 @@
        ""
       ]
      ],
-     "r": 34
+     "r": 34,
+     "a": "Tools"
     }
    ]
   },
@@ -4297,8 +4772,13 @@
     "FDD Analyst",
     "Transaction Advisory Associate",
     "Deals Associate",
-    "FDD Consultant",
-    "Analyst"
+    "FDD Consultant"
+   ],
+   "phrases": [
+    "Due Diligence",
+    "Transaction Advisory",
+    "Transaction Services",
+    "FDD"
    ],
    "keywords": [
     {
@@ -4310,7 +4790,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Diligence work"
     },
     {
      "id": "fdd-transaction-advisory",
@@ -4321,7 +4802,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Diligence work"
     },
     {
      "id": "fdd-transaction-services",
@@ -4332,7 +4814,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Diligence work"
     },
     {
      "id": "fdd-manda",
@@ -4343,7 +4826,8 @@
        ""
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Diligence work"
     },
     {
      "id": "fdd-financial-analysis",
@@ -4354,7 +4838,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Diligence work"
     },
     {
      "id": "fdd-ms-excel",
@@ -4365,7 +4850,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Tools"
     },
     {
      "id": "fdd-working-capital",
@@ -4376,7 +4862,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Diligence work"
     },
     {
      "id": "fdd-deal-advisory",
@@ -4387,7 +4874,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Diligence work"
     },
     {
      "id": "fdd-quality-of-earnings",
@@ -4398,7 +4886,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Diligence work"
     },
     {
      "id": "fdd-cash-flow",
@@ -4409,7 +4898,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Diligence work"
     },
     {
      "id": "fdd-power-bi",
@@ -4420,7 +4910,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Tools"
     },
     {
      "id": "fdd-tableau",
@@ -4431,7 +4922,8 @@
        "i"
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Tools"
     },
     {
      "id": "fdd-valuation",
@@ -4442,7 +4934,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Diligence work"
     },
     {
      "id": "fdd-alteryx",
@@ -4453,7 +4946,8 @@
        "i"
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Tools"
     },
     {
      "id": "fdd-indian-gaap",
@@ -4464,7 +4958,8 @@
        "i"
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Diligence work"
     }
    ]
   },
@@ -4476,8 +4971,11 @@
     "Valuation Analyst",
     "Valuation Associate",
     "Valuation Executive",
-    "Valuation Consultant",
-    "Analyst"
+    "Valuation Consultant"
+   ],
+   "phrases": [
+    "Valuation",
+    "Valuations"
    ],
    "keywords": [
     {
@@ -4489,7 +4987,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Valuation work"
     },
     {
      "id": "val-financial-modelling",
@@ -4500,7 +4999,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Valuation work"
     },
     {
      "id": "val-financial-analysis",
@@ -4511,7 +5011,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Valuation work"
     },
     {
      "id": "val-powerpoint",
@@ -4522,7 +5023,8 @@
        ""
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Tools"
     },
     {
      "id": "val-dcf",
@@ -4533,7 +5035,8 @@
        ""
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Valuation work"
     },
     {
      "id": "val-portfolio-illiquid-valuation",
@@ -4544,7 +5047,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Valuation work"
     },
     {
      "id": "val-ms-excel",
@@ -4555,7 +5059,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Tools"
     },
     {
      "id": "val-financial-advisory",
@@ -4566,7 +5071,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Valuation work"
     },
     {
      "id": "val-corporate-finance",
@@ -4577,7 +5083,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Valuation work"
     },
     {
      "id": "val-comparable-companies-precedents",
@@ -4588,7 +5095,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Valuation work"
     },
     {
      "id": "val-valuation-reports",
@@ -4599,7 +5107,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Valuation work"
     },
     {
      "id": "val-purchase-price-allocation-ppa",
@@ -4610,7 +5119,8 @@
        ""
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Valuation work"
     },
     {
      "id": "val-sector-industry-research",
@@ -4621,7 +5131,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Valuation work"
     },
     {
      "id": "val-market-multiples-relative-valuation",
@@ -4632,7 +5143,8 @@
        "i"
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Valuation work"
     },
     {
      "id": "val-option-pricing-esop-valuation",
@@ -4643,7 +5155,8 @@
        "i"
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Valuation work"
     },
     {
      "id": "val-derivatives",
@@ -4654,7 +5167,8 @@
        ""
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Valuation work"
     },
     {
      "id": "val-pricing-deal-pricing",
@@ -4665,7 +5179,8 @@
        "i"
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Valuation work"
     }
    ]
   },
@@ -4681,6 +5196,11 @@
     "Investment Banking Executive",
     "IB Analyst"
    ],
+   "phrases": [
+    "Investment Banking",
+    "M&A Advisory",
+    "Capital Markets"
+   ],
    "keywords": [
     {
      "id": "ib-manda",
@@ -4691,7 +5211,8 @@
        ""
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Deal work"
     },
     {
      "id": "ib-financial-modelling",
@@ -4702,7 +5223,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Analysis"
     },
     {
      "id": "ib-corporate-finance",
@@ -4713,7 +5235,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Deal work"
     },
     {
      "id": "ib-fund-raising",
@@ -4724,7 +5247,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Deal work"
     },
     {
      "id": "ib-financial-analysis",
@@ -4735,7 +5259,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Analysis"
     },
     {
      "id": "ib-valuation",
@@ -4746,7 +5271,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Analysis"
     },
     {
      "id": "ib-capital-markets",
@@ -4757,7 +5283,8 @@
        ""
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Deal work"
     },
     {
      "id": "ib-transaction-advisory",
@@ -4768,7 +5295,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Deal work"
     },
     {
      "id": "ib-due-diligence",
@@ -4779,7 +5307,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Deal work"
     },
     {
      "id": "ib-ms-excel",
@@ -4790,7 +5319,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Tools"
     },
     {
      "id": "ib-pitch-decks",
@@ -4801,7 +5331,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Deal work"
     },
     {
      "id": "ib-manda-advisory",
@@ -4812,7 +5343,8 @@
        "i"
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Deal work"
     },
     {
      "id": "ib-pitch-books-ims-teasers",
@@ -4823,7 +5355,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Deal work"
     },
     {
      "id": "ib-deal-execution",
@@ -4834,7 +5367,8 @@
        "i"
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Deal work"
     },
     {
      "id": "ib-ipo",
@@ -4845,7 +5379,8 @@
        "i"
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Deal work"
     },
     {
      "id": "ib-merchant-banking-sebi-filings",
@@ -4856,7 +5391,8 @@
        ""
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Deal work"
     },
     {
      "id": "ib-cash-flow",
@@ -4867,7 +5403,8 @@
        "i"
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Analysis"
     },
     {
      "id": "ib-sector-industry-research",
@@ -4878,7 +5415,8 @@
        "i"
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Analysis"
     },
     {
      "id": "ib-powerpoint",
@@ -4889,7 +5427,8 @@
        ""
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Tools"
     },
     {
      "id": "ib-restructuring-mergers-demergers",
@@ -4900,7 +5439,8 @@
        "i"
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Deal work"
     },
     {
      "id": "ib-sebi-regulations-lodr-icdr",
@@ -4911,7 +5451,8 @@
        ""
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Deal work"
     },
     {
      "id": "ib-market-research",
@@ -4922,7 +5463,8 @@
        "i"
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Analysis"
     }
    ]
   },
@@ -4935,8 +5477,11 @@
     "Research Analyst",
     "Investment Analyst",
     "Equity Research Associate",
-    "Research Associate",
-    "Analyst"
+    "Research Associate"
+   ],
+   "phrases": [
+    "Equity Research",
+    "Research Analyst"
    ],
    "keywords": [
     {
@@ -4948,7 +5493,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Research work"
     },
     {
      "id": "er-financial-modelling",
@@ -4959,7 +5505,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Research work"
     },
     {
      "id": "er-valuation",
@@ -4970,7 +5517,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Research work"
     },
     {
      "id": "er-equity-research-reports",
@@ -4981,7 +5529,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Research work"
     },
     {
      "id": "er-investment-thesis-investment-memo",
@@ -4992,7 +5541,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Research work"
     },
     {
      "id": "er-financial-analysis",
@@ -5003,7 +5553,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Research work"
     },
     {
      "id": "er-buy-side-sell-side",
@@ -5014,7 +5565,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Research work"
     },
     {
      "id": "er-financial-statements",
@@ -5025,7 +5577,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Research work"
     },
     {
      "id": "er-investment-research",
@@ -5036,7 +5589,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Research work"
     },
     {
      "id": "er-company-and-management-meetings",
@@ -5047,7 +5601,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Research work"
     },
     {
      "id": "er-bloomberg",
@@ -5058,7 +5613,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Tools"
     },
     {
      "id": "er-excel-macros-vba",
@@ -5069,7 +5625,8 @@
        ""
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Tools"
     },
     {
      "id": "er-ms-excel",
@@ -5080,7 +5637,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Tools"
     },
     {
      "id": "er-capital-markets",
@@ -5091,7 +5649,8 @@
        ""
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Research work"
     },
     {
      "id": "er-sector-industry-research",
@@ -5102,7 +5661,8 @@
        "i"
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Research work"
     },
     {
      "id": "er-sebi-regulations-lodr-icdr",
@@ -5113,7 +5673,8 @@
        ""
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Research work"
     }
    ]
   },
@@ -5131,6 +5692,12 @@
     "Product Control Analyst",
     "Controllers Analyst"
    ],
+   "phrases": [
+    "Fund Accounting",
+    "Fund Administration",
+    "Fund Admin",
+    "NAV"
+   ],
    "keywords": [
     {
      "id": "fa-fund-accounting",
@@ -5141,7 +5708,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Fund work"
     },
     {
      "id": "fa-nav-calculation",
@@ -5152,7 +5720,8 @@
        ""
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Fund work"
     },
     {
      "id": "fa-hedge-funds-pe-funds",
@@ -5163,7 +5732,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Funds and rules"
     },
     {
      "id": "fa-reconciliations",
@@ -5174,7 +5744,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Fund work"
     },
     {
      "id": "fa-capital-calls-distributions",
@@ -5185,7 +5756,8 @@
        "i"
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Fund work"
     },
     {
      "id": "fa-investor-reporting",
@@ -5196,7 +5768,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Fund work"
     },
     {
      "id": "fa-fund-structures-ifsc",
@@ -5207,7 +5780,8 @@
        ""
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Funds and rules"
     },
     {
      "id": "fa-ms-excel",
@@ -5218,7 +5792,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Tools"
     },
     {
      "id": "fa-fund-services",
@@ -5229,7 +5804,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Fund work"
     },
     {
      "id": "fa-financial-statements",
@@ -5240,7 +5816,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Fund work"
     },
     {
      "id": "fa-management-fee-carried-interest-waterfal",
@@ -5251,7 +5828,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Fund work"
     },
     {
      "id": "fa-sebi-regulations-lodr-icdr",
@@ -5262,7 +5840,8 @@
        ""
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Funds and rules"
     },
     {
      "id": "fa-corporate-actions",
@@ -5273,7 +5852,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Fund work"
     },
     {
      "id": "fa-custodian-prime-broker",
@@ -5284,7 +5864,8 @@
        "i"
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Fund work"
     },
     {
      "id": "fa-aif-alternative-investment-funds",
@@ -5295,7 +5876,8 @@
        "i"
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Funds and rules"
     },
     {
      "id": "fa-fund-operations",
@@ -5306,7 +5888,8 @@
        "i"
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Fund work"
     },
     {
      "id": "fa-valuation",
@@ -5317,7 +5900,8 @@
        "i"
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Fund work"
     },
     {
      "id": "fa-trade-booking-securities-pricing",
@@ -5328,7 +5912,8 @@
        "i"
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Fund work"
     },
     {
      "id": "fa-ifrs",
@@ -5339,7 +5924,8 @@
        ""
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Funds and rules"
     },
     {
      "id": "fa-us-gaap",
@@ -5350,7 +5936,8 @@
        "i"
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Funds and rules"
     },
     {
      "id": "fa-fund-administration",
@@ -5361,7 +5948,8 @@
        "i"
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Fund work"
     },
     {
      "id": "fa-trade-position-reconciliation",
@@ -5372,7 +5960,8 @@
        "i"
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Fund work"
     },
     {
      "id": "fa-fixed-income-credit-research",
@@ -5383,7 +5972,8 @@
        "i"
       ]
      ],
-     "r": 23
+     "r": 23,
+     "a": "Funds and rules"
     },
     {
      "id": "fa-capital-markets",
@@ -5394,7 +5984,8 @@
        ""
       ]
      ],
-     "r": 24
+     "r": 24,
+     "a": "Funds and rules"
     },
     {
      "id": "fa-regulatory-reporting",
@@ -5405,7 +5996,8 @@
        "i"
       ]
      ],
-     "r": 25
+     "r": 25,
+     "a": "Funds and rules"
     },
     {
      "id": "fa-accruals-and-provisions",
@@ -5416,7 +6008,8 @@
        "i"
       ]
      ],
-     "r": 26
+     "r": 26,
+     "a": "Fund work"
     },
     {
      "id": "fa-general-ledger",
@@ -5427,7 +6020,8 @@
        ""
       ]
      ],
-     "r": 27
+     "r": 27,
+     "a": "Fund work"
     },
     {
      "id": "fa-kyc-aml",
@@ -5438,7 +6032,8 @@
        ""
       ]
      ],
-     "r": 28
+     "r": 28,
+     "a": "Funds and rules"
     }
    ]
   },
@@ -5447,11 +6042,15 @@
    "name": "Management Consulting",
    "short": "Consulting",
    "titles": [
-    "Consultant",
     "Associate Consultant",
     "Consulting Analyst",
     "Business Analyst",
     "Consulting Executive"
+   ],
+   "phrases": [
+    "Management Consulting",
+    "Strategy Consulting",
+    "Business Consulting"
    ],
    "keywords": [
     {
@@ -5463,7 +6062,8 @@
        "i"
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Consulting work"
     },
     {
      "id": "mc-business-consulting",
@@ -5474,7 +6074,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Consulting work"
     },
     {
      "id": "mc-finance-transformation",
@@ -5485,7 +6086,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Consulting work"
     },
     {
      "id": "mc-business-transformation",
@@ -5496,7 +6098,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Consulting work"
     },
     {
      "id": "mc-powerpoint",
@@ -5507,7 +6110,8 @@
        ""
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Tools"
     },
     {
      "id": "mc-automation",
@@ -5518,7 +6122,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Consulting work"
     },
     {
      "id": "mc-financial-analysis",
@@ -5529,7 +6134,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Consulting work"
     },
     {
      "id": "mc-ms-excel",
@@ -5540,7 +6146,8 @@
        "i"
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Tools"
     },
     {
      "id": "mc-data-analytics",
@@ -5551,7 +6158,8 @@
        "i"
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Consulting work"
     },
     {
      "id": "mc-process-improvement",
@@ -5562,7 +6170,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Consulting work"
     },
     {
      "id": "mc-procure-to-pay-p2p",
@@ -5573,7 +6182,8 @@
        ""
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Consulting work"
     },
     {
      "id": "mc-order-to-cash-o2c",
@@ -5584,7 +6194,8 @@
        ""
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Consulting work"
     },
     {
      "id": "mc-record-to-report-r2r",
@@ -5595,7 +6206,8 @@
        ""
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Consulting work"
     },
     {
      "id": "mc-fit-gap-requirement-gathering",
@@ -5606,7 +6218,8 @@
        "i"
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Consulting work"
     },
     {
      "id": "mc-sap",
@@ -5617,7 +6230,8 @@
        ""
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Tools"
     }
    ]
   },
@@ -5635,6 +6249,15 @@
     "SAP FICO Consultant",
     "Business Integration Analyst"
    ],
+   "phrases": [
+    "SAP Consulting",
+    "SAP FICO",
+    "ERP Consulting",
+    "ERP Implementation",
+    "Oracle Fusion",
+    "Finance Transformation",
+    "SAP S/4HANA"
+   ],
    "keywords": [
     {
      "id": "erp-sap",
@@ -5645,7 +6268,8 @@
        ""
       ]
      ],
-     "r": 1
+     "r": 1,
+     "a": "Systems"
     },
     {
      "id": "erp-oracle-fusion-ebs-netsuite",
@@ -5656,7 +6280,8 @@
        "i"
       ]
      ],
-     "r": 2
+     "r": 2,
+     "a": "Systems"
     },
     {
      "id": "erp-erp-implementation",
@@ -5667,7 +6292,8 @@
        "i"
       ]
      ],
-     "r": 3
+     "r": 3,
+     "a": "Implementation"
     },
     {
      "id": "erp-ms-excel",
@@ -5678,7 +6304,8 @@
        "i"
       ]
      ],
-     "r": 4
+     "r": 4,
+     "a": "Systems"
     },
     {
      "id": "erp-hyperion-oracle-epm",
@@ -5689,7 +6316,8 @@
        ""
       ]
      ],
-     "r": 5
+     "r": 5,
+     "a": "Systems"
     },
     {
      "id": "erp-fit-gap-requirement-gathering",
@@ -5700,7 +6328,8 @@
        "i"
       ]
      ],
-     "r": 6
+     "r": 6,
+     "a": "Implementation"
     },
     {
      "id": "erp-configuration",
@@ -5711,7 +6340,8 @@
        "i"
       ]
      ],
-     "r": 7
+     "r": 7,
+     "a": "Implementation"
     },
     {
      "id": "erp-general-ledger",
@@ -5722,7 +6352,8 @@
        ""
       ]
      ],
-     "r": 8
+     "r": 8,
+     "a": "Finance processes"
     },
     {
      "id": "erp-sap-fico",
@@ -5733,7 +6364,8 @@
        ""
       ]
      ],
-     "r": 9
+     "r": 9,
+     "a": "Systems"
     },
     {
      "id": "erp-automation",
@@ -5744,7 +6376,8 @@
        "i"
       ]
      ],
-     "r": 10
+     "r": 10,
+     "a": "Implementation"
     },
     {
      "id": "erp-budgeting",
@@ -5755,7 +6388,8 @@
        "i"
       ]
      ],
-     "r": 11
+     "r": 11,
+     "a": "Finance processes"
     },
     {
      "id": "erp-user-training-manuals",
@@ -5766,7 +6400,8 @@
        "i"
       ]
      ],
-     "r": 12
+     "r": 12,
+     "a": "Implementation"
     },
     {
      "id": "erp-finance-transformation",
@@ -5777,7 +6412,8 @@
        "i"
       ]
      ],
-     "r": 13
+     "r": 13,
+     "a": "Implementation"
     },
     {
      "id": "erp-accounting-standards-as",
@@ -5788,7 +6424,8 @@
        "i"
       ]
      ],
-     "r": 14
+     "r": 14,
+     "a": "Finance processes"
     },
     {
      "id": "erp-reconciliations",
@@ -5799,7 +6436,8 @@
        "i"
       ]
      ],
-     "r": 15
+     "r": 15,
+     "a": "Finance processes"
     },
     {
      "id": "erp-consolidation",
@@ -5810,7 +6448,8 @@
        "i"
       ]
      ],
-     "r": 16
+     "r": 16,
+     "a": "Finance processes"
     },
     {
      "id": "erp-forecasting",
@@ -5821,7 +6460,8 @@
        "i"
       ]
      ],
-     "r": 17
+     "r": 17,
+     "a": "Finance processes"
     },
     {
      "id": "erp-sap-s-4hana",
@@ -5832,7 +6472,8 @@
        "i"
       ]
      ],
-     "r": 18
+     "r": 18,
+     "a": "Systems"
     },
     {
      "id": "erp-workday",
@@ -5843,7 +6484,8 @@
        "i"
       ]
      ],
-     "r": 19
+     "r": 19,
+     "a": "Systems"
     },
     {
      "id": "erp-data-migration",
@@ -5854,7 +6496,8 @@
        "i"
       ]
      ],
-     "r": 20
+     "r": 20,
+     "a": "Implementation"
     },
     {
      "id": "erp-test-scripts-system-testing",
@@ -5865,7 +6508,8 @@
        ""
       ]
      ],
-     "r": 21
+     "r": 21,
+     "a": "Implementation"
     },
     {
      "id": "erp-month-end-close",
@@ -5876,7 +6520,8 @@
        "i"
       ]
      ],
-     "r": 22
+     "r": 22,
+     "a": "Finance processes"
     },
     {
      "id": "erp-ind-as",
@@ -5887,7 +6532,8 @@
        "i"
       ]
      ],
-     "r": 23
+     "r": 23,
+     "a": "Finance processes"
     },
     {
      "id": "erp-go-live-hypercare-support",
@@ -5898,7 +6544,8 @@
        ""
       ]
      ],
-     "r": 24
+     "r": 24,
+     "a": "Implementation"
     },
     {
      "id": "erp-record-to-report-r2r",
@@ -5909,7 +6556,8 @@
        ""
       ]
      ],
-     "r": 25
+     "r": 25,
+     "a": "Finance processes"
     },
     {
      "id": "erp-order-to-cash-o2c",
@@ -5920,7 +6568,8 @@
        ""
       ]
      ],
-     "r": 26
+     "r": 26,
+     "a": "Finance processes"
     },
     {
      "id": "erp-costing",
@@ -5931,7 +6580,8 @@
        ""
       ]
      ],
-     "r": 27
+     "r": 27,
+     "a": "Finance processes"
     },
     {
      "id": "erp-procure-to-pay-p2p",
@@ -5942,7 +6592,8 @@
        ""
       ]
      ],
-     "r": 28
+     "r": 28,
+     "a": "Finance processes"
     },
     {
      "id": "erp-accounts-receivable",
@@ -5953,7 +6604,8 @@
        ""
       ]
      ],
-     "r": 29
+     "r": 29,
+     "a": "Finance processes"
     },
     {
      "id": "erp-fixed-assets",
@@ -5964,7 +6616,8 @@
        ""
       ]
      ],
-     "r": 30
+     "r": 30,
+     "a": "Finance processes"
     },
     {
      "id": "erp-anaplan-onestream",
@@ -5975,7 +6628,8 @@
        "i"
       ]
      ],
-     "r": 31
+     "r": 31,
+     "a": "Systems"
     },
     {
      "id": "erp-tally",
@@ -5986,7 +6640,8 @@
        "i"
       ]
      ],
-     "r": 32
+     "r": 32,
+     "a": "Systems"
     },
     {
      "id": "erp-sops",
@@ -5997,7 +6652,8 @@
        "i"
       ]
      ],
-     "r": 33
+     "r": 33,
+     "a": "Implementation"
     },
     {
      "id": "erp-accounts-payable",
@@ -6008,7 +6664,8 @@
        ""
       ]
      ],
-     "r": 34
+     "r": 34,
+     "a": "Finance processes"
     },
     {
      "id": "erp-blackline",
@@ -6019,7 +6676,8 @@
        "i"
       ]
      ],
-     "r": 35
+     "r": 35,
+     "a": "Systems"
     }
    ]
   }
@@ -6114,5 +6772,17 @@
    "name": "Guwahati",
    "also": []
   }
- ]
+ ],
+ "cityAliases": {
+  "Bangalore": "Bengaluru",
+  "Gurgaon": "Gurugram",
+  "Bombay": "Mumbai",
+  "Calcutta": "Kolkata",
+  "Madras": "Chennai",
+  "New Delhi": "Delhi",
+  "Baroda": "Vadodara",
+  "Cochin": "Kochi",
+  "Vizag": "Visakhapatnam",
+  "Ahmadabad": "Ahmedabad"
+ }
 }

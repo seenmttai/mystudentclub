@@ -129,7 +129,8 @@
             keywords: (dom.keywords || []).map(k => Object.assign({}, k, {
                 rx: k.m.map(([src, flags]) => { try { return new RegExp(src, (flags || '').replace(/[^imsu]/g, '')); } catch (_) { return null; } }).filter(Boolean)
             })),
-            titleRx: (dom.titles || []).map(t => new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '\\b', 'i'))
+            titleRx: (dom.titles || []).map(t => new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '\\b', 'i')),
+            phraseRx: (dom.phrases || []).map(t => new RegExp('(^|[^A-Za-z])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '(?![A-Za-z])', /^[A-Z0-9&]+$/.test(t) ? '' : 'i'))
         }));
         d.byId = {};
         d.domains.forEach(dom => { d.byId[dom.id] = dom; });
@@ -140,6 +141,7 @@
             d.cityList.push({ name: c.name, word: c.name });
             (c.also || []).forEach(a => d.cityList.push({ name: a, word: a }));
         });
+        Object.keys(data.cityAliases || {}).forEach(a => d.cityList.push({ name: data.cityAliases[a], word: a, alias: true }));
         d._prepared = true;
         return d;
     }
@@ -249,35 +251,45 @@
         return { firm, city: (cityRaw || '').replace(/\[.*?\]/g, '').trim(), area };
     }
 
-    /** A pasted plain CV (the CV Builder's plain version, or any text) → the shape the generator reads. */
+    const BULLET = /^[-•*·●▪◦–—‣➢►▸➤✓✔○■□‣●▪◦]+\s*(.+)$/;
+    const HEADING = /^(?:(?:work|professional|relevant)\s+)?(?:experience|articleship(?:\s+(?:experience|training))?|employment(?:\s+history)?|internships?|industrial\s+training|work\s+history|projects?(?:\s+and\s+job\s+simulations)?|job\s+simulations?|education(?:al)?(?:\s+(?:qualifications?|background))?|academic(?:\s+(?:qualifications?|record|details))?|qualifications?|skills?|key\s+skills|technical\s+skills|achievements?|awards?|certifications?|courses|summary|profile|professional\s+summary|career\s+objective|objective|extra[-\s]?curricular(?:\s+activities)?|positions?\s+of\s+responsibility|interests|hobbies|languages|personal\s+(?:details|information)|declaration)\s*:?$/i;
+
+    /** A pasted CV (the CV Builder's plain version, or text copied from any PDF or Word file) → the shape the generator reads. */
     function cvFromText(text) {
-        const rows = String(text || '').replace(/\r/g, '').split('\n').map(r => r.trim());
+        const rows = String(text || '').replace(/\r/g, '').split('\n').map(r => r.replace(/\s+/g, ' ').trim());
         const cv = { personal: {}, education: [], experience: [], projects: [], summary: '' };
         const first = rows.find(Boolean) || '';
-        if (first && countWords(first) <= 5 && !/[@|\d]/.test(first)) {
+        if (first && countWords(first) <= 5 && !/[@|\d]/.test(first) && !HEADING.test(first)) {
             cv.personal.name = first === first.toUpperCase() ? first.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : first;
         }
         const contact = rows.find(r => /@|\+?\d{5,}|linkedin\.com/i.test(r)) || '';
-        contact.split(/\s*\|\s*/).forEach(part => {
+        contact.split(/\s*[|,•·]\s*/).forEach(part => {
             if (/@/.test(part) && !cv.personal.email) cv.personal.email = part.trim();
             else if (/linkedin\.com/i.test(part)) cv.personal.linkedin = part.trim();
             else if (/\d{5,}|X{4,}/.test(part.replace(/\s/g, '')) && !cv.personal.phone) cv.personal.phone = part.trim();
         });
+        const pastVerb = r => { const w = (r.match(/^[A-Za-z]+/) || [''])[0]; return /[a-z]ed$/i.test(w) || /^(ran|led|built|wrote|made|drew|set|found|took|did|held|met|kept|sent|won|gave|chose|began|cut|put|saw|spoke|taught|brought|oversaw|drove|got)$/i.test(w); };
         let section = '';
         let current = null;
         rows.forEach(r => {
             if (!r) return;
-            if (r.length > 2 && r === r.toUpperCase() && /[A-Z]{3}/.test(r) && !/^[-•*]/.test(r)) {
-                section = /PROJECT|SIMULATION/.test(r) ? 'projects' : /EXPERIENCE|ARTICLESHIP|WORK|TRAINING|EMPLOYMENT/.test(r) ? 'experience' : /EDUCATION|QUALIFICATION/.test(r) ? 'education' : 'other';
+            const shortLine = countWords(r) <= 6 && !/[.;]$/.test(r);
+            if (shortLine && (HEADING.test(r) || (r === r.toUpperCase() && /[A-Z]{3}/.test(r) && !BULLET.test(r)))) {
+                section = /PROJECT|SIMULATION/i.test(r) ? 'projects'
+                    : /EXPERIENCE|ARTICLESHIP|EMPLOYMENT|INTERNSHIP|TRAINING|WORK/i.test(r) ? 'experience'
+                        : /EDUCATION|ACADEMIC|QUALIFICATION/i.test(r) ? 'education' : 'other';
                 current = null;
                 return;
             }
-            const bullet = r.match(/^[-•*·]\s*(.+)$/);
-            if (section === 'education') { cv.education.push({ degree: r, year: '', marks: '', remarks: '' }); return; }
+            const bm = r.match(BULLET);
+            let bullet = bm ? bm[1].trim() : null;
+            // a plain line under an experience heading that says what was done is a work line too
+            if (!bullet && (section === 'experience' || section === 'projects') && countWords(r) >= 6 && pastVerb(r)) bullet = r;
+            if (section === 'education') { cv.education.push({ degree: bullet || r, year: '', marks: '', remarks: '' }); return; }
             if (section === 'experience' || section === 'projects') {
                 if (bullet) {
                     if (!current) { current = section === 'projects' ? { title: '', bullets: [] } : { role: '', company: '', bullets: [] }; cv[section].push(current); }
-                    current.bullets.push(bullet[1]);
+                    current.bullets.push(bullet);
                 } else if (section === 'experience') {
                     if (!current || current.bullets.length) { current = { role: r, company: '', bullets: [] }; cv.experience.push(current); }
                     else if (!current.company) current.company = r.replace(/,\s*(?=[^,]*$)/, ' | ');
@@ -288,17 +300,67 @@
             }
             if (!section && /CA\s*Final/i.test(r) && !cv.personal.tagline) cv.personal.tagline = r;
         });
-        cv.education.forEach(e => { const ex = examOf(e.degree); if (ex) e.year = ex.short; if (/first attempt/i.test(e.degree)) e.remarks = 'First attempt'; if (/awaited/i.test(e.degree)) e.remarks = 'Result awaited'; if (/CA\s*Final/i.test(e.degree)) e.degree = 'CA Final ' + e.degree.replace(/CA\s*Final/i, '').trim(); });
+        cv.education.forEach(e => {
+            const ex = examOf(e.degree);
+            if (ex) e.year = ex.short;
+            if (/first attempt/i.test(e.degree)) e.remarks = 'First attempt';
+            if (/awaited/i.test(e.degree)) e.remarks = 'Result awaited';
+            if (/CA\s*Final/i.test(e.degree)) e.degree = 'CA Final ' + e.degree.replace(/CA\s*Final/i, '').trim();
+        });
         return cv;
     }
 
     // ---------------------------------------------------------------- the post
 
-    /** Picks what it can out of a pasted vacancy post or JD. Never guesses a company it cannot see. */
+    const LABELS = 'Job Title|Title|Position|Role|Designation|Opening|Company Name|Company|Organi[sz]ation|Firm|Employer|Client|Location|Job Location|Salary|CTC|Experience|Exp|Min Exp|Qualification|Job Description|Job Type|Company Type|Shift|Eligibility|Responsibilities|Key Responsibilities|Requirements|Apply|Email|Mail|Contact|Industry|Department|Team';
+    const NOT_COMPANY = /^(?:dear|hi|hello|greetings|we|our|they|their|the|this|it|job|role|position|opening|hiring|urgent|urgently|qualified|chartered|accountants?|ca|cas|fresher|freshers|candidates?|connections?|everyone|all|team|location|india|big 4|big four|one|leading|reputed|top|mnc|exciting|interested|join|about|company|client|firm|congratulations|note|apply|immediate|looking|kindly|please)\b/i;
+
+    /** The post as plain lines: no markdown, hashtags or emoji; labels LinkedIn glued to the previous word split off. */
+    function cleanPost(text) {
+        return String(text || '')
+            .replace(/hashtag#/gi, '').replace(/#(?=\w)/g, '')
+            .replace(/[*_`~]+/g, '')
+            .replace(/[\u{1F000}-\u{1FAFF}☀-➿️‍⭐✅❌]/gu, ' ')
+            .replace(new RegExp('(\\S)(?=(?:' + LABELS + ')\\s*[:\\-–])', 'g'), (m, c) => c + '\n')
+            .replace(/[ \t]+/g, ' ')
+            .split('\n').map(l => l.trim()).join('\n');
+    }
+
+    function labelled(t, labels) {
+        const m = t.match(new RegExp('(?:^|\\n)\\s*(?:' + labels + ')\\s*[:\\-–]\\s*([^\\n]{2,90})', 'i'));
+        if (!m) return '';
+        return m[1].split(new RegExp('\\s*(?:\\||\\b(?:' + LABELS + ')\\s*[:\\-–])', 'i'))[0].trim()
+            .replace(/(\b(?:Co|Ltd|Pvt|Inc|Bros|Corp)\.)[.,;:\-–]*$|[.,;:\-–]+$/, (m0, keep) => keep || '').trim();
+    }
+
+    /** Is this a company name, not a city, a pronoun or a scrap of a sentence? */
+    function companyOk(data, c) {
+        if (!c || c.length < 2 || c.length > 60) return false;
+        if (NOT_COMPANY.test(c)) return false;
+        if (/[.!?]\s+\S/.test(c.replace(/\b(?:[A-Z]\.){1,3}|\b(?:Co|Ltd|Pvt|Inc|Dr|Mr|St)\./g, ''))) return false; // two sentences
+        if (/\b(?:is|are|was|has|have|will|please|kindly|hiring|looking|seeking)\b/i.test(c)) return false;
+        if (/\b(?:Branch|Office|Location|Team|Department|Line|Practice|Program|Programme|Role|Opportunity|Opportunities|Analyst|Associate|Manager|Executive|Accountants?)$/.test(c)) return false;
+        if (data.cityList.some(x => x.word.toLowerCase() === c.toLowerCase())) return false;
+        if (!/^[A-Z0-9]/.test(c)) return false;
+        return true;
+    }
+
+    /** A company name read as the post wrote it, with a trailing city or legal tail taken off. */
+    function trimCompany(data, c) {
+        let out = String(c || '').replace(/\s+/g, ' ').replace(/^(?:Dear Connections|Hello Connections|Hi All|Hello All)[,!]?\s*/i, '').trim();
+        out = out.replace(/,\s*(?:a\s+)?Chartered Accountants?(?:\s+firm)?$/i, '').replace(/\s+\([A-Z][A-Za-z&]{1,8}\)$/, '').replace(/[,;:\-–]+$/, '').trim();
+        for (const city of data.cityList) {
+            const rx = new RegExp('\\s+(?:in\\s+)?' + city.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+            if (rx.test(out) && out.replace(rx, '').trim().length >= 2) { out = out.replace(rx, '').trim(); break; }
+        }
+        return out;
+    }
+
+    /** Picks what it can out of a pasted vacancy post or JD. Leaves a box empty rather than guess. */
     function parsePost(dataIn, text) {
         const data = prepare(dataIn);
-        const t = String(text || '');
-        const out = { role: '', company: '', to: '', city: '', jobId: '', subject: '', domain: '' };
+        const t = cleanPost(text);
+        const out = { role: '', company: '', to: '', city: '', jobId: '', subject: '', domain: '', site: '' };
         if (!t.trim()) return out;
         const mails = t.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || [];
         if (mails.length) out.to = mails[0].replace(/\.$/, '');
@@ -307,47 +369,102 @@
         const subj = t.match(/subject(?:\s+line)?\s*(?:as|is|:|-|–|should\s+be|must\s+be)?\s*[:\-–]?\s*["“']([^"”'\n]{5,140})["”']/i)
             || t.match(/subject(?:\s+line)?\s*(?:as|:|-|–|should\s+be|must\s+be)\s*[:\-–]?\s*([^\n]{5,140})/i);
         if (subj) out.subject = subj[1].trim().replace(/[.,;]+$/, '');
+        const cityLabel = labelled(t, 'Location|Job Location|Location of posting|Based in');
         for (const c of data.cityList) {
-            if (new RegExp('\\b' + c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(t)) { out.city = c.word; break; }
+            const rx = new RegExp('\\b' + c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+            if (cityLabel && rx.test(cityLabel)) { out.city = c.alias ? c.name : c.word; break; }
         }
-        // role: a known entry title, else a short first line that names a post
-        let best = null;
-        data.domains.forEach(dom => dom.titleRx.forEach((rx, i) => {
-            const m = t.match(rx);
-            if (m && (!best || m.index < best.index || (m.index === best.index && m[0].length > best.title.length))) best = { title: dom.titles[i], index: m.index };
-        }));
-        if (best) out.role = (t.substr(best.index, best.title.length + 20).match(new RegExp(best.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'i')) || [best.title])[0];
-        if (!out.role) {
-            const m = t.match(/(?:hiring|looking\s+for|opening\s+for|vacancy\s+for|position\s*:|role\s*:|designation\s*:)\s*(?:an?\s+)?([A-Z][A-Za-z&/() -]{3,48}?)(?=\s*(?:[-–|,.(\n]|\bat\b|\bfor\b|\bin\b|$))/);
-            if (m && /(associate|analyst|executive|manager|consultant|officer|accountant|auditor|trainee|specialist|lead|controller|senior|assistant)/i.test(m[1])) out.role = m[1].trim();
+        if (!out.city) for (const c of data.cityList) {
+            if (new RegExp('\\b' + c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(t)) { out.city = c.alias ? c.name : c.word; break; }
         }
-        // company: "Company: X", "X is hiring", "at X" (capitalised words only)
-        const name = '([A-Z][A-Za-z0-9&.\'-]*(?:\\s+(?:&\\s+)?[A-Z][A-Za-z0-9&.\'-]*){0,4})';
-        const cm = t.match(new RegExp('(?:company|organi[sz]ation|employer|client)\\s*(?:name)?\\s*[:\\-–]\\s*' + name))
-            || t.match(new RegExp(name + '\\s+(?:is|are)\\s+(?:hiring|looking)'))
-            || t.match(new RegExp('\\b(?:at|with|join)\\s+' + name + '(?=[\\s,.(|]|$)'));
-        if (cm) {
-            const c = cm[1].replace(/\s+(Is|Are|In|At|For|Pvt|Private)$/, '').trim();
-            if (c && !/^(CA|The|We|Our|Job|Role|Location|Hiring|India|Chartered)$/i.test(c) && !data.cityList.some(x => x.word.toLowerCase() === c.toLowerCase())) out.company = c;
+
+        // role: a label first, then the words around "hiring / seeking / as a", then a known entry title
+        const roleWord = /(associate|analyst|executive|manager|consultant|officer|accountant|auditor|trainee|specialist|controller|senior|assistant|fresher|lead|partner|staff|article|qualified\s+ca\b)/i;
+        const cleanRole = r => String(r || '').replace(/\((?:fresher|freshers|qualified|ca)\)/ig, '').split(/\.\s|[!?]/)[0]
+            .replace(/\s+/g, ' ').replace(/\s+(?:and|or|with|to|who|the)$/i, '').replace(/[,;:.\-–]+$/, '').trim();
+        let role = labelled(t, 'Job Title|Title|Position|Role|Designation|Opening for|Opening|Profile');
+        if (role && (!roleWord.test(role) || countWords(role) > 9)) role = '';
+        if (!role) {
+            // a short first line that names a post ("Record to Report Ops New Associate", "Chartered Accountant - Core Litigation Team")
+            const first = (t.split('\n').map(l => l.trim()).find(l => /[A-Za-z]/.test(l)) || '').replace(/[!:|]+$/, '').trim();
+            if (first && countWords(first) <= 9 && roleWord.test(first) && !/hiring|opportunit|congratulation|join|alert|career|we('|’)?re|about|kickstart|looking/i.test(first)) role = first;
+        }
+        if (!role) {
+            const m = t.match(/\b(?:hiring(?:\s+for)?|seeking|looking\s+for|opening\s+for|vacancy\s+for|applications?\s+(?:for|from)|position\s+of|role\s+of|join\s+(?:us\s+)?as|as\s+an?)\s+(?:an?\s+|the\s+)?((?:[A-Z][\w&.'/()-]*|of|and|in|&|-|–)(?:\s+(?:[A-Z][\w&.'/()-]*|of|and|&|-|–)){0,7})/);
+            if (m && roleWord.test(m[1])) role = m[1].split(/\s+(?:in|at|for|to|with|from|who)\b/)[0];
+        }
+        if (!role) {
+            let best = null;
+            data.domains.forEach(dom => dom.titleRx.forEach((rx, i) => {
+                const m = t.match(rx);
+                if (m && (!best || m.index < best.index || (m.index === best.index && m[0].length > best.text.length))) best = { text: m[0], index: m.index };
+            }));
+            if (best) role = best.text;
+        }
+        out.role = cleanRole(role).replace(/^(?:(?:Role|Job|Position)\s*(?:Overview|Title|Summary)?\s*[:\-–]\s*)/i, '').replace(/^(?:an?|the)\s+/i, '');
+        if (/^(?:CA\s*)?Freshers?$|^Qualified CAs?$/i.test(out.role)) out.role = 'CA Fresher';
+
+        // company: a label, "X is hiring", "Join X", "at X", "Greetings from X"; never a city or a sentence scrap
+        const NAME = "((?:[A-Z][\\w&.'’-]*\\.?)(?:[ \\t]+(?:[A-Z0-9][\\w&.'’-]*\\.?|&|and|of|\\(India\\))){0,5})(?:[ \\t]+\\([A-Z][A-Za-z&]{1,8}\\))?";
+        const LEAD = "(?:^|\\n|[.!:–-][ \\t]+|\\d,[ \\t]+)[ \\t]*(?:Dear[ \\t]+Connections[,!]?[ \\t]*)?";
+        const APPOS = "(?:,\\s+(?:a|an|the|one|with|founded|established|based|headquartered|part)\\b[^\\n]{2,110}?,)?";
+        const PLACE = "(?:,?\\s+(?:Chartered\\s+Accountants?,?\\s+)?(?:in|at)\\s+[A-Z][\\w-]+(?:\\s+[A-Z][\\w-]+)?,?)?";
+        const VERB = "\\s+(?:is|are)\\s+(?:currently\\s+|urgently\\s+|actively\\s+|now\\s+)?(?:[Hh]iring|HIRING|[Ll]ooking|[Ss]eeking|[Ii]nviting|[Rr]ecruiting|[Ee]xpanding|excited|growing|a|an|one)\\b";
+        const pick = rx => (t.match(rx) || [])[1];
+        const tries = [
+            labelled(t, 'Company Name|Company|Organi[sz]ation|Firm Name|Firm|Employer|Client'),
+            pick(new RegExp(LEAD + NAME + PLACE + APPOS + ',?' + VERB)),
+            pick(new RegExp(LEAD + NAME + ',?\\s+(?:Chartered\\s+Accountants?,?\\s+)?(?:invites|has\\s+openings?|has\\s+an\\s+opening|announces|stands\\s+for)\\b')),
+            pick(new RegExp('\\bGreetings\\s+from\\s+' + NAME)),
+            pick(new RegExp('\\bJoin\\s+(?:the\\s+(?:dynamic\\s+)?(?:team|Finance\\s+team)\\s+at\\s+)?' + NAME + '(?:\\s+(?:remotely\\s+|today\\s+)?(?:as|in|at|for)\\b|[ \\t]*[!.,])')),
+            labelled(t, 'About Our Company|About the Company|About Us'),
+            pick(new RegExp('(?:Company\\s+(?:Description|Overview|Profile)|About\\s+Us)\\s*[:\\-–]?\\s*\\n\\s*' + NAME + '\\s+(?:is|are|was)\\b')),
+            pick(new RegExp('\\b(?:career|journey)\\s+with\\s+' + NAME + '(?=[ \\t]+and\\b|[ \\t]*[,.!])')),
+            pick(new RegExp('(?:^|\\n)\\s*About\\s+(?:us\\s*[:\\-–]\\s*)?' + NAME + '(?=\\s*(?:\\n|in\\s+India|[:\\-–]))')),
+            pick(new RegExp('\\bat[ \\t]+' + NAME + "(?=[ \\t]*(?:[,.!\\n(]|$)|[ \\t]+(?:in|where|for|to|and|which|is)\\b)"))
+        ];
+        for (const raw of tries) {
+            const c = trimCompany(data, raw);
+            if (companyOk(data, c)) { out.company = c; break; }
+        }
+        if (out.to) {
+            const host = out.to.split('@')[1].toLowerCase();
+            if (!/^(gmail|yahoo|outlook|hotmail|rediffmail|icloud|live|proton|zoho)\./.test(host)) out.site = host;
         }
         out.domain = detectDomain(data, [out.role, t].join('\n'));
+        if (!out.role && out.domain) {
+            // no post named: the team the post names, in its own words ("CA Fresher, Statutory Audit")
+            const dom = data.byId[out.domain];
+            const i = dom.phraseRx.findIndex(rx => rx.test(t));
+            if (i >= 0) {
+                const m = t.match(dom.phraseRx[i]);
+                out.role = fill(data.screen.role_from_domain, { phrase: m[0].replace(/^[^A-Za-z]/, '').trim() });
+            }
+        }
         return out;
     }
 
-    /** The domain a role or post is for: titles count three, keywords one each. '' when nothing matches. */
+    /**
+     * The domain a role or post is for: a domain's own phrase ("Fund Accounting", "Due Diligence") counts five, an entry
+     * title two plus its words, a keyword one. The role line weighs double. '' when nothing is clear.
+     */
     function detectDomain(dataIn, text) {
         const data = prepare(dataIn);
         const t = String(text || '');
         if (!t.trim()) return '';
+        const head = t.split('\n')[0];
         let best = '';
         let bestScore = 0;
+        let second = 0;
         data.domains.forEach(dom => {
             let s = 0;
+            dom.phraseRx.forEach((rx, i) => { const w = /\s/.test(dom.phrases[i]) ? 5 : 3; if (rx.test(t)) s += w; if (rx.test(head)) s += w; });
             dom.titleRx.forEach((rx, i) => { if (rx.test(t)) s += 2 + dom.titles[i].split(/\s+/).length; });
             dom.keywords.forEach(k => { if (k.rx.some(rx => rx.test(t))) s += 1; });
-            if (s > bestScore) { bestScore = s; best = dom.id; }
+            if (s > bestScore) { second = bestScore; bestScore = s; best = dom.id; } else if (s > second) second = s;
         });
-        return bestScore >= 2 ? best : '';
+        // only a clear lead counts: otherwise the student's own domain is used
+        return bestScore >= 5 && bestScore >= second * 1.25 + 1 ? best : '';
     }
 
     // ---------------------------------------------------------------- picking the two lines
@@ -361,15 +478,17 @@
         const dom = data.byId[target.domain] || null;
         const targetText = [target.role, target.post].join('\n');
         const targetStems = stems(targetText);
-        const postKw = new Set();
-        if (dom) dom.keywords.forEach(k => { if (k.rx.some(rx => rx.test(targetText))) postKw.add(k.id); });
+        const postKw = new Map();
+        if (dom) dom.keywords.forEach(k => {
+            for (const rx of k.rx) { const m = targetText.match(rx); if (m) { postKw.set(k.id, m[0].trim()); break; } }
+        });
         return lines.map((line, order) => {
             let score = 0;
             const hits = [];
             if (dom) dom.keywords.forEach(k => {
                 if (k.rx.some(rx => rx.test(line.text))) {
                     score += postKw.has(k.id) ? 4 : 1.5;
-                    hits.push({ id: k.id, t: k.t, inPost: postKw.has(k.id) });
+                    hits.push({ id: k.id, t: k.t, r: k.r, a: k.a, inPost: postKw.has(k.id), postText: postKw.get(k.id) || '' });
                 }
             });
             let shared = 0;
@@ -383,7 +502,7 @@
     }
 
     /** The CV line as a sentence of the mail: "I tested ..." when it opens with a past-tense verb. */
-    function lineSentence(dataIn, line, second) {
+    function lineSentence(dataIn, line, second, bare) {
         const data = prepare(dataIn);
         const m = data.mail;
         const text = line.text.replace(/\s*[.;:]\s*$/, '');
@@ -391,7 +510,7 @@
         const verb = first && (/[a-z]ed$/i.test(first) || data.pastVerbs.has(first.toLowerCase())) && !/^(Based|Need|Seed|Speed|Shed|Red)$/i.test(first);
         const rest = verb ? first.toLowerCase() + text.slice(first.length) : '';
         if (line.kind === 'sim') return verb ? endStop(fill(m.line_sim, { rest })) : endStop(fill(m.line_plain, { line: text }));
-        if (!verb) return endStop(fill(m.line_plain, { line: text }));
+        if (!verb) return endStop(bare ? text : fill(m.line_plain, { line: text }));
         return endStop(second ? fill(m.line_also, { rest }) : 'I ' + rest);
     }
 
@@ -475,6 +594,57 @@
         return null;
     }
 
+    // ---------------------------------------------------------------- the result and the joining date
+
+    function examIndex(exam) {
+        const e = examOf(exam);
+        if (!e) return null;
+        const [month, year] = e.full.split(' ');
+        return Number(year) * 12 + MONTHS.indexOf(month);
+    }
+
+    /**
+     * The result line must be true on the day the mail is written: an exam month is needed (never guessed), "cleared"
+     * only for a sitting whose result ICAI has declared (data.status.declared; FACTS C-3.8-01), "awaited" only for
+     * one it has not. If the data has not been updated, a sitting opens itself `open_after_days` after its month starts.
+     */
+    function checkStatus(dataIn, input, today) {
+        const data = prepare(dataIn);
+        const S = data.status;
+        const exam = String((input && input.exam) || '').trim();
+        if (!exam) return { key: 'exam' };
+        const e = examOf(exam);
+        if (!e) return { key: 'exam_bad' };
+        const result = input && input.result;
+        if (!result) return { key: 'result' };
+        const at = examIndex(e.full);
+        const latest = Math.max.apply(null, (S.declared || []).map(examIndex).filter(n => n != null));
+        const t = parseIso(today || todayIso());
+        const monthStart = new Date(Date.UTC(Math.floor(at / 12), at % 12, 1));
+        const aged = t && (t - monthStart) / 86400000 > (S.open_after_days || 100);
+        const declared = at <= latest || aged;
+        if (result !== 'awaited' && !declared) return { key: 'exam_not_declared', values: { exam: e.full } };
+        if (result === 'awaited' && declared) return { key: 'exam_declared', values: { exam: e.full } };
+        return null;
+    }
+
+    function joinBits(dataIn, join) {
+        const data = prepare(dataIn);
+        const j = plain(join);
+        if (!j) return { line: '', subject: '' };
+        const now = (data.joinNowWords || []).some(w => j.toLowerCase().replace(/[.!]$/, '') === w);
+        return now ? { line: data.mail.join_now, subject: data.mail.subject_join_now }
+            : { line: fill(data.mail.join_from, { join: j }), subject: fill(data.mail.subject_join_from, { join: j }) };
+    }
+
+    /** A term as it sits mid-sentence: names and capital words kept, an ordinary first word lower-cased. */
+    function midSentence(dataIn, term) {
+        const data = prepare(dataIn);
+        const t = String(term || '').split(/\s*[,/]\s*/)[0].trim();
+        if ((data.properTerms || []).some(p => t.toLowerCase().startsWith(p.toLowerCase()))) return t;
+        return /^[A-Z][a-z]+(\s|-|$)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+    }
+
     // ---------------------------------------------------------------- building the mail
 
     function joinParts(parts) {
@@ -501,10 +671,12 @@
         const art = articleshipFromCv(cv);
         const targetDomain = input.domain || detectDomain(data, [role, input.post].join('\n'));
         const area = targetDomain && data.byId[targetDomain] ? phrase(data.byId[targetDomain].name) : (art && art.area) || (dom ? phrase(dom.name) : '');
-        const exam = examOf(input.exam) || examOf(S.default_exam);
-        const statusKey = input.result || 'cleared';
+        // the exam is never guessed: without one the mail carries a bracket, and the page refuses to write
+        const exam = examOf(input.exam) || { full: '[month and year]', short: '[month and year]' };
+        const statusKey = input.result === 'awaited' && input.groups === 'one' ? 'awaited_one' : (input.result || 'cleared');
         const status = fill(S[statusKey] || S.cleared, { exam: exam.full });
-        const statusShort = fill(statusKey === 'awaited' ? S.subject_awaited : S.subject_cleared, { examShort: exam.short });
+        const statusShort = fill(/^awaited/.test(statusKey) ? S.subject_awaited : S.subject_cleared, { examShort: exam.short });
+        const jb = joinBits(data, join);
 
         // the lines
         const all = cvLines(cv);
@@ -540,10 +712,10 @@
             p2 += ' ' + (!art.firm ? fill(M.art_area_only, { area: art.area, cityPart })
                 : art.area ? fill(M.art_full, { area: art.area, firm: art.firm, cityPart }) : fill(M.art_no_area, { firm: art.firm, cityPart }));
         }
-        const closeFull = posted ? (join ? fill(M.close_posted_join, { join }) : M.close_posted)
-            : name ? M.close_named : (join ? fill(M.close_inbox_join, { join }) : M.close_inbox);
-        const closeShort = posted ? (join ? fill(M.close_posted_join_short, { join }) : M.close_posted_short)
-            : name ? M.close_named : (join ? fill(M.close_inbox_join_short, { join }) : M.close_posted_short);
+        const closeFull = posted ? (join ? fill(M.close_posted_join, { joinLine: jb.line }) : M.close_posted)
+            : name ? M.close_named : (join ? fill(M.close_inbox_join, { joinLine: jb.line }) : M.close_inbox);
+        const closeShort = posted ? (join ? fill(M.close_posted_join_short, { joinLine: jb.line }) : M.close_posted_short)
+            : name ? M.close_named : (join ? fill(M.close_inbox_join_short, { joinLine: jb.line }) : M.close_posted_short);
         const p = cv.personal || {};
         const contact = [p.phone, p.linkedin || p.email].map(plain).filter(v => v && v !== '+91').join(' | ');
         const signature = [M.signoff, plain(p.name) || '[Your name]', contact].filter(Boolean).join('\n');
@@ -578,7 +750,7 @@
 
         const subject = input.subject ? plain(input.subject)
             : posted ? joinParts([role || 'CA fresher', jobId ? 'Job ID ' + jobId : '', statusShort, city])
-                : joinParts([statusShort, dom ? dom.name : area ? capFirst(area) : '', join ? 'Can join ' + join : '']);
+                : joinParts([statusShort, dom ? dom.name : area ? capFirst(area) : '', jb.subject]);
 
         // follow-ups: the next lines of the CV give each its one new line
         const sentOn = input.today;
@@ -586,16 +758,25 @@
         const f2On = addWorkingDays(f1On, data.followUpDays[1]);
         const spare = ranked.filter(l => !chosen.some(c => c.id === l.id) && l.score > 0);
         // second follow-up: the next spare line that answers a keyword the post names, else any keyword of the domain
+        // the lead-in names a keyword only when it is the post's own word, or one of the domain's top eight work words
+        // (never a tool such as Excel, never a side duty such as TDS in a reporting role)
         const rest2 = spare.slice(1);
-        const f2Line = rest2.find(l => l.hits.some(h => h.inPost)) || rest2.find(l => l.hits.length) || null;
-        const postTerm = f2Line ? (f2Line.hits.find(h => h.inPost) || f2Line.hits[0]) : null;
-        const f1New = spare[0] ? fill(F.f1_new_work, { line: lineSentence(data, spare[0], false) }) : F.f1_new_blank;
+        const topHit = l => l.hits.find(h => h.r <= 8 && !/^(Tools|Compliance)$/.test(h.a || ''));
+        const f2Line = rest2.find(l => l.hits.some(h => h.inPost)) || rest2.find(topHit) || rest2[0] || null;
+        const postHit = f2Line ? f2Line.hits.find(h => h.inPost && !/^(Tools)$/.test(h.a || '')) : null;
+        const domHit = f2Line && !postHit ? topHit(f2Line) : null;
+        const f1New = spare[0] ? fill(F.f1_new_work, { line: lineSentence(data, spare[0], false, true) }) : F.f1_new_blank;
         let f2New = F.f2_new_blank;
-        if (f2Line && postTerm) f2New = fill(postTerm.inPost ? F.f2_new_post : F.f2_new_work, { term: phrase(postTerm.t), line: lineSentence(data, f2Line, false) });
+        if (f2Line) {
+            const line = lineSentence(data, f2Line, false, true);
+            f2New = postHit ? fill(F.f2_new_post, { term: midSentence(data, postHit.postText || postHit.t), line })
+                : domHit ? fill(F.f2_new_work, { term: midSentence(data, domHit.t), line })
+                    : fill(F.f2_new_more, { line });
+        }
         const sent = dayMonth(sentOn);
         const f1Open = posted ? fill(F.f1_posted, { role: role || 'the CA fresher role', jobRef: jobId ? fill(F.f1_job_ref, { jobId }) : '', sent })
             : fill(F.f1_cold, { sent, area: area || 'your team' });
-        const f1 = [greeting, f1Open, f1New, join ? fill(F.f1_close_join, { join }) : F.f1_close, signature].join('\n\n');
+        const f1 = [greeting, f1Open, f1New, join ? fill(F.f1_close_join, { joinLine: jb.line }) : F.f1_close, signature].join('\n\n');
         const f2Open = posted ? fill(F.f2_open_posted, { role: role || 'the CA fresher role', jobRef2: jobId ? fill(F.f2_job_ref, { jobId }) : '' })
             : fill(F.f2_open_cold, { area: area || 'your team' });
         const f2 = [greeting, f2Open, f2New, F.f2_close, signature].join('\n\n');
@@ -624,6 +805,21 @@
         return /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(String(value || '').trim());
     }
 
+    /** A saved mail sent on another day: both follow-up dates and the "on 25 November" line move with it. */
+    function redate(dataIn, entry, sentOn) {
+        const data = prepare(dataIn);
+        if (!parseIso(sentOn)) return entry;
+        const f1On = addWorkingDays(sentOn, data.followUpDays[0]);
+        const f2On = addWorkingDays(f1On, data.followUpDays[1]);
+        const from = 'on ' + dayMonth(entry.sentOn);
+        const to = 'on ' + dayMonth(sentOn);
+        const ons = [f1On, f2On];
+        return Object.assign({}, entry, {
+            sentOn,
+            followups: entry.followups.map((f, i) => ({ on: ons[i], body: String(f.body).split(from).join(to) }))
+        });
+    }
+
     /** One Automail row, in the order of data.automailHeaders. */
     function automailRow(dataIn, entry) {
         const data = prepare(dataIn);
@@ -631,11 +827,17 @@
         const map = {
             'Company': entry.company, 'Email ID': entry.to, 'Name': entry.name, 'Role': entry.role, 'Job ID': entry.jobId,
             'City': entry.city, 'Domain': dom ? dom.name : '', 'Subject': entry.subject, 'Mail': entry.body,
-            'First follow-up on': entry.followups[0].on, 'First follow-up': entry.followups[0].body,
-            'Second follow-up on': entry.followups[1].on, 'Second follow-up': entry.followups[1].body,
+            'First follow-up on': entry.followups[0].on, 'First follow-up': inThread(data, entry.followups[0].body),
+            'Second follow-up on': entry.followups[1].on, 'Second follow-up': inThread(data, entry.followups[1].body),
             'Why this team': entry.line, 'Written on': entry.sentOn
         };
         return data.automailHeaders.map(h => (map[h] == null ? '' : String(map[h])));
+    }
+
+    /** Automail sends follow-ups as text replies in the thread, so "attached again" becomes "with my first mail, below". */
+    function inThread(dataIn, body) {
+        const data = prepare(dataIn);
+        return String(body || '').split('My CV is attached again.').join(data.followups.cv_in_thread);
     }
 
     /** Tab-separated, each cell quoted (Google Sheets keeps the line breaks inside a quoted cell). */
@@ -702,7 +904,7 @@
         const f = model.form;
         const cvs = model.cvs;
         const cvBlock = cvs.length ? `<label class="cm-label" for="cm-cv">${esc(t.cv_pick)}</label>
-<select class="cm-input" id="cm-cv">${cvs.map(c => `<option value="${esc(c.id)}"${c.id === f.cv ? ' selected' : ''}>${esc(c.id === 'current' ? t.cv_current : fill(t.cv_copy, { title: c.title }))}</option>`).join('')}</select>`
+<select class="cm-input" id="cm-cv">${cvs.map(c => `<option value="${esc(c.id)}"${c.id === f.cv ? ' selected' : ''}>${esc(c.id === 'current' ? t.cv_current : c.id === 'pasted' ? t.cv_pasted : fill(t.cv_copy, { title: c.title }))}</option>`).join('')}</select>`
             : `<p class="cm-note">${esc(t.cv_none)}</p><p><a class="ap-btn is-secondary cm-small" href="${CV_BUILDER_URL}">${esc(t.cv_builder)}</a></p>`;
         const chip = (val, label) => `<button type="button" class="cm-chip${f.result === val ? ' is-on' : ''}" data-result="${val}" aria-pressed="${f.result === val}">${esc(label)}</button>`;
         const seg = (val, label) => `<button type="button" class="cm-seg${f.mode === val ? ' is-on' : ''}" data-mode="${val}" aria-pressed="${f.mode === val}">${esc(label)}</button>`;
@@ -733,6 +935,7 @@
   </details>
   <p class="cm-label">${esc(t.result)}</p>
   <div class="cm-chips">${chip('cleared_first', t.result_cleared_first)}${chip('cleared', t.result_cleared)}${chip('awaited', t.result_awaited)}</div>
+  <div class="cm-chips cm-groups" id="cm-groups"${f.result === 'awaited' ? '' : ' hidden'}>${['both', 'one'].map(g => `<button type="button" class="cm-chip cm-chip-sm${(f.groups || 'both') === g ? ' is-on' : ''}" data-groups="${g}" aria-pressed="${(f.groups || 'both') === g}">${esc(g === 'both' ? t.result_both : t.result_one)}</button>`).join('')}</div>
   <div class="cm-grid">
     <div class="cm-f">${field('cm-exam', t.exam, f.exam, t.exam_ph)}</div>
     <div class="cm-f">${field('cm-join', t.join, f.join, t.join_ph)}</div>
@@ -814,12 +1017,15 @@ ${pointer('3.7', 'HR Mail IDs by Domain and City', 3, t.pointer_ids)}${pointer('
             const label = next ? fill(t.saved_next, { date: shortDate(next.on) }) : t.saved_done;
             return `<details class="ap-card cm-saved-item" data-id="${esc(m.id)}">
   <summary><span class="cm-saved-co">${esc(m.company || m.role || m.to)}</span><span class="cm-saved-meta">${esc(m.role && m.company ? m.role + ' · ' : '')}${esc(fill(t.saved_sent, { date: shortDate(m.sentOn) }))} · <strong>${esc(label)}</strong></span></summary>
+  <label class="cm-label" for="cm-sent-${esc(m.id)}">${esc(t.saved_sent_on)}</label>
+  <input class="cm-input cm-date" type="date" id="cm-sent-${esc(m.id)}" data-sent="${esc(m.id)}" value="${esc(m.sentOn)}">
   <p class="cm-label">${esc(t.subject)}</p><p class="cm-saved-sub">${esc(m.subject)}</p>
   <pre class="cm-pre">${esc(m.body)}</pre>
   <div class="cm-actions"><button type="button" class="ap-btn is-secondary cm-small" data-scopy="${esc(m.id)}:main">${esc(t.copy)}</button>
   <a class="ap-btn is-secondary cm-small" href="${esc(gmailUrl(m.to, m.subject, m.body))}" target="_blank" rel="noopener">${esc(t.gmail)}</a></div>
   ${m.followups.map((fu, i) => `<p class="cm-fu-h">${esc(fill(i ? t.fu2 : t.fu1, { date: shortDate(fu.on) }))}</p><pre class="cm-pre">${esc(fu.body)}</pre>
   <button type="button" class="ap-btn is-secondary cm-small" data-scopy="${esc(m.id)}:fu${i}">${esc(t.copy)}</button>`).join('')}
+  <p class="cm-redated cm-hint" aria-live="polite"></p>
   <p><button type="button" class="cm-link" data-remove="${esc(m.id)}">${esc(t.saved_remove)}</button></p>
 </details>`;
         }).join('');
@@ -870,8 +1076,13 @@ ${pointer('3.7', 'HR Mail IDs by Domain and City', 3, t.pointer_ids)}${pointer('
         const prefs = stored.prefs || {};
         const state = { mails: Array.isArray(stored.mails) ? stored.mails.slice() : [], lines: Array.isArray(stored.lines) ? stored.lines.slice() : [] };
         const cvs = loadCvs({ draftStore: o.draftStore, storage: o.storage === undefined ? (root.localStorage || null) : o.storage });
+        // a CV pasted on an earlier visit is kept, so a student without a CV Builder draft pastes it once
+        if (prefs.cvText && cvLines(cvFromText(prefs.cvText)).length) cvs.push({ id: 'pasted', title: '', cv: cvFromText(prefs.cvText) });
         const firstCv = cvs.find(c => c.id === prefs.cv) || cvs[0] || null;
         const fromCv = statusFromCv(firstCv ? firstCv.cv : null);
+        const today0 = todayIso(o.now);
+        // a sitting whose result is not out is "awaited", whatever the CV's own wording
+        if (fromCv.exam && /^cleared/.test(fromCv.result) && checkStatus(data, fromCv, today0)) fromCv.result = 'awaited';
         const q = readQuery(o.search === undefined ? (root.location && root.location.search) : o.search);
         const model = {
             data, cvs, state, result: null, subject: '', body: '', followups: [], savedId: null,
@@ -879,10 +1090,11 @@ ${pointer('3.7', 'HR Mail IDs by Domain and City', 3, t.pointer_ids)}${pointer('
             form: Object.assign({
                 mode: prefs.mode === 'cold' ? 'cold' : 'posted', post: '', role: '', company: '', name: '', to: '', city: '', jobId: '',
                 cv: firstCv ? firstCv.id : '', cvText: '', result: fromCv.result || prefs.result || '', exam: fromCv.exam || prefs.exam || '',
-                join: prefs.join || '', line: '', pick: null, subject: ''
+                join: prefs.join || '', line: '', pick: null, subject: '', groups: prefs.groups === 'one' ? 'one' : 'both'
             }, q)
         };
         model.trackerLive = model.isLive('Job Hunt Tracker', 0);
+        model.savedCvText = prefs.cvText || '';
         container.innerHTML = render(model);
         const $ = sel => container.querySelector(sel);
 
@@ -890,7 +1102,8 @@ ${pointer('3.7', 'HR Mail IDs by Domain and City', 3, t.pointer_ids)}${pointer('
             if (!store) return;
             store.update(d => Object.assign(d || {}, {
                 mails: state.mails.slice(-MAX_SAVED), lines: state.lines.slice(-MAX_LINES),
-                prefs: { mode: model.form.mode, result: model.form.result, exam: model.form.exam, join: model.form.join, cv: model.form.cv }
+                prefs: { mode: model.form.mode, result: model.form.result, exam: model.form.exam, join: model.form.join, cv: model.form.cv,
+                    groups: model.form.groups, cvText: String(model.savedCvText || '').slice(0, 20000) }
             }));
         }
 
@@ -935,11 +1148,18 @@ ${pointer('3.7', 'HR Mail IDs by Domain and City', 3, t.pointer_ids)}${pointer('
             const cv = currentCv();
             if (!cv) return 'cv';
             const lines = cvLines(cv);
-            if (!lines.length) return 'cv_thin';
-            if (!f.result) return 'result';
+            if (!lines.length) return f.cvText || f.cv === 'pasted' ? 'cv_thin_paste' : 'cv_thin';
+            const st = checkStatus(data, f, model.today);
+            if (st) return st;
             const bad = checkLine(data, f.line, { history: state.lines, company: f.company, role: f.role, cvLines: lines });
             if (bad) return bad;
             const settingsDomain = P && typeof P.getMyDomain === 'function' ? (() => { try { return P.getMyDomain(); } catch (_) { return null; } })() : null;
+            if (f.cvText) {
+                model.savedCvText = f.cvText;
+                const at = cvs.findIndex(c => c.id === 'pasted');
+                const entry = { id: 'pasted', title: '', cv };
+                if (at >= 0) cvs[at] = entry; else cvs.push(entry);
+            }
             const r = buildMail(data, Object.assign({}, f, { cv, today: model.today, pick: keepPick ? f.pick : null, fallbackDomain: settingsDomain || '' }));
             model.result = r;
             model.subject = r.subject;
@@ -1020,7 +1240,11 @@ ${pointer('3.7', 'HR Mail IDs by Domain and City', 3, t.pointer_ids)}${pointer('
                     model.form.subject = found.subject || '';
                     if (found.role || found.to) { model.form.mode = 'posted'; showMode(); }
                     const msg = $('#cm-found');
-                    if (msg) msg.textContent = e.target.value.trim() ? (got.length ? fill(data.screen.paste_found, { what: got.join(', ') }) : data.screen.paste_none) : '';
+                    const companyEmpty = !$('#cm-company').value.trim();
+                    const parts = [];
+                    if (e.target.value.trim()) parts.push(got.length ? fill(data.screen.paste_found, { what: got.join(', ') }) : data.screen.paste_none);
+                    if (e.target.value.trim() && companyEmpty && found.site) parts.push(fill(data.screen.paste_site, { site: found.site }));
+                    if (msg) msg.textContent = parts.join(' ');
                 }, 250);
             } else if (id === 'cm-body') {
                 model.body = e.target.value;
@@ -1034,6 +1258,18 @@ ${pointer('3.7', 'HR Mail IDs by Domain and City', 3, t.pointer_ids)}${pointer('
             }
         });
         container.addEventListener('change', e => {
+            if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-sent')) {
+                const id = e.target.getAttribute('data-sent');
+                const at = state.mails.findIndex(m => m.id === id);
+                if (at >= 0 && parseIso(e.target.value)) {
+                    state.mails[at] = redate(data, state.mails[at], e.target.value);
+                    persist();
+                    $('#cm-saved').innerHTML = renderSaved(model);
+                    const d = container.querySelector(`details[data-id="${id}"]`);
+                    if (d) { d.open = true; const n = d.querySelector('.cm-redated'); if (n) n.textContent = data.screen.saved_redated; }
+                }
+                return;
+            }
             if (e.target && e.target.id === 'cm-cv') {
                 model.form.cv = e.target.value;
                 const c = cvs.find(x => x.id === e.target.value);
@@ -1056,6 +1292,14 @@ ${pointer('3.7', 'HR Mail IDs by Domain and City', 3, t.pointer_ids)}${pointer('
             if (b.hasAttribute('data-result')) {
                 model.form.result = b.getAttribute('data-result');
                 container.querySelectorAll('[data-result]').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+                const g = $('#cm-groups');
+                if (g) g.hidden = model.form.result !== 'awaited';
+                error(null);
+                return;
+            }
+            if (b.hasAttribute('data-groups')) {
+                model.form.groups = b.getAttribute('data-groups');
+                container.querySelectorAll('[data-groups]').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
                 return;
             }
             if (b.hasAttribute('data-view')) {
@@ -1154,7 +1398,7 @@ ${pointer('3.7', 'HR Mail IDs by Domain and City', 3, t.pointer_ids)}${pointer('
     return Object.freeze({
         DATA_URL, TOOL, CV_TOOL, CV_HISTORY_KEY, plain, countWords, mailWords, stems, prepare, cvLines, cvText, examOf, statusFromCv,
         articleshipFromCv, cvFromText, parsePost, detectDomain, scoreLines, lineSentence, addWorkingDays, dayMonth, shortDate,
-        todayIso, checkLine, buildMail, gmailUrl, mailtoUrl, validMail, automailRow, rowTsv, rowHtml, loadCvs, render, renderOut,
+        todayIso, checkLine, checkStatus, joinBits, midSentence, redate, inThread, buildMail, gmailUrl, mailtoUrl, validMail, automailRow, rowTsv, rowHtml, loadCvs, render, renderOut,
         renderSaved, mount, start
     });
 });
