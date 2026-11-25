@@ -5,7 +5,9 @@
  * changing domain, multiple attempts, a careers portal). A tap shows that strength's section order and my pick,
  * and filters the designs below to the ones that suit it. Below, every design grouped by domain, each with a
  * thumbnail and three buttons: View (its PDF), Download Word (its DOCX) and Open in CV Builder (by its number);
- * each domain has "Download all" (a zip of that domain's Word and PDF files).
+ * each domain has "Download all" (a zip of that domain's Word and PDF files). The Builder button shows only when
+ * the JSON says builderReady: true (the CV Builder's fresher mode opens design N by its number); until then a card
+ * carries View and Download Word.
  *
  * Files sit in the course's private bucket. Taps are handled by fresher-file-gallery.js (signed for 300 seconds
  * with the student's own session); thumbnails are signed in one batch on load. On localhost, ?files=<path> serves
@@ -13,7 +15,7 @@
  *
  * Config keys: title, kicker, heading, lead, chooseTitle, chooseNote, situations:[{key,title,line,order,pick,also}],
  *   rules:[text], tags:{<tag>:text}, listTitle, listNote, filterAll, labels:{view,download,builder,zip,pick}, bucket,
- *   prefix, catalogue:{label,note,file}, domains:[{id,name,items,zip,zipName}],
+ *   prefix, builderReady, catalogue:{label,note,file}, domains:[{id,name,items,zip,zipName}],
  *   items:[{n,name,domain,tag,sits,best,person,view,download,downloadName,thumb,builder}], closing:{label,text}
  * Every string is plain text, escaped here.
  *
@@ -113,7 +115,8 @@
                     + '<p class="ct-actions">'
                     + `<a class="ap-btn is-secondary fg-view" ${link(it.view, 'view')}>${esc(L.view)}</a>`
                     + `<a class="ap-btn fg-download" ${link(it.download, 'download', it.downloadName)}>${esc(L.download)}</a>`
-                    + `<a class="ap-btn is-secondary ct-builder" href="${esc(builderHref(it.builder))}">${esc(L.builder)}</a>`
+                    + (c.builderReady === true && it.builder
+                        ? `<a class="ap-btn is-secondary ct-builder" href="${esc(builderHref(it.builder))}">${esc(L.builder)}</a>` : '')
                     + '</p></li>');
             }
             out.push('</ol></section>');

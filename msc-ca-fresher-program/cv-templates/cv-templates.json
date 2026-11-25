@@ -133,7 +133,8 @@
   "Print": "Tables and columns: for mails, referrals and walk-ins."
  },
  "listTitle": "All designs, by domain",
- "listNote": "Every design is its own Word file and PDF, and opens in the CV Builder by its number.",
+ "listNote": "Every design is its own Word file and PDF. View it first, then download the Word file and type over the example.",
+ "builderReady": false,
  "filterAll": "All",
  "labels": {
   "view": "View",
