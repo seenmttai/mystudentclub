@@ -1,0 +1,1040 @@
+/**
+ * MSC CA Fresher Program: LinkedIn Profile Optimiser, /msc-ca-fresher-program/linkedin-profile-optimiser/.
+ *
+ * The student fills a few facts (or pulls them from the CV Builder's saved fresher CV), picks the domain, and gets:
+ * three headlines, an About of five short paragraphs, the articleship and industrial-training entries rewritten from
+ * the CV's own lines, and the domain's 15 skills (those already on the CV ticked). Under it, 12 profile checks whose
+ * ticks save through the progress engine.
+ *
+ * Every output is built from the student's own text and the programme's data (the JSON beside the page): nothing is
+ * invented. unsupported() lists any number or name in an output that is not in the student's text or the data; the
+ * tests run it over every output, and the optional wording polish (off until its Worker route is live) is thrown away
+ * when its text fails it. The checks work with no AI at all.
+ *
+ * Browser: window.MSCFresherLinkedin (start() is called by the page). Node (tests): require(this file).
+ */
+(function (root, factory) {
+    'use strict';
+    const api = factory(root);
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else root.MSCFresherLinkedin = api;
+})(typeof self !== 'undefined' ? self : globalThis, function (root) {
+    'use strict';
+
+    const TOOL = 'linkedin-profile-optimiser';
+    const DATA_URL = '/msc-ca-fresher-program/linkedin-profile-optimiser/linkedin-profile-optimiser.json';
+    const HEADLINE_MAX = 220;
+    const ABOUT_MAX = 2000;
+    const SHOWN_ON_PHONE = 45;
+    const MONTHS = { jan: 'January', feb: 'February', mar: 'March', apr: 'April', may: 'May', jun: 'June', jul: 'July',
+        aug: 'August', sep: 'September', sept: 'September', oct: 'October', nov: 'November', dec: 'December' };
+
+    // ---------- text ----------
+    const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'", rsquo: '’', lsquo: '‘', ndash: '–', mdash: '—' };
+    function plain(value) {
+        if (value === undefined || value === null) return '';
+        return String(value)
+            .replace(/<\s*br\s*\/?>/gi, '\n').replace(/<\/(p|li|div)>/gi, '\n')
+            .replace(/<[^>]*>/g, '')
+            .replace(/&(#?\w+);/g, (m, e) => (ENTITIES[e] !== undefined ? ENTITIES[e] : m))
+            .replace(/[ \t ]+/g, ' ')
+            .replace(/ *\n */g, '\n')
+            .trim();
+    }
+    function oneLine(value) { return plain(value).replace(/\s*\n\s*/g, ' ').trim(); }
+
+    /** A pasted block → work lines: one per line or bullet, markers and trailing full stops gone, first letter up. */
+    function splitLines(value) {
+        return plain(value)
+            .split(/\n|\s[•▪●◦]\s|^[•▪●◦]\s/)
+            .map(cleanLine)
+            .filter(line => line.length >= 3);
+    }
+    function cleanLine(line) {
+        let s = String(line || '').replace(/^\s*(?:[•▪●◦*\-–—>]|\d{1,2}[.)])\s*/, '').replace(/\s+/g, ' ').trim();
+        s = s.replace(/[.;,\s]+$/, '');
+        if (/^[a-z]/.test(s)) s = s.charAt(0).toUpperCase() + s.slice(1);
+        return s;
+    }
+    const WEAK = /^(?:responsible for|worked on|involved in|assisted (?:in|with)|helped(?: in| with)?|handled various|exposure to|part of|did|was part of|got exposure)\b/i;
+    function isWeak(line) { return WEAK.test(String(line || '').trim()); }
+
+    function lowerFirst(s) {
+        // "Tested …" → "tested …"; "GST returns …", "SAP …" and "Ind AS …" keep their capitals.
+        return /^[A-Z][a-z]/.test(s) && !/^(?:Ind|Schedule|Companies|Oracle|Tally|Excel|Power|Bloomberg)\b/.test(s)
+            ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+    }
+    const IRREGULAR = new Set(['led', 'built', 'ran', 'wrote', 'drew', 'made', 'took', 'set', 'sent', 'met', 'found', 'kept',
+        'held', 'got', 'did', 'read', 'put', 'cut', 'brought', 'taught', 'won', 'began', 'chose', 'gave', 'saw', 'spoke',
+        'drafted', 'shadowed']);
+    function startsWithDoneVerb(line) {
+        const w = String(line || '').trim().split(/\s+/)[0] || '';
+        const lw = w.toLowerCase().replace(/[^a-z]/g, '');
+        return /^[A-Z]?[a-z]+$/.test(w) && (IRREGULAR.has(lw) || (/ed$/.test(lw) && lw.length > 4));
+    }
+    /** A work line as a first-person sentence: "Tested 60 invoices" → "I tested 60 invoices." */
+    function firstPerson(line) {
+        const s = cleanLine(line);
+        if (!s) return '';
+        const body = startsWithDoneVerb(s) ? 'I ' + lowerFirst(s) : s;
+        return /[.!?]$/.test(body) ? body : body + '.';
+    }
+    function sittingLong(sitting) {
+        const m = /^([A-Za-z]{3,9})\.?\s+(\d{4})$/.exec(String(sitting || '').trim());
+        if (!m) return String(sitting || '').trim();
+        return (MONTHS[m[1].toLowerCase().slice(0, m[1].toLowerCase() === 'sept' ? 4 : 3)] || m[1]) + ' ' + m[2];
+    }
+    function fill(template, values) {
+        return String(template || '').replace(/\{(\w+)\}/g, (m, k) => (values[k] === undefined || values[k] === null ? '' : String(values[k])))
+            .replace(/\.\.(?=\s|$)/g, '.');
+    }
+
+    // ---------- keywords ----------
+    const regexCache = new WeakMap();
+    function patterns(item) {
+        if (regexCache.has(item)) return regexCache.get(item);
+        const list = (item.m || []).map(m => { try { return new RegExp(m.source, m.flags || ''); } catch (_) { return null; } }).filter(Boolean);
+        regexCache.set(item, list);
+        return list;
+    }
+    function mentions(item, text) { return patterns(item).some(re => re.test(text)); }
+    /** Keyword items (skills or vocab) that the text shows, in rank order. */
+    function shown(items, text) { return (items || []).filter(item => mentions(item, text)); }
+
+    function domainOf(data, id) {
+        const list = (data && data.domains) || [];
+        return list.find(d => d.id === id) || list[0] || null;
+    }
+
+    // ---------- facts ----------
+    function emptyFacts() {
+        return { domain: '', status: 'cleared', sitting: '', rank: '', firstAttempt: false, firm: '', years: '', city: '', mail: '',
+            role: '', dates: '', headline: '', about: '', entry: '', it: '', work: 'same', source: 'form' };
+    }
+    /** Normalise a facts object (from the form, the store or a test): strings trimmed, unknown status → cleared. */
+    function normaliseFacts(raw) {
+        const f = Object.assign(emptyFacts(), raw || {});
+        Object.keys(f).forEach(k => { if (typeof f[k] === 'string') f[k] = f[k].replace(/\r/g, ''); });
+        ['domain', 'sitting', 'rank', 'firm', 'years', 'city', 'mail', 'role', 'dates'].forEach(k => { f[k] = oneLine(f[k]); });
+        if (!['cleared', 'awaited', 'member'].includes(f.status)) f.status = 'cleared';
+        if (f.work !== 'other') f.work = 'same';
+        f.rank = f.rank.replace(/^AIR\s*/i, '');
+        if (!/^\d{1,3}$/.test(f.rank)) f.rank = '';
+        f.firstAttempt = f.firstAttempt === true || f.firstAttempt === 'true' || f.firstAttempt === 'on';
+        if (!/^\d{1,2}$/.test(f.years)) f.years = '';
+        return f;
+    }
+
+    /** Several "Mon YYYY – Mon YYYY" spans → one span from the earliest start to the latest end. */
+    function spanOf(spans) {
+        const key = (mon, y) => Number(y) * 12 + Math.max(0, Object.keys(MONTHS).indexOf(String(mon || '').toLowerCase().slice(0, 3)));
+        let lo = null;
+        let hi = null;
+        spans.forEach(span => {
+            const m = String(span).match(/([A-Za-z]{3,9})\.?\s*(\d{4})\s*[–—-]\s*(?:([A-Za-z]{3,9})\.?\s*(\d{4})|(Present|Now|Date))/i);
+            if (!m) return;
+            const a = { k: key(m[1], m[2]), t: m[1].slice(0, 3) + ' ' + m[2] };
+            const b = m[5] ? { k: Infinity, t: m[5] } : { k: key(m[3], m[4]), t: m[3].slice(0, 3) + ' ' + m[4] };
+            if (!lo || a.k < lo.k) lo = a;
+            if (!hi || b.k > hi.k) hi = b;
+        });
+        return lo && hi ? lo.t + ' – ' + hi.t : spans[0];
+    }
+    function yearsFromDates(dates) {
+        const m = String(dates || '').match(/([A-Za-z]{3,9})?\.?\s*(\d{4})\s*[–—-]\s*([A-Za-z]{3,9})?\.?\s*(\d{4})/);
+        if (!m) return '';
+        const mon = s => { const i = Object.keys(MONTHS).indexOf(String(s || '').toLowerCase().slice(0, 3)); return i < 0 ? 0 : Math.min(i, 11); };
+        const months = (Number(m[4]) - Number(m[2])) * 12 + (mon(m[3]) - mon(m[1])) + 1;
+        // Articleship runs two years or three (the old scheme); a span in between is read to the nearer of the two.
+        if (months >= 18 && months <= 30) return '2';
+        if (months > 30 && months <= 42) return '3';
+        return '';
+    }
+
+    /**
+     * Facts from the CV Builder's saved CV (cvData: personal, education, experience, projects …). Picks the articleship
+     * block (several blocks of one firm are joined), the industrial-training block, the CA Final row and the mail.
+     */
+    function factsFromCv(cv, domainId) {
+        const f = emptyFacts();
+        if (!cv || typeof cv !== 'object') return null;
+        const p = cv.personal || {};
+        f.source = 'cv';
+        f.domain = domainId || '';
+        f.mail = oneLine(p.email);
+        const exp = Array.isArray(cv.experience) ? cv.experience : [];
+        const label = e => [e.role, e.company, e.category, e.intro].map(oneLine).join(' ');
+        const isIt = e => /industrial/i.test(label(e));
+        // An articleship block names the article role; "GST Executive, after articleship" is a job, not the articleship.
+        const ART_ROLE = /\barticl(?:e|ed)\s+(?:assistant|clerk|trainee)\b|\barticleship\s+(?:trainee|assistant)\b/i;
+        const isArt = e => ART_ROLE.test(oneLine(e.role)) || (!oneLine(e.role) ? false : /^articleship\b/i.test(oneLine(e.role)));
+        const companyOf = e => oneLine(e.company).split('|')[0].trim();
+        // Blocks with no role of their own (one per client) belong to the block above them.
+        const owner = [];
+        exp.forEach((e, i) => { owner[i] = !oneLine(e.role) && i > 0 ? owner[i - 1] : i; });
+        let artIdx = exp.map((e, i) => i).filter(i => isArt(exp[owner[i]]) && !isIt(exp[owner[i]]));
+        if (!artIdx.length) {
+            const firstJob = exp.findIndex(e => !isIt(e) && !/\b(?:after articleship|executive|associate|analyst|consultant|manager|officer)\b/i.test(oneLine(e.role)));
+            artIdx = firstJob < 0 ? [] : exp.map((e, i) => i).filter(i => owner[i] === firstJob);
+        }
+        const artBlocks = artIdx.map(i => exp[i]);
+        const firstFirm = artBlocks.length ? companyOf(artBlocks.find(b => companyOf(b)) || artBlocks[0]) : '';
+        const itBlock = exp.find(isIt);
+        if (artBlocks.length) {
+            const a = artBlocks.find(b => oneLine(b.role)) || artBlocks[0];
+            f.firm = firstFirm;
+            f.role = oneLine(a.role).split(',')[0].trim();
+            const spans = artBlocks.map(b => oneLine(b.dates)).filter(Boolean);
+            f.dates = spans.length > 1 ? spanOf(spans) : (spans[0] || '');
+            f.years = yearsFromDates(f.dates);
+            const cityPart = oneLine(a.company).split('|')[1];
+            f.city = cityPart ? cityPart.trim() : oneLine(p.location);
+            f.entry = artBlocks.flatMap(b => (b.bullets || []).map(plain)).filter(Boolean).join('\n');
+        } else {
+            f.city = oneLine(p.location);
+        }
+        if (itBlock) {
+            f.it = [companyOf(itBlock)].concat((itBlock.bullets || []).map(plain)).filter(Boolean).join('\n');
+        }
+        const edu = Array.isArray(cv.education) ? cv.education : [];
+        const fin = edu.find(e => /\bCA Final\b|^Final$/i.test(oneLine(e.degree)));
+        if (fin) {
+            const y = oneLine(fin.year);
+            const m = y.match(/[A-Za-z]{3,9}\.?\s*\d{4}/);
+            f.sitting = m ? m[0].replace(/^([A-Za-z]{3})[A-Za-z]*\.?\s*/, '$1 ') : '';
+            const said = [fin.marks, fin.remarks, fin.year].map(oneLine).join(' ');
+            if (/await|pending|due/i.test(said)) f.status = 'awaited';
+            if (/first attempt/i.test(said)) f.firstAttempt = true;
+            const air = said.match(/\bAIR\s*(\d{1,3})\b/i);
+            if (air) f.rank = air[1];
+        }
+        f.headline = oneLine(p.tagline);
+        f.about = plain(cv.summary);
+        f.extra = [].concat(
+            (cv.projects || []).flatMap(x => [x.title, x.description].concat(x.bullets || []).map(plain)),
+            (cv.certifications || []).map(x => plain(x && (x.name || x))),
+            (cv.achievements || []).map(plain),
+            [plain(cv.skills)]
+        ).filter(Boolean).join('\n');
+        return f;
+    }
+
+    /** Everything the student wrote, as one text: the only source facts may come from. */
+    function sourceText(f) {
+        return [f.headline, f.about, f.entry, f.it, f.firm, f.role, f.dates, f.city, f.mail, f.sitting, f.rank ? 'AIR ' + f.rank : '',
+            f.firstAttempt ? 'first attempt' : '', f.years ? f.years + ' years' : '', f.extra || ''].filter(Boolean).join('\n');
+    }
+
+    // ---------- scoring and proof ----------
+    const COUNT_NOUNS = 'clients|companies|entities|audits|branches|plants|returns|notices|assessments|entries|vouchers|invoices|' +
+        'ledgers|reconciliations|models|reports|deals|transactions|funds|accounts|units|locations|subsidiaries|leases|cases|filings|' +
+        'appeals|controls|processes|proposals|mandates|cost centres|business units|areas|queries|observations|exceptions|gaps|' +
+        'red flags|leads|GSTINs|employees|statements|schemes|portfolios|loans|borrowers|vendors|stores|counts|sites|outlets|' +
+        'test scripts|defects|users|dashboards|SKUs|valuation models|company models';
+    const PROOF = new RegExp('\\b(\\d[\\d,]*\\+?)\\s+((?:[A-Za-z&\'’-]+\\s+){0,2}?)(' + COUNT_NOUNS + ')\\b', 'i');
+    function proofIn(line) { return proofsIn(line)[0] || ''; }
+    /** Every count in a line ("80 invoices for 11 companies" → both). */
+    function proofsIn(line) {
+        const out = [];
+        const re = new RegExp(PROOF.source, 'gi');
+        let m;
+        while ((m = re.exec(String(line || '')))) out.push(proofOf(m));
+        return out;
+    }
+    function proofOf(m) {
+        const words = (m[2] || '').trim();
+        // "9 clients' …" keeps "9 clients"; drop a filler middle word like "of", "the", "a".
+        const middle = words.split(/\s+/).filter(w => w && !/^(?:of|the|a|an|for|to|and|in|on|at|with|from)$/i.test(w)).join(' ');
+        return (m[1] + ' ' + (middle ? middle + ' ' : '') + m[3]).replace(/\s+/g, ' ');
+    }
+    // The counts a recruiter weighs most come first: whom you worked for, then what you produced, then the rest.
+    // Within a tier the bigger number wins.
+    const PROOF_TIERS = [
+        ['clients', 'companies', 'entities', 'audits', 'funds', 'borrowers', 'subsidiaries', 'deals', 'mandates'],
+        ['proposals', 'branches', 'plants', 'returns', 'models', 'reports', 'assessments', 'notices', 'appeals', 'filings',
+            'business units', 'cost centres', 'processes', 'controls', 'GSTINs', 'portfolios', 'loans', 'schemes', 'leases']
+    ];
+    function proofTier(p) {
+        const i = PROOF_TIERS.findIndex(tier => tier.some(n => new RegExp(n + '$', 'i').test(p)));
+        return i < 0 ? PROOF_TIERS.length : i;
+    }
+    /** The one count for a headline: from the given lines, the most telling noun, then the bigger number. */
+    function bestProof(lines) {
+        const found = lines.flatMap(proofsIn).map(p => ({ p, tier: proofTier(p), n: Number(p.split(' ')[0].replace(/[^\d]/g, '')) || 0 }));
+        found.sort((a, b) => a.tier - b.tier || b.n - a.n);
+        return found.length ? found[0].p : '';
+    }
+    function score(line, dom) {
+        // Counts and amounts, not years or the numbers in a law's or standard's name (CARO 2020, Ind AS 116, GSTR-9).
+        const digits = (String(line).replace(/\b(?:19|20)\d\d\b/g, '').replace(/\b(?:AS|SA|CARO|GSTR|Section|section|Rule|rule|Form|form)[\s-]*\d+[A-Z]?\b/g, '')
+            .match(/\d[\d,.]*/g) || []).length;
+        const words = dom ? shown(dom.vocab, line).length : 0;
+        return digits * 3 + words * 2 + (startsWithDoneVerb(line) ? 1 : 0) - (isWeak(line) ? 4 : 0) + (proofIn(line) ? 2 : 0);
+    }
+    function ranked(lines, dom) {
+        return lines.map((line, i) => ({ line, i, s: score(line, dom) }))
+            .sort((a, b) => b.s - a.s || a.i - b.i).map(x => x.line);
+    }
+
+    // ---------- outputs ----------
+    function statusOf(data, f) {
+        return (data.status || []).find(s => s.id === f.status) || (data.status || [])[0] || { line: '', about: '' };
+    }
+    function statusLine(data, f) {
+        const s = statusOf(data, f);
+        let line = fill(s.line, { sitting: f.sitting || data.defaultSitting });
+        if (f.firstAttempt && f.status !== 'awaited') line += ', first attempt';
+        return f.rank ? line + ' | AIR ' + f.rank : line;
+    }
+    /** "Mehta Vyas & Associates, Chartered Accountants" → "Mehta Vyas & Associates": the short form people search. */
+    function shortFirm(firm) {
+        return oneLine(firm).replace(/,?\s*(?:Chartered Accountants|CAs)\.?$/i, '').trim();
+    }
+    function joinParts(parts) { return parts.filter(Boolean).join(' | '); }
+    /** Drop optional parts (from the end, never the first two) until the headline fits. */
+    function fit(parts, keep) {
+        const p = parts.slice();
+        while (joinParts(p).length > HEADLINE_MAX && p.length > keep) p.splice(p.length - 1, 1);
+        return joinParts(p);
+    }
+
+    /** Three headlines: [{ text, label, pick }]. Each ≤ 220 characters; the first is the pick. */
+    function headlines(data, f, dom) {
+        const lines = splitLines(f.entry);
+        const best = ranked(lines, dom);
+        const itLines = splitLines(f.it).slice(1);
+        const itCompany = splitLines(f.it)[0] || '';
+        // The student says whether the articleship was in this domain. If not, industrial training (when there is
+        // one) leads, and the articleship's count stays beside the articleship.
+        const artIn = f.work !== 'other';
+        const itFirst = !artIn && itLines.length > 0;
+        const proof = bestProof(ranked(itFirst ? itLines : lines, dom).slice(0, 3).concat(artIn ? splitLines(f.about) : []));
+        const src = sourceText(f);
+        const head = dom.head.toLowerCase();
+        // Three different skills: none that repeats a word stem of one already picked ("GST reconciliation" after "Reconciliations").
+        const stems = t => t.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3).map(w => w.slice(0, 6));
+        const used = new Set();
+        const skills = shown(dom.vocab, src).map(s => s.s)
+            .filter(s => !/^MS (?:Excel|Office)$|^PowerPoint$/i.test(s) && !head.includes(s.toLowerCase()) && !s.toLowerCase().includes(head))
+            .filter(s => { const st = stems(s); if (st.some(x => used.has(x))) return false; st.forEach(x => used.add(x)); return true; })
+            .slice(0, 3);
+        const S = statusLine(data, f);
+        const D = dom.head;
+        const firm = shortFirm(f.firm);
+        // Work outside the target domain is never written as if it were in it: the domain part says you are moving in,
+        // and the count stays with the articleship it came from.
+        const onDomain = artIn || itFirst;
+        const Dpart = onDomain ? (proof ? D + ' (' + proof + ')' : D) : 'Moving into ' + D;
+        const F = itFirst ? 'Industrial training at ' + itCompany
+            : (firm ? 'Articleship at ' + firm + (!onDomain && proof ? ' (' + proof + ')' : '') : '');
+        const C = f.city;
+        const T = (dom.titles || [])[0] || '';
+        const out = [];
+        out.push({ label: 'Search words first', text: fit([S, Dpart, F, C], 2) });
+        const D0 = onDomain ? D : 'Moving into ' + D;
+        const F0 = itFirst ? F : (firm ? 'Articleship at ' + firm : '');
+        out.push({ label: 'Skills first', text: fit([S, D0, skills.length ? skills.join(', ') : '', F0, C], 2) });
+        out.push({ label: 'Role first', text: fit([S, D0, F0, T ? 'Open to ' + T + ' roles' + (C ? ' in ' + C : '') : C], 2) });
+        const seen = new Set();
+        return out.filter(h => h.text && !seen.has(h.text) && seen.add(h.text)).map((h, i) => Object.assign(h, { pick: i === 0 }));
+    }
+
+    /** The About: an array of paragraphs (three to five, depending on what the student gave). */
+    function about(data, f, dom) {
+        const A = data.about || {};
+        const s = statusOf(data, f);
+        const extra = (f.firstAttempt && f.status !== 'awaited' ? ', in the first attempt' : '') + (f.rank ? ', with AIR ' + f.rank : '');
+        const paras = [];
+        let p1 = fill(s.about, { sitting_long: sittingLong(f.sitting || data.defaultSitting), extra });
+        if (f.firm) {
+            const artIn = f.work !== 'other';
+            const key = (f.years ? 'years_line' : 'no_years_line') + (artIn ? '' : '_plain');
+            p1 += ' ' + fill(A[key], { years: f.years, domain_about: dom.about, firm: shortFirm(f.firm) });
+        }
+        paras.push(p1);
+        const art = ranked(splitLines(f.entry), dom);
+        if (art.length) paras.push(art.slice(0, 2).map(firstPerson).join(' '));
+        const it = splitLines(f.it);
+        if (it.length >= 2) {
+            const itBest = ranked(it.slice(1), dom)[0];
+            paras.push(fill(A.it_line, { company: it[0], line: lowerFirst(firstPerson(itBest).replace(/^I /, '')) }));
+        } else if (art.length >= 3) {
+            paras.push(firstPerson(art[2]));
+        }
+        const words = shown(dom.vocab, sourceText(f)).map(x => x.s).slice(0, 8);
+        if (words.length >= 2) paras.push(fill(A.skills_line, { skills: words.join(' · ') }));
+        paras.push(fill(A.ask_line, {
+            title: (dom.titles || [])[0] || '', domain_about: dom.about, city: f.city ? ' in ' + f.city : '',
+            mail: f.mail || A.mail_blank
+        }));
+        let text = paras.join('\n\n');
+        while (text.length > ABOUT_MAX && paras.length > 3) { paras.splice(paras.length - 2, 1); text = paras.join('\n\n'); }
+        return paras;
+    }
+
+    /** One LinkedIn Experience entry from a block of work lines. */
+    function entry(data, dom, kind, f) {
+        const E = data.entry || {};
+        let lines;
+        let company;
+        let title;
+        if (kind === 'it') {
+            const it = splitLines(f.it);
+            if (it.length < 2) return null;
+            company = it[0];
+            lines = it.slice(1);
+            title = E.it_title;
+        } else {
+            lines = splitLines(f.entry);
+            if (!lines.length) return null;
+            company = f.firm;
+            title = f.role && /artic/i.test(f.role) ? f.role : E.articleship_title;
+        }
+        const best = ranked(lines, dom).slice(0, 6);
+        const text = best.join('\n');
+        return {
+            kind, title, company, type: E.type, dates: kind === 'it' ? '' : f.dates,
+            lines: best.map(line => ({ text: line, weak: isWeak(line) })),
+            skills: shown(dom.vocab, text).map(x => x.s).slice(0, 3)
+        };
+    }
+    function entries(data, f, dom) {
+        return [entry(data, dom, 'articleship', f), entry(data, dom, 'it', f)].filter(Boolean);
+    }
+
+    /** The domain's 15 skills: { s, on } (on = the student's text shows it), and the three to put first. */
+    function skills(f, dom) {
+        const src = sourceText(f);
+        const list = dom.skills.map(item => ({ s: item.s, on: mentions(item, src) }));
+        const top = list.filter(x => x.on).slice(0, 3).map(x => x.s);
+        return { list, top };
+    }
+
+    function buildAll(data, rawFacts) {
+        const f = normaliseFacts(rawFacts);
+        const dom = domainOf(data, f.domain);
+        return { facts: f, domain: dom, headlines: headlines(data, f, dom), about: about(data, f, dom), entries: entries(data, f, dom), skills: skills(f, dom) };
+    }
+
+    // ---------- the fact guard ----------
+    const STOP_CAPS = new Set(['I', 'A', 'An', 'The', 'In', 'At', 'On', 'My', 'Before', 'After', 'What', 'Write', 'Open', 'Search',
+        'Skills', 'Role', 'Articleship', 'Moving', 'Cleared', 'CA', 'Final', 'Chartered', 'Accountant', 'ICAI', 'AIR', 'Industrial', 'Trainee',
+        'Article', 'Assistant', 'Full-time', 'Title', 'Company', 'Dates', 'Description', 'LinkedIn', 'Nov', 'May', 'Jan', 'Sep',
+        'November', 'January', 'September', 'June', 'July', 'December', 'Dec', 'Jun', 'Jul', 'Mar', 'March', 'Feb', 'February',
+        'Apr', 'April', 'Aug', 'August', 'Oct', 'October', 'Member', 'Result', 'Before', 'Then', 'As', 'For', 'With', 'By', 'This',
+        'That', 'Over', 'Across', 'From', 'Each', 'Every', 'Both', 'Also', 'Here', 'Now', 'Today', 'Currently', 'Most', 'Mail', 'Email']);
+    /** Words and numbers an output may use without the student writing them: the data's own words for this domain. */
+    function allowedWords(data, dom, src) {
+        // Only the domain words the student's own text shows (their canonical names, e.g. "SAs" for "SA 315").
+        const words = shown((dom.vocab || []).concat(dom.skills || []), src || '').map(v => v.s);
+        const parts = [dom.head, dom.about, dom.name, dom.industry].concat(dom.titles || [], words, data.cities || [], [data.defaultSitting],
+            // The tool's own sentence frames (status lines, About lines, entry labels).
+            (data.status || []).flatMap(s => [s.line, s.about]), Object.values(data.about || {}),
+            [(data.entry || {}).articleship_title, (data.entry || {}).it_title, (data.entry || {}).type]);
+        return parts.join(' ');
+    }
+    function tokens(text) {
+        const nums = (String(text).match(/\d[\d,]*(?:\.\d+)?/g) || []).map(n => n.replace(/,/g, ''));
+        // A capital at the start of a sentence is grammar when the word is a done-verb; any other capitalised word is checked.
+        const names = [];
+        const re = /\b[A-Z][\w&'’.-]*[A-Za-z]|\b[A-Z]{2,}\b/g;
+        let m;
+        const t = String(text);
+        while ((m = re.exec(t))) {
+            const before = t.slice(0, m.index).replace(/[ \t("'‘“]+$/, '');
+            const starts = !before || /[.!?•\n;]$/.test(before);
+            // A sentence's first word is a name only if it does not read as a done-verb ("Tested", "Built").
+            if (starts && !/^[A-Z]{2,}$/.test(m[0]) && startsWithDoneVerb(m[0])) continue;
+            names.push(m[0]);
+        }
+        return { nums, names };
+    }
+    /**
+     * What in `output` the student did not write: numbers not in their text, and capitalised names not in their text or
+     * the data's words for this domain. Returns a list of the strings found; empty = clean.
+     */
+    function unsupported(output, f, data, dom) {
+        const src = sourceText(normaliseFacts(f));
+        const allowed = src + '\n' + allowedWords(data, dom, src);
+        const srcNums = new Set(tokens(src).nums.concat(tokens(allowedWords(data, dom, src)).nums));
+        const lowAllowed = allowed.toLowerCase();
+        const out = tokens(output);
+        const bad = [];
+        out.nums.forEach(n => { if (!srcNums.has(n) && !bad.includes(n)) bad.push(n); });
+        out.names.forEach(w => {
+            const word = w.replace(/[.’']+$/, '');
+            if (STOP_CAPS.has(word) || lowAllowed.includes(word.toLowerCase())) return;
+            if (!bad.includes(word)) bad.push(word);
+        });
+        // Claims that only the student may make.
+        const claims = [[/first attempt/i, /first attempt/i], [/\bAIR\b|\brank\b/i, /\bAIR\b|\brank\b/i],
+            [/\b(?:led|managed|headed|supervised)\b/i, /\b(?:led|managed|headed|supervised)\b/i]];
+        claims.forEach(([inOut, inSrc]) => { if (inOut.test(output) && !inSrc.test(src)) bad.push(output.match(inOut)[0]); });
+        return bad;
+    }
+    function outputText(result) {
+        return [].concat(result.headlines.map(h => h.text), result.about,
+            result.entries.flatMap(e => [e.title, e.company, e.dates].concat(e.lines.map(l => l.text), e.skills))).join('\n');
+    }
+
+    // ---------- the optional wording polish ----------
+    /** What the page sends: the student's own text and the drafts built from it. */
+    function polishRequest(result) {
+        const art = result.entries.find(e => e.kind === 'articleship');
+        return { facts: sourceText(result.facts), drafts: { headlines: result.headlines.map(h => h.text), about: result.about.slice(),
+            entry: art ? art.lines.map(l => l.text) : [] } };
+    }
+    const numbersOf = list => (list.join(' ').match(/\d[\d,]*(?:\.\d+)?/g) || []).map(n => n.replace(/,/g, '')).sort();
+    /**
+     * Take from the reply only what passes the same guard as the tool's own output; keep the student's version of every
+     * other part. Returns { result, kept } (kept = how many parts stayed as they were because the reply failed them).
+     */
+    function acceptPolish(data, result, reply) {
+        const r = Object.assign({}, result);
+        const f = result.facts;
+        const dom = result.domain;
+        const clean = text => unsupported(text, f, data, dom).length === 0;
+        let kept = 0;
+        const status = statusLine(data, f);
+        // A job title in a headline says what you are. The polish may not coin one ("GST Executive" from a word here and
+        // a word there): a part with a title word must be a part the tool itself wrote.
+        const TITLE_WORD = /\b(?:Executive|Associate|Analyst|Consultant|Manager|Officer|Head|Lead|Senior|Intern|Trainee|Accountant)\b/;
+        const ownParts = new Set(result.headlines.flatMap(h => h.text.split(' | ')));
+        const titlesOk = t => t.split(' | ').every(part => !TITLE_WORD.test(part) || ownParts.has(part) || part === status);
+        const hs = Array.isArray(reply && reply.headlines) ? reply.headlines : [];
+        r.headlines = result.headlines.map((h, i) => {
+            const t = typeof hs[i] === 'string' ? hs[i].trim() : '';
+            if (t && t.length <= HEADLINE_MAX && t.startsWith(status) && clean(t) && titlesOk(t)) return Object.assign({}, h, { text: t });
+            kept++;
+            return h;
+        });
+        const ab = Array.isArray(reply && reply.about) ? reply.about.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim()) : [];
+        const lastSame = ab.length && ab[ab.length - 1] === result.about[result.about.length - 1];
+        if (ab.length >= 3 && ab.length <= 6 && lastSame && ab.join('\n\n').length <= ABOUT_MAX && clean(ab.join('\n\n'))) r.about = ab;
+        else kept++;
+        const art = result.entries.find(e => e.kind === 'articleship');
+        const en = Array.isArray(reply && reply.entry) ? reply.entry.filter(x => typeof x === 'string' && x.trim()).map(x => cleanLine(x)) : [];
+        if (art && en.length && en.length <= 6 && clean(en.join('\n')) &&
+            JSON.stringify(numbersOf(en)) === JSON.stringify(numbersOf(art.lines.map(l => l.text)))) {
+            r.entries = result.entries.map(e => (e === art ? Object.assign({}, e, { lines: en.map(t => ({ text: t, weak: isWeak(t) })) }) : e));
+        } else if (art) kept++;
+        return { result: r, kept };
+    }
+    async function polish(data, result, fetchImpl, token) {
+        const res = await fetchImpl(data.ai.url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' },
+            token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(polishRequest(result)) });
+        if (!res || !res.ok) throw new Error('polish ' + (res ? res.status : 0));
+        const reply = await res.json();
+        if (!reply || reply.ok !== true) throw new Error('polish reply');
+        return acceptPolish(data, result, reply);
+    }
+
+    // ---------- checks ----------
+    function mergeTicks(localData, remoteData) {
+        const local = (localData && localData.ticks) || {};
+        const remote = (remoteData && remoteData.ticks) || {};
+        const lAtAll = (localData && localData.at) || {};
+        const rAtAll = (remoteData && remoteData.at) || {};
+        const ids = new Set([].concat(Object.keys(local), Object.keys(remote), Object.keys(lAtAll), Object.keys(rAtAll)));
+        const ticks = {};
+        const at = {};
+        ids.forEach(id => {
+            const lAt = Number(lAtAll[id]) || 0;
+            const rAt = Number(rAtAll[id]) || 0;
+            const on = lAt || rAt ? (lAt >= rAt ? local[id] === true : remote[id] === true) : (local[id] === true || remote[id] === true);
+            if (on) ticks[id] = true;
+            if (lAt || rAt) at[id] = Math.max(lAt, rAt);
+        });
+        const lForm = (localData && localData.formAt) || 0;
+        const rForm = (remoteData && remoteData.formAt) || 0;
+        const form = lForm >= rForm ? (localData && localData.form) : (remoteData && remoteData.form);
+        return Object.assign({}, remoteData, localData, { ticks, at, form: form || {}, formAt: Math.max(lForm, rForm) });
+    }
+    function setTick(state, id, on, now) {
+        const s = Object.assign({ ticks: {}, at: {} }, state || {});
+        s.ticks = Object.assign({}, s.ticks);
+        s.at = Object.assign({}, s.at);
+        if (on) s.ticks[id] = true; else delete s.ticks[id];
+        s.at[id] = now || Date.now();
+        return s;
+    }
+    function doneCount(state, checks) { return (checks || []).filter(c => state && state.ticks && state.ticks[c.id] === true).length; }
+    /** A check's lines with this domain's words filled in. */
+    function checkLines(check, dom, f) {
+        const first = (f && f.firstName) || (dom.example && dom.example.first) || 'firstname';
+        const last = (f && f.lastName) || (dom.example && dom.example.last) || 'lastname';
+        const values = {
+            titles: (dom.titles || []).join(', '), industry: dom.industry,
+            example_slug: (first + '-' + last).toLowerCase().replace(/[^a-z-]/g, '')
+        };
+        return (check.guide || []).map(line => fill(line, values));
+    }
+
+    // ---------- DOM ----------
+    function el(doc, tag, className, content) {
+        const node = doc.createElement(tag);
+        if (className) node.className = className;
+        if (content !== undefined && content !== null) node.textContent = content;
+        return node;
+    }
+    function copyText(value, doc) {
+        const d = doc || root.document;
+        const nav = d && d.defaultView ? d.defaultView.navigator : root.navigator;
+        const fallback = () => {
+            if (!d || !d.body) return false;
+            const area = d.createElement('textarea');
+            area.value = value;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.top = '-1000px';
+            area.style.fontSize = '16px';
+            d.body.appendChild(area);
+            area.select();
+            try { area.setSelectionRange(0, value.length); } catch (_) { /* not a text field */ }
+            let ok = false;
+            try { ok = d.execCommand('copy'); } catch (_) { ok = false; }
+            d.body.removeChild(area);
+            return ok;
+        };
+        if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+            return nav.clipboard.writeText(value).then(() => true, () => fallback());
+        }
+        return Promise.resolve(fallback());
+    }
+    function copyButton(doc, getText, O) {
+        const b = el(doc, 'button', 'lo-copy', O.copy);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+            const value = getText();
+            Promise.resolve(copyText(value, doc)).then(ok => {
+                b.textContent = ok ? (/\[[^\]]+\]/.test(value) ? O.copied_fill : O.copied) : O.copy;
+                b.classList.toggle('is-done', !!ok);
+                setTimeout(() => { b.textContent = O.copy; b.classList.remove('is-done'); }, 3000);
+            });
+        });
+        return b;
+    }
+
+    function field(doc, label, input, hint) {
+        const wrap = el(doc, 'label', 'lo-field');
+        wrap.appendChild(el(doc, 'span', 'lo-label', label));
+        wrap.appendChild(input);
+        if (hint) wrap.appendChild(el(doc, 'span', 'lo-hint', hint));
+        return wrap;
+    }
+    function select(doc, name, options, value) {
+        const s = doc.createElement('select');
+        s.name = name;
+        options.forEach(o => {
+            const opt = doc.createElement('option');
+            opt.value = o.value;
+            opt.textContent = o.label;
+            if (o.value === value) opt.selected = true;
+            s.appendChild(opt);
+        });
+        return s;
+    }
+    function input(doc, name, value, type) {
+        const i = doc.createElement(type === 'area' ? 'textarea' : 'input');
+        i.name = name;
+        if (type !== 'area') i.type = type || 'text';
+        else i.rows = 4;
+        if (type === 'checkbox') i.checked = !!value; else i.value = value || '';
+        i.setAttribute('autocomplete', 'off');
+        return i;
+    }
+
+    function readForm(form) {
+        const get = n => { const x = form.elements[n]; return x ? (x.type === 'checkbox' ? x.checked : x.value) : ''; };
+        return {
+            domain: get('domain'), status: get('status'), sitting: get('sitting'), rank: get('rank'), firstAttempt: get('firstAttempt'),
+            firm: get('firm'), work: get('work'), years: get('years'), city: get('city'), mail: get('mail'),
+            headline: get('headline'), about: get('about'), entry: get('entry'), it: get('it')
+        };
+    }
+
+    function renderForm(doc, data, f, handlers) {
+        const L = data.form;
+        const H = data.hints || {};
+        const form = el(doc, 'form', 'ap-card lo-form');
+        form.noValidate = true;
+        const row = el(doc, 'div', 'lo-row');
+        row.appendChild(field(doc, L.domain, select(doc, 'domain', data.domains.map(d => ({ value: d.id, label: d.name })), f.domain)));
+        form.appendChild(row);
+        if (handlers.cv) {
+            const b = el(doc, 'button', 'ap-btn is-secondary lo-cv', handlers.cvUsed ? L.from_cv_done : L.from_cv);
+            b.type = 'button';
+            b.addEventListener('click', handlers.cv);
+            form.appendChild(b);
+        }
+        const grid = el(doc, 'div', 'lo-grid');
+        grid.appendChild(field(doc, L.status, select(doc, 'status', data.status.map(s => ({ value: s.id, label: s.label })), f.status)));
+        grid.appendChild(field(doc, L.sitting, input(doc, 'sitting', f.sitting || data.defaultSitting)));
+        grid.appendChild(field(doc, L.firm, input(doc, 'firm', f.firm), H.firm));
+        grid.appendChild(field(doc, L.work, select(doc, 'work', data.work.map(w => ({ value: w.id, label: w.label })), f.work)));
+        grid.appendChild(field(doc, L.years, select(doc, 'years', [{ value: '', label: '–' }].concat(data.years.map(y => ({ value: y, label: y }))), f.years)));
+        const cityOpts = [{ value: '', label: '–' }].concat(data.cities.map(c => ({ value: c, label: c })));
+        if (f.city && !data.cities.includes(f.city)) cityOpts.push({ value: f.city, label: f.city });
+        grid.appendChild(field(doc, L.city, select(doc, 'city', cityOpts, f.city)));
+        grid.appendChild(field(doc, L.rank, input(doc, 'rank', f.rank, 'text'), H.rank));
+        grid.appendChild(field(doc, L.mail, input(doc, 'mail', f.mail, 'email'), H.mail));
+        const tick = el(doc, 'label', 'lo-tick');
+        tick.appendChild(input(doc, 'firstAttempt', f.firstAttempt, 'checkbox'));
+        tick.appendChild(el(doc, 'span', '', L.first));
+        grid.appendChild(tick);
+        form.appendChild(grid);
+        const paste = el(doc, 'details', 'lo-paste');
+        if (f.entry || !handlers.cv) paste.open = true;
+        paste.appendChild(el(doc, 'summary', '', L.paste));
+        paste.appendChild(field(doc, L.entry, input(doc, 'entry', f.entry, 'area'), H.entry));
+        paste.appendChild(field(doc, L.it, input(doc, 'it', f.it, 'area'), H.it));
+        paste.appendChild(field(doc, L.headline, input(doc, 'headline', f.headline)));
+        paste.appendChild(field(doc, L.about, input(doc, 'about', f.about, 'area')));
+        form.appendChild(paste);
+        const actions = el(doc, 'div', 'lo-actions');
+        const go = el(doc, 'button', 'ap-btn lo-go', L.go);
+        go.type = 'submit';
+        actions.appendChild(go);
+        const ex = el(doc, 'button', 'lo-link', L.example);
+        ex.type = 'button';
+        ex.addEventListener('click', handlers.example);
+        actions.appendChild(ex);
+        form.appendChild(actions);
+        form.addEventListener('submit', event => { event.preventDefault(); handlers.submit(readForm(form)); });
+        form.elements.domain.addEventListener('change', () => handlers.domain(form.elements.domain.value, readForm(form)));
+        return form;
+    }
+
+    /** Where the phone's cut falls, moved back to the end of a whole word. */
+    function frontCut(text) {
+        if (text.length <= SHOWN_ON_PHONE) return text.length;
+        const back = text.slice(0, SHOWN_ON_PHONE + 1).search(/\s\S*$/);
+        return back > 0 ? back : SHOWN_ON_PHONE;
+    }
+    function section(doc, title, lede) {
+        const s = el(doc, 'section', 'ap-card lo-out');
+        s.appendChild(el(doc, 'h2', 'lo-h', title));
+        if (lede) s.appendChild(el(doc, 'p', 'lo-lede', lede));
+        return s;
+    }
+
+    function renderResult(doc, data, result, opts) {
+        const O = data.out;
+        const wrap = el(doc, 'div', 'lo-result');
+        if (opts && opts.exampleNote) wrap.appendChild(el(doc, 'p', 'ap-sticky lo-example-note', O.example_note));
+        if (opts && opts.onPolish && data.ai && data.ai.enabled && splitLines(result.facts.entry).length) {
+            const bar = el(doc, 'div', 'lo-polish');
+            const b = el(doc, 'button', 'ap-btn is-secondary', O.polish);
+            b.type = 'button';
+            const note = el(doc, 'p', 'lo-polish-note');
+            note.setAttribute('role', 'status');
+            if (opts.polishNote) note.textContent = opts.polishNote;
+            b.addEventListener('click', () => { b.disabled = true; b.textContent = O.polish_busy; opts.onPolish(); });
+            bar.appendChild(b);
+            bar.appendChild(note);
+            wrap.appendChild(bar);
+        }
+        if (!splitLines(result.facts.entry).length) wrap.appendChild(el(doc, 'p', 'ap-sticky lo-need', O.need_more));
+        else if (!splitLines(result.facts.entry).some(proofIn)) wrap.appendChild(el(doc, 'p', 'ap-sticky lo-need', O.no_proof));
+
+        const h = section(doc, O.headlines, O.headlines_lede);
+        result.headlines.forEach(item => {
+            const box = el(doc, 'div', 'lo-box' + (item.pick ? ' is-pick' : ''));
+            const head = el(doc, 'div', 'lo-box-head');
+            head.appendChild(el(doc, 'span', 'lo-tag', item.pick ? O.pick : item.label));
+            head.appendChild(el(doc, 'span', 'lo-count', fill(O.chars, { n: item.text.length })));
+            box.appendChild(head);
+            const p = el(doc, 'p', 'lo-text');
+            const cut = frontCut(item.text);
+            p.appendChild(el(doc, 'mark', 'lo-front', item.text.slice(0, cut)));
+            p.appendChild(doc.createTextNode(item.text.slice(cut)));
+            box.appendChild(p);
+            if (item.text.length > HEADLINE_MAX) box.appendChild(el(doc, 'p', 'lo-warn', O.too_long));
+            box.appendChild(copyButton(doc, () => item.text, O));
+            h.appendChild(box);
+        });
+        wrap.appendChild(h);
+
+        const a = section(doc, O.about, O.about_lede);
+        const aBox = el(doc, 'div', 'lo-box');
+        result.about.forEach(par => aBox.appendChild(el(doc, 'p', 'lo-para', par)));
+        aBox.appendChild(copyButton(doc, () => result.about.join('\n\n'), O));
+        a.appendChild(aBox);
+        wrap.appendChild(a);
+
+        if (result.entries.length) {
+            const e = section(doc, O.entries, O.entries_lede);
+            const F = data.entry.fields;
+            result.entries.forEach(ent => {
+                const box = el(doc, 'div', 'lo-box lo-entry');
+                const dl = el(doc, 'dl', 'lo-dl');
+                const add = (k, v) => { if (!v) return; dl.appendChild(el(doc, 'dt', '', k)); dl.appendChild(el(doc, 'dd', '', v)); };
+                add(F[0], ent.title);
+                add(F[1], ent.type);
+                add(F[2], ent.company ? ent.company + ' (' + data.entry.company_hint + ')' : '');
+                add(F[3], ent.dates);
+                box.appendChild(dl);
+                box.appendChild(el(doc, 'p', 'lo-sub', F[4]));
+                const ul = el(doc, 'ul', 'lo-lines');
+                ent.lines.forEach(line => {
+                    const li = el(doc, 'li', line.weak ? 'is-weak' : '', line.text);
+                    if (line.weak) li.appendChild(el(doc, 'span', 'lo-warn', O.weak));
+                    ul.appendChild(li);
+                });
+                box.appendChild(ul);
+                if (ent.skills.length) { box.appendChild(el(doc, 'p', 'lo-sub', F[5])); box.appendChild(el(doc, 'p', 'lo-skills-line', ent.skills.join(' · '))); }
+                box.appendChild(copyButton(doc, () => ent.lines.map(l => '• ' + l.text).join('\n'), O));
+                e.appendChild(box);
+            });
+            wrap.appendChild(e);
+        }
+
+        const sk = section(doc, fill(O.skills, { domain: result.domain.name }), O.skills_lede);
+        const ul = el(doc, 'ul', 'lo-skills');
+        result.skills.list.forEach(item => {
+            const li = el(doc, 'li', item.on ? 'is-on' : '');
+            li.appendChild(el(doc, 'span', 'lo-skill', item.s));
+            li.appendChild(el(doc, 'span', 'lo-skill-tag', result.skills.top.includes(item.s) ? O.pin : (item.on ? O.on_cv : O.add_if_true)));
+            ul.appendChild(li);
+        });
+        sk.appendChild(ul);
+        sk.appendChild(copyButton(doc, () => result.skills.list.map(x => x.s).join(', '), O));
+        wrap.appendChild(sk);
+        return wrap;
+    }
+
+    function pointerLink(doc, pointer, isLive, linkFor) {
+        if (!pointer || !isLive(pointer.title, pointer.day)) return null;
+        const a = el(doc, 'a', 'lo-pointer', pointer.label);
+        a.href = linkFor(pointer.day, pointer.title);
+        return a;
+    }
+
+    function renderChecks(doc, data, dom, state, handlers) {
+        const O = data.out;
+        const s = section(doc, O.checks, O.checks_lede);
+        s.id = 'lo-checks';
+        const open = el(doc, 'a', 'ap-btn is-secondary lo-open', O.open_profile);
+        open.href = 'https://www.linkedin.com/in/me/';
+        open.target = '_blank';
+        open.rel = 'noopener noreferrer';
+        s.appendChild(open);
+        const count = el(doc, 'p', 'lo-done', fill(O.done_of, { n: doneCount(state, data.checks) }));
+        count.setAttribute('role', 'status');
+        count.setAttribute('aria-live', 'polite');
+        s.appendChild(count);
+        const ol = el(doc, 'ol', 'lo-checks');
+        data.checks.forEach((c, i) => {
+            const li = el(doc, 'li', 'lo-check' + (state.ticks[c.id] ? ' is-done' : ''));
+            li.setAttribute('data-id', c.id);
+            const lab = el(doc, 'label', 'lo-check-row');
+            const box = doc.createElement('input');
+            box.type = 'checkbox';
+            box.checked = state.ticks[c.id] === true;
+            box.addEventListener('change', () => {
+                li.classList.toggle('is-done', box.checked);
+                const next = handlers.tick(c.id, box.checked);
+                const n = doneCount(next, data.checks);
+                count.textContent = n === data.checks.length ? O.all_done : fill(O.done_of, { n });
+            });
+            lab.appendChild(box);
+            const num = el(doc, 'span', 'lo-num', String(i + 1));
+            num.setAttribute('aria-hidden', 'true');
+            lab.appendChild(num);
+            lab.appendChild(el(doc, 'span', 'lo-check-text', c.check));
+            li.appendChild(lab);
+            const more = el(doc, 'details', 'lo-more');
+            more.appendChild(el(doc, 'summary', '', c.how));
+            checkLines(c, dom, handlers.facts()).forEach(line => {
+                const note = /^Note:\s*/.test(line);
+                more.appendChild(el(doc, 'p', note ? 'lo-note' : 'lo-guide', line));
+            });
+            const ptr = pointerLink(doc, c.pointer, handlers.isLive, handlers.linkFor);
+            if (ptr) more.appendChild(ptr);
+            li.appendChild(more);
+            ol.appendChild(li);
+        });
+        s.appendChild(ol);
+        if (doneCount(state, data.checks) === data.checks.length) count.textContent = O.all_done;
+        (data.notes || []).forEach(n => {
+            const card = el(doc, 'div', 'ap-sticky lo-tip');
+            card.appendChild(el(doc, 'strong', '', n.title));
+            card.appendChild(el(doc, 'p', '', n.text));
+            const ptr = pointerLink(doc, n.pointer, handlers.isLive, handlers.linkFor);
+            if (ptr) card.appendChild(ptr);
+            if (n.pointer && !ptr) return; // a note that only points somewhere not open yet is left out
+            s.appendChild(card);
+        });
+        return s;
+    }
+
+    /** Draw the tool. options: { store, progress, cv (saved CV or null), domain, linkFor(day, title) }. */
+    function mount(container, data, options) {
+        const o = options || {};
+        const doc = container.ownerDocument;
+        const P = o.progress || null;
+        const store = o.store || null;
+        const isLive = (title, day) => (P && typeof P.isRowLive === 'function' ? P.isRowLive(title, day) : true);
+        const linkFor = o.linkFor || ((day, title) => '/learning-management-system/course?' +
+            new URLSearchParams({ course: 'msc-ca-freshers-program', session: String(Number(day) + 1), resource: title }).toString());
+        let state = Object.assign({ ticks: {}, at: {}, form: {} }, (store && store.get()) || {});
+        state.ticks = state.ticks || {};
+        let facts = normaliseFacts(Object.assign({}, state.form || {}));
+        if (!facts.domain || !data.domains.some(d => d.id === facts.domain)) facts.domain = (o.domain && data.domains.some(d => d.id === o.domain)) ? o.domain : data.domains[0].id;
+        let cvUsed = false;
+        let showing = null;
+        const save = mutate => {
+            state = mutate(Object.assign({}, state));
+            if (store) store.update(d => Object.assign(d || {}, state));
+            return state;
+        };
+        container.textContent = '';
+        const formSlot = el(doc, 'div', 'lo-form-slot');
+        const resultSlot = el(doc, 'div', 'lo-result-slot');
+        const checkSlot = el(doc, 'div', 'lo-check-slot');
+        container.appendChild(formSlot);
+        container.appendChild(resultSlot);
+        container.appendChild(checkSlot);
+
+        const drawChecks = () => {
+            checkSlot.textContent = '';
+            checkSlot.appendChild(renderChecks(doc, data, domainOf(data, facts.domain), state, {
+                tick: (id, on) => save(s => setTick(s, id, on)), isLive, linkFor, facts: () => facts
+            }));
+        };
+        const drawResult = (f, example, polished, polishNote) => {
+            const result = polished || buildAll(data, f);
+            showing = result;
+            resultSlot.textContent = '';
+            const onPolish = example || polished ? null : () => {
+                const fetchImpl = o.fetch || (root.fetch ? root.fetch.bind(root) : null);
+                Promise.resolve(o.token ? o.token() : null)
+                    .then(token => polish(data, result, fetchImpl, token))
+                    .then(({ result: better, kept }) => drawResult(f, false, better, kept ? data.out.polish_kept : ''))
+                    .catch(() => drawResult(f, false, null, data.out.polish_failed));
+            };
+            resultSlot.appendChild(renderResult(doc, data, result, { exampleNote: example, onPolish: onPolish || (polishNote ? () => {} : null), polishNote }));
+            return result;
+        };
+        const handlers = {
+            cv: o.cv ? () => {
+                const fromCv = factsFromCv(o.cv, facts.domain);
+                if (!fromCv) return;
+                facts = normaliseFacts(fromCv);
+                cvUsed = true;
+                drawForm();
+                drawResult(facts);
+                save(s => Object.assign(s, { form: facts, formAt: Date.now() }));
+            } : null,
+            get cvUsed() { return cvUsed; },
+            submit: raw => {
+                facts = normaliseFacts(Object.assign({}, facts, raw));
+                save(s => Object.assign(s, { form: facts, formAt: Date.now() }));
+                drawResult(facts);
+                drawChecks();
+                const first = resultSlot.querySelector('.lo-out');
+                if (first && typeof first.scrollIntoView === 'function') first.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            },
+            example: () => {
+                const dom = domainOf(data, facts.domain);
+                const ex = dom.example;
+                drawResult({ domain: dom.id, status: ex.status, sitting: ex.sitting, firm: ex.firm, years: ex.years, city: ex.city,
+                    mail: ex.mail, entry: ex.lines.join('\n'), firstAttempt: ex.firstAttempt, rank: ex.rank }, true);
+            },
+            domain: (id, raw) => {
+                facts = normaliseFacts(Object.assign({}, facts, raw, { domain: id }));
+                if (P && typeof P.setMyDomain === 'function') { try { P.setMyDomain(id); } catch (_) { /* a fresher id the engine does not know */ } }
+                save(s => Object.assign(s, { form: facts, formAt: Date.now() }));
+                drawChecks();
+                if (showing) drawResult(facts);
+            }
+        };
+        function drawForm() {
+            formSlot.textContent = '';
+            formSlot.appendChild(renderForm(doc, data, facts, { cv: handlers.cv, cvUsed, submit: handlers.submit, example: handlers.example, domain: handlers.domain }));
+        }
+        drawForm();
+        if (splitLines(facts.entry).length) drawResult(facts);
+        drawChecks();
+        return {
+            facts: () => facts, state: () => state, result: () => showing,
+            submit: raw => handlers.submit(raw), example: () => handlers.example(), useCv: () => handlers.cv && handlers.cv()
+        };
+    }
+
+    function showError(container, data) {
+        const doc = container.ownerDocument;
+        container.textContent = '';
+        const card = el(doc, 'div', 'ap-card lo-error');
+        card.appendChild(el(doc, 'p', '', (data && data.load) || 'The optimiser didn’t load. Check your connection and try again.'));
+        const b = el(doc, 'button', 'ap-btn', (data && data.retry) || 'Try again');
+        b.type = 'button';
+        b.addEventListener('click', () => { if (root.location) root.location.reload(); });
+        card.appendChild(b);
+        container.appendChild(card);
+    }
+
+    /** The heading block from the data: the Day line, the title with "LinkedIn" marked, the lede. */
+    function renderHero(doc, data) {
+        const day = doc.getElementById('lo-day');
+        const title = doc.getElementById('lo-title');
+        const lede = doc.getElementById('lo-lede');
+        if (day) day.textContent = data.dayTag || '';
+        if (lede) lede.textContent = (data.hero && data.hero.lede) || '';
+        if (title && data.hero && data.hero.title) {
+            title.textContent = '';
+            const parts = data.hero.title.split('LinkedIn');
+            parts.forEach((part, i) => {
+                if (i) title.appendChild(el(doc, 'span', 'ap-mark', 'LinkedIn'));
+                if (part) title.appendChild(doc.createTextNode(part));
+            });
+        }
+    }
+
+    async function start(options) {
+        const o = options || {};
+        const doc = root.document;
+        const container = doc.getElementById(o.containerId || 'lo-app');
+        const gate = root.MSCArticleshipGate;
+        const allowed = gate && typeof gate.protect === 'function' ? gate.protect() : Promise.resolve({ state: 'allow' });
+        let data;
+        try {
+            const res = await root.fetch(o.dataUrl || DATA_URL, { cache: 'no-cache' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            data = await res.json();
+        } catch (_) {
+            showError(container);
+            return null;
+        }
+        renderHero(doc, data);
+        const access = await allowed;
+        if (access && access.state && access.state !== 'allow') return null;
+        const P = root.MSCArticleshipProgress;
+        const store = P && typeof P.open === 'function' ? P.open(TOOL, { defaults: { ticks: {}, at: {}, form: {} }, merge: mergeTicks }) : null;
+        let cv = null;
+        try {
+            const cvStore = P && typeof P.open === 'function' ? P.open('cv-builder', { defaults: { cv: null } }) : null;
+            const saved = cvStore ? cvStore.get() : null;
+            cv = saved && saved.cv && Array.isArray(saved.cv.experience) && saved.cv.experience.length ? saved.cv : null;
+        } catch (_) { cv = null; }
+        let domain = null;
+        try { domain = P && typeof P.getMyDomain === 'function' ? P.getMyDomain() : null; } catch (_) { domain = null; }
+        const L = root.MSCArticleshipLms;
+        const linkFor = L && typeof L.resourceLink === 'function'
+            ? (day, title) => L.resourceLink(day, title, undefined, 'msc-ca-freshers-program') : undefined;
+        const token = async () => {
+            try {
+                const c = root.supabaseClient;
+                const got = c && c.auth ? await c.auth.getSession() : null;
+                return (got && got.data && got.data.session && got.data.session.access_token) || null;
+            } catch (_) { return null; }
+        };
+        return mount(container, data, { store, progress: P, cv, domain, linkFor, token });
+    }
+
+    return Object.freeze({
+        TOOL, DATA_URL, HEADLINE_MAX, SHOWN_ON_PHONE, frontCut, plain, splitLines, cleanLine, isWeak, firstPerson, sittingLong, proofIn,
+        normaliseFacts, factsFromCv, sourceText, bestProof, headlines, about, entries, skills, buildAll, unsupported, outputText,
+        polishRequest, acceptPolish, polish, mergeTicks, setTick, doneCount, checkLines, renderHero, mount, start
+    });
+});

@@ -1,0 +1,90 @@
+/* LinkedIn Profile Optimiser (CA Fresher Program, Day 4). Builds on articleship-tools.css. Phone first. */
+.lo-main { max-width: 760px; }
+.lo-day { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--ap-accent); letter-spacing: 0.02em; }
+.lo-app { display: grid; gap: 16px; }
+.lo-form-slot, .lo-result-slot, .lo-check-slot, .lo-result { display: grid; gap: 16px; }
+.lo-loading { display: flex; gap: 10px; align-items: center; color: var(--ap-muted); }
+
+.lo-form { display: grid; gap: 14px; }
+.lo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lo-field { display: grid; gap: 4px; min-width: 0; }
+.lo-label { font-size: 13px; font-weight: 700; color: var(--ap-navy); }
+.lo-hint { font-size: 12px; color: var(--ap-muted); }
+.lo-field input, .lo-field select, .lo-field textarea {
+    width: 100%; min-width: 0; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 12px;
+    border: 1px solid var(--ap-border-dark); border-radius: var(--ap-radius-sm); background: #fff; color: var(--ap-ink);
+}
+.lo-field textarea { resize: vertical; min-height: 96px; line-height: 1.45; }
+.lo-field input:focus, .lo-field select:focus, .lo-field textarea:focus { outline: 2px solid var(--ap-accent); outline-offset: 1px; }
+.lo-tick { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; align-self: end; min-height: 44px; }
+.lo-tick input { width: 20px; height: 20px; accent-color: var(--ap-accent); }
+.lo-paste { border-top: 1px solid var(--ap-border); padding-top: 10px; }
+.lo-paste summary { cursor: pointer; font-weight: 700; color: var(--ap-navy); padding: 6px 0; }
+.lo-paste[open] summary { margin-bottom: 10px; }
+.lo-paste .lo-field { margin-bottom: 12px; }
+.lo-actions { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+.lo-go { flex: 1 1 200px; }
+.lo-link { background: none; border: 0; padding: 8px 0; font: inherit; font-weight: 600; color: var(--ap-primary); cursor: pointer; }
+.lo-cv { justify-self: start; }
+
+.lo-out { display: grid; gap: 10px; }
+.lo-h { margin: 0; font-family: var(--ap-hand); font-size: 28px; line-height: 1.1; color: var(--ap-navy); }
+.lo-lede { margin: 0; color: var(--ap-muted); font-size: 14px; }
+.lo-box { border: 1px solid var(--ap-border); border-radius: var(--ap-radius-sm); padding: 12px; background: #fff; display: grid; gap: 8px; }
+.lo-box.is-pick { border-color: var(--ap-accent); box-shadow: inset 3px 0 0 var(--ap-accent); }
+.lo-box-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.lo-tag { font-weight: 700; color: var(--ap-accent); text-transform: uppercase; letter-spacing: 0.04em; }
+.lo-count { color: var(--ap-muted); }
+.lo-text { margin: 0; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.lo-front { background: var(--ap-sticky); color: inherit; padding: 0 1px; }
+.lo-para { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.lo-warn { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--ap-danger); }
+.lo-copy {
+    justify-self: start; min-height: 40px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--ap-border-dark);
+    background: var(--ap-panel); font: inherit; font-size: 14px; font-weight: 700; color: var(--ap-navy); cursor: pointer;
+}
+.lo-copy.is-done { background: var(--ap-success-light); border-color: #bfe6cd; color: var(--ap-success); }
+.lo-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+.lo-dl dt { color: var(--ap-muted); }
+.lo-dl dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.lo-sub { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--ap-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.lo-lines { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.45; }
+.lo-skills-line { margin: 0; font-size: 14px; }
+.lo-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lo-skills li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--ap-radius-sm); background: var(--ap-bg); }
+.lo-skills li.is-on { background: var(--ap-success-light); }
+.lo-skill { font-weight: 600; }
+.lo-skill-tag { font-size: 12px; color: var(--ap-muted); white-space: nowrap; }
+.lo-skills li.is-on .lo-skill-tag { color: var(--ap-success); font-weight: 700; }
+.lo-example-note, .lo-need { margin: 0; }
+
+.lo-open { justify-self: start; }
+.lo-done { margin: 0; font-family: var(--ap-hand); font-size: 24px; font-weight: 700; color: var(--ap-navy); }
+.lo-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lo-check { border: 1px solid var(--ap-border); border-radius: var(--ap-radius-sm); background: #fff; padding: 10px 12px; }
+.lo-check.is-done { background: #fbfefc; border-color: #bfe6cd; }
+.lo-check-row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; min-height: 32px; }
+.lo-check-row input { width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--ap-success); }
+.lo-num { font-family: var(--ap-hand); font-weight: 700; font-size: 20px; line-height: 1.1; color: var(--ap-accent); flex: 0 0 18px; }
+.lo-check-text { font-weight: 600; line-height: 1.4; }
+.lo-check.is-done .lo-check-text { color: var(--ap-muted); }
+.lo-more { margin: 6px 0 0 50px; }
+.lo-more summary { cursor: pointer; font-size: 14px; color: var(--ap-primary); font-weight: 600; }
+.lo-guide, .lo-note { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
+.lo-note { background: var(--ap-sticky); padding: 6px 8px; border-radius: 6px; }
+.lo-pointer { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--ap-primary); text-decoration: none; }
+.lo-tip { display: grid; gap: 4px; }
+.lo-tip p { margin: 0; }
+.lo-error { display: grid; gap: 10px; justify-items: start; }
+
+@media (max-width: 420px) {
+    .lo-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .lo-more { margin-left: 32px; }
+    .lo-dl { grid-template-columns: 1fr; }
+    .lo-dl dt { margin-top: 4px; }
+}
+@media (min-width: 900px) {
+    .lo-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.lo-polish { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.lo-polish-note { margin: 0; font-size: 13px; color: var(--ap-muted); }
