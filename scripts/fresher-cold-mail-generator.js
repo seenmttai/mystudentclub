@@ -1,0 +1,1160 @@
+/**
+ * MSC CA Fresher Program: Cold Mail Generator.
+ *
+ * One good mail, now, on a phone: who (role and company, or a pasted post), the student's saved CV, and one line the
+ * student writes ("why this team") give a subject, a mail of 110 words or fewer built on the two CV lines closest to
+ * the role, and two follow-ups dated four and then six working days on. Nothing is sent from here: the student opens
+ * the mail in Gmail (or their mail app), or copies it, and presses Send.
+ *
+ * Every sentence of a mail is one of three things: a fixed sentence from the page data (the Application Mails and
+ * Follow-up Mails skeletons) with the student's own inputs in it, the student's own line, or a line of the student's
+ * CV word for word (turned into "I tested ..."). Nothing else is written: no experience, number or skill is added.
+ *
+ * Data:   /msc-ca-fresher-program/cold-mail-generator/cold-mail-generator.json (generated; words, skeletons, the 18
+ *         domains with their keywords, cities).
+ * CV:     the CV Builder's fresher draft (progress store "cv-builder", field cv) and its named copies (device key
+ *         msc.cv-builder.history.fresher); or CV text the student pastes.
+ * Saved:  progress store "cold-mail-generator" (account tool "fresher-cold-mail-generator"):
+ *           { mails: [ { id, at, sentOn, mode, company, role, jobId, name, to, city, domain, subject, body,
+ *                        followups: [ { on, body } ], line, tracked } ],
+ *             lines: [ { line, company, role, at } ], prefs: { mode, result, exam, join, cv } }
+ *         The Job Hunt Tracker reads `mails` (tracked: true) once it is in the course.
+ * Automail row: automailRow() gives the columns of `automailHeaders`; shown only when the data says automailReady.
+ *
+ * Browser: window.MSCFresherColdMail. Node (tests): require('./scripts/fresher-cold-mail-generator.js').
+ */
+(function (root, factory) {
+    'use strict';
+    const api = factory(root);
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else root.MSCFresherColdMail = api;
+})(typeof self !== 'undefined' ? self : globalThis, function (root) {
+    'use strict';
+
+    const DATA_URL = '/msc-ca-fresher-program/cold-mail-generator/cold-mail-generator.json';
+    const TOOL = 'cold-mail-generator';
+    const CV_TOOL = 'cv-builder';
+    const CV_HISTORY_KEY = 'msc.cv-builder.history.fresher';
+    const CV_BUILDER_URL = '/msc-ca-fresher-program/cv-builder/';
+    const COURSE_DAY3 = '/learning-management-system/course?course=msc-ca-freshers-program&session=4';
+    const MAX_SAVED = 80;
+    const MAX_LINES = 60;
+
+    // ---------------------------------------------------------------- text helpers
+
+    const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'", rsquo: "'", lsquo: "'", ndash: '–', mdash: '—', rdquo: '"', ldquo: '"', hellip: '...' };
+
+    /** Text of a CV field: tags out, entities decoded, straight quotes, single spaces. */
+    function plain(value) {
+        return String(value == null ? '' : value)
+            .replace(/<br\s*\/?>/gi, ' ')
+            .replace(/<\/(p|li|div)>/gi, ' ')
+            .replace(/<[^>]*>/g, '')
+            .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e) => {
+                if (e[0] === '#') {
+                    const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+                    return Number.isFinite(code) ? String.fromCharCode(code) : m;
+                }
+                return Object.prototype.hasOwnProperty.call(ENTITIES, e.toLowerCase()) ? ENTITIES[e.toLowerCase()] : m;
+            })
+            .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function esc(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function fill(template, values) {
+        return String(template || '').replace(/\{(\w+)\}/g, (m, k) => (values && values[k] != null ? String(values[k]) : ''));
+    }
+
+    /** Words as a reader counts them: anything between spaces that has a letter or a digit. */
+    function countWords(text) {
+        return String(text || '').split(/\s+/).filter(w => /[A-Za-z0-9₹]/.test(w)).length;
+    }
+
+    /** The words counted for the 110 limit: the whole mail except the contact line under the name. */
+    function mailWords(body) {
+        const lines = String(body || '').split('\n');
+        const at = lines.findIndex(l => l.trim() === 'Regards,');
+        const kept = at >= 0 ? lines.slice(0, Math.min(lines.length, at + 2)) : lines;
+        return countWords(kept.join('\n'));
+    }
+
+    function endStop(text) {
+        const t = String(text || '').trim();
+        if (!t) return t;
+        return /[.!?]$/.test(t) ? t : t + '.';
+    }
+
+    function capFirst(text) {
+        const t = String(text || '').trim();
+        return t ? t[0].toUpperCase() + t.slice(1) : t;
+    }
+
+    const STOP = new Set(('a an and are as at be by for from has have in into is it its of on or our the their this to was were ' +
+        'will with your you we us i my me who what when where which per via all any each other than then them they ' +
+        'role roles job jobs team teams company work working candidate candidates required requirement requirements ' +
+        'experience years year good strong ability skills knowledge should must can may also etc ca chartered accountant ' +
+        'accountants fresher freshers qualified looking hiring opening openings apply position location').split(' '));
+
+    /** A crude stem, enough to make "reconciled", "reconciliation" and "reconciliations" meet. */
+    function stem(word) {
+        let w = word.toLowerCase();
+        if (w.length > 5) w = w.replace(/(ations|ation|ings|ing|ments|ment|ers|er|ies|ied|ed|es|s)$/, '');
+        return w.slice(0, 7);
+    }
+
+    function stems(text) {
+        const out = new Set();
+        (String(text || '').toLowerCase().match(/[a-z][a-z0-9&-]{2,}/g) || []).forEach(w => {
+            if (!STOP.has(w)) out.add(stem(w));
+        });
+        return out;
+    }
+
+    function norm(text) {
+        return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    // ---------------------------------------------------------------- data
+
+    /** Compiles the data once: regexes for keywords and stock lines, the city list, titles. */
+    function prepare(data) {
+        if (data && data._prepared) return data;
+        const d = Object.assign({}, data);
+        d.domains = (data.domains || []).map(dom => Object.assign({}, dom, {
+            keywords: (dom.keywords || []).map(k => Object.assign({}, k, {
+                rx: k.m.map(([src, flags]) => { try { return new RegExp(src, (flags || '').replace(/[^imsu]/g, '')); } catch (_) { return null; } }).filter(Boolean)
+            })),
+            titleRx: (dom.titles || []).map(t => new RegExp('\\b' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '\\b', 'i'))
+        }));
+        d.byId = {};
+        d.domains.forEach(dom => { d.byId[dom.id] = dom; });
+        d.stockRx = (data.stockPatterns || []).map(p => new RegExp(p, 'i'));
+        d.pastVerbs = new Set((data.pastVerbs || []).map(v => v.toLowerCase()));
+        d.cityList = [];
+        (data.cities || []).forEach(c => {
+            d.cityList.push({ name: c.name, word: c.name });
+            (c.also || []).forEach(a => d.cityList.push({ name: a, word: a }));
+        });
+        d._prepared = true;
+        return d;
+    }
+
+    // ---------------------------------------------------------------- the CV
+
+    /** CV lines a mail may use: work bullets and simulation bullets, with where each came from. */
+    function cvLines(cv) {
+        const out = [];
+        let block = -1;
+        ((cv && cv.experience) || []).forEach((e, i) => {
+            if (!e) return;
+            if (!e.titleMergedWithPrevious && !e.mergedWithPrevious) block += 1;
+            else if (block < 0) block = 0;
+            (e.bullets || []).forEach((b, j) => {
+                const text = plain(b).replace(/\s*[.;]\s*$/, '');
+                if (!text || /\[[^\]]*\]/.test(text) || countWords(text) < 4) return;
+                out.push({ id: `e${i}-${j}`, text, block: `e${block}`, kind: 'work', context: plain(e.category) });
+            });
+        });
+        ((cv && cv.projects) || []).forEach((p, i) => {
+            if (!p) return;
+            const sim = /simulation/i.test([p.title, p.description].map(plain).join(' '));
+            (p.bullets || []).forEach((b, j) => {
+                const text = plain(b).replace(/\s*[.;]\s*$/, '');
+                if (!text || /\[[^\]]*\]/.test(text) || countWords(text) < 4) return;
+                out.push({ id: `p${i}-${j}`, text, block: `p${i}`, kind: sim ? 'sim' : 'project', context: plain(p.title) });
+            });
+        });
+        return out;
+    }
+
+    /** All the CV's words, for the "is this from your CV" checks. */
+    function cvText(cv) {
+        if (!cv) return '';
+        const parts = [];
+        const walk = v => {
+            if (v == null) return;
+            if (typeof v === 'string') parts.push(plain(v));
+            else if (Array.isArray(v)) v.forEach(walk);
+            else if (typeof v === 'object') Object.keys(v).forEach(k => { if (!/^(theme|template|table|section|fresher|_)/i.test(k)) walk(v[k]); });
+        };
+        walk(cv);
+        return parts.filter(Boolean).join('\n');
+    }
+
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    /** "Nov 2026", "November 2026", "Nov'26", "11/2026" → { full: 'November 2026', short: 'Nov 2026' }. */
+    function examOf(text) {
+        const t = String(text || '');
+        let m = t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*['’,-]?\s*(\d{4}|\d{2})\b/i);
+        let month = -1;
+        let year = '';
+        if (m) {
+            month = MONTHS.findIndex(x => x.toLowerCase().startsWith(m[1].toLowerCase().slice(0, 3)));
+            year = m[2].length === 2 ? '20' + m[2] : m[2];
+        } else if ((m = t.match(/\b(\d{1,2})\s*[/-]\s*(20\d{2})\b/))) {
+            month = Number(m[1]) - 1;
+            year = m[2];
+        }
+        if (month < 0 || month > 11 || !year) return null;
+        return { full: `${MONTHS[month]} ${year}`, short: `${MONTHS[month].slice(0, 3)} ${year}` };
+    }
+
+    /** What the CV says about CA Final: the result and the exam, when it says so. */
+    function statusFromCv(cv) {
+        const finals = ((cv && cv.education) || []).filter(e => /\bCA\s*Final\b/i.test(plain(e && e.degree)));
+        const edu = finals.find(e => /attempt|awaited|appeared/i.test([e.marks, e.remarks, e.degree].map(plain).join(' '))) || finals[0];
+        const tagline = plain(cv && cv.personal && cv.personal.tagline);
+        const summary = plain(cv && cv.summary);
+        const all = [edu ? [edu.degree, edu.year, edu.marks, edu.remarks].map(plain).join(' ') : '', tagline, summary].join(' ');
+        const out = { result: '', exam: '' };
+        const exam = examOf(edu ? plain(edu.year) : '') || examOf((all.match(/CA Final[^.|]{0,30}/i) || [''])[0]);
+        if (exam) out.exam = exam.full;
+        if (/\b(result\s+(is\s+)?awaited|awaiting\s+(the\s+)?result|appeared|result\s+due)\b/i.test(all)) out.result = 'awaited';
+        else if (edu || /\b(cleared|qualified|passed)\s+CA\s+Final\b|\bCA\s+Final[^.]{0,20}\b(cleared|qualified|passed)\b/i.test(all)) {
+            const firstText = edu ? [edu.marks, edu.remarks].map(plain).join(' ') : all;
+            out.result = /\bfirst\s+attempt\b|\b1st\s+attempt\b/i.test(firstText) ? 'cleared_first' : 'cleared';
+        }
+        return out;
+    }
+
+    /** Lower-case words except the ones written in capitals (GST, FP&A, SAP, IT). */
+    function phrase(text) {
+        return String(text || '').split(/\s+/).map(w => (/[A-Z][^\s]*[A-Z0-9]|&/.test(w) ? w : w.toLowerCase())).join(' ').trim();
+    }
+
+    /** The articleship block: where and in what area, from the CV's own words. */
+    function articleshipFromCv(cv) {
+        const list = ((cv && cv.experience) || []).filter(e => e && !e.titleMergedWithPrevious && !e.mergedWithPrevious);
+        const text = e => [e.role, e.company, e.intro].map(plain).join(' ');
+        const art = list.find(e => /^\s*articled\b|\barticle(d|ship)\s+(assistant|trainee|clerk)\b/i.test(plain(e.role)))
+            || list.find(e => /\barticleship\b/i.test(text(e)) && !/\bafter\s+(my\s+)?articleship\b/i.test(text(e)));
+        if (!art) return null;
+        const role = plain(art.role);
+        const [firmRaw, cityRaw] = plain(art.company).split(/\s*\|\s*/);
+        let firm = (firmRaw || '').replace(/,\s*chartered accountants\s*$/i, '').trim();
+        if (!firm || /\[|\]/.test(firm)) {
+            // no name on the CV: the CV's own description, only when it names the kind of firm ("Big 4 network firm")
+            const intro = plain(art.intro).split(/[:;,]/)[0].trim();
+            firm = intro && /\bfirm$/i.test(intro) && countWords(intro) <= 5 && !/\[/.test(intro)
+                ? ((/^[aeiou]/i.test(intro) ? 'an ' : 'a ') + (/^[A-Z]{2,}|^Big\b/.test(intro) ? intro : intro[0].toLowerCase() + intro.slice(1))) : '';
+        }
+        const m = role.match(/,\s*([^,]+)$/);
+        const area = m && /[a-z]{2}/.test(m[1]) ? phrase(m[1]) : '';
+        return { firm, city: (cityRaw || '').replace(/\[.*?\]/g, '').trim(), area };
+    }
+
+    /** A pasted plain CV (the CV Builder's plain version, or any text) → the shape the generator reads. */
+    function cvFromText(text) {
+        const rows = String(text || '').replace(/\r/g, '').split('\n').map(r => r.trim());
+        const cv = { personal: {}, education: [], experience: [], projects: [], summary: '' };
+        const first = rows.find(Boolean) || '';
+        if (first && countWords(first) <= 5 && !/[@|\d]/.test(first)) {
+            cv.personal.name = first === first.toUpperCase() ? first.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : first;
+        }
+        const contact = rows.find(r => /@|\+?\d{5,}|linkedin\.com/i.test(r)) || '';
+        contact.split(/\s*\|\s*/).forEach(part => {
+            if (/@/.test(part) && !cv.personal.email) cv.personal.email = part.trim();
+            else if (/linkedin\.com/i.test(part)) cv.personal.linkedin = part.trim();
+            else if (/\d{5,}|X{4,}/.test(part.replace(/\s/g, '')) && !cv.personal.phone) cv.personal.phone = part.trim();
+        });
+        let section = '';
+        let current = null;
+        rows.forEach(r => {
+            if (!r) return;
+            if (r.length > 2 && r === r.toUpperCase() && /[A-Z]{3}/.test(r) && !/^[-•*]/.test(r)) {
+                section = /PROJECT|SIMULATION/.test(r) ? 'projects' : /EXPERIENCE|ARTICLESHIP|WORK|TRAINING|EMPLOYMENT/.test(r) ? 'experience' : /EDUCATION|QUALIFICATION/.test(r) ? 'education' : 'other';
+                current = null;
+                return;
+            }
+            const bullet = r.match(/^[-•*·]\s*(.+)$/);
+            if (section === 'education') { cv.education.push({ degree: r, year: '', marks: '', remarks: '' }); return; }
+            if (section === 'experience' || section === 'projects') {
+                if (bullet) {
+                    if (!current) { current = section === 'projects' ? { title: '', bullets: [] } : { role: '', company: '', bullets: [] }; cv[section].push(current); }
+                    current.bullets.push(bullet[1]);
+                } else if (section === 'experience') {
+                    if (!current || current.bullets.length) { current = { role: r, company: '', bullets: [] }; cv.experience.push(current); }
+                    else if (!current.company) current.company = r.replace(/,\s*(?=[^,]*$)/, ' | ');
+                } else {
+                    current = { title: r, bullets: [] };
+                    cv.projects.push(current);
+                }
+            }
+            if (!section && /CA\s*Final/i.test(r) && !cv.personal.tagline) cv.personal.tagline = r;
+        });
+        cv.education.forEach(e => { const ex = examOf(e.degree); if (ex) e.year = ex.short; if (/first attempt/i.test(e.degree)) e.remarks = 'First attempt'; if (/awaited/i.test(e.degree)) e.remarks = 'Result awaited'; if (/CA\s*Final/i.test(e.degree)) e.degree = 'CA Final ' + e.degree.replace(/CA\s*Final/i, '').trim(); });
+        return cv;
+    }
+
+    // ---------------------------------------------------------------- the post
+
+    /** Picks what it can out of a pasted vacancy post or JD. Never guesses a company it cannot see. */
+    function parsePost(dataIn, text) {
+        const data = prepare(dataIn);
+        const t = String(text || '');
+        const out = { role: '', company: '', to: '', city: '', jobId: '', subject: '', domain: '' };
+        if (!t.trim()) return out;
+        const mails = t.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || [];
+        if (mails.length) out.to = mails[0].replace(/\.$/, '');
+        const job = t.match(/\b(?:job|req(?:uisition)?|requisition|reference|ref|vacancy|position)\s*(?:id|code|no\.?|number|#)\s*[:#.-]?\s*([A-Z0-9][A-Z0-9_/-]{2,19})\b/i);
+        if (job) out.jobId = job[1];
+        const subj = t.match(/subject(?:\s+line)?\s*(?:as|is|:|-|–|should\s+be|must\s+be)?\s*[:\-–]?\s*["“']([^"”'\n]{5,140})["”']/i)
+            || t.match(/subject(?:\s+line)?\s*(?:as|:|-|–|should\s+be|must\s+be)\s*[:\-–]?\s*([^\n]{5,140})/i);
+        if (subj) out.subject = subj[1].trim().replace(/[.,;]+$/, '');
+        for (const c of data.cityList) {
+            if (new RegExp('\\b' + c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(t)) { out.city = c.word; break; }
+        }
+        // role: a known entry title, else a short first line that names a post
+        let best = null;
+        data.domains.forEach(dom => dom.titleRx.forEach((rx, i) => {
+            const m = t.match(rx);
+            if (m && (!best || m.index < best.index || (m.index === best.index && m[0].length > best.title.length))) best = { title: dom.titles[i], index: m.index };
+        }));
+        if (best) out.role = (t.substr(best.index, best.title.length + 20).match(new RegExp(best.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'i')) || [best.title])[0];
+        if (!out.role) {
+            const m = t.match(/(?:hiring|looking\s+for|opening\s+for|vacancy\s+for|position\s*:|role\s*:|designation\s*:)\s*(?:an?\s+)?([A-Z][A-Za-z&/() -]{3,48}?)(?=\s*(?:[-–|,.(\n]|\bat\b|\bfor\b|\bin\b|$))/);
+            if (m && /(associate|analyst|executive|manager|consultant|officer|accountant|auditor|trainee|specialist|lead|controller|senior|assistant)/i.test(m[1])) out.role = m[1].trim();
+        }
+        // company: "Company: X", "X is hiring", "at X" (capitalised words only)
+        const name = '([A-Z][A-Za-z0-9&.\'-]*(?:\\s+(?:&\\s+)?[A-Z][A-Za-z0-9&.\'-]*){0,4})';
+        const cm = t.match(new RegExp('(?:company|organi[sz]ation|employer|client)\\s*(?:name)?\\s*[:\\-–]\\s*' + name))
+            || t.match(new RegExp(name + '\\s+(?:is|are)\\s+(?:hiring|looking)'))
+            || t.match(new RegExp('\\b(?:at|with|join)\\s+' + name + '(?=[\\s,.(|]|$)'));
+        if (cm) {
+            const c = cm[1].replace(/\s+(Is|Are|In|At|For|Pvt|Private)$/, '').trim();
+            if (c && !/^(CA|The|We|Our|Job|Role|Location|Hiring|India|Chartered)$/i.test(c) && !data.cityList.some(x => x.word.toLowerCase() === c.toLowerCase())) out.company = c;
+        }
+        out.domain = detectDomain(data, [out.role, t].join('\n'));
+        return out;
+    }
+
+    /** The domain a role or post is for: titles count three, keywords one each. '' when nothing matches. */
+    function detectDomain(dataIn, text) {
+        const data = prepare(dataIn);
+        const t = String(text || '');
+        if (!t.trim()) return '';
+        let best = '';
+        let bestScore = 0;
+        data.domains.forEach(dom => {
+            let s = 0;
+            dom.titleRx.forEach((rx, i) => { if (rx.test(t)) s += 2 + dom.titles[i].split(/\s+/).length; });
+            dom.keywords.forEach(k => { if (k.rx.some(rx => rx.test(t))) s += 1; });
+            if (s > bestScore) { bestScore = s; best = dom.id; }
+        });
+        return bestScore >= 2 ? best : '';
+    }
+
+    // ---------------------------------------------------------------- picking the two lines
+
+    /**
+     * Scores each CV line against the role: keywords of the role's domain that the post also names count most, then
+     * the domain's other keywords, then plain words shared with the role and post, then a number (proof).
+     */
+    function scoreLines(dataIn, lines, target) {
+        const data = prepare(dataIn);
+        const dom = data.byId[target.domain] || null;
+        const targetText = [target.role, target.post].join('\n');
+        const targetStems = stems(targetText);
+        const postKw = new Set();
+        if (dom) dom.keywords.forEach(k => { if (k.rx.some(rx => rx.test(targetText))) postKw.add(k.id); });
+        return lines.map((line, order) => {
+            let score = 0;
+            const hits = [];
+            if (dom) dom.keywords.forEach(k => {
+                if (k.rx.some(rx => rx.test(line.text))) {
+                    score += postKw.has(k.id) ? 4 : 1.5;
+                    hits.push({ id: k.id, t: k.t, inPost: postKw.has(k.id) });
+                }
+            });
+            let shared = 0;
+            stems(line.text).forEach(s => { if (targetStems.has(s)) shared += 1; });
+            score += Math.min(shared, 6);
+            if (/\d/.test(line.text)) score += 0.5;
+            if (countWords(line.text) > 40) score -= 1;
+            if (line.kind === 'sim') score *= 0.8;
+            return Object.assign({}, line, { score: Math.round(score * 100) / 100, hits, order });
+        });
+    }
+
+    /** The CV line as a sentence of the mail: "I tested ..." when it opens with a past-tense verb. */
+    function lineSentence(dataIn, line, second) {
+        const data = prepare(dataIn);
+        const m = data.mail;
+        const text = line.text.replace(/\s*[.;:]\s*$/, '');
+        const first = (text.match(/^[A-Za-z]+/) || [''])[0];
+        const verb = first && (/[a-z]ed$/i.test(first) || data.pastVerbs.has(first.toLowerCase())) && !/^(Based|Need|Seed|Speed|Shed|Red)$/i.test(first);
+        const rest = verb ? first.toLowerCase() + text.slice(first.length) : '';
+        if (line.kind === 'sim') return verb ? endStop(fill(m.line_sim, { rest })) : endStop(fill(m.line_plain, { line: text }));
+        if (!verb) return endStop(fill(m.line_plain, { line: text }));
+        return endStop(second ? fill(m.line_also, { rest }) : 'I ' + rest);
+    }
+
+    /** The line up to its own first ";" (then ":"), when that part still says something (8 words or more). */
+    function cutLine(line) {
+        for (const sep of [';', ':']) {
+            const at = line.text.indexOf(sep);
+            if (at > 0) {
+                const head = line.text.slice(0, at).trim();
+                if (countWords(head) >= 8) return Object.assign({}, line, { text: head, cut: true });
+            }
+        }
+        return null;
+    }
+
+    // ---------------------------------------------------------------- dates
+
+    function parseIso(iso) {
+        const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return null;
+        const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+        return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function toIso(d) {
+        return d.toISOString().slice(0, 10);
+    }
+
+    /** Monday to Friday only (house rule 5: working days). A weekend start counts from the next Monday. */
+    function addWorkingDays(iso, n) {
+        const d = parseIso(iso);
+        if (!d) throw new Error('Bad date: ' + iso);
+        let left = n;
+        while (left > 0) {
+            d.setUTCDate(d.getUTCDate() + 1);
+            const day = d.getUTCDay();
+            if (day !== 0 && day !== 6) left -= 1;
+        }
+        return toIso(d);
+    }
+
+    const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    function dayMonth(iso) {
+        const d = parseIso(iso);
+        return d ? `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}` : '';
+    }
+
+    function shortDate(iso) {
+        const d = parseIso(iso);
+        return d ? `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}` : '';
+    }
+
+    function todayIso(now) {
+        const d = now ? new Date(now) : new Date();
+        // India time: a mail written at 1 am IST is that day's mail.
+        const ist = new Date(d.getTime() + 330 * 60000);
+        return ist.toISOString().slice(0, 10);
+    }
+
+    // ---------------------------------------------------------------- the personal line
+
+    /**
+     * The one line the student writes. Refused when empty, too short or long, stock, copied from the CV, or the same
+     * line already used for another company. Returns '' when fine, else the error key and values.
+     */
+    function checkLine(dataIn, line, ctx) {
+        const data = prepare(dataIn);
+        const c = ctx || {};
+        const t = plain(line);
+        if (!t) return { key: 'line_empty' };
+        const n = countWords(t);
+        if (n < 6) return { key: 'line_short' };
+        if (n > 40) return { key: 'line_long' };
+        if (data.stockRx.some(rx => rx.test(t))) return { key: 'line_stock' };
+        const nt = norm(t);
+        const sameTarget = h => norm(h.company) === norm(c.company) && norm(h.role) === norm(c.role);
+        const used = (c.history || []).find(h => norm(h.line) === nt && !sameTarget(h));
+        if (used) return { key: 'line_repeat', values: { company: used.company || used.role || 'another company' } };
+        if (c.cvLines && c.cvLines.some(l => norm(l.text) === nt.replace(/^i /, '') || norm(l.text) === nt)) return { key: 'line_from_cv' };
+        return null;
+    }
+
+    // ---------------------------------------------------------------- building the mail
+
+    function joinParts(parts) {
+        return parts.filter(p => p && String(p).trim()).join(' | ');
+    }
+
+    /** All three mails for one input. Pure: the same input always gives the same mails. */
+    function buildMail(dataIn, raw) {
+        const data = prepare(dataIn);
+        const M = data.mail;
+        const F = data.followups;
+        const S = data.status;
+        const input = Object.assign({ mode: 'posted', role: '', company: '', name: '', to: '', city: '', jobId: '', post: '', result: '', exam: '', join: '', line: '', pick: null, today: todayIso() }, raw || {});
+        const cv = input.cv || {};
+        const role = plain(input.role);
+        const company = plain(input.company);
+        const name = plain(input.name);
+        const city = plain(input.city);
+        const jobId = plain(input.jobId);
+        const join = plain(input.join);
+        const posted = input.mode !== 'cold';
+        const domain = input.domain || detectDomain(data, [role, input.post].join('\n')) || cv.fresherDomain || input.fallbackDomain || '';
+        const dom = data.byId[domain] || null;
+        const art = articleshipFromCv(cv);
+        const targetDomain = input.domain || detectDomain(data, [role, input.post].join('\n'));
+        const area = targetDomain && data.byId[targetDomain] ? phrase(data.byId[targetDomain].name) : (art && art.area) || (dom ? phrase(dom.name) : '');
+        const exam = examOf(input.exam) || examOf(S.default_exam);
+        const statusKey = input.result || 'cleared';
+        const status = fill(S[statusKey] || S.cleared, { exam: exam.full });
+        const statusShort = fill(statusKey === 'awaited' ? S.subject_awaited : S.subject_cleared, { examShort: exam.short });
+
+        // the lines
+        const all = cvLines(cv);
+        const scored = scoreLines(data, all, { domain, role, post: input.post });
+        const ranked = scored.slice().sort((a, b) => b.score - a.score || a.order - b.order);
+        let chosen;
+        if (Array.isArray(input.pick) && input.pick.length) {
+            chosen = input.pick.map(id => scored.find(l => l.id === id)).filter(Boolean).slice(0, 2);
+        } else {
+            chosen = [];
+            if (ranked.length) {
+                chosen.push(ranked[0]);
+                const other = ranked.slice(1).find(l => l.block !== ranked[0].block && l.score >= ranked[0].score * 0.85);
+                const next = other || ranked[1];
+                if (next) chosen.push(next);
+            }
+        }
+
+        const greeting = name ? fill(M.greeting_named, { name }) : M.greeting_inbox;
+        const personal = endStop(capFirst(plain(input.line)));
+        let p1;
+        if (posted) {
+            const where = company && city ? fill(M.posted_where_company_city, { company, city }) : company ? fill(M.posted_where_company, { company }) : city ? fill(M.posted_where_city, { city }) : '';
+            p1 = [fill(M.posted_open, { role: role || 'CA fresher', where, jobRef: jobId ? fill(M.posted_job_ref, { jobId }) : '' }), personal].join(' ');
+        } else if (name) {
+            p1 = [personal, M.named_ask].join(' ');
+        } else {
+            p1 = [fill(M.inbox_open, { company: company || 'your company', area: area || 'your team', cityPart: city ? fill(M.inbox_city, { city }) : '' }), personal].join(' ');
+        }
+        let p2 = status;
+        if (art && (art.firm || art.area)) {
+            const cityPart = art.city ? fill(M.art_city, { city: art.city }) : '';
+            p2 += ' ' + (!art.firm ? fill(M.art_area_only, { area: art.area, cityPart })
+                : art.area ? fill(M.art_full, { area: art.area, firm: art.firm, cityPart }) : fill(M.art_no_area, { firm: art.firm, cityPart }));
+        }
+        const closeFull = posted ? (join ? fill(M.close_posted_join, { join }) : M.close_posted)
+            : name ? M.close_named : (join ? fill(M.close_inbox_join, { join }) : M.close_inbox);
+        const closeShort = posted ? (join ? fill(M.close_posted_join_short, { join }) : M.close_posted_short)
+            : name ? M.close_named : (join ? fill(M.close_inbox_join_short, { join }) : M.close_posted_short);
+        const p = cv.personal || {};
+        const contact = [p.phone, p.linkedin || p.email].map(plain).filter(v => v && v !== '+91').join(' | ');
+        const signature = [M.signoff, plain(p.name) || '[Your name]', contact].filter(Boolean).join('\n');
+
+        const compose = (lines, close) => {
+            const p3 = lines.map((l, i) => lineSentence(data, l, i > 0)).join(' ');
+            return [greeting, p1, p2, p3, close, signature].filter(Boolean).join('\n\n');
+        };
+        const fits = b => mailWords(b) <= data.maxWords;
+        let body = compose(chosen, closeFull);
+        let trimmed = false;
+        if (!fits(body)) {
+            // In order: the two lines with the short close; the best pair of the top six that fits; the two lines with
+            // the longer cut at its own first ";" (a prefix of the student's words); the best single line.
+            const pool = ranked.slice(0, 6);
+            const tries = [];
+            if (chosen.length === 2) tries.push([chosen, closeShort]);
+            if (!input.pick) {
+                for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) tries.push([[pool[i], pool[j]], closeShort]);
+            }
+            if (chosen.length === 2) {
+                const longer = countWords(chosen[0].text) >= countWords(chosen[1].text) ? 0 : 1;
+                const cut = cutLine(chosen[longer]);
+                if (cut) { const pair = chosen.slice(); pair[longer] = cut; tries.push([pair, closeShort]); }
+                const cutBoth = chosen.map(l => cutLine(l) || l);
+                tries.push([cutBoth, closeShort]);
+            }
+            (input.pick ? chosen : pool).forEach(l => { tries.push([[l], closeFull]); tries.push([[l], closeShort]); });
+            const hit = tries.find(([ls, c]) => fits(compose(ls, c)));
+            if (hit) { chosen = hit[0]; body = compose(hit[0], hit[1]); trimmed = true; }
+        }
+
+        const subject = input.subject ? plain(input.subject)
+            : posted ? joinParts([role || 'CA fresher', jobId ? 'Job ID ' + jobId : '', statusShort, city])
+                : joinParts([statusShort, dom ? dom.name : area ? capFirst(area) : '', join ? 'Can join ' + join : '']);
+
+        // follow-ups: the next lines of the CV give each its one new line
+        const sentOn = input.today;
+        const f1On = addWorkingDays(sentOn, data.followUpDays[0]);
+        const f2On = addWorkingDays(f1On, data.followUpDays[1]);
+        const spare = ranked.filter(l => !chosen.some(c => c.id === l.id) && l.score > 0);
+        // second follow-up: the next spare line that answers a keyword the post names, else any keyword of the domain
+        const rest2 = spare.slice(1);
+        const f2Line = rest2.find(l => l.hits.some(h => h.inPost)) || rest2.find(l => l.hits.length) || null;
+        const postTerm = f2Line ? (f2Line.hits.find(h => h.inPost) || f2Line.hits[0]) : null;
+        const f1New = spare[0] ? fill(F.f1_new_work, { line: lineSentence(data, spare[0], false) }) : F.f1_new_blank;
+        let f2New = F.f2_new_blank;
+        if (f2Line && postTerm) f2New = fill(postTerm.inPost ? F.f2_new_post : F.f2_new_work, { term: phrase(postTerm.t), line: lineSentence(data, f2Line, false) });
+        const sent = dayMonth(sentOn);
+        const f1Open = posted ? fill(F.f1_posted, { role: role || 'the CA fresher role', jobRef: jobId ? fill(F.f1_job_ref, { jobId }) : '', sent })
+            : fill(F.f1_cold, { sent, area: area || 'your team' });
+        const f1 = [greeting, f1Open, f1New, join ? fill(F.f1_close_join, { join }) : F.f1_close, signature].join('\n\n');
+        const f2Open = posted ? fill(F.f2_open_posted, { role: role || 'the CA fresher role', jobRef2: jobId ? fill(F.f2_job_ref, { jobId }) : '' })
+            : fill(F.f2_open_cold, { area: area || 'your team' });
+        const f2 = [greeting, f2Open, f2New, F.f2_close, signature].join('\n\n');
+
+        return {
+            subject, body, words: mailWords(body), over: mailWords(body) > data.maxWords, trimmed,
+            domain, chosen: chosen.map(l => l.id), used: chosen.map(l => ({ id: l.id, text: l.text, kind: l.kind, cut: Boolean(l.cut) })), candidates: ranked,
+            followups: [{ on: f1On, body: f1 }, { on: f2On, body: f2 }],
+            sentOn, brackets: /\[[^\]]+\]/.test([body, f1, f2].join('\n'))
+        };
+    }
+
+    // ---------------------------------------------------------------- hand-offs
+
+    function gmailUrl(to, subject, body) {
+        const q = [['view', 'cm'], ['fs', '1'], ['to', to || ''], ['su', subject || ''], ['body', body || '']];
+        return 'https://mail.google.com/mail/?' + q.map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+    }
+
+    function mailtoUrl(to, subject, body) {
+        return 'mailto:' + encodeURIComponent(to || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent(subject || '') +
+            '&body=' + encodeURIComponent(String(body || '').replace(/\r?\n/g, '\r\n'));
+    }
+
+    function validMail(value) {
+        return /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(String(value || '').trim());
+    }
+
+    /** One Automail row, in the order of data.automailHeaders. */
+    function automailRow(dataIn, entry) {
+        const data = prepare(dataIn);
+        const dom = data.byId[entry.domain];
+        const map = {
+            'Company': entry.company, 'Email ID': entry.to, 'Name': entry.name, 'Role': entry.role, 'Job ID': entry.jobId,
+            'City': entry.city, 'Domain': dom ? dom.name : '', 'Subject': entry.subject, 'Mail': entry.body,
+            'First follow-up on': entry.followups[0].on, 'First follow-up': entry.followups[0].body,
+            'Second follow-up on': entry.followups[1].on, 'Second follow-up': entry.followups[1].body,
+            'Why this team': entry.line, 'Written on': entry.sentOn
+        };
+        return data.automailHeaders.map(h => (map[h] == null ? '' : String(map[h])));
+    }
+
+    /** Tab-separated, each cell quoted (Google Sheets keeps the line breaks inside a quoted cell). */
+    function rowTsv(cells) {
+        return cells.map(c => (/[\t\n"]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c)).join('\t');
+    }
+
+    function rowHtml(cells) {
+        return '<table><tr>' + cells.map(c => '<td>' + esc(c).replace(/\n/g, '<br>') + '</td>').join('') + '</tr></table>';
+    }
+
+    // ---------------------------------------------------------------- the saved CVs
+
+    function readJson(storage, key) {
+        try { const raw = storage && storage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+    }
+
+    /** The student's CVs: the Builder's latest draft first, then its named copies (newest first). */
+    function loadCvs(opts) {
+        const o = opts || {};
+        const out = [];
+        let draft = o.draftStore ? (o.draftStore.get() || {}).cv : null;
+        if (!draft) {
+            // the store not open yet on a slow phone: the device copy the CV Builder keeps under the same key
+            const env = readJson(o.storage, 'msc.fresher.' + CV_TOOL);
+            draft = env && env.data && env.data.cv ? env.data.cv : null;
+        }
+        const hasText = cv => cv && cvLines(cv).length > 0;
+        if (hasText(draft)) out.push({ id: 'current', title: '', cv: draft });
+        const env = readJson(o.storage, CV_HISTORY_KEY);
+        const items = (env && env.data && Array.isArray(env.data.items)) ? env.data.items : [];
+        items.slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).forEach(item => {
+            if (item && item.source === 'copy' && hasText(item.data)) out.push({ id: 'h' + item.id, title: plain(item.title) || 'CV', cv: item.data });
+        });
+        return out;
+    }
+
+    // ---------------------------------------------------------------- the page
+
+    function iconDot() { return '<span class="cm-dot" aria-hidden="true"></span>'; }
+
+    function render(model) {
+        const t = model.data.screen;
+        const n = model.state.mails.length;
+        return `<div class="ap-hero cm-hero">
+  <a class="cm-back" href="${COURSE_DAY3}">‹ ${esc(t.back)}</a>
+  <h1 class="ap-title">${esc(t.h1_before)} <span class="ap-mark">${esc(t.h1_mark)}</span></h1>
+  <p class="ap-lede">${esc(t.lede)}</p>
+</div>
+<div class="cm-tabs" role="tablist">
+  <button type="button" role="tab" class="cm-tab is-on" data-view="write" aria-selected="true">${esc(t.tab_write)}</button>
+  <button type="button" role="tab" class="cm-tab" data-view="saved" aria-selected="false">${esc(t.tab_saved)}${n ? ' (' + n + ')' : ''}</button>
+</div>
+<div id="cm-write">${renderForm(model)}<div id="cm-out"></div></div>
+<div id="cm-saved" hidden></div>`;
+    }
+
+    function field(id, label, value, ph, attrs) {
+        return `<label class="cm-label" for="${id}">${esc(label)}</label><input class="cm-input" id="${id}" name="${id}" value="${esc(value)}" placeholder="${esc(ph)}" ${attrs || ''}>`;
+    }
+
+    function renderForm(model) {
+        const t = model.data.screen;
+        const f = model.form;
+        const cvs = model.cvs;
+        const cvBlock = cvs.length ? `<label class="cm-label" for="cm-cv">${esc(t.cv_pick)}</label>
+<select class="cm-input" id="cm-cv">${cvs.map(c => `<option value="${esc(c.id)}"${c.id === f.cv ? ' selected' : ''}>${esc(c.id === 'current' ? t.cv_current : fill(t.cv_copy, { title: c.title }))}</option>`).join('')}</select>`
+            : `<p class="cm-note">${esc(t.cv_none)}</p><p><a class="ap-btn is-secondary cm-small" href="${CV_BUILDER_URL}">${esc(t.cv_builder)}</a></p>`;
+        const chip = (val, label) => `<button type="button" class="cm-chip${f.result === val ? ' is-on' : ''}" data-result="${val}" aria-pressed="${f.result === val}">${esc(label)}</button>`;
+        const seg = (val, label) => `<button type="button" class="cm-seg${f.mode === val ? ' is-on' : ''}" data-mode="${val}" aria-pressed="${f.mode === val}">${esc(label)}</button>`;
+        return `<form id="cm-form" class="cm-form" novalidate autocomplete="off">
+<section class="ap-card cm-card">
+  <h2 class="cm-h2">${iconDot()}${esc(t.step_who)}</h2>
+  <div class="cm-segs">${seg('posted', t.opening_posted)}${seg('cold', t.opening_cold)}</div>
+  <details class="cm-paste"${f.post ? ' open' : ''}><summary>${esc(t.paste_open)}</summary>
+    <label class="cm-label" for="cm-post">${esc(t.paste_label)}</label>
+    <textarea class="cm-input cm-post" id="cm-post" rows="5" placeholder="${esc(t.paste_hint)}">${esc(f.post)}</textarea>
+    <p class="cm-found" id="cm-found" aria-live="polite"></p>
+  </details>
+  <div class="cm-grid">
+    <div class="cm-f">${field('cm-role', t.role, f.role, t.role_ph)}</div>
+    <div class="cm-f">${field('cm-company', t.company, f.company, t.company_ph)}</div>
+    <div class="cm-f">${field('cm-name', t.name, f.name, t.name_ph)}</div>
+    <div class="cm-f">${field('cm-to', t.to, f.to, t.to_ph, 'type="email" inputmode="email" autocapitalize="off"')}</div>
+    <div class="cm-f">${field('cm-city', t.city, f.city, t.city_ph)}</div>
+    <div class="cm-f cm-only-posted">${field('cm-jobid', t.job_id, f.jobId, t.job_id_ph)}</div>
+  </div>
+</section>
+<section class="ap-card cm-card">
+  <h2 class="cm-h2">${iconDot()}${esc(t.step_cv)}</h2>
+  ${cvBlock}
+  <details class="cm-paste"${f.cvText && !cvs.length ? ' open' : ''}${f.cvText ? ' open' : ''}><summary>${esc(t.cv_paste_option)}</summary>
+    <label class="cm-label" for="cm-cvtext">${esc(t.cv_paste_label)}</label>
+    <textarea class="cm-input" id="cm-cvtext" rows="5" placeholder="${esc(t.cv_paste_hint)}">${esc(f.cvText)}</textarea>
+  </details>
+  <p class="cm-label">${esc(t.result)}</p>
+  <div class="cm-chips">${chip('cleared_first', t.result_cleared_first)}${chip('cleared', t.result_cleared)}${chip('awaited', t.result_awaited)}</div>
+  <div class="cm-grid">
+    <div class="cm-f">${field('cm-exam', t.exam, f.exam, t.exam_ph)}</div>
+    <div class="cm-f">${field('cm-join', t.join, f.join, t.join_ph)}</div>
+  </div>
+</section>
+<section class="ap-card cm-card">
+  <h2 class="cm-h2">${iconDot()}${esc(t.step_line)}</h2>
+  <label class="cm-label" for="cm-line">${esc(t.line_label)}</label>
+  <textarea class="cm-input cm-line" id="cm-line" rows="3" placeholder="${esc(t.line_ph)}">${esc(f.line)}</textarea>
+  <p class="cm-hint">${esc(t.line_hint)}</p>
+</section>
+<p class="cm-error" id="cm-error" role="alert" hidden></p>
+<button type="submit" class="ap-btn is-block cm-go">${esc(t.write)}</button>
+</form>`;
+    }
+
+    function renderOut(model) {
+        const t = model.data.screen;
+        const r = model.result;
+        if (!r) return '';
+        const f = model.form;
+        const words = r.words;
+        const over = words > model.data.maxWords;
+        const already = model.state.mails.find(m => f.to && m.to && m.to.toLowerCase() === f.to.toLowerCase() && m.id !== model.savedId);
+        const chosen = r.used;
+        const saveLabel = model.trackerLive ? (model.savedId ? t.tracked : t.track) : (model.savedId ? t.saved : t.save);
+        const pointer = (row, title, day, text) => (model.isLive(title, day) ? `<p class="cm-pointer">${esc(text)}</p>` : '');
+        return `<section class="ap-card cm-card cm-result" id="cm-result" tabindex="-1">
+  <h2 class="cm-h2">${esc(t.out_h)}</h2>
+  ${already ? `<p class="cm-warn">${esc(fill(t.again_warn, { date: dayMonth(already.sentOn) }))}</p>` : ''}
+  <label class="cm-label" for="cm-subject">${esc(t.subject)}</label>
+  <textarea class="cm-input cm-subject cm-auto" id="cm-subject" rows="2">${esc(model.subject)}</textarea>
+  <label class="cm-label" for="cm-body">${esc(t.mail)}</label>
+  <textarea class="cm-input cm-body cm-auto" id="cm-body" rows="16">${esc(model.body)}</textarea>
+  <p class="cm-count${over ? ' is-over' : ''}" id="cm-count">${esc(fill(over ? t.words_over : t.words, { n: words }))}</p>
+  ${/\[[^\]]+\]/.test(model.body) ? `<p class="cm-warn">${esc(t.fill_brackets)}</p>` : ''}
+  <div class="cm-actions">
+    <a class="ap-btn cm-gmail" id="cm-gmail" href="${esc(gmailUrl(f.to, model.subject, model.body))}" target="_blank" rel="noopener">${esc(t.gmail)}</a>
+    <a class="ap-btn is-secondary" id="cm-mailto" href="${esc(mailtoUrl(f.to, model.subject, model.body))}">${esc(t.mailapp)}</a>
+    <button type="button" class="ap-btn is-secondary" data-copy="main">${esc(t.copy)}</button>
+  </div>
+  <p class="cm-note">${esc(t.attach)}</p>
+  <div class="cm-actions">
+    <button type="button" class="ap-btn is-secondary${model.savedId ? ' is-done' : ''}" id="cm-save" aria-pressed="${Boolean(model.savedId)}">${esc(saveLabel)}</button>
+    ${model.data.automailReady && model.isLive('Automail', 3) ? `<button type="button" class="ap-btn is-secondary" id="cm-automail">${esc(t.automail)}</button>` : ''}
+  </div>
+  <p class="cm-toast" id="cm-toast" aria-live="polite"></p>
+  <div class="cm-lines">
+    <p class="cm-label">${esc(t.lines_h)} <button type="button" class="cm-link" id="cm-change">${esc(t.lines_change)}</button></p>
+    <ul class="cm-chosen">${chosen.map(c => `<li>${esc(c.text)}</li>`).join('')}</ul>
+    <div class="cm-pick" id="cm-pick" hidden>
+      <p class="cm-hint">${esc(t.lines_pick)}</p>
+      ${r.candidates.slice(0, 8).map(c => `<label class="cm-opt"><input type="checkbox" value="${esc(c.id)}"${r.chosen.includes(c.id) ? ' checked' : ''}> <span>${esc(c.text)}</span></label>`).join('')}
+      <button type="button" class="ap-btn is-secondary cm-small" id="cm-use">${esc(t.lines_done)}</button>
+    </div>
+  </div>
+</section>
+<section class="ap-card cm-card cm-fus">
+  <h2 class="cm-h2">${esc(t.fu_h)}</h2>
+  <p class="cm-hint">${esc(t.fu_how)}</p>
+  ${model.followups.map((fu, i) => `<div class="cm-fu">
+    <p class="cm-fu-h">${esc(fill(i ? t.fu2 : t.fu1, { date: shortDate(fu.on) }))}</p>
+    ${/\[[^\]]+\]/.test(fu.body) ? `<p class="cm-warn">${esc(t.fill_brackets_fu)}</p>` : ''}
+    <textarea class="cm-input cm-fu-body cm-auto" data-fu="${i}" rows="9">${esc(fu.body)}</textarea>
+    <button type="button" class="ap-btn is-secondary cm-small" data-copy="fu${i}">${esc(t.copy)}</button>
+  </div>`).join('')}
+</section>
+${pointer('3.7', 'HR Mail IDs by Domain and City', 3, t.pointer_ids)}${pointer('3.5', 'Application Mails', 3, t.pointer_mails)}${pointer('3.6', 'Follow-up Mails', 3, t.pointer_followups)}
+<p class="cm-hoja">${esc(t.hoja)}</p>`;
+    }
+
+    function renderSaved(model) {
+        const t = model.data.screen;
+        const list = model.state.mails.slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+        if (!list.length) return `<p class="ap-card cm-none">${esc(t.saved_empty)}</p>`;
+        const today = model.today;
+        return list.map(m => {
+            const next = m.followups.find(fu => fu.on >= today);
+            const label = next ? fill(t.saved_next, { date: shortDate(next.on) }) : t.saved_done;
+            return `<details class="ap-card cm-saved-item" data-id="${esc(m.id)}">
+  <summary><span class="cm-saved-co">${esc(m.company || m.role || m.to)}</span><span class="cm-saved-meta">${esc(m.role && m.company ? m.role + ' · ' : '')}${esc(fill(t.saved_sent, { date: shortDate(m.sentOn) }))} · <strong>${esc(label)}</strong></span></summary>
+  <p class="cm-label">${esc(t.subject)}</p><p class="cm-saved-sub">${esc(m.subject)}</p>
+  <pre class="cm-pre">${esc(m.body)}</pre>
+  <div class="cm-actions"><button type="button" class="ap-btn is-secondary cm-small" data-scopy="${esc(m.id)}:main">${esc(t.copy)}</button>
+  <a class="ap-btn is-secondary cm-small" href="${esc(gmailUrl(m.to, m.subject, m.body))}" target="_blank" rel="noopener">${esc(t.gmail)}</a></div>
+  ${m.followups.map((fu, i) => `<p class="cm-fu-h">${esc(fill(i ? t.fu2 : t.fu1, { date: shortDate(fu.on) }))}</p><pre class="cm-pre">${esc(fu.body)}</pre>
+  <button type="button" class="ap-btn is-secondary cm-small" data-scopy="${esc(m.id)}:fu${i}">${esc(t.copy)}</button>`).join('')}
+  <p><button type="button" class="cm-link" data-remove="${esc(m.id)}">${esc(t.saved_remove)}</button></p>
+</details>`;
+        }).join('');
+    }
+
+    async function copyText(text, html) {
+        const nav = root.navigator;
+        try {
+            if (html && nav && nav.clipboard && typeof nav.clipboard.write === 'function' && root.ClipboardItem) {
+                await nav.clipboard.write([new root.ClipboardItem({ 'text/plain': new Blob([text], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]);
+                return true;
+            }
+            if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') { await nav.clipboard.writeText(text); return true; }
+        } catch (_) { /* fall through */ }
+        try {
+            const doc = root.document;
+            const ta = doc.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            doc.body.appendChild(ta);
+            ta.select();
+            const ok = doc.execCommand && doc.execCommand('copy');
+            doc.body.removeChild(ta);
+            return Boolean(ok);
+        } catch (_) { return false; }
+    }
+
+    function readQuery(search) {
+        const out = {};
+        try {
+            const q = new URLSearchParams(search || '');
+            ['role', 'company', 'to', 'city', 'name'].forEach(k => { if (q.get(k)) out[k] = q.get(k).slice(0, 120); });
+            if (q.get('jobId')) out.jobId = q.get('jobId').slice(0, 40);
+            if (q.get('mode') === 'cold') out.mode = 'cold';
+        } catch (_) { /* old browser */ }
+        return out;
+    }
+
+    /** Mounts the page. opts: { store, draftStore, storage, progress, now, search }. */
+    function mount(container, dataIn, opts) {
+        const o = opts || {};
+        const data = prepare(dataIn);
+        const P = o.progress === undefined ? root.MSCArticleshipProgress : o.progress;
+        const store = o.store || null;
+        const stored = (store && store.get()) || {};
+        const prefs = stored.prefs || {};
+        const state = { mails: Array.isArray(stored.mails) ? stored.mails.slice() : [], lines: Array.isArray(stored.lines) ? stored.lines.slice() : [] };
+        const cvs = loadCvs({ draftStore: o.draftStore, storage: o.storage === undefined ? (root.localStorage || null) : o.storage });
+        const firstCv = cvs.find(c => c.id === prefs.cv) || cvs[0] || null;
+        const fromCv = statusFromCv(firstCv ? firstCv.cv : null);
+        const q = readQuery(o.search === undefined ? (root.location && root.location.search) : o.search);
+        const model = {
+            data, cvs, state, result: null, subject: '', body: '', followups: [], savedId: null,
+            today: todayIso(o.now), isLive: (title, day) => (P && typeof P.isRowLive === 'function' ? P.isRowLive(title, day) : true),
+            form: Object.assign({
+                mode: prefs.mode === 'cold' ? 'cold' : 'posted', post: '', role: '', company: '', name: '', to: '', city: '', jobId: '',
+                cv: firstCv ? firstCv.id : '', cvText: '', result: fromCv.result || prefs.result || '', exam: fromCv.exam || prefs.exam || '',
+                join: prefs.join || '', line: '', pick: null, subject: ''
+            }, q)
+        };
+        model.trackerLive = model.isLive('Job Hunt Tracker', 0);
+        container.innerHTML = render(model);
+        const $ = sel => container.querySelector(sel);
+
+        function persist() {
+            if (!store) return;
+            store.update(d => Object.assign(d || {}, {
+                mails: state.mails.slice(-MAX_SAVED), lines: state.lines.slice(-MAX_LINES),
+                prefs: { mode: model.form.mode, result: model.form.result, exam: model.form.exam, join: model.form.join, cv: model.form.cv }
+            }));
+        }
+
+        function showMode() {
+            container.querySelectorAll('.cm-only-posted').forEach(el => { el.hidden = model.form.mode === 'cold'; });
+            container.querySelectorAll('[data-mode]').forEach(b => {
+                const on = b.getAttribute('data-mode') === model.form.mode;
+                b.classList.toggle('is-on', on);
+                b.setAttribute('aria-pressed', String(on));
+            });
+        }
+        showMode();
+
+        function readForm() {
+            const v = id => { const el = $('#' + id); return el ? el.value.trim() : ''; };
+            Object.assign(model.form, {
+                post: v('cm-post'), role: v('cm-role'), company: v('cm-company'), name: v('cm-name'), to: v('cm-to'), city: v('cm-city'),
+                jobId: v('cm-jobid'), cv: v('cm-cv') || model.form.cv, cvText: v('cm-cvtext'), exam: v('cm-exam'), join: v('cm-join'), line: v('cm-line')
+            });
+        }
+
+        function currentCv() {
+            if (model.form.cvText) return cvFromText(model.form.cvText);
+            const c = cvs.find(x => x.id === model.form.cv);
+            return c ? c.cv : null;
+        }
+
+        function error(key, values) {
+            const el = $('#cm-error');
+            if (!key) { el.hidden = true; el.textContent = ''; return; }
+            el.textContent = fill(data.errors[key] || key, values);
+            el.hidden = false;
+            el.scrollIntoView && el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+
+        /** Validates and builds. Returns the error key or null. */
+        function write(keepPick) {
+            readForm();
+            const f = model.form;
+            if (f.mode === 'posted' ? !(f.role || f.company) : !f.company) return f.mode === 'posted' ? 'role_or_company' : 'company';
+            if (f.to && !validMail(f.to)) return 'to_bad';
+            const cv = currentCv();
+            if (!cv) return 'cv';
+            const lines = cvLines(cv);
+            if (!lines.length) return 'cv_thin';
+            if (!f.result) return 'result';
+            const bad = checkLine(data, f.line, { history: state.lines, company: f.company, role: f.role, cvLines: lines });
+            if (bad) return bad;
+            const settingsDomain = P && typeof P.getMyDomain === 'function' ? (() => { try { return P.getMyDomain(); } catch (_) { return null; } })() : null;
+            const r = buildMail(data, Object.assign({}, f, { cv, today: model.today, pick: keepPick ? f.pick : null, fallbackDomain: settingsDomain || '' }));
+            model.result = r;
+            model.subject = r.subject;
+            model.body = r.body;
+            model.followups = r.followups.map(x => Object.assign({}, x));
+            model.savedId = null;
+            const key = norm(f.line);
+            state.lines = state.lines.filter(h => !(norm(h.line) === key && norm(h.company) === norm(f.company) && norm(h.role) === norm(f.role)));
+            state.lines.push({ line: f.line, company: f.company, role: f.role, at: new Date(o.now || Date.now()).toISOString() });
+            persist();
+            return null;
+        }
+
+        function autosize(el) {
+            if (!el || !el.style) return;
+            el.style.height = 'auto';
+            if (el.scrollHeight) el.style.height = (el.scrollHeight + 2) + 'px';
+        }
+        function drawOut(focus) {
+            $('#cm-out').innerHTML = renderOut(model);
+            container.querySelectorAll('.cm-auto').forEach(autosize);
+            if (focus) { const r = $('#cm-result'); if (r) { r.focus({ preventScroll: true }); r.scrollIntoView && r.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }
+        }
+
+        function refreshLinks() {
+            const f = model.form;
+            const g = $('#cm-gmail');
+            if (g) g.setAttribute('href', gmailUrl(f.to, model.subject, model.body));
+            const m = $('#cm-mailto');
+            if (m) m.setAttribute('href', mailtoUrl(f.to, model.subject, model.body));
+            const c = $('#cm-count');
+            if (c) {
+                const n = mailWords(model.body);
+                const over = n > data.maxWords;
+                c.textContent = fill(over ? data.screen.words_over : data.screen.words, { n });
+                c.classList.toggle('is-over', over);
+            }
+        }
+
+        function toast(text) {
+            const el = $('#cm-toast');
+            if (el) { el.textContent = text; clearTimeout(toast.t); toast.t = setTimeout(() => { el.textContent = ''; }, 4000); }
+        }
+
+        function entry() {
+            const f = model.form;
+            return {
+                id: model.savedId || ('m' + Date.now().toString(36)), at: new Date(o.now || Date.now()).toISOString(), sentOn: model.result.sentOn,
+                mode: f.mode, company: f.company, role: f.role, jobId: f.jobId, name: f.name, to: f.to, city: f.city, domain: model.result.domain,
+                subject: model.subject, body: model.body, followups: model.followups.map(x => ({ on: x.on, body: x.body })), line: f.line, tracked: true
+            };
+        }
+
+        function saveEntry() {
+            const e = entry();
+            model.savedId = e.id;
+            state.mails = state.mails.filter(m => m.id !== e.id).concat([e]);
+            persist();
+            const tab = container.querySelector('[data-view="saved"]');
+            if (tab) tab.textContent = data.screen.tab_saved + ' (' + state.mails.length + ')';
+            return e;
+        }
+
+        // --- events
+        let parseTimer = null;
+        container.addEventListener('input', e => {
+            const id = e.target && e.target.id;
+            if (e.target && e.target.classList && e.target.classList.contains('cm-auto')) autosize(e.target);
+            if (id === 'cm-post') {
+                clearTimeout(parseTimer);
+                parseTimer = setTimeout(() => {
+                    const found = parsePost(data, e.target.value);
+                    const got = [];
+                    [['role', 'cm-role', data.screen.role], ['company', 'cm-company', data.screen.company], ['to', 'cm-to', data.screen.to], ['city', 'cm-city', data.screen.city], ['jobId', 'cm-jobid', data.screen.job_id]].forEach(([k, el, label]) => {
+                        const input = $('#' + el);
+                        if (found[k] && input && !input.value.trim()) { input.value = found[k]; got.push(label); }
+                    });
+                    model.form.subject = found.subject || '';
+                    if (found.role || found.to) { model.form.mode = 'posted'; showMode(); }
+                    const msg = $('#cm-found');
+                    if (msg) msg.textContent = e.target.value.trim() ? (got.length ? fill(data.screen.paste_found, { what: got.join(', ') }) : data.screen.paste_none) : '';
+                }, 250);
+            } else if (id === 'cm-body') {
+                model.body = e.target.value;
+                refreshLinks();
+            } else if (id === 'cm-subject') {
+                if (/[\r\n]/.test(e.target.value)) e.target.value = e.target.value.replace(/[\r\n]+/g, ' ');
+                model.subject = e.target.value;
+                refreshLinks();
+            } else if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-fu')) {
+                model.followups[Number(e.target.getAttribute('data-fu'))].body = e.target.value;
+            }
+        });
+        container.addEventListener('change', e => {
+            if (e.target && e.target.id === 'cm-cv') {
+                model.form.cv = e.target.value;
+                const c = cvs.find(x => x.id === e.target.value);
+                const st = statusFromCv(c && c.cv);
+                if (st.result) { model.form.result = st.result; container.querySelectorAll('[data-result]').forEach(b => { const on = b.getAttribute('data-result') === st.result; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); }); }
+                if (st.exam && $('#cm-exam')) $('#cm-exam').value = st.exam;
+            }
+        });
+        container.addEventListener('submit', e => {
+            e.preventDefault();
+            const bad = write(false);
+            if (bad) { error(typeof bad === 'string' ? bad : bad.key, bad.values); return; }
+            error(null);
+            drawOut(true);
+        });
+        container.addEventListener('click', async e => {
+            const b = e.target.closest ? e.target.closest('button, a') : null;
+            if (!b) return;
+            if (b.hasAttribute('data-mode')) { model.form.mode = b.getAttribute('data-mode'); showMode(); return; }
+            if (b.hasAttribute('data-result')) {
+                model.form.result = b.getAttribute('data-result');
+                container.querySelectorAll('[data-result]').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+                return;
+            }
+            if (b.hasAttribute('data-view')) {
+                const v = b.getAttribute('data-view');
+                container.querySelectorAll('[data-view]').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', String(on)); });
+                $('#cm-write').hidden = v !== 'write';
+                $('#cm-saved').hidden = v !== 'saved';
+                if (v === 'saved') $('#cm-saved').innerHTML = renderSaved(model);
+                return;
+            }
+            if (b.hasAttribute('data-copy')) {
+                const which = b.getAttribute('data-copy');
+                const text = which === 'main' ? `${model.subject}\n\n${model.body}` : model.followups[Number(which.slice(2))].body;
+                if (await copyText(text)) { const old = b.textContent; b.textContent = data.screen.copied; setTimeout(() => { b.textContent = old; }, 1600); }
+                return;
+            }
+            if (b.hasAttribute('data-scopy')) {
+                const [id, which] = b.getAttribute('data-scopy').split(':');
+                const m = state.mails.find(x => x.id === id);
+                if (!m) return;
+                const text = which === 'main' ? `${m.subject}\n\n${m.body}` : m.followups[Number(which.slice(2))].body;
+                if (await copyText(text)) { const old = b.textContent; b.textContent = data.screen.copied; setTimeout(() => { b.textContent = old; }, 1600); }
+                return;
+            }
+            if (b.hasAttribute('data-remove')) {
+                state.mails = state.mails.filter(m => m.id !== b.getAttribute('data-remove'));
+                if (model.savedId && !state.mails.some(m => m.id === model.savedId)) model.savedId = null;
+                persist();
+                $('#cm-saved').innerHTML = renderSaved(model);
+                const tab = container.querySelector('[data-view="saved"]');
+                if (tab) tab.textContent = data.screen.tab_saved + (state.mails.length ? ' (' + state.mails.length + ')' : '');
+                return;
+            }
+            if (b.id === 'cm-save') {
+                if (!model.result) return;
+                saveEntry();
+                b.textContent = model.trackerLive ? data.screen.tracked : data.screen.saved;
+                b.classList.add('is-done');
+                b.setAttribute('aria-pressed', 'true');
+                return;
+            }
+            if (b.id === 'cm-automail') {
+                if (!model.result) return;
+                const e2 = saveEntry();
+                const cells = automailRow(data, e2);
+                if (await copyText(rowTsv(cells), rowHtml(cells))) toast(data.screen.automail_done);
+                return;
+            }
+            if (b.id === 'cm-change') { const p = $('#cm-pick'); if (p) p.hidden = !p.hidden; return; }
+            if (b.id === 'cm-use') {
+                const picked = Array.from(container.querySelectorAll('#cm-pick input:checked')).map(x => x.value).slice(0, 2);
+                if (!picked.length) return;
+                model.form.pick = picked;
+                const bad = write(true);
+                if (bad) { error(typeof bad === 'string' ? bad : bad.key, bad.values); return; }
+                drawOut(false);
+                return;
+            }
+            if (b.id === 'cm-gmail' || b.id === 'cm-mailto') {
+                if (model.result && !model.savedId) saveEntry();
+            }
+        });
+        container.addEventListener('change', e => {
+            if (e.target && e.target.matches && e.target.matches('#cm-pick input')) {
+                const boxes = Array.from(container.querySelectorAll('#cm-pick input:checked'));
+                if (boxes.length > 2) e.target.checked = false;
+            }
+        });
+        return { model, write, drawOut };
+    }
+
+    async function start(options) {
+        const o = options || {};
+        const doc = root.document;
+        const container = doc.getElementById(o.containerId || 'cm-app');
+        const gate = root.MSCArticleshipGate;
+        const allowed = gate && typeof gate.protect === 'function' ? gate.protect() : Promise.resolve({ state: 'allow' });
+        let data;
+        try {
+            const res = await root.fetch(o.dataUrl || DATA_URL, { cache: 'no-cache' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            data = await res.json();
+        } catch (error) {
+            container.innerHTML = '<div class="ap-card cm-none"><p>The page did not load. Check your connection and try again.</p><button type="button" class="ap-btn" onclick="location.reload()">Try again</button></div>';
+            return null;
+        }
+        await allowed;
+        const P = root.MSCArticleshipProgress;
+        const store = P && typeof P.open === 'function' ? P.open(TOOL, { defaults: { mails: [], lines: [], prefs: {} } }) : null;
+        const draftStore = P && typeof P.open === 'function' ? P.open(CV_TOOL, { defaults: { cv: null } }) : null;
+        // the account copies first (a CV made on a laptop opens here on the phone); never wait long
+        await Promise.race([Promise.all([store && store.ready, draftStore && draftStore.ready]), new Promise(r => setTimeout(r, 4000))]);
+        return mount(container, data, { store, draftStore, progress: P });
+    }
+
+    return Object.freeze({
+        DATA_URL, TOOL, CV_TOOL, CV_HISTORY_KEY, plain, countWords, mailWords, stems, prepare, cvLines, cvText, examOf, statusFromCv,
+        articleshipFromCv, cvFromText, parsePost, detectDomain, scoreLines, lineSentence, addWorkingDays, dayMonth, shortDate,
+        todayIso, checkLine, buildMail, gmailUrl, mailtoUrl, validMail, automailRow, rowTsv, rowHtml, loadCvs, render, renderOut,
+        renderSaved, mount, start
+    });
+});
