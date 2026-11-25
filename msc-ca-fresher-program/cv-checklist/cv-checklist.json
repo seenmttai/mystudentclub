@@ -192,7 +192,7 @@
    "id": "education-table",
    "section": "Education",
    "check": "Education newest first, nothing below Class X",
-   "why": "Five columns: course, month and year, institute or board, marks, remarks. CA Final sits in the top row.",
+   "why": "Five facts a row: course, month and year, institute or board, marks, remarks. A table on a designed CV, one line a row on the plain file.",
    "example": [
     "Course · Month and year · Institute or board · Marks · Remarks",
     "Marks over total, then the percentage to two decimals; CGPA stays CGPA; one format in every row. Under 55%: marks only.",
@@ -205,7 +205,7 @@
    },
    "rubric": {
     "by": "reviewer",
-    "pass": "Education rows run newest first with course, month and year, institute, marks and remarks; no row below Class X."
+    "pass": "Education rows run newest first with course, month and year (school rows: the year), institute, marks and remarks, as a table or one line a row; no row below Class X."
    }
   },
   {
@@ -310,7 +310,7 @@
    },
    "rubric": {
     "by": "reviewer",
-    "pass": "Every bullet opens with a verb; at least half carry a number (count, amount, percentage or time)."
+    "pass": "Every bullet opens with a verb; more than half carry a number (count, amount, percentage or time)."
    }
   },
   {
@@ -331,7 +331,7 @@
    },
    "rubric": {
     "by": "reviewer",
-    "pass": "No spearheaded, headed, advised or “audited” as the opening verb for trainee work; “led” or “managed” only with the people or scope stated (a team of 3); no opening verb repeated in consecutive bullets; no line left from a template."
+    "pass": "No spearheaded, headed or advised as the opening verb for trainee work; “led”, “managed” or “audited” only with the people or the scope stated (a team of 3; 14 companies, ₹5 crore to ₹180 crore); no opening verb repeated in consecutive bullets; no line left from a template."
    }
   },
   {
@@ -342,6 +342,7 @@
    "example": [
     "✅ Statutory audit of a ₹1,200 crore listed pharma company under Ind AS",
     "❌ Audit of [the client’s name] Ltd",
+    "A listed company everyone knows, and your firm allows it? Its name with its size, once.",
     "208 of the 565 CVs that reached MSC named a client: almost two in five."
    ],
    "fix": {
@@ -350,7 +351,7 @@
    },
    "rubric": {
     "by": "reviewer",
-    "pass": "No bullet names a client company; clients are described by industry, size and listing."
+    "pass": "Clients are described by industry, size and listing; a named client only when it is a listed or public company with its size stated."
    }
   },
   {
@@ -403,6 +404,7 @@
    "why": "Marks or first attempts: education. Big 4 or wide work: work. A rank: highlights. Changing domain: projects. Skills are never first.",
    "example": [
     "The education table stays whole wherever it sits: every sitting, month and year.",
+    "Side panel on your design? The wide column is what counts here.",
     "Industrial training goes under work, as its own block.",
     "Skills, certificates, extracurriculars and hobbies come after the top block, never above it."
    ],
@@ -412,7 +414,7 @@
    },
    "rubric": {
     "by": "reviewer",
-    "pass": "The first block after the header and summary is Education, Work Experience or Industrial Training, a Highlights block that states a rank, marks or attempts, or Projects for the target domain; never Skills, Certifications, Extracurriculars or a personal block. The education table is present in full."
+    "pass": "The first block after the header and summary is Education, Work Experience or Industrial Training, a Highlights block that states a rank, marks or attempts, or Projects for the target domain; never Skills, Certifications, Extracurriculars or a personal block. On a two-column design judge the wide column; a narrow side panel of skills or education does not count as the first block. The education table is present in full."
    }
   },
   {
@@ -503,10 +505,11 @@
    "id": "bullets-and-bold",
    "section": "The file",
    "check": "Short bullets; bold only numbers and keywords",
-   "why": "No paragraphs, no lone word on a bullet’s last line, no italics or underlining, one date style everywhere.",
+   "why": "No paragraphs, no lone word on a bullet’s last line, no italics, underlining or capitals inside a bullet, one date style everywhere.",
    "example": [
     "✅ Found 6 invoices of **₹38 lakh** booked in the wrong quarter",
     "❌ Bold on every verb, or a whole line in capitals",
+    "The firm line and the dates in italics, as your template has them, are fine.",
     "Zoom to 200%: every date sits in one column and every heading has the same space above it."
    ],
    "fix": {

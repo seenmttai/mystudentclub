@@ -16,6 +16,12 @@
 <style>
   .cvc-files { margin: 10px 0 0; font-size: 14px; color: var(--ap-muted, #5B6474); }
   .cvc-files a { font-weight: 600; margin-left: 10px; color: var(--ap-accent, #1E9E58); }
+  /* Narrow phones: the count takes its own line and the two buttons sit under it, so nothing runs off the edge. */
+  @media (max-width: 340px) {
+    .cvc-list .ap-progress-text { flex-wrap: wrap; row-gap: 6px; column-gap: 8px; justify-content: flex-start; }
+    .cvc-list .ap-progress-count { flex: 1 0 100%; white-space: nowrap; }
+    .cvc-list .ap-progress-pct { display: none; }
+  }
 </style>
 </head>
 <body class="ap-page ap-day-2">
