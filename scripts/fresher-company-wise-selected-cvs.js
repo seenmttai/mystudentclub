@@ -1,6 +1,6 @@
 /**
  * MSC CA Fresher Program: Company-wise Selected CVs (/msc-ca-fresher-program/company-wise-selected-cvs/).
- * A gallery of anonymised CVs of past freshers, each tagged with the company it went to as a first job after CA,
+ * A gallery of anonymised CVs of past freshers, each tagged with the company they joined as a first job after CA,
  * with three notes each. Three filters (company, domain, employer type), images only, view only.
  *
  * Everything the student sees about the CVs (the data JSON, every image, the one-file PDF) lives in the programme's
@@ -54,8 +54,10 @@
         return state;
     }
 
-    function searchFromState(state) {
+    /** The query for the filters; on localhost a ?files= folder is kept so a reload still finds the local data. */
+    function searchFromState(state, keepFiles) {
         const params = new URLSearchParams();
+        if (keepFiles) params.set('files', keepFiles);
         for (const k of KEYS) if (state[k]) params.set(k, state[k]);
         const s = params.toString();
         return s ? '?' + s : '';
@@ -98,7 +100,7 @@
 
     function personLine(cv, labels) {
         const built = Array.isArray(cv.builtOnNames) && cv.builtOnNames.length ? fill(labels.builtOn, { domains: cv.builtOnNames.join(', ') }) : '';
-        return [fill(labels.firm, { firm: cv.firm }), built, cv.moved ? labels.moved : '', cv.attempts, cv.keptOn ? labels.keptOn : '']
+        return [cv.firm ? fill(labels.firm, { firm: cv.firm }) : '', built, cv.moved ? labels.moved : '', cv.attempts, cv.keptOn ? labels.keptOn : '']
             .filter(Boolean).join(' · ');
     }
 
@@ -311,9 +313,11 @@
             return fillImages(grid, source);
         }
 
+        const filesParam = (() => { const b = localBase(win.location); return b ? b.replace(/\/$/, '') + '/' : ''; })();
+
         function writeUrl(hash) {
             try {
-                const url = win.location.pathname + searchFromState(state) + (hash ? '#' + hash : '');
+                const url = win.location.pathname + searchFromState(state, filesParam) + (hash ? '#' + hash : '');
                 win.history.replaceState(null, '', url);
             } catch (_) { /* file:// or a sandbox */ }
         }
@@ -328,7 +332,7 @@
             viewer.hidden = false;
             doc.body.classList.add('scv-viewing');
             try { viewer.scrollTop = 0; } catch (_) { /* jsdom */ }
-            if (push) { try { win.history.pushState({ scv: id }, '', win.location.pathname + searchFromState(state) + '#' + id); } catch (_) { /* sandbox */ } }
+            if (push) { try { win.history.pushState({ scv: id }, '', win.location.pathname + searchFromState(state, filesParam) + '#' + id); } catch (_) { /* sandbox */ } }
             else writeUrl(id);
             const back = viewer.querySelector('.scv-back');
             if (back && back.focus) back.focus();

@@ -138,6 +138,27 @@ test('signing: one batch per screen, under the course folder, 300 seconds, cache
     assert.equal(client.calls.length, 2, 're-signed before the link runs out');
 });
 
+test('local mode: a filter keeps ?files= in the URL so a reload still finds the local data; never on the live host', async () => {
+    const { dom, doc } = await mount('http://localhost:8713/msc-ca-fresher-program/company-wise-selected-cvs/?files=/scratch/scv/', fakeClient(), { location: null, source: S.makeSource({ base: '/scratch/scv/', fetch: async () => ({ ok: true, json: async () => DATA }) }) });
+    const sel = doc.querySelector('select[data-filter="company"]');
+    sel.value = 'example-bank-india';
+    sel.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await tick();
+    assert.match(dom.window.location.search, /files=%2Fscratch%2Fscv%2F/);
+    assert.match(dom.window.location.search, /company=example-bank-india/);
+    const live = await mount();
+    const sel2 = live.doc.querySelector('select[data-filter="company"]');
+    sel2.value = 'example-bank-india';
+    sel2.dispatchEvent(new live.dom.window.Event('change', { bubbles: true }));
+    await tick();
+    assert.doesNotMatch(live.dom.window.location.search, /files=/);
+});
+
+test('person line: no "Articleship:" part when the firm type is not printed', () => {
+    const cv = Object.assign({}, DATA.cvs[0], { firm: '' });
+    assert.equal(S.personLine(cv, DATA.labels), 'Final in the 1st attempt');
+});
+
 test('local mode only on localhost with a safe path', () => {
     assert.equal(S.localBase(new URL('http://localhost:8711/x/?files=/scratch/scv')), '/scratch/scv/');
     assert.equal(S.localBase(new URL('https://www.mystudentclub.com/x/?files=/scratch/scv')), null);
