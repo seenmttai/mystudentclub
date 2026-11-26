@@ -676,11 +676,12 @@
             droppedLine.textContent = text;
             droppedLine.classList.toggle('hidden', !text);
         }
-        /** On a phone the note card sits under the form: bring it into view when it is below the screen. */
+        /** On a phone the note card sits under the form: bring the note into view when it is off the screen. */
         function reveal() {
             if (typeof outCard.scrollIntoView !== 'function' || !outCard.getBoundingClientRect) return;
             const view = (root && root.innerHeight) || 0;
-            if (view && outCard.getBoundingClientRect().bottom > view) outCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            const box = output.getBoundingClientRect();
+            if (view && (box.top < 0 || box.bottom > view)) output.scrollIntoView({ block: 'center' });   // instant: a smooth scroll is cut short when the reply swaps in
         }
         function showNote(note, source) {
             output.textContent = note;
@@ -714,7 +715,8 @@
             showNote(ready.note, 'rule');
             showDropped(ready.dropped);
             button.querySelector('span').textContent = w.again;
-            reveal();
+            // after the layout settles (cleared error lines above the button move the page)
+            if (root && typeof root.requestAnimationFrame === 'function') root.requestAnimationFrame(() => reveal()); else reveal();
             const reply = await askWorker(v, data, ready.note, opts.fetchImpl);
             if (mine !== current || normalise(output.textContent) !== ready.note) return;
             const picked = pickNote(reply, v, data, ready.note);
