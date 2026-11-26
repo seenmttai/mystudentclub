@@ -26,6 +26,11 @@
    "roleFrames": [
     "I see you are {role} at {company}.",
     "I see you are {role}."
+   ],
+   "keep": [
+    "you work in {team}",
+    "you are {role}",
+    "you work at {company}"
    ]
   },
   {
@@ -38,6 +43,9 @@
    "frames": [
     "I did my articleship at {thing} too and saw you are now at {company}.",
     "I did my articleship at {thing} too."
+   ],
+   "keep": [
+    "articleship at {thing} too"
    ]
   },
   {
@@ -50,6 +58,9 @@
    "frames": [
     "I'm from {thing} too and saw you are now at {company}.",
     "I'm from {thing} too."
+   ],
+   "keep": [
+    "from {thing} too"
    ]
   },
   {
@@ -62,6 +73,9 @@
    "frames": [
     "we were in the same {thing}. Congrats on {company}!",
     "we were in the same {thing}."
+   ],
+   "keep": [
+    "the same {thing}"
    ]
   },
   {
@@ -73,6 +87,9 @@
    },
    "frames": [
     "I attended your talk at {thing}."
+   ],
+   "keep": [
+    "your talk at {thing}"
    ]
   },
   {
@@ -84,6 +101,12 @@
    },
    "frames": [
     "your post on {thing} was useful to me."
+   ],
+   "keep": [
+    "your post on {thing}"
+   ],
+   "alsoPairs": [
+    "i read"
    ]
   },
   {
@@ -96,6 +119,10 @@
    "frames": [
     "I saw your post on the {thing} opening at {company} and applied.",
     "I saw your post on the {thing} opening and applied."
+   ],
+   "keep": [
+    "{thing} opening",
+    "applied"
    ]
   },
   {
@@ -108,6 +135,9 @@
    "frames": [
     "{thing} suggested I write to you."
    ],
+   "keep": [
+    "{thing} suggested I write to you"
+   ],
    "consent": "They said yes to me using their name"
   },
   {
@@ -119,6 +149,9 @@
    },
    "frames": [
     "{thing}."
+   ],
+   "keep": [
+    "{thing}"
    ]
   }
  ],
@@ -351,6 +384,10 @@
    "who": "Add their team or their company.",
    "thin": "Add their team, or one line about you. A note with neither says nothing.",
    "lineYou": "This line is about you, not them. The ask goes in your first message.",
+   "otherAsk": "Say what you share, not what you want. The ask goes in your first message.",
+   "dropLine": "Your line did not fit. Shorten their company or your line.",
+   "dropDomain": "Your domain did not fit.",
+   "dropBoth": "Your domain and your line did not fit. Shorten their company or your line.",
    "thing": "Fill in what you share.",
    "consent": "Use their name only after they say yes. Tick the box once they have.",
    "monthYear": "Add the month and year you cleared, like May 2026.",
@@ -361,86 +398,86 @@
    "field": "Keep this under {max} characters."
   }
  },
- "askPhrases": [
-  "refer me",
-  "referral",
-  "referrals",
-  "a reference",
-  "reference for me",
-  "a job",
-  "job for me",
-  "any job",
-  "jobs for",
-  "any opening",
-  "any openings",
-  "openings for",
-  "opening for me",
-  "an opportunity to",
-  "an opportunity in",
-  "any opportunity",
-  "opportunities for",
-  "opportunities in",
-  "hire me",
-  "hiring me",
-  "my cv",
-  "my resume",
-  "my résumé",
-  "please",
-  "kindly",
-  "help me",
-  "guide me",
-  "your guidance",
-  "your advice",
-  "mentor me",
-  "could you",
-  "would you",
-  "can you",
-  "will you",
-  "let me know",
-  "looking for a",
-  "looking for an",
-  "looking for opportunities",
-  "seeking a role",
-  "seeking a job",
-  "seeking a position",
-  "seeking opportunities",
-  "apply for a",
-  "a call with",
-  "a call to",
-  "quick call",
-  "on a call",
-  "call me",
-  "10 minutes",
-  "few minutes",
-  "your time",
-  "whatsapp",
-  "email me",
-  "mail me",
-  "reply to me",
-  "dm me",
-  "a coffee",
-  "connect me",
-  "put in a word",
-  "shortlist me",
-  "my profile",
-  "forward my",
-  "hoping",
-  "would love",
-  "open to",
-  "a chat",
-  "any vacancy",
-  "a vacancy",
-  "support me",
-  "your support",
-  "a role at",
-  "any role",
-  "role in your",
-  "position in",
-  "any position",
-  "an interview",
-  "interview call",
-  "request you",
-  "requesting you"
+ "askPatterns": [
+  "\\?",
+  "\\brefer(?!red to|ring to|ence)\\w*",
+  "\\breferal\\w*",
+  "\\breferen(?:ce|ces) for me\\b",
+  "\\ba reference(?!\\s+(?:file|number|check|rate|point|period|date|letter))\\b",
+  "\\ba job(?![-\\s]?(?:work|worker|costing|card|order|sheet))\\b",
+  "\\bjobs? for\\b",
+  "\\bany jobs?\\b",
+  "\\bjob for me\\b",
+  "\\bany openings?\\b",
+  "\\bopenings? for\\b",
+  "\\bopening for me\\b",
+  "\\bany vacanc\\w*",
+  "\\ba vacancy\\b",
+  "\\b(?:an|any) opportunit(?:y|ies)\\b(?!\\s+cost)",
+  "\\bopportunities (?:for|in)\\b",
+  "\\bhire me\\b",
+  "\\bhiring me\\b",
+  "\\bmy (?:cv|resume|résumé|profile)\\b",
+  "\\bforward my\\b",
+  "\\bconsider me\\b",
+  "\\bpl(?:ea)?s\\b",
+  "\\bplz\\b",
+  "\\bkindly\\b",
+  "\\bhelp me\\b",
+  "\\bguide me\\b",
+  "\\bmentor me\\b",
+  "\\b(?:need|your|some|seek|seeking|appreciate|appreciated) guidance\\b",
+  "\\bguidance from\\b",
+  "\\byour advice\\b",
+  "\\b(?:could|would|can|will) you\\b",
+  "\\bcan we\\b",
+  "\\blet me know\\b",
+  "\\blooking for\\b[^.]*\\b(?:roles?|jobs?|positions?|openings?|opportunit\\w*|placements?|vacanc\\w*|internships?|a break|chances?|referrals?)",
+  "\\bactively looking\\b",
+  "\\bseeking\\s+(?:a\\s+|an\\s+|any\\s+)?(?:roles?|jobs?|positions?|openings?|opportunit\\w*|placements?|vacanc\\w*|internships?|a break|chances?|referrals?)",
+  "\\b(?:apply|applying) for an?\\b",
+  "\\binterested in\\b",
+  "\\bwant to join\\b",
+  "\\bjoin (?:your|you)\\b",
+  "\\bwork (?:under|with|for) you\\b",
+  "\\bwish to\\b",
+  "\\bneed an?\\b",
+  "\\bgive me\\b",
+  "\\b(?:a|one|any) chance\\b",
+  "\\b(?:any|share|some) leads\\b",
+  "\\bleads for\\b",
+  "\\bdm\\b",
+  "\\ba break(?![-\\w])",
+  "\\b(?:for|into|suitable|fresher|any)\\s+(?:\\w+\\s+){0,2}(?<!\\b(?:user|access|sod|system|security|business|approver)\\s)roles\\b",
+  "\\ba role (?:at|in your|with)\\b",
+  "\\bany roles?\\b",
+  "\\brole in your\\b",
+  "\\bposition in\\b",
+  "\\bany positions?\\b",
+  "\\ban interview\\b",
+  "\\binterview call\\b",
+  "\\brequest(?:ing)? you\\b",
+  "\\ba call (?:with|to)\\b",
+  "\\bquick call\\b",
+  "\\bon a call(?!\\s+(?:centre|center|option|money))\\b",
+  "\\bcall me\\b",
+  "\\b\\d+ minutes\\b",
+  "\\bfew minutes\\b",
+  "\\byour time\\b",
+  "\\bwhatsapp\\b",
+  "\\b(?:email|mail|reply to|dm|text) me\\b",
+  "\\ba coffee (?:chat|with you|sometime)\\b",
+  "\\bcoffee chat\\b",
+  "\\bconnect me\\b",
+  "\\bput in a word\\b",
+  "\\bshortlist me\\b",
+  "\\bhoping\\b",
+  "\\bwould love\\b",
+  "\\bopen to\\s+(?:any\\s+)?(?:roles?|opportunit\\w*|work|positions?|offers?|jobs?)\\b",
+  "\\ba chat\\b",
+  "\\b(?:support|backing) me\\b",
+  "\\byour support\\b",
+  "\\btalk (?:to|with) you\\b"
  ],
  "askWords": [
   "refer",
@@ -576,8 +613,70 @@
   "trainee",
   "owner",
   "proprietor",
-  "member"
+  "member",
+  "secretary",
+  "gm",
+  "dgm",
+  "agm",
+  "md",
+  "leader"
  ],
+ "titlePhrases": [
+  "company secretary",
+  "chartered accountant",
+  "article assistant",
+  "articled assistant",
+  "general manager",
+  "vice president",
+  "chief of staff",
+  "team lead",
+  "team leader",
+  "managing director"
+ ],
+ "notArea": [
+  "financial",
+  "team",
+  "article",
+  "articled",
+  "chartered",
+  "general",
+  "company",
+  "staff",
+  "board",
+  "the board",
+  "directors",
+  "senior",
+  "junior",
+  "deputy",
+  "assistant",
+  "associate",
+  "executive",
+  "regional",
+  "national",
+  "global",
+  "zonal",
+  "branch",
+  "group",
+  "lead",
+  "principal",
+  "managing",
+  "vice",
+  "the"
+ ],
+ "titleForms": {
+  "cfo": "chief financial officer",
+  "ceo": "chief executive officer",
+  "coo": "chief operating officer",
+  "cto": "chief technology officer",
+  "vp": "vice president",
+  "avp": "assistant vice president",
+  "svp": "senior vice president",
+  "gm": "general manager",
+  "dgm": "deputy general manager",
+  "agm": "assistant general manager",
+  "md": "managing director",
+  "cs": "company secretary"
+ },
  "theTitles": [
   "cfo",
   "ceo",
@@ -588,7 +687,8 @@
   "founder",
   "president",
   "owner",
-  "proprietor"
+  "proprietor",
+  "md"
  ],
  "pointers": [
   {

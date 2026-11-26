@@ -87,8 +87,25 @@
 
     /** "rohini" → "Rohini", "ms. kulkarni" → "Ms. Kulkarni". A name with any capital is kept as typed. */
     function nameCase(name) {
+        const lettersOnly = name.replace(/[^A-Za-z]/g, '');
+        if (lettersOnly && lettersOnly === lettersOnly.toUpperCase() && lettersOnly.length > 3) name = name.toLowerCase();
         if (/[A-Z]/.test(name)) return name;
         return name.replace(/(^|[\s.'-])([a-z])/g, (m, sep, ch) => sep + ch.toUpperCase());
+    }
+
+    /** A firm, college or town typed all in lower case: "joshi rane & associates" → "Joshi Rane & Associates". */
+    function placeCase(text) {
+        if (/[A-Z]/.test(text)) return text;
+        return text.split(' ').map((w, i) => (i && /^(and|of|the|for|at|in|&)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+    }
+
+    /** The common-thing field, tidied for its kind: no "same" twice, no "opening opening". */
+    function thingFor(kind, thing) {
+        let t = thing;
+        if (kind === 'firm' || kind === 'college') t = placeCase(t);
+        if (kind === 'batch') t = t.replace(/^(the\s+)?same\s+/i, '');
+        if (kind === 'vacancy') t = t.replace(/\s+(opening|role|position|vacancy)$/i, '');
+        return t;
     }
 
     /** "may 2026" → "May 2026"; '' when it is not a month and a year from firstYear to this year. */
@@ -97,8 +114,10 @@
         if (!m) return '';
         const month = data.months.find(x => x.toLowerCase() === m[1].toLowerCase());
         const year = Number(m[2]);
-        const thisYear = (now instanceof Date ? now : new Date()).getFullYear();
-        if (!month || year < data.firstYear || year > thisYear) return '';
+        const today = now instanceof Date ? now : new Date();
+        if (!month || year < data.firstYear) return '';
+        const index = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(month.slice(0, 3).toLowerCase());
+        if (year > today.getFullYear() || (year === today.getFullYear() && index > today.getMonth())) return '';
         return month + ' ' + year;
     }
 
@@ -113,6 +132,7 @@
         out.status = out.status === 'cleared' ? 'cleared' : 'awaiting';
         out.kind = String(out.kind || 'work');
         out.domain = String(out.domain || '');
+        out.thing = thingFor(out.kind, out.thing);
         if (data && out.status === 'cleared') out.monthYear = monthYear(out.monthYear, data, now) || out.monthYear;
         if (out.status !== 'cleared') out.monthYear = '';
         return out;
@@ -120,8 +140,13 @@
 
     /** The first ask phrase in what the student typed, or '' ("job work challans" and "board minutes" are fine). */
     function findAsk(text, data) {
-        if (/\?/.test(String(text || ''))) return '?';
-        return data.askPhrases.find(w => hasPhrase(text, w)) || '';
+        const t = String(text || '');
+        if (/\?/.test(t)) return '?';
+        for (const source of data.askPatterns) {
+            const m = t.match(new RegExp(source, 'i'));
+            if (m) return m[0].trim();
+        }
+        return '';
     }
 
     /** Problems with what the student typed: [{ field, message }]. Empty = ready to write. */
@@ -147,6 +172,11 @@
             if (ask) add(f, ask === '?' ? w.askQuestion : w.ask.replace('{word}', ask));
         });
         if (/(^|[^a-z])(you|your|yours)(?=$|[^a-z])/i.test(input.line)) add('line', w.lineYou);
+        // The line is the student's: it may not carry the person's name or company (an aside to the writer, a claim on them).
+        [input.name.replace(/^(mr|mrs|ms|dr)\.?\s+/i, ''), input.company].forEach(v => {
+            if (v && length(v) > 2 && hasPhrase(input.line, v)) add('line', w.lineYou);
+        });
+        if (kind.id === 'other' && /^(i\s+(want|wish|would|need|hope)|can|could|would|will|please)\b/i.test(input.thing)) add('thing', w.otherAsk);
         return errors;
     }
 
@@ -179,22 +209,30 @@
 
     /**
      * What "Their team or area" says, as the note can use it:
-     *   "treasury" → { type: 'area', text: 'treasury' }
-     *   "Senior Manager - Internal Audit", "Head of Treasury", "Internal Audit Manager" → area "internal audit" / "treasury"
-     *   "CFO", "Senior Manager", "Recruiter" → { type: 'role', text: 'the CFO' | 'a senior manager' | 'a recruiter' }
+     *   "treasury" → area "treasury"
+     *   "Senior Manager - Internal Audit", "Head of Treasury", "Partner, Assurance", "Internal Audit Manager" → the area
+     *   "CFO", "Chief Financial Officer", "Financial Controller", "Team Lead", "Company Secretary" → a role
      */
     function workPhrase(team, data) {
         const text = field(team);
         if (!text) return null;
+        const lower = text.toLowerCase();
         const isTitle = t => data.titleWords.indexOf(t.toLowerCase().replace(/[^a-z]/g, '')) >= 0;
-        const titled = text.split(/[\s,()|/–-]+/).some(isTitle);
-        if (!titled) return { type: 'area', text };
+        const hasPhraseTitle = data.titlePhrases.some(p => hasPhrase(lower, p));
+        const tokens = text.split(/[\s,()|/–-]+/).filter(Boolean);
+        if (!hasPhraseTitle && !tokens.some(isTitle)) return { type: 'area', text };
+        const notArea = a => !a || data.notArea.indexOf(a.toLowerCase().replace(/^the\s+/, '')) >= 0 ||
+            data.notArea.indexOf(a.toLowerCase().split(' ').pop()) >= 0;
+        const strip = part => part.split(/\s+/).filter(t => !isTitle(t)).join(' ').trim();
+        let area = '';
         const ofMatch = text.match(/\b(?:of|for)\s+(.+)$/i);
-        let parts = ofMatch ? [ofMatch[1]] : text.split(/\s+[-–|]\s+|,\s*|\s*\(\s*|\s*\)\s*/).filter(Boolean);
-        parts = parts.map(p => p.split(/\s+/).filter(t => !isTitle(t) && !/^(&|and)$/i.test(t)).join(' ').trim()).filter(Boolean);
-        const area = parts.join(' and ');
-        if (area && !(parts.length === 1 && /^(&|and|of|for)$/i.test(area))) return { type: 'area', text: softCase(area) };
-        const role = softCase(text.replace(/\s*[-–|,]\s*/g, ' ').replace(/\s+/g, ' ').trim());
+        const pieces = text.split(/\s+[-–|]\s+|,\s*|\s*\(\s*|\s*\)\s*/).filter(Boolean);
+        if (ofMatch) area = ofMatch[1].trim();
+        else if (pieces.length > 1) area = pieces.map(p => (p.split(/\s+/).some(isTitle) ? '' : p)).filter(Boolean).join(' and ');
+        else if (!hasPhraseTitle) area = strip(text);     // "Internal Audit Manager", "GM Finance", "Sr Manager Tax"
+        if (area && !notArea(area) && !data.titlePhrases.some(p => hasPhrase(area.toLowerCase(), p))) return { type: 'area', text: softCase(area) };
+        const role = /^chief\b/i.test(text) ? text.replace(/\s*[-–|,]\s*/g, ' ').replace(/\s+/g, ' ').trim()
+            : softCase(text.replace(/\s*[-–|,]\s*/g, ' ').replace(/\s+/g, ' ').trim());
         const first = role.split(' ')[0];
         const bare = first.toLowerCase().replace(/[^a-z]/g, '');
         let article;
@@ -269,20 +307,80 @@
         return [input.name, input.team, input.company, input.thing, input.line].join(' ');
     }
 
+    /** The note with every piece in, at any length: what a reply's order and ties are checked against. */
+    function fullest(input, data) {
+        const kind = kindOf(data, input.kind);
+        const status = data.status.find(x => x.id === input.status) || data.status[1];
+        const domain = domainOf(data, input.domain);
+        const ops = openers(kind, input, data);
+        return [greeting(input.name) + (ops[0] || ''),
+            status.sentence.replace('{monthYear}', input.monthYear) + (domain ? data.domainClause.replace('{domain}', domain.inSentence) : '') + '.',
+            sentence(input.line), data.closer].join(' ');
+    }
+
+    /** Short and long forms of a title, both ways ("CFO" / "Chief Financial Officer"). */
+    function titleSwaps(text, data) {
+        let out = String(text || '').toLowerCase();
+        Object.keys(data.titleForms || {}).forEach(short => {
+            out = out.replace(new RegExp('\\b' + escapeRe(data.titleForms[short]) + '\\b', 'g'), short);
+        });
+        return out;
+    }
+
     /** Every word a note may use: the student's, the chosen kind's openers, status, domain, closer, months, a few others. */
     function vocabulary(input, data) {
         const kind = kindOf(data, input.kind);
         const domain = domainOf(data, input.domain);
         const work = kind.id === 'work' ? workPhrase(input.team, data) : null;
-        const text = [typed(input), input.monthYear, work ? work.text : '', domain ? domain.inSentence : '',
-            kind.frames.join(' '), (kind.roleFrames || []).join(' '), data.status.map(s => s.sentence).join(' '),
+        let forms = '';
+        const teamLower = String(input.team || '').toLowerCase();
+        Object.keys(data.titleForms || {}).forEach(short => {
+            if (hasPhrase(teamLower, short) || hasPhrase(teamLower, data.titleForms[short])) forms += ' ' + short + ' ' + data.titleForms[short];
+        });
+        const text = [typed(input), input.monthYear, work ? work.text : '', domain ? domain.inSentence : '', forms,
+            kind.frames.join(' '), (kind.roleFrames || []).join(' '), data.status.map(x => x.sentence).join(' '),
             data.domainClause, data.closer, data.months.join(' '), data.functionWords.join(' ')].join(' ').toLowerCase();
         return new Set(words(text).concat(text.match(/[a-z&]+/g) || []));
     }
 
+    /** "I see", "I'm from", "my articleship": who-does-what pairs ("I am" read as "I'm"). */
+    function firstPersonPairs(text) {
+        const t = words(String(text || '').replace(/\bI am\b/gi, "I'm"));
+        const pairs = [];
+        t.forEach((w, i) => { if (['i', "i'm", 'my', 'we', "we're"].indexOf(w) >= 0 && t[i + 1]) pairs.push(w + ' ' + t[i + 1]); });
+        return pairs;
+    }
+
+    /** For comparing phrases: lower case, no commas or full stops, single spaces, titles in short form. */
+    function flat(text, data) {
+        return titleSwaps(String(text || '').replace(/[,.!]/g, ' '), data).replace(/\s+/g, ' ').trim();
+    }
+
+    /** The phrases a reply must keep so the one true common thing survives (filled with the student's words). */
+    function keepPhrases(input, data) {
+        const kind = kindOf(data, input.kind);
+        if (kind.id === 'work') {
+            // Either half the built note may use: their team or role, or (when that does not fit) their company.
+            const work = workPhrase(input.team, data);
+            const any = [];
+            if (work && work.type === 'role') any.push('you are (?:a |an |the )?' + escapeRe(flat(work.text.replace(/^(a|an|the) /, ''), data)));
+            else if (work) any.push(escapeRe(flat('you work in ' + work.text, data)));
+            if (input.company) any.push(escapeRe(flat('you work at ' + input.company, data)), escapeRe(flat('you are now at ' + input.company, data)));
+            return [{ re: '(?:' + any.join('|') + ')' }];
+        }
+        return (kind.keep || []).map(k => ({ text: k.replace('{thing}', kind.id === 'other' ? openerCase(input.thing) : input.thing) }));
+    }
+
+    function count(haystack, needle) {
+        if (!needle) return 0;
+        return (String(haystack).toLowerCase().match(new RegExp('(^|[^a-z0-9])' + escapeRe(needle.toLowerCase()) + '(?=$|[^a-z0-9])', 'g')) || []).length;
+    }
+
     /**
-     * { ok, problems: [code...] } for a note against what the student gave. Codes: empty, long, ask:<phrase>,
-     * word:<word> (a word the student did not give), number:<n>, greeting, status, prefix, link.
+     * { ok, problems: [code...] } for a note against what the student gave. Codes: empty, long, ask:<text>,
+     * word:<word> (a word the student did not give), pair:<who-does-what not in the built note>, keep (the common thing
+     * lost), repeat:<name> (their company or firm used more often than the built note uses it), number:<n>, greeting,
+     * status, prefix, link.
      */
     function checkNote(note, raw, data, now) {
         const input = clean(raw, data, now);
@@ -292,14 +390,27 @@
         if (length(text) > data.limit) problems.push('long');
         const given = typed(input);
         const kind = kindOf(data, input.kind);
-        const own = given + ' ' + kind.frames.join(' ');   // "opening" is the vacancy opener's own word
-        const ask = findAsk(text, data) || data.askWords.find(w => hasPhrase(text, w) && !hasPhrase(own, w));
+        const full = fullest(input, data);
+        const ask = findAsk(text, data) || data.askWords.find(w => hasPhrase(text, w) && !hasPhrase(full, w));
         if (ask) problems.push('ask:' + ask);
         const vocab = vocabulary(input, data);
         words(text).forEach(word => {
             if (/^\d+$/.test(word) || vocab.has(word)) return;
             const runs = word.match(/[a-z&]+/g) || [];
             if (!runs.length || !runs.every(r => vocab.has(r))) problems.push('word:' + word);
+        });
+        // Who does what: every "I ...", "I'm ...", "my ...", "we ..." must stand in the built note (or an opener of this kind).
+        const allowedPairs = new Set(firstPersonPairs(full).concat(firstPersonPairs(openers(kind, input, data).join(' ')), kind.alsoPairs || []));
+        firstPersonPairs(text).forEach(p => { if (!allowedPairs.has(p)) problems.push('pair:' + p); });
+        // The common thing survives.
+        const flatText = flat(text, data);
+        keepPhrases(input, data).forEach(k => {
+            const hit = k.re ? new RegExp(k.re).test(flatText) : flatText.indexOf(flat(k.text, data)) >= 0;
+            if (!hit) problems.push('keep');
+        });
+        // Their company or the shared firm cannot be moved into a claim.
+        [input.company, input.thing].forEach(v => {
+            if (v && length(v) > 2 && count(text, v) > count(full, v)) problems.push('repeat:' + v);
         });
         const givenNumbers = new Set(numbers(given + ' ' + input.monthYear));
         numbers(text).forEach(n => { if (!givenNumbers.has(n)) problems.push('number:' + n); });
@@ -325,7 +436,7 @@
             limit: data.limit,
             target: data.aiTarget,
             person: { name: input.name, team: input.team, company: input.company },
-            share: { kind: kind.id, label: kind.label, text: input.thing, opener: kind.frames[0] },
+            share: { kind: kind.id, label: kind.label, text: input.thing, opener: openers(kind, input, data)[0] || '' },
             me: {
                 status: input.status,
                 monthYear: input.monthYear,
@@ -366,6 +477,18 @@
         }
     }
 
+    /** What the student gave that a note leaves out: 'line', 'domain' (for the quiet line under the count). */
+    function missing(note, raw, data) {
+        const input = clean(raw, data);
+        const out = [];
+        const flatNote = flat(note, data);
+        const line = flat(sentence(input.line), data);
+        if (line && flatNote.indexOf(line) < 0) out.push('line');
+        const domain = domainOf(data, input.domain);
+        if (domain && flatNote.indexOf(flat(domain.inSentence, data)) < 0) out.push('domain');
+        return out;
+    }
+
     /** Checks and builds: { ok, note } at once, or { ok: false, errors }. No network. */
     function prepare(raw, data, now) {
         const errors = checkInput(raw, data, now);
@@ -375,7 +498,7 @@
             const label = built.field === 'thing' ? (kindOf(data, clean(raw).kind).thing || {}).label : data.words[built.field].label;
             return { ok: false, errors: [{ field: built.field, message: data.words.err.tooLong.replace('{field}', label) }] };
         }
-        return { ok: true, note: built.note };
+        return { ok: true, note: built.note, dropped: built.dropped };
     }
 
     /** prepare → Worker → guard. { ok, note, source } or { ok: false, errors }. */
@@ -489,10 +612,12 @@
         const copy = el(doc, 'button', { type: 'button', id: 'fnw-copy', className: 'btn fnw-copy', disabled: 'disabled' }, [el(doc, 'span', { text: w.copy })]);
         const overLine = el(doc, 'p', { id: 'fnw-over', className: 'fnw-error hidden', role: 'alert', text: w.err.over });
         const thenLine = el(doc, 'p', { id: 'fnw-then', className: 'fnw-then hidden', text: rowLive(root, data.pointers[1]) ? w.then : '' });
+        const droppedLine = el(doc, 'p', { id: 'fnw-dropped', className: 'fnw-dropped hidden', role: 'status' });
         const outCard = el(doc, 'div', { className: 'glass-card fnw-card' }, [
             el(doc, 'div', { className: 'output-header' }, [el(doc, 'h3', { text: w.outTitle })]),
             output, overLine,
             el(doc, 'div', { className: 'output-footer' }, [count, copy]),
+            droppedLine,
             thenLine
         ]);
         const firstLine = rowLive(root, data.pointers[0]) ? el(doc, 'p', { className: 'fnw-first', text: w.first }) : null;
@@ -544,6 +669,19 @@
 
         // Each write gets a number; a Worker reply for an older write, or after the student edits the note, is dropped.
         let current = 0;
+        function showDropped(dropped) {
+            const line = (dropped || []).indexOf('line') >= 0;
+            const domain = (dropped || []).indexOf('domain') >= 0;
+            const text = line && domain ? w.err.dropBoth : line ? w.err.dropLine : domain ? w.err.dropDomain : '';
+            droppedLine.textContent = text;
+            droppedLine.classList.toggle('hidden', !text);
+        }
+        /** On a phone the note card sits under the form: bring it into view when it is below the screen. */
+        function reveal() {
+            if (typeof outCard.scrollIntoView !== 'function' || !outCard.getBoundingClientRect) return;
+            const view = (root && root.innerHeight) || 0;
+            if (view && outCard.getBoundingClientRect().bottom > view) outCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
         function showNote(note, source) {
             output.textContent = note;
             output.setAttribute('data-source', source);
@@ -555,6 +693,7 @@
             const mine = ++current;
             clearErrors();
             showNote('', 'none');                    // never leave the last person's note under new inputs
+            showDropped([]);
             output.removeAttribute('data-source');
             const v = values();
             const keep = {};
@@ -573,11 +712,13 @@
             }
             // The built note is shown at once; a better-worded one replaces it if it passes the guard in time.
             showNote(ready.note, 'rule');
+            showDropped(ready.dropped);
             button.querySelector('span').textContent = w.again;
+            reveal();
             const reply = await askWorker(v, data, ready.note, opts.fetchImpl);
             if (mine !== current || normalise(output.textContent) !== ready.note) return;
             const picked = pickNote(reply, v, data, ready.note);
-            if (picked.source === 'ai') showNote(picked.note, 'ai');
+            if (picked.source === 'ai') { showNote(picked.note, 'ai'); showDropped(missing(picked.note, v, data)); }
         });
 
         copy.addEventListener('click', () => {
@@ -625,6 +766,7 @@
 
     return {
         DATA_URL, STORE_KEY, SETTINGS_KEY, COURSES, length, normalise, clean, monthYear, nameCase, workPhrase, resolveDomain,
+        fullest, firstPersonPairs, missing,
         findAsk, checkInput, compose, checkNote, request, pickNote, askWorker, prepare, write, isFresherUser, mount, start
     };
 }));
