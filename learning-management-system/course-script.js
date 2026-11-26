@@ -34,7 +34,18 @@ document.addEventListener('DOMContentLoaded', () => {
             thumbnail: '/assets/courseimg-industrial.png'
         },
         'msc-ca-freshers-program': {
-            title: 'MSC CA Freshers Program',
+            title: 'MSC CA Fresher Program',
+            description: 'Choose your domain, build your CV, apply, prepare for tests and interviews, and accept the right offer.',
+            thumbnail: '/assets/courseimg-fresher.png',
+            dayTitles: ['Start Here', 'Choose Your Domain', 'Your CV', 'Applying', 'LinkedIn and Referrals',
+                'Tests and Group Discussion', 'Interviews', 'ICAI Campus Placement', 'Offer and Joining'],
+            // New-style course, like Articleship: compact rows, copyable reader, no template canvas.
+            compactResources: true,
+            templateCanvas: false
+        },
+        // The earlier batch (Nov 2025 to Mar 2026): their seven sessions as they bought them, moved here at the relaunch.
+        'msc-ca-freshers-program-legacy': {
+            title: 'MSC CA Freshers Program (2025-26 batch)',
             description: 'A comprehensive program for CA freshers to kickstart their career.',
             thumbnail: '/assets/courseimg-fresher.png'
         },
@@ -188,7 +199,8 @@ document.addEventListener('DOMContentLoaded', () => {
             type === 'spreadsheet' ||
             type === 'sheets' ||
             type === 'gsheet' ||
-            title.includes('hiring companies list');
+            // The old title rule names a Google Sheet row; a file row of the same title (the fresher course's list) is a file.
+            (title.includes('hiring companies list') && Boolean(resource.url));
     };
 
     const getSheetPreviewUrl = (url) => {
@@ -692,19 +704,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Resolve a title from enrolled course rows; query strings never supply a bucket path or PDF URL.
     const getArticleshipResourceTarget = () => {
-        if (state.courseSlug !== 'msc-articleship-program' || !state.user || !state.isEnrolled) return null;
+        const lms = articleshipLms();
+        if (!lms || !lms.programmeFor(state.courseSlug) || !state.user || !state.isEnrolled) return null;
         const params = new URLSearchParams(window.location.search);
         const rawSession = params.get('session') || '';
         if (!/^[1-9]\d{0,5}$/.test(rawSession)) return null;
         const video = findVideoById(Number(rawSession));
         if (!video) return null;
         const title = params.get('resource');
-        // Only a programme PDF (articleship-program-v<N>/day-<d>/…) of an enrolled row; never a path from the URL.
-        // A title that matches no such row (not uploaded yet, renamed, or a tool row) still opens its Day's session.
+        // Only a programme PDF (articleship-program-v<N>/day-<d>/… or fresher-program-v<N>/day-<d>/…) of an enrolled
+        // row; never a path from the URL. A title that matches no such row (not uploaded yet, renamed, a tool row or a
+        // day-one file) still opens its Day's session.
         const resource = title ? video.resources?.find(item => item.title === title &&
-            /^articleship-program-v\d+\/day-[0-6]\//.test(String(item.view_storage_path || '')) &&
-            !String(item.view_storage_path || '').includes('..') &&
-            String(item.view_storage_path || '').toLowerCase().endsWith('.pdf')) || null : null;
+            lms.isProgrammePdfPath(item.view_storage_path, state.courseSlug)) || null : null;
         const rawPage = params.get('page') || '1';
         const page = /^[1-9]\d{0,5}$/.test(rawPage) ? Number(rawPage) : 1;
         // A row of this Day that is not a programme PDF (a tool, an Excel sheet): the Day opens on its row, scrolled to.
@@ -1024,6 +1036,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // The earlier Fresher batch (Nov 2025 to Mar 2026) was moved to its own course at the relaunch. One of them who
+    // opens the old link (bookmark, welcome mail, the app's last course) and is not in this batch lands on their own
+    // course instead of "not enrolled". Returns that URL, or null.
+    const earlierBatchUrl = (slug, courses, pathname) => {
+        if (slug !== 'msc-ca-freshers-program') return null;
+        const held = (courses || []).map(course => String(course || '').trim().toLowerCase());
+        if (!held.includes('msc-ca-freshers-program-legacy')) return null;
+        return (pathname || '/learning-management-system/course') + '?course=msc-ca-freshers-program-legacy';
+    };
+
     const checkEnrollment = async () => {
         try {
             const { data: enrollments, error } = await supabase
@@ -1037,6 +1059,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return normalizedEnrolled === state.courseSlug || enrolled === state.courseSlug;
             });
 
+            const moved = !error && !isMatch && earlierBatchUrl(state.courseSlug, (enrollments || []).map(e => e.course), window.location.pathname);
+            if (moved) {
+                window.location.replace(moved);
+                return;
+            }
             if (error || !isMatch) {
                 state.isEnrolled = false;
                 DOMElements.enrollmentModal.style.display = 'flex';
@@ -1788,6 +1815,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const setActiveTab = (tabId) => {
+        // A session with no resources has no Resources tab (a Day whose rows are not out yet, or a deep link to it):
+        // open its Overview instead of an empty panel with no tab selected.
+        if (tabId === 'resources') {
+            const current = typeof findVideoById === 'function' ? findVideoById(state.currentVideoId) : null;
+            if (current && (!Array.isArray(current.resources) || current.resources.length === 0)) tabId = 'overview';
+        }
         state.activeTab = tabId;
         DOMElements.courseTabsContainer.querySelectorAll('.tab-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.tab === tabId);
@@ -2590,7 +2623,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openResourceViewer = async (resource, type, initialPage = 1) => {
-        if (state.courseSlug === 'msc-articleship-program' && (!state.user || !state.isEnrolled)) return;
+        if (articleshipLms()?.programmeFor(state.courseSlug) && (!state.user || !state.isEnrolled)) return;
         state.pdfDoc = null; state.csvData = null; state.pdfCurrentPage = 1; state.pdfTotalPages = 1;
         const ctx = DOMElements.pdfCanvas.getContext('2d');
         ctx.clearRect(0, 0, DOMElements.pdfCanvas.width, DOMElements.pdfCanvas.height);
