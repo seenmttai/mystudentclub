@@ -97,3 +97,8 @@
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center; }
 .lo-field.is-bad input { border-color: var(--ap-danger); }
 .lo-field.is-bad .lo-hint { color: var(--ap-danger); }
+.lo-dl dd.lo-dd-hint { grid-column: 2; margin-top: -2px; font-size: 12px; font-weight: 400; color: var(--ap-muted); }
+.lo-field.lo-asked select, .lo-field.lo-asked input { border-color: var(--ap-danger); box-shadow: 0 0 0 2px rgba(200, 58, 58, 0.12); }
+.lo-bridge { display: grid; gap: 4px; }
+.lo-bridge p { margin: 0; }
+@media (max-width: 420px) { .lo-dl dd.lo-dd-hint { grid-column: 1; } }

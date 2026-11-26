@@ -23,6 +23,7 @@
   "it": "Industrial training",
   "it_company": "Training company",
   "you": "Something about you",
+  "bridge": "A project or course in this domain",
   "pick_status": "Pick one",
   "from_cv": "Use my saved CV",
   "from_cv_done": "Filled from your CV",
@@ -38,6 +39,7 @@
   "it": "One work line per line. Empty if you did not do it",
   "it_company": "As on your CV",
   "you": "Optional, one true line: a rank, a sport, writing, teaching",
+  "bridge": "Optional, one line: what you built or finished, in your words",
   "sitting": "The sitting you wrote, e.g. May 2026",
   "mail": "The mail on your CV"
  },
@@ -139,6 +141,10 @@
   "weak_generic": "Say what you did on it: Tested, Vouched or Reconciled … [what] [how many]",
   "fill_count": "[how many, for whom]",
   "skills_guess": "Skills first: keep only skills you have",
+  "present_tense": "Start with {past}, not {word}",
+  "bridge_needed": "Nothing here is in {domain} yet. Add one project, course or Job Simulation line under A project or course in this domain.",
+  "bridge_needed_plain": "Nothing here is in {domain} yet. Add one project or course line under A project or course in this domain.",
+  "bridge_pointer": "Open Job Simulations, Day 1",
   "work_needed": "Was your articleship in this domain? Pick one under Articleship work. I never guess it.",
   "no_lines": "Add your work lines and I write the proof paragraph.",
   "about_thin": "Add one line that starts with what you did, and I write the proof paragraph.",
@@ -219,7 +225,8 @@
    "how": "Pencil on your intro, then Headline.",
    "guide": [
     "Status first, then domain, then proof. Your request card cuts the rest on a phone.",
-    "Update it on the day anything moves: the result, your membership number, a signed offer."
+    "Update it on the day anything moves: the result, your membership number, a signed offer.",
+    "Test it: type your domain and city in LinkedIn search, then People. Do you appear, and what do the headlines around you say?"
    ]
   },
   {
@@ -239,7 +246,14 @@
     "Start typing the firm's name and choose it from the drop-down; then its logo appears. An entry without a logo looks made up.",
     "Same firm name, dates and title as your CV (Article Assistant or Articled Assistant).",
     "Education: ICAI and your college, each chosen from the drop-down. A rank or merit goes under Honours and awards.",
-    "Courses you finished go under Licences and certifications, with the issuer chosen from the drop-down."
+    {
+     "text": "Courses and Job Simulations you finished go under Licences and certifications, with the issuer chosen from the drop-down. Never under Experience.",
+     "needs": {
+      "day": 1,
+      "title": "Job Simulations"
+     },
+     "else": "Courses you finished go under Licences and certifications, with the issuer chosen from the drop-down. Never under Experience."
+    }
    ]
   },
   {
@@ -356,6 +370,24 @@
    "head": "Statutory Audit",
    "about": "statutory audit",
    "industry": "Accounting",
+   "stems": [
+    "audit",
+    "statutory",
+    "ind as",
+    "schedule iii",
+    "caro",
+    "cut-off",
+    "vouch",
+    "working paper",
+    "stock count",
+    "physical count",
+    "physical verification",
+    "confirmation",
+    "substantive",
+    "sampl",
+    "lead schedule",
+    "limited review"
+   ],
    "titles": [
     "Audit Associate",
     "Audit Executive",
@@ -914,6 +946,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -932,6 +965,17 @@
    "head": "Internal Audit",
    "about": "internal audit",
    "industry": "Accounting",
+   "stems": [
+    "internal audit",
+    "audit",
+    "process",
+    "control",
+    "sop",
+    "walkthrough",
+    "observation",
+    "sampl",
+    "vouch"
+   ],
    "titles": [
     "Internal Audit Associate",
     "Internal Audit Consultant",
@@ -1510,6 +1554,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -1528,6 +1573,14 @@
    "head": "Risk Advisory and IT Audit",
    "about": "risk advisory and IT audit",
    "industry": "Accounting",
+   "stems": [
+    "control",
+    "risk",
+    "sox",
+    "itgc",
+    "walkthrough",
+    "audit"
+   ],
    "titles": [
     "Risk Consultant",
     "Risk Advisory Consultant",
@@ -2016,6 +2069,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -2034,6 +2088,12 @@
    "head": "Forensic",
    "about": "forensic audit",
    "industry": "Accounting",
+   "stems": [
+    "forensic",
+    "fraud",
+    "investigat",
+    "fund flow"
+   ],
    "titles": [
     "Forensic Associate",
     "Forensic Consultant",
@@ -2352,6 +2412,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -2370,6 +2431,17 @@
    "head": "Direct Tax",
    "about": "direct tax",
    "industry": "Accounting",
+   "stems": [
+    "income",
+    "itr",
+    "tds",
+    "tax audit",
+    "direct tax",
+    "assessment",
+    "advance tax",
+    "tax return",
+    "tax compliance"
+   ],
    "titles": [
     "Tax Associate",
     "Tax Consultant",
@@ -2898,6 +2970,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -2916,6 +2989,13 @@
    "head": "Transfer Pricing",
    "about": "transfer pricing",
    "industry": "Accounting",
+   "stems": [
+    "transfer pricing",
+    "tp ",
+    "benchmark",
+    "arm's length",
+    "far analysis"
+   ],
    "titles": [
     "Transfer Pricing Consultant",
     "Transfer Pricing Associate",
@@ -3334,6 +3414,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -3352,6 +3433,16 @@
    "head": "M&A and International Tax",
    "about": "M&A and international tax",
    "industry": "Accounting",
+   "stems": [
+    "m&a",
+    "merger",
+    "slump",
+    "international tax",
+    "dtaa",
+    "withholding",
+    "cross-border",
+    "restructur"
+   ],
    "titles": [
     "M&A Tax Associate",
     "International Tax Consultant",
@@ -3730,6 +3821,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -3748,6 +3840,14 @@
    "head": "GST and Indirect Tax",
    "about": "GST and indirect tax",
    "industry": "Accounting",
+   "stems": [
+    "gst",
+    "indirect",
+    "customs",
+    "itc",
+    "e-way",
+    "e-invoice"
+   ],
    "titles": [
     "Indirect Tax Associate",
     "Indirect Tax Consultant",
@@ -4216,6 +4316,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -4234,6 +4335,20 @@
    "head": "Financial Reporting",
    "about": "financial reporting and controllership",
    "industry": "Accounting",
+   "stems": [
+    "financial statement",
+    "month-end close",
+    "close checklist",
+    "books closed",
+    "consolidat",
+    "reporting pack",
+    "ind as",
+    "schedule iii",
+    "trial balance",
+    "mis pack",
+    "monthly mis",
+    "finalis"
+   ],
    "titles": [
     "Finance Executive",
     "Accounts Executive",
@@ -4852,6 +4967,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -4870,6 +4986,17 @@
    "head": "FP&A",
    "about": "FP&A and business finance",
    "industry": "Financial Services",
+   "stems": [
+    "budget",
+    "forecast",
+    "mis ",
+    "monthly mis",
+    "variance",
+    "fp&a",
+    "cost centre",
+    "cost center",
+    "business unit"
+   ],
    "titles": [
     "Financial Analyst",
     "FP&A Analyst",
@@ -5392,6 +5519,7 @@
      "Built the budget model in Excel for 14 cost centres"
     ],
     "itCompany": "Kesari Consumer Goods Ltd",
+    "bridge": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -5409,6 +5537,15 @@
    "head": "Credit and Treasury",
    "about": "credit and treasury",
    "industry": "Banking",
+   "stems": [
+    "credit",
+    "loan",
+    "borrower",
+    "treasury",
+    "cash position",
+    "deposit",
+    "working capital"
+   ],
    "titles": [
     "Credit Manager",
     "Credit Analyst",
@@ -5917,6 +6054,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -5935,6 +6073,14 @@
    "head": "Financial Due Diligence",
    "about": "financial due diligence",
    "industry": "Financial Services",
+   "stems": [
+    "due diligence",
+    "diligence",
+    "transaction",
+    "data book",
+    "quality of earnings",
+    "target"
+   ],
    "titles": [
     "FDD Associate",
     "FDD Analyst",
@@ -6253,6 +6399,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -6271,6 +6418,13 @@
    "head": "Valuation",
    "about": "valuation",
    "industry": "Financial Services",
+   "stems": [
+    "valuation",
+    "dcf",
+    "model",
+    "comparable",
+    "wacc"
+   ],
    "titles": [
     "Valuation Analyst",
     "Valuation Associate",
@@ -6609,6 +6763,7 @@
     "work": "same",
     "it": [],
     "itCompany": "",
+    "bridge": "",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -6627,6 +6782,15 @@
    "head": "Investment Banking",
    "about": "investment banking",
    "industry": "Investment Banking",
+   "stems": [
+    "mandate",
+    "pitch",
+    "buyer",
+    "fund rais",
+    "ipo",
+    "valuation",
+    "model"
+   ],
    "titles": [
     "Investment Banking Associate",
     "Investment Banking Analyst",
@@ -7015,6 +7179,7 @@
     "work": "other",
     "it": [],
     "itCompany": "",
+    "bridge": "Modelled a listed FMCG company from its annual report: income statement, balance sheet, cash flow and DCF",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -7032,6 +7197,14 @@
    "head": "Equity Research",
    "about": "equity research",
    "industry": "Financial Services",
+   "stems": [
+    "research",
+    "model",
+    "peer",
+    "valuation",
+    "equity",
+    "financial analysis"
+   ],
    "titles": [
     "Equity Research Analyst",
     "Research Analyst",
@@ -7360,6 +7533,7 @@
     "work": "other",
     "it": [],
     "itCompany": "",
+    "bridge": "Wrote an initiating note on a listed cement company: 5-year model, valuation and the case for and against",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -7377,6 +7551,13 @@
    "head": "Fund Accounting",
    "about": "fund accounting",
    "industry": "Investment Management",
+   "stems": [
+    "fund",
+    "nav",
+    "investor",
+    "custod",
+    "capital account"
+   ],
    "titles": [
     "Fund Accountant",
     "Fund Accounting Associate",
@@ -7829,6 +8010,7 @@
      "PE funds: reconciled capital accounts of 140 investors in a private equity fund"
     ],
     "itCompany": "Tapti Fund Services Pvt Ltd",
+    "bridge": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
@@ -7846,6 +8028,14 @@
    "head": "Management Consulting",
    "about": "management consulting",
    "industry": "Business Consulting and Services",
+   "stems": [
+    "process",
+    "consult",
+    "transformation",
+    "automat",
+    "as-is",
+    "to-be"
+   ],
    "titles": [
     "Consultant",
     "Associate Consultant",
@@ -8164,6 +8354,7 @@
     "work": "other",
     "it": [],
     "itCompany": "",
+    "bridge": "Mapped 14 steps of a family business's order-to-cash process and listed 5 manual steps to automate",
     "status": "awaited",
     "sitting": "Nov 2026",
     "firstAttempt": false,
@@ -8181,6 +8372,14 @@
    "head": "SAP and ERP Consulting",
    "about": "SAP and ERP consulting",
    "industry": "IT Services and IT Consulting",
+   "stems": [
+    "sap",
+    "oracle",
+    "erp",
+    "go-live",
+    "test script",
+    "implementation"
+   ],
    "titles": [
     "ERP Consultant",
     "ERP Associate",
@@ -8534,7 +8733,7 @@
      "k": "process",
      "m": [
       {
-       "source": "data migration|data conversion|master data\\b",
+       "source": "data migration|data conversion",
        "flags": "i"
       }
      ]
@@ -8703,6 +8902,7 @@
      "ERP implementation for 7 entities: master data, tests, go-live"
     ],
     "itCompany": "Vindhya Auto Parts Ltd",
+    "bridge": "",
     "status": "cleared",
     "sitting": "May 2026",
     "firstAttempt": false,
