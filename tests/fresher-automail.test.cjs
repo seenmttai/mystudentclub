@@ -97,7 +97,8 @@ test('fresher-automail.the-rules-printed-are-the-engines', () => {
   assert.deepEqual(DATA.rules.followupGapsWorkingDays, [4, 6]);
   assert.match(t, /after 4 working days and 6 more/);
   assert.match(t, /10 am to 6 pm/);
-  assert.match(t, /never on a public holiday/i);
+  assert.match(t, /not on national holidays/i);
+  assert.ok(!/never on a public holiday/i.test(t), "the page says what the engine does, no more");
   assert.match(t, /how a mailbox starts treating you as spam/);
   assert.match(t, /Type one company a row on the Status board\./, 'no bulk import is live yet: the step says only what works');
   assert.equal(DATA.rules.windowStart, '10:00');
