@@ -108,11 +108,12 @@
 
     /** One compare row per field; each cell is plain text built from the card. */
     function compareRows(cards, text) {
-        const allPay = (c, key) => c.pay.rows.filter(r => r[key]).map(r => r.type_name + ': ' + rangeText(r[key], text) + ' (' +
-            (r[key].scope === 'domain' ? text.b5_scope_domain : text.b5_scope_type) + ')');
+        // Pay cells: one entry per employer type, { h: the type, t: range and scope }.
+        const allPay = (c, key) => c.pay.rows.filter(r => r[key]).map(r => ({ h: r.type_name, t: rangeText(r[key], text) + ' (' +
+            (r[key].scope === 'domain' ? text.b5_scope_domain : text.b5_scope_type) + ')' }));
         return [
             { label: text.cmp_work, cells: cards.map(c => c.six) },
-            { label: text.cmp_types, cells: cards.map(c => c.who.types.slice(0, 3).map(t => t.name).join(', ')) },
+            { label: text.cmp_types, cells: cards.map(c => c.who.types.slice(0, 3).map(t => t.name).join(' · ')) },
             { label: text.cmp_pay, cells: cards.map(c => allPay(c, 'off')) },
             { label: text.cmp_campus, cells: cards.map(c => allPay(c, 'campus')) },
             { label: text.cmp_cities, cells: cards.map(c => c.cities.list.slice(0, 3).join(', ')) },
@@ -156,7 +157,8 @@
             (b.external ? ' target="_blank" rel="noopener"' : '') + '>' + esc(b.label) + '</a>').join('');
         const fy = c.first_year;
         const types = c.who.types.map(x => '<li>' + esc(x.name) + ' <span class="de-pct">' + x.pct + '%</span></li>').join('');
-        const emps = c.who.employers.map(e => '<li><b>' + esc(e.name) + '</b><span class="de-sub">' + esc(e.city) + ' · ' + esc(e.type) + '</span></li>').join('');
+        const emps = c.who.employers.map(e => '<li><b>' + esc(e.name) + '</b><span class="de-sub">' +
+            [e.seat, e.city, e.type].filter(Boolean).map(esc).join(' · ') + '</span></li>').join('');
         const iv = c.interview;
         const pointers = [];
         const certsRow = model.data.pointers && model.data.pointers.certs;
@@ -169,7 +171,7 @@
             block(2, t.b2, '<dl class="de-dl"><dt>' + esc(t.b2_m1) + '</dt><dd>' + esc(fy.m1_3) + '</dd><dt>' + esc(t.b2_m4) + '</dt><dd>' +
                 esc(fy.m4_6) + '</dd><dt>' + esc(t.b2_m7) + '</dt><dd>' + esc(fy.m7_12) + '</dd></dl>', true),
             block(3, t.b3, '<p class="de-h">' + esc(t.b3_types) + '</p><ul class="de-types">' + types + '</ul>' +
-                '<p class="de-h">' + esc(t.b3_names) + '</p><ul class="de-emps">' + emps + '</ul>' +
+                '<p class="de-h">' + esc(t.b3_names) + '</p><ul class="de-emps">' + emps + '</ul>' + note(c.who.few_note) +
                 '<p class="de-stat"><b>' + c.who.posts_12m.toLocaleString('en-IN') + '</b> ' + esc(t.b3_posts) + '</p>' + note(c.who.note)),
             block(4, t.b4, ul(c.titles.list) + note(c.titles.note)),
             block(5, t.b5, renderPay(c, t)),
@@ -247,7 +249,9 @@
         const cards = ids.map(id => model.byId[id]);
         const rows = compareRows(cards, t);
         const head = '<tr><th></th>' + cards.map(c => '<th scope="col"><a href="#/d/' + esc(c.id) + '">' + esc(c.name) + '</a></th>').join('') + '</tr>';
-        const cellHtml = x => (Array.isArray(x) ? x.map(v => '<span class="de-cl">' + esc(v) + '</span>').join('') : esc(x));
+        const cellHtml = x => (Array.isArray(x) ? x.map(v => (v && typeof v === 'object'
+            ? '<span class="de-cl"><b>' + esc(v.h) + '</b><span class="de-ct">' + esc(v.t) + '</span></span>'
+            : '<span class="de-cl">' + esc(v) + '</span>')).join('') : esc(x));
         const body = rows.map(r => '<tr><th scope="row">' + esc(r.label) + '</th>' + r.cells.map(x => '<td>' + cellHtml(x) + '</td>').join('') + '</tr>').join('');
         return '<div class="de-compare"><a class="de-back" href="#/pick/' + ids.map(esc).join(',') + '">' + esc(t.compare_pick) + '</a>' +
             '<h2 class="de-name">' + esc(t.compare) + '</h2><div class="de-tablewrap"><table class="de-table de-cmp n' + cards.length + '"><thead>' + head +
