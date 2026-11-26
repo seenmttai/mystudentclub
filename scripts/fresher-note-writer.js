@@ -85,27 +85,67 @@
 
     // ---------- input ----------
 
-    /** "rohini" → "Rohini", "ms. kulkarni" → "Ms. Kulkarni". A name with any capital is kept as typed. */
+    const SMALL = ['and', 'of', 'the', 'for', 'at', 'in', 'on', 'to', '&', 'my', 'de', 'da'];
+    const FIXED = { llp: 'LLP', ca: 'CA', icai: 'ICAI', gst: 'GST', pvt: 'Pvt', ltd: 'Ltd', co: 'Co', wirc: 'WIRC', aicitss: 'AICITSS', icitss: 'ICITSS' };
+
+    function capWord(w, i) {
+        const lower = w.toLowerCase();
+        if (FIXED[lower.replace(/\.$/, '')]) return FIXED[lower.replace(/\.$/, '')] + (lower.endsWith('.') ? '.' : '');
+        if (i && SMALL.indexOf(lower) >= 0) return lower;
+        return w.replace(/(^|[-'.])([a-z])/g, (m, sep, ch) => sep + ch.toUpperCase());
+    }
+
+    /**
+     * A name, company, firm, college or town as a phone keyboard leaves it: "Rohini kulkarni" → "Rohini Kulkarni",
+     * "sahyadri foods" → "Sahyadri Foods", "JOSHI RANE & ASSOCIATES" → "Joshi Rane & Associates" (short all-capital
+     * words such as LLP or ABC keep their capitals). Mixed case ("McKenzie", "KPMG", "iDreamCareer") is kept as typed.
+     */
+    function properCase(text) {
+        const t = String(text || '');
+        const letters = t.replace(/[^A-Za-z]/g, '');
+        if (!letters) return t;
+        const parts = t.split(' ');
+        if (letters === letters.toUpperCase()) {
+            if (parts.length === 1 && letters.length <= 4) return t;            // KPMG, EY, ICAI
+            return parts.map((w, i) => {
+                const lower = w.toLowerCase();
+                if (FIXED[lower.replace(/\.$/, '')]) return capWord(lower, i);
+                if (i && SMALL.indexOf(lower) >= 0) return lower;
+                return w.replace(/[^A-Za-z]/g, '').length <= 3 ? w : capWord(lower, i);   // ABC, EY stay; JOSHI → Joshi
+            }).join(' ');
+        }
+        if (/[A-Z]/.test(t.slice(1))) return t;                                  // a capital after the first letter: as typed
+        return parts.map((w, i) => capWord(w, i)).join(' ');
+    }
+
+    /** "rohini" → "Rohini", "ms. kulkarni" → "Ms. Kulkarni", "ROHINI" → "Rohini". */
     function nameCase(name) {
         const lettersOnly = name.replace(/[^A-Za-z]/g, '');
         if (lettersOnly && lettersOnly === lettersOnly.toUpperCase() && lettersOnly.length > 3) name = name.toLowerCase();
-        if (/[A-Z]/.test(name)) return name;
-        return name.replace(/(^|[\s.'-])([a-z])/g, (m, sep, ch) => sep + ch.toUpperCase());
+        return properCase(name);
     }
 
-    /** A firm, college or town typed all in lower case: "joshi rane & associates" → "Joshi Rane & Associates". */
-    function placeCase(text) {
-        if (/[A-Z]/.test(text)) return text;
-        return text.split(' ').map((w, i) => (i && /^(and|of|the|for|at|in|&)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+    /** A lone "i" in a sentence the student types: "In articleship i built" → "In articleship I built". */
+    function fixI(text) {
+        return String(text || '').replace(/(^|[\s(])i(?=$|[\s,.;:!)]|'m|'ve|'d)/g, '$1I');
     }
 
-    /** The common-thing field, tidied for its kind: no "same" twice, no "opening opening". */
+    /** The common-thing field, tidied for its kind, so the opener's own words are never doubled. */
     function thingFor(kind, thing) {
         let t = thing;
-        if (kind === 'firm' || kind === 'college') t = placeCase(t);
-        if (kind === 'batch') t = t.replace(/^(the\s+)?same\s+/i, '');
-        if (kind === 'vacancy') t = t.replace(/\s+(opening|role|position|vacancy)$/i, '');
-        return t;
+        if (kind === 'firm' || kind === 'college' || kind === 'batch') t = t.replace(/^(the\s+)?same\s+/i, '');
+        if (kind === 'firm' || kind === 'college') t = properCase(t.replace(/\s+too$/i, ''));
+        if (kind === 'talk') t = t.replace(/^(your\s+(talk|session|speech)\s+(at|in|on)\s+|at\s+|in\s+)/i, '');
+        if (kind === 'post') t = t.replace(/^(your\s+post\s+(on|about)\s+|on\s+|about\s+)/i, '');
+        if (kind === 'vacancy') t = t.replace(/^the\s+/i, '').replace(/\s+(opening|role|position|vacancy)$/i, '');
+        if (kind === 'mutual') {
+            t = t.replace(/,?\s+suggested\s+i\s+(write|reach out|connect)(\s+to\s+you)?$/i, '');
+            const comma = t.indexOf(',');
+            const who = comma >= 0 ? t.slice(0, comma) : t;
+            if (!/^(my|our)\b/i.test(who)) t = properCase(who) + (comma >= 0 ? t.slice(comma) : '');
+        }
+        if (kind === 'other') t = fixI(t);
+        return t.trim();
     }
 
     /** "may 2026" → "May 2026"; '' when it is not a month and a year from firstYear to this year. */
@@ -127,7 +167,12 @@
         FIELDS.forEach(f => { out[f] = input && input[f] != null ? input[f] : ''; });
         ['name', 'team', 'company', 'thing', 'monthYear'].forEach(f => { out[f] = field(out[f]); });
         out.name = nameCase(out.name);
-        out.line = normalise(out.line);
+        // A pasted headline: "Manager at Deloitte", "Assistant Manager @ KPMG" → their work, and their company if empty.
+        const at = out.team.match(/^(.*?)\s+(?:at|@)\s+(.+)$/i);
+        if (at) { out.team = at[1].trim(); if (!out.company) out.company = at[2].trim(); }
+        out.team = out.team.replace(/^ca\s*[|,\-–]\s*/i, '');
+        out.company = properCase(out.company);
+        out.line = fixI(normalise(out.line));
         out.consent = out.consent === true || out.consent === 'true' || out.consent === 'on';
         out.status = out.status === 'cleared' ? 'cleared' : 'awaiting';
         out.kind = String(out.kind || 'work');
@@ -149,6 +194,23 @@
         return '';
     }
 
+    /** Every ask match in a text (for a reply: those not already in the built note are asks). */
+    function findAsks(text, data) {
+        const t = String(text || '');
+        const out = [];
+        if (/\?/.test(t)) out.push('?');
+        data.askPatterns.forEach(source => { const m = t.match(new RegExp(source, 'i')); if (m) out.push(m[0].trim()); });
+        return out;
+    }
+
+    function firstWord(text) {
+        return ((String(text || '').trim().match(/^[A-Za-z']+/) || [''])[0]).toLowerCase();
+    }
+
+    function anyPattern(text, list) {
+        return (list || []).some(source => new RegExp(source, 'i').test(String(text || '')));
+    }
+
     /** Problems with what the student typed: [{ field, message }]. Empty = ready to write. */
     function checkInput(raw, data, now) {
         const input = clean(raw, data, now);
@@ -167,16 +229,37 @@
         Object.keys(data.max).forEach(f => {
             if (length(input[f]) > data.max[f]) add(f, w.field.replace('{max}', data.max[f]));
         });
-        ['name', 'team', 'company', 'thing', 'line'].forEach(f => {
+        // Asks: in what the student writes (their name field, the common thing, their line). Their team and company are
+        // titles and names ("Hiring Partner", "Job Kraft Staffing") and are checked only for a question mark.
+        ['team', 'company'].forEach(f => { if (/\?/.test(input[f])) add(f, w.askQuestion); });
+        ['name', 'thing', 'line'].forEach(f => {
             const ask = findAsk(input[f], data);
             if (ask) add(f, ask === '?' ? w.askQuestion : w.ask.replace('{word}', ask));
         });
+        // A line, or "something else", that opens with a command or a want is an ask, whatever follows.
+        const lineOpener = firstWord(input.line);
+        if (lineOpener && data.askOpeners.indexOf(lineOpener) >= 0) add('line', w.ask.replace('{word}', lineOpener));
+        if (kind.id === 'other') {
+            const thingOpener = firstWord(input.thing);
+            if (data.askOpeners.indexOf(thingOpener) >= 0 || /^(i\s+(want|wish|would|need|hope)|can|could|would|will|please)\b/i.test(input.thing)) add('thing', w.otherAsk);
+            if (anyPattern(input.thing, data.praisePatterns)) add('thing', w.praise);
+        }
+        // "Same college" with no college named.
+        if (['firm', 'college', 'batch'].indexOf(kind.id) >= 0 && /^(the\s+)?(college|firm|town|city|school|batch|class|branch|office|place|articleship firm)(\s+as\s+(you|yours))?$/i.test(input.thing)) add('thing', w.thing);
+        // Contact details.
+        ['name', 'team', 'thing', 'line'].forEach(f => { if (anyPattern(input[f], data.contactPatterns)) add(f, w.contact); });
         if (/(^|[^a-z])(you|your|yours)(?=$|[^a-z])/i.test(input.line)) add('line', w.lineYou);
-        // The line is the student's: it may not carry the person's name or company (an aside to the writer, a claim on them).
-        [input.name.replace(/^(mr|mrs|ms|dr)\.?\s+/i, ''), input.company].forEach(v => {
-            if (v && length(v) > 2 && hasPhrase(input.line, v)) add('line', w.lineYou);
-        });
-        if (kind.id === 'other' && /^(i\s+(want|wish|would|need|hope)|can|could|would|will|please)\b/i.test(input.thing)) add('thing', w.otherAsk);
+        // Honest status in the line.
+        if (/\b(i am|i'm|im)\s+(a\s+)?(ca|chartered accountant)\b|\bchartered accountant\b|\bqualified ca\b/i.test(input.line)) add('line', w.member);
+        if (input.status === 'awaiting' && /\bcleared\s+(my\s+)?(ca\s+)?final\b|\bqualified\b/i.test(input.line)) add('line', w.awaitingLine);
+        if (input.status === 'cleared' && /\bawaiting\b|\bresult\s+(is\s+)?(pending|awaited)\b/i.test(input.line)) add('line', w.clearedLine);
+        // The line names the person, or their company.
+        const bareName = input.name.replace(/^(mr|mrs|ms|dr)\.?\s+/i, '');
+        if (bareName && length(bareName) > 2 && hasPhrase(input.line, bareName)) add('line', w.lineYou);
+        if (input.company && length(input.company) > 2 && hasPhrase(input.line, input.company)) {
+            const product = !/\s/.test(input.company) && new RegExp('\\b(worked on|work on|using|used|in|on|with)\\s+' + escapeRe(input.company) + '\\b', 'i').test(input.line);
+            if (!product) add('line', w.lineCompany);
+        }
         return errors;
     }
 
@@ -186,13 +269,19 @@
         return (/^(mr|mrs|ms|dr)\.? /i.test(name) ? 'Hello ' : 'Hi ') + name + ', ';
     }
 
-    /** "You judged ..." after "Hi X, " reads "you judged ...". A name or "I" keeps its capital. */
-    function openerCase(text) {
-        const first = (text.match(/^[A-Za-z']+/) || [''])[0];
-        if (['You', 'Your', 'We', 'Our', 'The', 'My', 'In', 'At', 'On', 'Saw', 'Thank', 'Thanks'].indexOf(first) >= 0) {
-            return text.charAt(0).toLowerCase() + text.slice(1);
-        }
-        return text;
+    const STARTERS = ['you', 'your', 'we', 'our', 'the', 'my', 'in', 'at', 'on', 'saw', 'thank', 'thanks'];
+
+    /**
+     * "Met you at ..." after "Hi X, " reads "met you at ...": an ordinary sentence starter is lower-cased. A name,
+     * "I" and a word with a second capital (CA, ICAI, GST) keep theirs.
+     */
+    function openerCase(text, data) {
+        const t = fixI(text);
+        const first = (t.match(/^[A-Za-z']+/) || [''])[0];
+        if (!first || first === 'I' || /[A-Z]/.test(first.slice(1))) return t;
+        const starters = (data && data.starters) || STARTERS;
+        if (starters.indexOf(first.toLowerCase()) >= 0) return t.charAt(0).toLowerCase() + t.slice(1);
+        return t;
     }
 
     function sentence(text) {
@@ -204,7 +293,7 @@
 
     /** "Internal Audit" → "internal audit"; GST, FP&A, SAP keep their capitals. */
     function softCase(text) {
-        return text.split(' ').map(t => (/^[A-Z][a-z]+$/.test(t) ? t.toLowerCase() : t)).join(' ');
+        return text.split(' ').map(t => (/^[A-Z][a-z]+(-[a-zA-Z]+)?$/.test(t) ? t.toLowerCase() : t)).join(' ');
     }
 
     /**
@@ -213,40 +302,60 @@
      *   "Senior Manager - Internal Audit", "Head of Treasury", "Partner, Assurance", "Internal Audit Manager" → the area
      *   "CFO", "Chief Financial Officer", "Financial Controller", "Team Lead", "Company Secretary" → a role
      */
+    function areaCase(text) {
+        const t = text.split(' ').map(w => (/^[A-Z]{5,}$/.test(w) ? w.toLowerCase() : w)).join(' ');
+        return /^[A-Z][a-z]+( [a-z&]+)*$/.test(t) && !/^[A-Z]{2}/.test(t) ? t.toLowerCase() : softCase(t);
+    }
+
     function workPhrase(team, data) {
-        const text = field(team);
-        if (!text) return null;
+        const text = field(team).replace(/^ca\s*[|,\-–]\s*/i, '').replace(/\s+\d+$/, '').replace(/^\d+\s+/, '').trim();
+        if (!text || /^\d+$/.test(text)) return null;
+        const tokensLower = text.toLowerCase().split(/\s+/);
+        const last = tokensLower[tokensLower.length - 1];
+        const rest = tokensLower.slice(0, -1).join(' ');
+        // "Internal Auditor", "Campus Recruiter", "HR Business Partner": the whole text is the role.
+        if (tokensLower.length > 1 && (data.roleLast || []).indexOf(last) >= 0 && (data.roleModifiers || []).indexOf(rest) >= 0) {
+            return roleOf(text, data);
+        }
         const lower = text.toLowerCase();
         const isTitle = t => data.titleWords.indexOf(t.toLowerCase().replace(/[^a-z]/g, '')) >= 0;
         const hasPhraseTitle = data.titlePhrases.some(p => hasPhrase(lower, p));
         const tokens = text.split(/[\s,()|/–-]+/).filter(Boolean);
-        if (!hasPhraseTitle && !tokens.some(isTitle)) return { type: 'area', text };
+        if (!hasPhraseTitle && !tokens.some(isTitle)) return { type: 'area', text: areaCase(text) };
         const notArea = a => !a || data.notArea.indexOf(a.toLowerCase().replace(/^the\s+/, '')) >= 0 ||
             data.notArea.indexOf(a.toLowerCase().split(' ').pop()) >= 0;
-        const strip = part => part.split(/\s+/).filter(t => !isTitle(t)).join(' ').trim();
+        const strip = part => part.split(/\s+/).filter(t => !isTitle(t) && !/^(&|and)$/i.test(t)).join(' ').trim();
         let area = '';
         const ofMatch = text.match(/\b(?:of|for)\s+(.+)$/i);
         const pieces = text.split(/\s+[-–|]\s+|,\s*|\s*\(\s*|\s*\)\s*/).filter(Boolean);
         if (ofMatch) area = ofMatch[1].trim();
         else if (pieces.length > 1) area = pieces.map(p => (p.split(/\s+/).some(isTitle) ? '' : p)).filter(Boolean).join(' and ');
         else if (!hasPhraseTitle) area = strip(text);     // "Internal Audit Manager", "GM Finance", "Sr Manager Tax"
-        if (area && !notArea(area) && !data.titlePhrases.some(p => hasPhrase(area.toLowerCase(), p))) return { type: 'area', text: softCase(area) };
-        const role = /^chief\b/i.test(text) ? text.replace(/\s*[-–|,]\s*/g, ' ').replace(/\s+/g, ' ').trim()
-            : softCase(text.replace(/\s*[-–|,]\s*/g, ' ').replace(/\s+/g, ' ').trim());
+        if (area && !notArea(area) && !data.titlePhrases.some(p => hasPhrase(area.toLowerCase(), p))) return { type: 'area', text: areaCase(area), role: roleOf(text, data).text };
+        return roleOf(text, data);
+    }
+
+    /** The whole designation as a role with its article: "the CFO", "a co-founder" (of), "an HR business partner". */
+    function roleOf(text, data) {
+        const plain = text.replace(/\s+[-–|]\s+|\s*[|,]\s*/g, ' ').replace(/\s+/g, ' ').trim();   // keeps "co-founder"
+        const role = /^chief\b/i.test(plain) ? plain : areaCase(softCase(plain)).replace(/^([a-z])/, m => m);
         const first = role.split(' ')[0];
-        const bare = first.toLowerCase().replace(/[^a-z]/g, '');
+        const bare = first.toLowerCase().replace(/[^a-z-]/g, '');
         let article;
-        if (data.theTitles.indexOf(bare) >= 0) article = 'the';
+        if (data.theTitles.indexOf(bare.replace(/-/g, '')) >= 0 && bare !== 'co-founder') article = 'the';
         else if (/^[A-Z]{2,}/.test(first)) article = /^[AEFHILMNORSX]/.test(first) ? 'an' : 'a';
         else article = /^[aeiou]/i.test(first) ? 'an' : 'a';
-        return { type: 'role', text: article + ' ' + role };
+        const prep = (data.ofTitles || []).indexOf(bare) >= 0 || (data.ofTitles || []).indexOf(role.toLowerCase()) >= 0 ? 'of' : 'at';
+        return { type: 'role', text: article + ' ' + role, prep };
     }
 
     /** The frames of a kind the student's fields can fill, fullest first. */
     function openers(kind, input, data) {
         const work = kind.id === 'work' ? workPhrase(input.team, data) : null;
-        const frames = work && work.type === 'role' ? kind.roleFrames : kind.frames;
-        const values = { thing: input.thing, team: work && work.type === 'area' ? work.text : input.team, company: input.company,
+        let frames = work && work.type === 'role' ? kind.roleFrames : kind.frames;
+        if (work && work.type === 'role' && work.prep === 'of') frames = frames.map(f => f.replace(' at {company}', ' of {company}'));
+        // A team with nothing usable in it ("115") is left out rather than printed.
+        const values = { thing: input.thing, team: work && work.type === 'area' ? work.text : (kind.id === 'work' ? '' : input.team), company: input.company,
             role: work && work.type === 'role' ? work.text : '' };
         return frames.filter(frame => ['thing', 'team', 'company', 'role'].every(f => frame.indexOf('{' + f + '}') < 0 || values[f]))
             .map(frame => {
@@ -254,7 +363,7 @@
                 const thingText = kind.id === 'mutual' && values.thing.indexOf(',') >= 0 ? values.thing + ',' : values.thing;
                 const filled = frame.replace('{thing}', thingText).replace('{team}', values.team)
                     .replace('{company}', values.company).replace('{role}', values.role);
-                return kind.id === 'other' ? openerCase(filled.replace(/\.\.$/, '.').replace(/([.!])\.$/, '$1')) : filled;
+                return kind.id === 'other' ? openerCase(filled.replace(/\.\.$/, '.').replace(/([.!])\.$/, '$1'), data) : filled;
             });
     }
 
@@ -363,12 +472,16 @@
             // Either half the built note may use: their team or role, or (when that does not fit) their company.
             const work = workPhrase(input.team, data);
             const any = [];
-            if (work && work.type === 'role') any.push('you are (?:a |an |the )?' + escapeRe(flat(work.text.replace(/^(a|an|the) /, ''), data)));
-            else if (work) any.push(escapeRe(flat('you work in ' + work.text, data)));
+            // Either reading of their work: the area ("you work in internal audit", "you are a senior manager in internal
+            // audit") or the role ("you are the CFO", "you work as a manager").
+            const roleText = work ? (work.type === 'role' ? work.text : work.role || '') : '';
+            const edge = t => '(?<![a-z0-9&])' + escapeRe(t) + '(?![a-z0-9&])';
+            if (roleText) any.push('you (?:are|work as)\\b[^.!]*?' + edge(flat(roleText.replace(/^(a|an|the) /, ''), data)));
+            if (work && work.type === 'area') any.push('you (?:work|are)\\b[^.!]*?' + edge(flat(work.text, data)));
             if (input.company) any.push(escapeRe(flat('you work at ' + input.company, data)), escapeRe(flat('you are now at ' + input.company, data)));
             return [{ re: '(?:' + any.join('|') + ')' }];
         }
-        return (kind.keep || []).map(k => ({ text: k.replace('{thing}', kind.id === 'other' ? openerCase(input.thing) : input.thing) }));
+        return (kind.keep || []).map(k => ({ text: k.replace('{thing}', kind.id === 'other' ? openerCase(input.thing, data) : input.thing) }));
     }
 
     function count(haystack, needle) {
@@ -391,7 +504,9 @@
         const given = typed(input);
         const kind = kindOf(data, input.kind);
         const full = fullest(input, data);
-        const ask = findAsk(text, data) || data.askWords.find(w => hasPhrase(text, w) && !hasPhrase(full, w));
+        const fullAsks = findAsks(full, data).map(a => a.toLowerCase());
+        const ask = findAsks(text, data).find(a => fullAsks.indexOf(a.toLowerCase()) < 0) ||
+            data.askWords.find(w => hasPhrase(text, w) && !hasPhrase(full, w));
         if (ask) problems.push('ask:' + ask);
         const vocab = vocabulary(input, data);
         words(text).forEach(word => {
@@ -401,6 +516,8 @@
         });
         // Who does what: every "I ...", "I'm ...", "my ...", "we ..." must stand in the built note (or an opener of this kind).
         const allowedPairs = new Set(firstPersonPairs(full).concat(firstPersonPairs(openers(kind, input, data).join(' ')), kind.alsoPairs || []));
+        // "Met you at the Pune conference" has an implied "I": "I met you at ..." is the same claim.
+        if (kind.id === 'other' && firstWord(input.thing) && ['you', 'your', 'we', 'our', 'i', 'my'].indexOf(firstWord(input.thing)) < 0) allowedPairs.add('i ' + firstWord(input.thing));
         firstPersonPairs(text).forEach(p => { if (!allowedPairs.has(p)) problems.push('pair:' + p); });
         // The common thing survives.
         const flatText = flat(text, data);
@@ -451,7 +568,8 @@
     function pickNote(reply, raw, data, built, now) {
         if (reply && reply.mode === 'fresher' && typeof reply.linkedin_note === 'string') {
             const note = normalise(reply.linkedin_note);
-            if (checkNote(note, raw, data, now).ok) return { note, source: 'ai' };
+            const lost = missing(note, raw, data).filter(x => missing(built, raw, data).indexOf(x) < 0);
+            if (!lost.length && checkNote(note, raw, data, now).ok) return { note, source: 'ai' };
         }
         return { note: built, source: 'rule' };
     }
@@ -576,6 +694,8 @@
             el(doc, 'label', { for: 'fnw-' + id, text: label }), control, extra || null,
             el(doc, 'p', { className: 'fnw-error hidden', id: 'fnw-err-' + id, role: 'alert' })]);
 
+        // A phone keyboard capitalises names, firms and towns word by word.
+        const withCaps = (node, mode) => { node.setAttribute('autocapitalize', mode); return node; };
         const kindSelect = el(doc, 'select', { id: 'fnw-kind', name: 'kind', className: 'form-input' },
             data.kinds.map(k => el(doc, 'option', { value: k.id, text: k.label })));
         const statusSelect = el(doc, 'select', { id: 'fnw-status', name: 'status', className: 'form-input' },
@@ -594,9 +714,9 @@
 
         const form = el(doc, 'form', { id: 'fnw-form', novalidate: 'novalidate' }, [
             el(doc, 'div', { className: 'fnw-grid' }, [
-                group('name', w.name.label, input('name', w.name)),
+                group('name', w.name.label, withCaps(input('name', w.name), 'words')),
                 group('team', w.team.label, input('team', w.team)),
-                group('company', w.company.label, input('company', w.company)),
+                group('company', w.company.label, withCaps(input('company', w.company), 'words')),
                 group('kind', w.kind, kindSelect),
                 thingGroup,
                 group('status', w.status, statusSelect),
@@ -639,6 +759,7 @@
             thingLabel.textContent = kind.thing ? kind.thing.label : '';
             thing.setAttribute('placeholder', kind.thing ? kind.thing.hint : '');
             consentRow.classList.toggle('hidden', !kind.consent);
+            thing.setAttribute('autocapitalize', ['firm', 'college', 'mutual'].indexOf(kind.id) >= 0 ? 'words' : 'sentences');
             consentRow.querySelector('span').textContent = kind.consent || '';
             monthGroup.classList.toggle('hidden', controls.status.value !== 'cleared');
         }
@@ -676,12 +797,22 @@
             droppedLine.textContent = text;
             droppedLine.classList.toggle('hidden', !text);
         }
-        /** On a phone the note card sits under the form: bring the note into view when it is off the screen. */
+        /**
+         * On a phone the note card sits under the form: bring the note and its Copy row onto the screen when either end
+         * is off it (a second write can leave the note in view and the Copy button below the fold).
+         */
         function reveal() {
-            if (typeof outCard.scrollIntoView !== 'function' || !outCard.getBoundingClientRect) return;
             const view = (root && root.innerHeight) || 0;
-            const box = output.getBoundingClientRect();
-            if (view && (box.top < 0 || box.bottom > view)) output.scrollIntoView({ block: 'center' });   // instant: a smooth scroll is cut short when the reply swaps in
+            if (!view || !output.getBoundingClientRect) return;
+            const top = output.getBoundingClientRect().top;
+            const footer = copy.parentNode && copy.parentNode.getBoundingClientRect ? copy.parentNode : output;
+            const bottom = footer.getBoundingClientRect().bottom;
+            if (top >= 0 && bottom <= view) return;
+            const margin = 16;
+            let dy = bottom > view ? bottom - view + margin : top - margin;
+            if (top - dy < 0) dy = top - margin;                 // never push the top of the note off the screen
+            if (root && typeof root.scrollBy === 'function') root.scrollBy(0, dy);
+            else if (typeof output.scrollIntoView === 'function') output.scrollIntoView({ block: 'center' });
         }
         function showNote(note, source) {
             output.textContent = note;
