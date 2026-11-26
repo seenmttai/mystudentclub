@@ -61,9 +61,14 @@
         return s ? '?' + s : '';
     }
 
+    /** The Domain filter matches the job's domain, or the domain the CV is built on when the job does not state one. */
+    function inDomain(cv, key) {
+        return cv.domain === key || (Array.isArray(cv.builtOn) && cv.builtOn.includes(key));
+    }
+
     function matches(cv, state, skip) {
         if (skip !== 'company' && state.company && cv.companyKey !== state.company) return false;
-        if (skip !== 'domain' && state.domain && cv.domain !== state.domain) return false;
+        if (skip !== 'domain' && state.domain && !inDomain(cv, state.domain)) return false;
         if (skip !== 'type' && state.type && cv.type !== state.type) return false;
         return true;
     }
@@ -82,7 +87,7 @@
             return list;
         }
         const src = key === 'domain' ? data.filters.domains : data.filters.types;
-        return (src || []).map(o => ({ key: o.key, label: o.label, count: count(cv => (key === 'domain' ? cv.domain : cv.type) === o.key) }));
+        return (src || []).map(o => ({ key: o.key, label: o.label, count: count(cv => (key === 'domain' ? inDomain(cv, o.key) : cv.type === o.key)) }));
     }
 
     // ------------------------------------------------------------------ rendering (strings; no HTML from the JSON)
@@ -92,7 +97,9 @@
     }
 
     function personLine(cv, labels) {
-        return [fill(labels.firm, { firm: cv.firm }), cv.attempts, cv.keptOn ? labels.keptOn : ''].filter(Boolean).join(' · ');
+        const built = Array.isArray(cv.builtOnNames) && cv.builtOnNames.length ? fill(labels.builtOn, { domains: cv.builtOnNames.join(', ') }) : '';
+        return [fill(labels.firm, { firm: cv.firm }), built, cv.moved ? labels.moved : '', cv.attempts, cv.keptOn ? labels.keptOn : '']
+            .filter(Boolean).join(' · ');
     }
 
     function renderSelect(data, state, key, allLabel) {
@@ -139,6 +146,7 @@
             + `<span class="scv-co">${esc(cv.company)}</span>`
             + `<span class="scv-tags">${esc([cv.role, cv.domainName].filter(Boolean).join(' · ') || cv.typeName)}</span>`
             + (cv.role || cv.domainName ? `<span class="scv-sub">${esc(cv.named ? cv.typeName : fill(labels.joined, { year: cv.year }))}</span>` : '')
+            + `<span class="scv-person">${esc(personLine(cv, labels))}</span>`
             + '</button></li>';
     }
 
@@ -154,7 +162,9 @@
         const next = i >= 0 && i < list.length - 1 ? list[i + 1] : null;
         const notes = [['s', L.s], ['f', L.f], ['c', L.c]]
             .map(([k, lab]) => `<div class="scv-note scv-note-${k}"><p class="scv-note-label">${esc(lab)}</p><p>${esc(cv.notes[k])}</p></div>`).join('');
-        const pages = cv.pages.map((p, n) => `<figure class="scv-page"><img data-src="${esc(p)}" alt="${esc(fill(L.page, { n: n + 1 }))}" draggable="false"><span class="scv-shield" aria-hidden="true"></span></figure>`).join('');
+        // Tap a page to zoom it (2.5x inside its own scrolling frame); the shield over the picture takes the tap.
+        const pages = cv.pages.map((p, n) => `<figure class="scv-page"><div class="scv-zoom"><img data-src="${esc(p)}" alt="${esc(fill(L.page, { n: n + 1 }))}" draggable="false"><button type="button" class="scv-shield" aria-label="${esc(L.zoom)}" aria-pressed="false"></button></div></figure>`).join('')
+            + `<p class="scv-zoom-hint">${esc(L.zoomHint)}</p>`;
         return [
             '<div class="scv-vbar">',
             `<button type="button" class="ap-btn is-secondary scv-back">${esc(L.back)}</button>`,
@@ -327,6 +337,17 @@
             if (missing) showError(data.labels.imgFailed);
         }
 
+        /** Fit-width and 2.5x, keeping the tapped point under the finger. */
+        function toggleZoom(fig, shield, event) {
+            const on = !fig.classList.contains('is-zoomed');
+            const rect = fig.getBoundingClientRect ? fig.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+            const fx = rect.width ? ((event.clientX || 0) - rect.left) / rect.width : 0;
+            const fy = rect.height ? ((event.clientY || 0) - rect.top) / rect.height : 0;
+            fig.classList.toggle('is-zoomed', on);
+            shield.setAttribute('aria-pressed', on ? 'true' : 'false');
+            if (on) { try { fig.scrollLeft = fx * fig.scrollWidth - rect.width / 2; fig.scrollTop = fy * fig.scrollHeight - rect.height / 2; } catch (_) { /* jsdom */ } }
+        }
+
         function close(fromHistory) {
             if (!openId) return;
             openId = null;
@@ -364,8 +385,12 @@
                 if (tab) { try { tab.opener = null; } catch (_) { /* cross-origin */ } tab.location.href = target; } else win.location.href = target;
                 return;
             }
-            const fig = t.closest && t.closest('.scv-page');   // a page that did not load: tap to try again
-            if (fig && fig.querySelector('img[data-src]')) { await fillImages(fig, source); if (!viewer.querySelector('img[data-src]')) showError(''); }
+            const fig = t.closest && t.closest('.scv-page');
+            if (fig && fig.querySelector('img[data-src]')) {   // a page that did not load: tap to try again
+                await fillImages(fig, source); if (!viewer.querySelector('img[data-src]')) showError(''); return;
+            }
+            const shield = t.closest && t.closest('.scv-shield');
+            if (fig && shield) toggleZoom(fig, shield, event);
         });
 
         // View only: no save menu, no drag-out on the CV pictures.
@@ -414,7 +439,7 @@
     }
 
     return Object.freeze({
-        SIGN_SECONDS, OTHER, esc, fill, safePath, stateFromSearch, searchFromState, filterCvs, optionsFor,
+        SIGN_SECONDS, OTHER, esc, fill, safePath, stateFromSearch, searchFromState, filterCvs, optionsFor, inDomain,
         tagLine, personLine, renderShell, renderFilters, renderGrid, renderViewer, localBase, makeSource, readerUrl,
         createApp, start
     });
