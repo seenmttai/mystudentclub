@@ -19,6 +19,8 @@
 
     const DATA_URL = '/msc-ca-fresher-program/ai-note-writer/note-writer.json';
     const STORE_KEY = 'msc.fresher.ai-note-writer';
+    const SETTINGS_KEY = 'msc.fresher.settings';          // the programme's shared settings: data.myDomain
+    const KEEP = ['status', 'monthYear', 'domain', 'line']; // the student's own half; the person changes every time
     // Courses that open fresher mode: the programme's slug and the LMS aliases that map to it (as the CV Reviewer's).
     const COURSES = ['msc-ca-freshers-program', 'msc-ca-fresher-program', 'msc-ca-freshers', 'ca-freshers-program',
         'ca-freshers', 'freshers'];
@@ -73,47 +75,78 @@
         return data.domains.find(d => d.id === id) || null;
     }
 
+    /** A saved domain as an id: the id itself, a profile value ("Indirect Tax (GST)") or its slug. */
+    function resolveDomain(data, value) {
+        const v = String(value || '').trim();
+        if (!v) return '';
+        if (domainOf(data, v)) return v;
+        return (data.domainAliases || {})[v.toLowerCase()] || '';
+    }
+
     // ---------- input ----------
 
+    /** "rohini" → "Rohini", "ms. kulkarni" → "Ms. Kulkarni". A name with any capital is kept as typed. */
+    function nameCase(name) {
+        if (/[A-Z]/.test(name)) return name;
+        return name.replace(/(^|[\s.'-])([a-z])/g, (m, sep, ch) => sep + ch.toUpperCase());
+    }
+
+    /** "may 2026" → "May 2026"; '' when it is not a month and a year from firstYear to this year. */
+    function monthYear(text, data, now) {
+        const m = String(text || '').trim().match(/^([A-Za-z]+)\.?,? (\d{4})$/);
+        if (!m) return '';
+        const month = data.months.find(x => x.toLowerCase() === m[1].toLowerCase());
+        const year = Number(m[2]);
+        const thisYear = (now instanceof Date ? now : new Date()).getFullYear();
+        if (!month || year < data.firstYear || year > thisYear) return '';
+        return month + ' ' + year;
+    }
+
     /** The student's fields, tidied. */
-    function clean(input) {
+    function clean(input, data, now) {
         const out = {};
         FIELDS.forEach(f => { out[f] = input && input[f] != null ? input[f] : ''; });
         ['name', 'team', 'company', 'thing', 'monthYear'].forEach(f => { out[f] = field(out[f]); });
+        out.name = nameCase(out.name);
         out.line = normalise(out.line);
         out.consent = out.consent === true || out.consent === 'true' || out.consent === 'on';
         out.status = out.status === 'cleared' ? 'cleared' : 'awaiting';
         out.kind = String(out.kind || 'work');
         out.domain = String(out.domain || '');
+        if (data && out.status === 'cleared') out.monthYear = monthYear(out.monthYear, data, now) || out.monthYear;
+        if (out.status !== 'cleared') out.monthYear = '';
         return out;
     }
 
-    /** The first ask word found in the text, or ''. */
+    /** The first ask phrase in what the student typed, or '' ("job work challans" and "board minutes" are fine). */
     function findAsk(text, data) {
         if (/\?/.test(String(text || ''))) return '?';
-        return data.askWords.find(w => hasPhrase(text, w)) || '';
+        return data.askPhrases.find(w => hasPhrase(text, w)) || '';
     }
 
     /** Problems with what the student typed: [{ field, message }]. Empty = ready to write. */
-    function checkInput(raw, data) {
-        const input = clean(raw);
+    function checkInput(raw, data, now) {
+        const input = clean(raw, data, now);
         const w = data.words.err;
         const errors = [];
+        const add = (f, message) => { if (!errors.some(e => e.field === f)) errors.push({ field: f, message }); };
         const kind = kindOf(data, input.kind);
-        if (!input.name) errors.push({ field: 'name', message: w.name });
-        if (kind.id === 'work' && !input.team && !input.company) errors.push({ field: 'team', message: w.who });
-        if (kind.thing && !input.thing) errors.push({ field: 'thing', message: w.thing });
-        if (kind.consent && !input.consent) errors.push({ field: 'consent', message: w.consent });
-        if (input.status === 'cleared' && !/^[A-Za-z]{3,9}\.? \d{4}$/.test(input.monthYear)) {
-            errors.push({ field: 'monthYear', message: w.monthYear });
+        if (!input.name) add('name', w.name);
+        if (kind.id === 'work') {
+            if (!input.team && !input.company) add('team', w.who);
+            else if (!input.team && !input.domain && !input.line) add('team', w.thin);
         }
+        if (kind.thing && !input.thing) add('thing', w.thing);
+        if (kind.consent && !input.consent) add('consent', w.consent);
+        if (input.status === 'cleared' && !monthYear(input.monthYear, data, now)) add('monthYear', w.monthYear);
         Object.keys(data.max).forEach(f => {
-            if (length(input[f]) > data.max[f]) errors.push({ field: f, message: w.field.replace('{max}', data.max[f]) });
+            if (length(input[f]) > data.max[f]) add(f, w.field.replace('{max}', data.max[f]));
         });
         ['name', 'team', 'company', 'thing', 'line'].forEach(f => {
             const ask = findAsk(input[f], data);
-            if (ask && !errors.some(e => e.field === f)) errors.push({ field: f, message: ask === '?' ? w.askQuestion : w.ask.replace('{word}', ask) });
+            if (ask) add(f, ask === '?' ? w.askQuestion : w.ask.replace('{word}', ask));
         });
+        if (/(^|[^a-z])(you|your|yours)(?=$|[^a-z])/i.test(input.line)) add('line', w.lineYou);
         return errors;
     }
 
@@ -139,27 +172,65 @@
         return /[.!]$/.test(capped) ? capped : capped + '.';
     }
 
+    /** "Internal Audit" → "internal audit"; GST, FP&A, SAP keep their capitals. */
+    function softCase(text) {
+        return text.split(' ').map(t => (/^[A-Z][a-z]+$/.test(t) ? t.toLowerCase() : t)).join(' ');
+    }
+
+    /**
+     * What "Their team or area" says, as the note can use it:
+     *   "treasury" → { type: 'area', text: 'treasury' }
+     *   "Senior Manager - Internal Audit", "Head of Treasury", "Internal Audit Manager" → area "internal audit" / "treasury"
+     *   "CFO", "Senior Manager", "Recruiter" → { type: 'role', text: 'the CFO' | 'a senior manager' | 'a recruiter' }
+     */
+    function workPhrase(team, data) {
+        const text = field(team);
+        if (!text) return null;
+        const isTitle = t => data.titleWords.indexOf(t.toLowerCase().replace(/[^a-z]/g, '')) >= 0;
+        const titled = text.split(/[\s,()|/–-]+/).some(isTitle);
+        if (!titled) return { type: 'area', text };
+        const ofMatch = text.match(/\b(?:of|for)\s+(.+)$/i);
+        let parts = ofMatch ? [ofMatch[1]] : text.split(/\s+[-–|]\s+|,\s*|\s*\(\s*|\s*\)\s*/).filter(Boolean);
+        parts = parts.map(p => p.split(/\s+/).filter(t => !isTitle(t) && !/^(&|and)$/i.test(t)).join(' ').trim()).filter(Boolean);
+        const area = parts.join(' and ');
+        if (area && !(parts.length === 1 && /^(&|and|of|for)$/i.test(area))) return { type: 'area', text: softCase(area) };
+        const role = softCase(text.replace(/\s*[-–|,]\s*/g, ' ').replace(/\s+/g, ' ').trim());
+        const first = role.split(' ')[0];
+        const bare = first.toLowerCase().replace(/[^a-z]/g, '');
+        let article;
+        if (data.theTitles.indexOf(bare) >= 0) article = 'the';
+        else if (/^[A-Z]{2,}/.test(first)) article = /^[AEFHILMNORSX]/.test(first) ? 'an' : 'a';
+        else article = /^[aeiou]/i.test(first) ? 'an' : 'a';
+        return { type: 'role', text: article + ' ' + role };
+    }
+
     /** The frames of a kind the student's fields can fill, fullest first. */
-    function openers(kind, input) {
-        return kind.frames.filter(frame => ['thing', 'team', 'company'].every(f => frame.indexOf('{' + f + '}') < 0 || input[f]))
+    function openers(kind, input, data) {
+        const work = kind.id === 'work' ? workPhrase(input.team, data) : null;
+        const frames = work && work.type === 'role' ? kind.roleFrames : kind.frames;
+        const values = { thing: input.thing, team: work && work.type === 'area' ? work.text : input.team, company: input.company,
+            role: work && work.type === 'role' ? work.text : '' };
+        return frames.filter(frame => ['thing', 'team', 'company', 'role'].every(f => frame.indexOf('{' + f + '}') < 0 || values[f]))
             .map(frame => {
                 // "Ishaan Paranjpe, my articleship manager, suggested ...": close the student's aside with its comma.
-                const thingText = kind.id === 'mutual' && input.thing.indexOf(',') >= 0 ? input.thing + ',' : input.thing;
-                const filled = frame.replace('{thing}', thingText).replace('{team}', input.team).replace('{company}', input.company);
+                const thingText = kind.id === 'mutual' && values.thing.indexOf(',') >= 0 ? values.thing + ',' : values.thing;
+                const filled = frame.replace('{thing}', thingText).replace('{team}', values.team)
+                    .replace('{company}', values.company).replace('{role}', values.role);
                 return kind.id === 'other' ? openerCase(filled.replace(/\.\.$/, '.').replace(/([.!])\.$/, '$1')) : filled;
             });
     }
 
     /**
-     * The note from the student's words and 4.5's shape. It drops, in this order, the closer, the domain, the company
-     * part of the opener and the student's line, until it fits the limit. { ok, note, dropped } or { ok: false, field }.
+     * The note from the student's words, in the shape of Connection Notes. It drops, in this order, the closer, the
+     * domain, the company part of the opener and the student's line, until it fits the limit.
+     * { ok, note, dropped } or { ok: false, field }.
      */
-    function compose(raw, data) {
-        const input = clean(raw);
+    function compose(raw, data, now) {
+        const input = clean(raw, data, now);
         const kind = kindOf(data, input.kind);
         const status = data.status.find(s => s.id === input.status) || data.status[1];
         const domain = domainOf(data, input.domain);
-        const ops = openers(kind, input);
+        const ops = openers(kind, input, data);
         if (!input.name || !ops.length) return { ok: false, field: !input.name ? 'name' : 'thing' };
         const statusText = status.sentence.replace('{monthYear}', input.monthYear);
         const line = sentence(input.line);
@@ -193,72 +264,71 @@
 
     // ---------- the guard ----------
 
-    /** Every word the student gave, plus the chosen kind's own opener, the status sentence and the closer. */
-    function allowedText(input, data) {
+    /** What the student typed, joined. */
+    function typed(input) {
+        return [input.name, input.team, input.company, input.thing, input.line].join(' ');
+    }
+
+    /** Every word a note may use: the student's, the chosen kind's openers, status, domain, closer, months, a few others. */
+    function vocabulary(input, data) {
         const kind = kindOf(data, input.kind);
-        const status = data.status.find(s => s.id === input.status) || data.status[1];
         const domain = domainOf(data, input.domain);
-        return [input.name, input.team, input.company, input.thing, input.line, input.monthYear,
-            domain ? domain.inSentence + ' ' + domain.name : '', kind.frames.join(' '), status.sentence, data.closer,
-            data.domainClause].join(' ');
+        const work = kind.id === 'work' ? workPhrase(input.team, data) : null;
+        const text = [typed(input), input.monthYear, work ? work.text : '', domain ? domain.inSentence : '',
+            kind.frames.join(' '), (kind.roleFrames || []).join(' '), data.status.map(s => s.sentence).join(' '),
+            data.domainClause, data.closer, data.months.join(' '), data.functionWords.join(' ')].join(' ').toLowerCase();
+        return new Set(words(text).concat(text.match(/[a-z&]+/g) || []));
     }
 
     /**
-     * { ok, problems: [code...] } for a note against what the student gave. Codes: empty, long, ask:<word>,
-     * claim:<word>, self:<word>, name:<Word>, number:<n>, greeting, status, prefix, link.
+     * { ok, problems: [code...] } for a note against what the student gave. Codes: empty, long, ask:<phrase>,
+     * word:<word> (a word the student did not give), number:<n>, greeting, status, prefix, link.
      */
-    function checkNote(note, raw, data) {
-        const input = clean(raw);
+    function checkNote(note, raw, data, now) {
+        const input = clean(raw, data, now);
         const text = normalise(note);
         const problems = [];
         if (!text) return { ok: false, problems: ['empty'] };
         if (length(text) > data.limit) problems.push('long');
-        const ask = findAsk(text, data);
+        const given = typed(input);
+        const kind = kindOf(data, input.kind);
+        const own = given + ' ' + kind.frames.join(' ');   // "opening" is the vacancy opener's own word
+        const ask = findAsk(text, data) || data.askWords.find(w => hasPhrase(text, w) && !hasPhrase(own, w));
         if (ask) problems.push('ask:' + ask);
-        const allowed = allowedText(input, data);
-        data.claimWords.concat(data.selfClaimWords).forEach(w => {
-            if (hasPhrase(text, w) && !hasPhrase(allowed, w)) {
-                problems.push((data.claimWords.indexOf(w) >= 0 ? 'claim:' : 'self:') + w);
-            }
+        const vocab = vocabulary(input, data);
+        words(text).forEach(word => {
+            if (/^\d+$/.test(word) || vocab.has(word)) return;
+            const runs = word.match(/[a-z&]+/g) || [];
+            if (!runs.length || !runs.every(r => vocab.has(r))) problems.push('word:' + word);
         });
-        // A capitalised word must be one the student gave (any letter run of it: "GSTR-9", "S/4HANA") or a plain one.
-        const known = new Set(words(allowed).concat(allowed.toLowerCase().match(/[a-z&]+/g) || [],
-            data.alwaysCaps.map(w => w.toLowerCase())));
-        (text.match(/[A-Z][A-Za-z&]*(?:['.][A-Za-z]+)*/g) || []).forEach(token => {
-            const bare = token.replace(/\.$/, '').toLowerCase();
-            const parts = bare.split(/['.]/);
-            if (!known.has(bare) && !known.has(parts[0])) problems.push('name:' + token);
-        });
-        const givenNumbers = new Set(numbers(allowed));
+        const givenNumbers = new Set(numbers(given + ' ' + input.monthYear));
         numbers(text).forEach(n => { if (!givenNumbers.has(n)) problems.push('number:' + n); });
         if (input.name && !hasPhrase(text, input.name)) problems.push('greeting');
         if (input.status === 'cleared') {
-            if (!/cleared CA Final/i.test(text) || (input.monthYear && !hasPhrase(text, input.monthYear))) problems.push('status');
-            if (/awaiting/i.test(text)) problems.push('status');
-        } else if (!/awaiting my CA Final result/i.test(text) || /\bcleared\b/i.test(text)) {
+            if (!hasPhrase(text, 'cleared CA Final in ' + input.monthYear) || /awaiting/i.test(text)) problems.push('status');
+        } else if (!/awaiting my CA Final result/i.test(text) || (/\bcleared\b/i.test(text) && !/\bcleared\b/i.test(given))) {
             problems.push('status');
         }
-        if (/\bCA (?!Final)[A-Z][a-z]+/.test(text)) problems.push('prefix');
+        (text.match(/\bCA (?!Final)[A-Z][a-z]+/g) || []).forEach(p => { if (given.indexOf(p) < 0) problems.push('prefix'); });
         if (/https?:|www\.|@|#|\p{Extended_Pictographic}/u.test(text)) problems.push('link');
         return { ok: problems.length === 0, problems: [...new Set(problems)] };
     }
 
     // ---------- the Worker ----------
 
-    function request(raw, data, draft) {
-        const input = clean(raw);
+    function request(raw, data, draft, now) {
+        const input = clean(raw, data, now);
         const kind = kindOf(data, input.kind);
         const domain = domainOf(data, input.domain);
         return {
             mode: 'fresher',
-            prompt: data.ai.prompt,
             limit: data.limit,
             target: data.aiTarget,
             person: { name: input.name, team: input.team, company: input.company },
             share: { kind: kind.id, label: kind.label, text: input.thing, opener: kind.frames[0] },
             me: {
                 status: input.status,
-                monthYear: input.status === 'cleared' ? input.monthYear : '',
+                monthYear: input.monthYear,
                 domain: domain ? domain.inSentence : '',
                 line: input.line
             },
@@ -267,24 +337,24 @@
     }
 
     /** The note to show: the Worker's when it is a fresher reply that passes the guard, else the built one. */
-    function pickNote(reply, raw, data, built) {
+    function pickNote(reply, raw, data, built, now) {
         if (reply && reply.mode === 'fresher' && typeof reply.linkedin_note === 'string') {
             const note = normalise(reply.linkedin_note);
-            if (checkNote(note, raw, data).ok) return { note, source: 'ai' };
+            if (checkNote(note, raw, data, now).ok) return { note, source: 'ai' };
         }
         return { note: built, source: 'rule' };
     }
 
-    async function askWorker(raw, data, built, fetchImpl) {
+    async function askWorker(raw, data, built, fetchImpl, now) {
         const doFetch = fetchImpl || (typeof fetch === 'function' ? fetch : null);
         if (!doFetch || !data.ai || !data.ai.endpoint) return null;
         const controller = typeof AbortController === 'function' ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), data.ai.timeoutMs || 20000) : null;
+        const timer = controller ? setTimeout(() => controller.abort(), data.ai.timeoutMs || 8000) : null;
         try {
             const response = await doFetch(data.ai.endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(request(raw, data, built)),
+                body: JSON.stringify(request(raw, data, built, now)),
                 signal: controller ? controller.signal : undefined
             });
             if (!response.ok) return null;
@@ -296,17 +366,24 @@
         }
     }
 
-    /** compose → Worker → guard. { ok, note, source } or { ok: false, errors }. */
-    async function write(raw, data, fetchImpl) {
-        const errors = checkInput(raw, data);
+    /** Checks and builds: { ok, note } at once, or { ok: false, errors }. No network. */
+    function prepare(raw, data, now) {
+        const errors = checkInput(raw, data, now);
         if (errors.length) return { ok: false, errors };
-        const built = compose(raw, data);
+        const built = compose(raw, data, now);
         if (!built.ok) {
             const label = built.field === 'thing' ? (kindOf(data, clean(raw).kind).thing || {}).label : data.words[built.field].label;
             return { ok: false, errors: [{ field: built.field, message: data.words.err.tooLong.replace('{field}', label) }] };
         }
-        const reply = await askWorker(raw, data, built.note, fetchImpl);
-        return Object.assign({ ok: true }, pickNote(reply, raw, data, built.note));
+        return { ok: true, note: built.note };
+    }
+
+    /** prepare → Worker → guard. { ok, note, source } or { ok: false, errors }. */
+    async function write(raw, data, fetchImpl, now) {
+        const ready = prepare(raw, data, now);
+        if (!ready.ok) return ready;
+        const reply = await askWorker(raw, data, ready.note, fetchImpl, now);
+        return Object.assign({ ok: true }, pickNote(reply, raw, data, ready.note, now));
     }
 
     // ---------- who gets fresher mode ----------
@@ -454,47 +531,53 @@
             box.querySelectorAll('.fnw-error[id^="fnw-err-"]').forEach(p => { p.textContent = ''; p.classList.add('hidden'); });
         }
 
-        FIELDS.forEach(f => {
-            if (saved[f] == null) return;
-            if (f === 'consent') return;           // asked again every time
-            controls[f].value = saved[f];
-        });
+        KEEP.forEach(f => { if (saved[f] != null && f !== 'domain') controls[f].value = saved[f]; });
+        // Domain: "my domain" from the programme settings, else the one picked here last time, else none.
+        let mine = '';
+        try { mine = (JSON.parse(storage.getItem(SETTINGS_KEY) || '{}').data || {}).myDomain || ''; } catch (_) { /* not set */ }
+        controls.domain.value = resolveDomain(data, mine) || resolveDomain(data, saved.domain) || '';
         if (!controls.kind.value) controls.kind.value = data.kinds[0].id;
         showKind();
         controls.kind.addEventListener('change', showKind);
         controls.status.addEventListener('change', showKind);
         output.addEventListener('input', setCount);
 
-        let busy = false;
+        // Each write gets a number; a Worker reply for an older write, or after the student edits the note, is dropped.
+        let current = 0;
+        function showNote(note, source) {
+            output.textContent = note;
+            output.setAttribute('data-source', source);
+            thenLine.classList.toggle('hidden', !note || !thenLine.textContent);
+            setCount();
+        }
         form.addEventListener('submit', async event => {
             event.preventDefault();
-            if (busy) return;
+            const mine = ++current;
             clearErrors();
+            showNote('', 'none');                    // never leave the last person's note under new inputs
+            output.removeAttribute('data-source');
             const v = values();
-            const keep = Object.assign({}, v);
-            delete keep.consent;
+            const keep = {};
+            KEEP.forEach(f => { keep[f] = v[f]; });
             writeStore(storage, keep);
-            busy = true;
-            button.setAttribute('disabled', 'disabled');
-            button.querySelector('span').textContent = w.writing;
-            const result = await write(v, data, opts.fetchImpl);
-            busy = false;
-            button.removeAttribute('disabled');
-            if (!result.ok) {
+            const ready = prepare(v, data);
+            if (!ready.ok) {
                 button.querySelector('span').textContent = w.write;
-                result.errors.forEach(e => {
+                ready.errors.forEach(e => {
                     const p = box.querySelector('#fnw-err-' + e.field);
                     if (p) { p.textContent = e.message; p.classList.remove('hidden'); }
                 });
-                const first = result.errors[0] && controls[result.errors[0].field];
+                const first = ready.errors[0] && controls[ready.errors[0].field];
                 if (first && first.focus) first.focus();
                 return;
             }
+            // The built note is shown at once; a better-worded one replaces it if it passes the guard in time.
+            showNote(ready.note, 'rule');
             button.querySelector('span').textContent = w.again;
-            output.textContent = result.note;
-            output.setAttribute('data-source', result.source);
-            thenLine.classList.toggle('hidden', !thenLine.textContent);
-            setCount();
+            const reply = await askWorker(v, data, ready.note, opts.fetchImpl);
+            if (mine !== current || normalise(output.textContent) !== ready.note) return;
+            const picked = pickNote(reply, v, data, ready.note);
+            if (picked.source === 'ai') showNote(picked.note, 'ai');
         });
 
         copy.addEventListener('click', () => {
@@ -541,7 +624,7 @@
     }
 
     return {
-        DATA_URL, STORE_KEY, COURSES, length, normalise, clean, findAsk, checkInput, compose, checkNote, request, pickNote,
-        askWorker, write, isFresherUser, mount, start
+        DATA_URL, STORE_KEY, SETTINGS_KEY, COURSES, length, normalise, clean, monthYear, nameCase, workPhrase, resolveDomain,
+        findAsk, checkInput, compose, checkNote, request, pickNote, askWorker, prepare, write, isFresherUser, mount, start
     };
 }));
