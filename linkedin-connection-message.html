@@ -265,6 +265,24 @@
       display: none !important;
     }
 
+    /* CA Fresher Program mode (scripts/fresher-note-writer.js) */
+    .fnw-grid { display: grid; gap: 1.1rem; }
+    .fnw-first { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.1rem; line-height: 1.5; }
+    .fnw select.form-input { appearance: auto; }
+    .form-group label.fnw-consent { display: flex; gap: 0.6rem; align-items: center; margin: 0.7rem 0 0; font-size: 0.9rem; color: var(--text-secondary); cursor: pointer; }
+    .form-group label.fnw-consent.hidden { display: none; }
+    .fnw-consent input { width: 1.1rem; height: 1.1rem; flex: none; margin: 0; }
+    .fnw-layout { align-items: start; }
+    .fnw-error { color: var(--error); font-size: 0.85rem; margin-top: 0.4rem; }
+    .fnw-output { min-height: 160px; outline: none; }
+    .fnw-output:empty::before { content: attr(data-empty); color: var(--text-muted); }
+    .fnw-count { font-size: 0.85rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .fnw-count.fnw-over { color: var(--error); font-weight: 600; }
+    .fnw-copy { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); }
+    .fnw-then { margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; }
+    .fnw-card { padding: 2rem; }
+    @media (max-width: 480px) { .fnw-card { padding: 1.25rem; } }
+
     @media (max-width: 1024px) {
       .generator-layout {
         grid-template-columns: 1fr;
@@ -343,6 +361,7 @@
       </div>
 
       <div id="status-box" class="status-box hidden"></div>
+      <section id="fresher-note-writer" class="hidden"></section>
 
       <div class="generator-layout">
         <div class="input-card glass-card" style="padding: 2rem;">
@@ -393,6 +412,7 @@
     </main>
   </div>
 
+  <script src="/scripts/fresher-note-writer.js?v=20261126-fn1"></script>
   <script>
     const supabaseUrl = 'https://auth.mystudentclub.com';
     const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0';
@@ -429,6 +449,19 @@
         dom.form.style.opacity = '0.5';
         dom.generateBtn.disabled = true;
         return;
+      }
+
+      // CA Fresher Program students get the fresher note writer (no CV needed); ?mode=general keeps this form.
+      if (window.MSCFresherNoteWriter) {
+        const fresher = await window.MSCFresherNoteWriter.isFresherUser(supabase, session.user.id, window.location.search);
+        if (fresher) {
+          try {
+            await window.MSCFresherNoteWriter.start({ doc: document, storage: window.localStorage });
+            return;
+          } catch (error) {
+            console.warn('Fresher note writer unavailable, showing the general form:', error);
+          }
+        }
       }
 
       const profileData = localStorage.getItem('userProfileData');

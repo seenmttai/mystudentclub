@@ -1,0 +1,486 @@
+{
+ "limit": 200,
+ "aiTarget": 190,
+ "ai": {
+  "endpoint": "https://emailgenerator.bhansalimanan55.workers.dev/generate-linkedin-note",
+  "prompt": "fn-1",
+  "timeoutMs": 20000
+ },
+ "max": {
+  "name": 40,
+  "team": 50,
+  "company": 60,
+  "thing": 110,
+  "line": 110,
+  "monthYear": 20
+ },
+ "kinds": [
+  {
+   "id": "work",
+   "label": "Nothing yet: their work",
+   "thing": null,
+   "frames": [
+    "I see you work in {team} at {company}.",
+    "I see you work at {company}.",
+    "I see you work in {team}."
+   ],
+   "shape45": "Hi [first name], I see you work in [team] at [Company]. I cleared CA Final in [Month Year] and want to start in that work. Glad to connect."
+  },
+  {
+   "id": "firm",
+   "label": "Same articleship firm",
+   "thing": {
+    "label": "Firm",
+    "hint": "Joshi Rane & Associates"
+   },
+   "frames": [
+    "I did my articleship at {thing} too and saw you are now at {company}.",
+    "I did my articleship at {thing} too."
+   ],
+   "shape45": "Hi [first name], I did my articleship at [Firm] too ([Years]) and saw you moved to [Company] after it. I cleared CA Final in [Month Year]. Glad to connect."
+  },
+  {
+   "id": "college",
+   "label": "Same college or town",
+   "thing": {
+    "label": "College or town",
+    "hint": "Ruparel College"
+   },
+   "frames": [
+    "I'm from {thing} too and saw you are now at {company}.",
+    "I'm from {thing} too."
+   ],
+   "shape45": "Hi [first name], I'm from [college] too ([year] batch). I cleared CA Final in [Month Year] and want to start in [domain]."
+  },
+  {
+   "id": "batch",
+   "label": "Same batch",
+   "thing": {
+    "label": "Which batch",
+    "hint": "AICITSS batch at the Nashik branch"
+   },
+   "frames": [
+    "we were in the same {thing}. Congrats on {company}!",
+    "we were in the same {thing}."
+   ],
+   "shape45": "Hi [first name], we were in the same [batch]. Congrats on [Company]! I cleared CA Final in [Month Year]."
+  },
+  {
+   "id": "talk",
+   "label": "I heard them speak",
+   "thing": {
+    "label": "Where",
+    "hint": "the ICAI Nashik branch GST seminar"
+   },
+   "frames": [
+    "I attended your talk at {thing}."
+   ]
+  },
+  {
+   "id": "post",
+   "label": "A post of theirs I read",
+   "thing": {
+    "label": "Post on",
+    "hint": "cut-off testing"
+   },
+   "frames": [
+    "your post on {thing} was useful to me."
+   ],
+   "shape45": "Hi [first name], your post on [topic] told me to [the point you took]. I cleared CA Final in [Month Year]. Glad to connect."
+  },
+  {
+   "id": "vacancy",
+   "label": "A vacancy they posted (I applied)",
+   "thing": {
+    "label": "Role in the post",
+    "hint": "Audit Associate"
+   },
+   "frames": [
+    "I saw your post on the {thing} opening at {company} and applied.",
+    "I saw your post on the {thing} opening and applied."
+   ],
+   "shape45": "Hi [first name], I saw your post on the [role] opening at [Company] and applied ([Job ID]). Cleared CA Final in [Month Year]; I can join from [date]."
+  },
+  {
+   "id": "mutual",
+   "label": "Someone we both know",
+   "thing": {
+    "label": "Their name, how you know them",
+    "hint": "Ishaan Paranjpe, my articleship manager"
+   },
+   "frames": [
+    "{thing} suggested I write to you."
+   ],
+   "consent": "They said yes to me using their name",
+   "shape45": "Hi [first name], [Name], [how you know them], suggested I write to you. I cleared CA Final in [Month Year]. Glad to connect."
+  },
+  {
+   "id": "other",
+   "label": "Something else that is true",
+   "thing": {
+    "label": "In one line",
+    "hint": "You judged our college case contest in 2023"
+   },
+   "frames": [
+    "{thing}."
+   ]
+  }
+ ],
+ "status": [
+  {
+   "id": "cleared",
+   "label": "Cleared",
+   "sentence": "I cleared CA Final in {monthYear}"
+  },
+  {
+   "id": "awaiting",
+   "label": "Result awaited",
+   "sentence": "I'm awaiting my CA Final result"
+  }
+ ],
+ "closer": "Glad to connect.",
+ "domainClause": " and want to start in {domain}",
+ "domains": [
+  {
+   "id": "sa",
+   "name": "Statutory Audit",
+   "inSentence": "statutory audit"
+  },
+  {
+   "id": "ia",
+   "name": "Internal Audit",
+   "inSentence": "internal audit"
+  },
+  {
+   "id": "ra",
+   "name": "Risk Advisory and IT Audit",
+   "inSentence": "risk advisory and IT audit"
+  },
+  {
+   "id": "fo",
+   "name": "Forensic",
+   "inSentence": "forensic"
+  },
+  {
+   "id": "dt",
+   "name": "Direct Tax",
+   "inSentence": "direct tax"
+  },
+  {
+   "id": "tp",
+   "name": "Transfer Pricing",
+   "inSentence": "transfer pricing"
+  },
+  {
+   "id": "mt",
+   "name": "M&A and International Tax",
+   "inSentence": "M&A and international tax"
+  },
+  {
+   "id": "gst",
+   "name": "GST and Indirect Tax",
+   "inSentence": "GST and indirect tax"
+  },
+  {
+   "id": "fr",
+   "name": "Financial Reporting and Controllership",
+   "inSentence": "financial reporting and controllership"
+  },
+  {
+   "id": "fpa",
+   "name": "FP&A and Business Finance",
+   "inSentence": "FP&A and business finance"
+  },
+  {
+   "id": "cr",
+   "name": "Banking, Credit and Treasury",
+   "inSentence": "banking, credit and treasury"
+  },
+  {
+   "id": "fdd",
+   "name": "Financial Due Diligence",
+   "inSentence": "financial due diligence"
+  },
+  {
+   "id": "val",
+   "name": "Valuation",
+   "inSentence": "valuation"
+  },
+  {
+   "id": "ib",
+   "name": "Investment Banking",
+   "inSentence": "investment banking"
+  },
+  {
+   "id": "er",
+   "name": "Equity Research",
+   "inSentence": "equity research"
+  },
+  {
+   "id": "fa",
+   "name": "Fund Accounting",
+   "inSentence": "fund accounting"
+  },
+  {
+   "id": "mc",
+   "name": "Management Consulting",
+   "inSentence": "management consulting"
+  },
+  {
+   "id": "erp",
+   "name": "SAP and ERP Consulting",
+   "inSentence": "SAP and ERP consulting"
+  }
+ ],
+ "words": {
+  "title": "AI Note Writer",
+  "docTitle": "AI Note Writer - My Student Club",
+  "lead": "One true common thing, one line about you, no ask. Inside 200 characters.",
+  "first": "Is the person in Connection Notes, Day 4? Use that note. This is for everyone else.",
+  "name": {
+   "label": "Their name",
+   "hint": "Meghna, or Ms. Kulkarni"
+  },
+  "team": {
+   "label": "Their work",
+   "hint": "treasury, group reporting"
+  },
+  "company": {
+   "label": "Their company",
+   "hint": "Konark Capital"
+  },
+  "kind": "What you share",
+  "status": "CA Final",
+  "monthYear": {
+   "label": "Cleared in",
+   "hint": "May 2026"
+  },
+  "domain": {
+   "label": "Domain you want",
+   "skip": "Leave it out"
+  },
+  "line": {
+   "label": "One line about you",
+   "hint": "In articleship I built the monthly MIS for three clients."
+  },
+  "write": "Write my note",
+  "writing": "Writing...",
+  "again": "Write again",
+  "copy": "Copy",
+  "copied": "Copied",
+  "outTitle": "Your note",
+  "empty": "Your note shows here. Edit it if you like; the count stays live.",
+  "then": "Once they accept, ask in your first message: First Messages, Day 4.",
+  "err": {
+   "name": "Add their name.",
+   "who": "Add their work or their company.",
+   "thing": "Fill in what you share.",
+   "consent": "Use their name only after they say yes. Tick the box once they have.",
+   "monthYear": "Add the month and year, like May 2026.",
+   "ask": "Take out \"{word}\". The note asks for nothing; the ask goes in your first message.",
+   "askQuestion": "Take out the question. The note asks for nothing; the ask goes in your first message.",
+   "tooLong": "This cannot fit in 200 characters. Shorten \"{field}\".",
+   "over": "Over 200. LinkedIn will not take it: cut it back.",
+   "field": "Keep this under {max} characters."
+  }
+ },
+ "askWords": [
+  "refer",
+  "refers",
+  "referred",
+  "referral",
+  "referrals",
+  "reference",
+  "references",
+  "recommend",
+  "recommendation",
+  "job",
+  "jobs",
+  "openings",
+  "opening for me",
+  "opportunity",
+  "opportunities",
+  "vacancies",
+  "hire me",
+  "hiring me",
+  "cv",
+  "resume",
+  "résumé",
+  "please",
+  "kindly",
+  "help me",
+  "guide me",
+  "guidance",
+  "mentor me",
+  "advice",
+  "could you",
+  "would you",
+  "can you",
+  "will you",
+  "let me know",
+  "looking for",
+  "seeking",
+  "apply for",
+  "call",
+  "phone",
+  "whatsapp",
+  "email",
+  "e-mail",
+  "mail me",
+  "dm",
+  "coffee",
+  "minutes",
+  "connect me",
+  "put in a word",
+  "shortlist",
+  "reply"
+ ],
+ "claimWords": [
+  "mutual",
+  "both",
+  "same",
+  "too",
+  "also",
+  "together",
+  "met",
+  "meet",
+  "meeting",
+  "know",
+  "knew",
+  "known",
+  "introduced",
+  "introduce",
+  "suggested",
+  "suggest",
+  "told",
+  "mentioned",
+  "said",
+  "heard",
+  "alumni",
+  "alumnus",
+  "alumna",
+  "fellow",
+  "colleague",
+  "colleagues",
+  "classmate",
+  "classmates",
+  "batchmate",
+  "batchmates",
+  "friend",
+  "friends",
+  "connection",
+  "connections",
+  "common",
+  "our",
+  "we",
+  "us",
+  "remember",
+  "again",
+  "like you",
+  "as you",
+  "senior",
+  "junior",
+  "attended",
+  "saw you",
+  "congrats"
+ ],
+ "selfClaimWords": [
+  "led",
+  "managed",
+  "headed",
+  "owned",
+  "spearheaded",
+  "handled",
+  "experience",
+  "experienced",
+  "expertise",
+  "expert",
+  "skilled",
+  "specialist",
+  "proficient",
+  "rank",
+  "air",
+  "topper",
+  "first attempt",
+  "gold medal",
+  "chartered accountant",
+  "member",
+  "membership",
+  "qualified",
+  "passed"
+ ],
+ "alwaysCaps": [
+  "Hi",
+  "Hello",
+  "I",
+  "I'm",
+  "I've",
+  "I'd",
+  "CA",
+  "Final",
+  "ICAI",
+  "Glad",
+  "Congrats",
+  "Thank",
+  "Thanks",
+  "Mr",
+  "Mrs",
+  "Ms",
+  "Dr",
+  "Your",
+  "You",
+  "That",
+  "This",
+  "It",
+  "In",
+  "After",
+  "Since",
+  "Saw",
+  "Keen",
+  "Happy",
+  "Great",
+  "Good",
+  "Now",
+  "My",
+  "The",
+  "Awaiting",
+  "Cleared",
+  "Currently",
+  "Recently",
+  "Just",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Sept",
+  "Oct",
+  "Nov",
+  "Dec"
+ ],
+ "pointers": [
+  {
+   "day": 4,
+   "title": "Connection Notes"
+  },
+  {
+   "day": 4,
+   "title": "First Messages"
+  }
+ ]
+}
