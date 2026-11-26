@@ -63,8 +63,8 @@
     function rangeText(cell, text) {
         if (!cell) return '';
         const t = text || {};
-        const body = cell.lo === cell.hi ? num(cell.lo) : num(cell.lo) + ' ' + (t.to || 'to') + ' ' + num(cell.hi);
-        return '₹' + body + ' ' + (t.lakh || 'lakh');
+        if (cell.hi - cell.lo < 0.5) return (t.b5_about || 'about') + ' ₹' + num((cell.lo + cell.hi) / 2) + ' ' + (t.lakh || 'lakh');
+        return '₹' + num(cell.lo) + ' ' + (t.to || 'to') + ' ' + num(cell.hi) + ' ' + (t.lakh || 'lakh');
     }
 
     function prepare(data) {
@@ -86,7 +86,7 @@
         const l = card.links;
         if (l.sim && rowLive(l.sim, isLive)) out.push({ key: 'sim', label: text.btn_sim, href: courseHref(l.sim) });
         if (l.booklet && rowLive(l.booklet, isLive)) out.push({ key: 'booklet', label: text.btn_booklet, href: courseHref(l.booklet) });
-        if (l.companies && rowLive(l.companies_row, isLive)) out.push({ key: 'companies', label: text.btn_companies, href: l.companies });
+        if (l.companies_row && rowLive(l.companies_row, isLive)) out.push({ key: 'companies', label: text.btn_companies, href: courseHref(l.companies_row) });
         out.push({ key: 'people', label: text.btn_people, href: linkedinHref(l.linkedin_words), external: true });
         return out;
     }
@@ -108,15 +108,13 @@
 
     /** One compare row per field; each cell is plain text built from the card. */
     function compareRows(cards, text) {
-        const topPay = (c, key) => {
-            const row = c.pay.rows.find(r => r[key]);
-            return row ? rangeText(row[key], text) + ' · ' + row.type_name : '';
-        };
+        const allPay = (c, key) => c.pay.rows.filter(r => r[key]).map(r => r.type_name + ': ' + rangeText(r[key], text) + ' (' +
+            (r[key].scope === 'domain' ? text.b5_scope_domain : text.b5_scope_type) + ')');
         return [
             { label: text.cmp_work, cells: cards.map(c => c.six) },
             { label: text.cmp_types, cells: cards.map(c => c.who.types.slice(0, 3).map(t => t.name).join(', ')) },
-            { label: text.cmp_pay, cells: cards.map(c => topPay(c, 'off')) },
-            { label: text.cmp_campus, cells: cards.map(c => topPay(c, 'campus')) },
+            { label: text.cmp_pay, cells: cards.map(c => allPay(c, 'off')) },
+            { label: text.cmp_campus, cells: cards.map(c => allPay(c, 'campus')) },
             { label: text.cmp_cities, cells: cards.map(c => c.cities.list.slice(0, 3).join(', ')) },
             { label: text.cmp_hours, cells: cards.map(c => c.glance.hours) },
             { label: text.cmp_level, cells: cards.map(c => c.interview.level) },
@@ -139,12 +137,14 @@
     function renderPay(card, t) {
         const cell = c => (c ? '<b>' + esc(rangeText(c, t)) + '</b><span class="de-sub">' +
             esc(c.scope === 'domain' ? t.b5_scope_domain : t.b5_scope_type) +
-            (c.fixed ? ' · ' + esc(fill(t.b5_fixed, { pct: c.fixed })) : '') + '</span>' : '<span class="de-sub">–</span>');
+            (c.fixed ? ' · ' + esc(fill(t.b5_fixed, { pct: c.fixed })) : '') + '</span>' +
+            (c.min != null && c.max != null && (c.min < c.lo || c.max > c.hi) ? '<span class="de-sub">' + esc(fill(t.b5_seen, { min: num(c.min), max: num(c.max) })) + '</span>' : '')
+            : '<span class="de-sub">–</span>');
         const rows = card.pay.rows.map(r => '<tr><th scope="row">' + esc(r.type_name) + '</th><td><span class="de-ch">' + esc(t.b5_off) + '</span>' + cell(r.off) +
             '</td><td><span class="de-ch">' + esc(t.b5_campus) + '</span>' + cell(r.campus) + '</td></tr>').join('');
         return '<p class="de-sub">' + esc(t.b5_head) + '</p><div class="de-tablewrap"><table class="de-table de-pay"><thead><tr><th>' +
             esc(t.b5_type) + '</th><th>' + esc(t.b5_off) + '</th><th>' + esc(t.b5_campus) + '</th></tr></thead><tbody>' + rows +
-            '</tbody></table></div>' + note(card.pay.note);
+            '</tbody></table></div>' + (card.pay.order ? '<p>' + esc(card.pay.order) + '</p>' : '') + note(card.pay.note);
     }
 
     function renderCard(model, id, ctx) {
@@ -177,9 +177,11 @@
                 (c.cities.remote_pct >= 5 ? '<p class="de-sub">' + c.cities.remote_pct + '% ' + esc(t.b6_remote) + '</p>' : '') + note(c.cities.note)),
             block(7, t.b7, '<dl class="de-dl"><dt>' + esc(t.b7_normal) + '</dt><dd>' + esc(c.hours.normal) + '</dd><dt>' + esc(t.b7_travel) +
                 '</dt><dd>' + esc(c.hours.travel) + '</dd><dt>' + esc(t.b7_busy) + '</dt><dd>' + esc(c.hours.busy) + '</dd></dl>'),
-            block(8, t.b8, ul(c.screen.lines) + note(c.screen.note) + '<p class="de-h">' + esc(t.b8_cv) + '</p>' + ul(c.screen.cv_must)),
-            block(9, t.b9, ul(c.hiring.lines) + '<p class="de-sub"><b>' + esc(t.b9_months) + ':</b> ' + c.hiring.busiest.map(esc).join(', ') +
-                '. ' + esc(t.b9_quiet) + ': ' + c.hiring.quiet.map(esc).join(', ') + '.</p>' + note(c.hiring.note) + refPtr),
+            block(8, t.b8, (c.screen.lines.length ? ul(c.screen.lines) : '') + note(c.screen.note) + '<p>' + esc(t.b8_campus) + '</p>' +
+                '<p class="de-h">' + esc(t.b8_cv) + '</p>' + ul(c.screen.cv_must)),
+            block(9, t.b9, ul(c.hiring.lines) + (c.hiring.season ? '<p class="de-sub"><b>' + esc(t.b9_season) + ':</b> ' + esc(c.hiring.season) + '</p>'
+                : '<p class="de-sub"><b>' + esc(t.b9_months) + ':</b> ' + c.hiring.busiest.map(esc).join(', ') +
+                '. ' + esc(t.b9_quiet) + ': ' + c.hiring.quiet.map(esc).join(', ') + '.</p>') + note(c.hiring.note) + refPtr),
             block(10, t.b10, ul(iv.rounds) + '<dl class="de-dl"><dt>' + esc(t.b10_test) + '</dt><dd>' + esc(iv.test) + '</dd><dt>' +
                 esc(t.b10_level) + '</dt><dd><b>' + esc(iv.level) + '.</b> ' + esc(iv.level_why) + '</dd><dt>' + esc(t.b10_decides) +
                 '</dt><dd>' + esc(iv.decides) + '</dd></dl>'),
@@ -208,6 +210,7 @@
                 : '<button type="button" class="de-chip" data-set-mine="' + esc(c.id) + '">' + esc(t.set_mine) + '</button>') +
             ' <a class="de-cmp-link" href="#/pick/' + esc(c.id) + '">' + esc(t.compare) + '</a></p>' +
             blocks + jdBlock +
+            '<div class="de-actions de-actions-end">' + btns + '</div>' +
             '<p class="de-sticky de-pick">' + esc(c.pick) + '</p>' +
             '<p class="de-signoff">' + esc(t.signoff) + '</p>' +
             '</article>';
@@ -223,7 +226,7 @@
             g.domains.map(tile).join('') + '</div></section>').join('');
         return '<div class="de-hero"><p class="de-day">' + esc(t.day) + '</p><h1 class="ap-title">' + esc(t.h1_a) + ' <span class="ap-mark">' +
             esc(t.h1_mark) + '</span></h1><p class="ap-lede">' + esc(t.lede) + '</p>' +
-            '<a class="de-btn de-btn-main" href="#/pick/">' + esc(t.compare) + '</a></div>' + mine + groups;
+            '<a class="de-btn de-btn-main" href="#/pick/' + (tl.mine ? esc(tl.mine.id) : '') + '">' + esc(t.compare) + '</a></div>' + mine + groups;
     }
 
     function renderPick(model, ids) {
@@ -235,7 +238,7 @@
         return '<div class="de-pick-view"><a class="de-back" href="#/">' + esc(t.all_domains) + '</a><h2 class="de-name">' + esc(t.compare_pick) + '</h2>' +
             '<div class="de-chips">' + chips + '</div>' +
             '<p class="de-actions">' + (ready ? '<a class="de-btn de-btn-main" href="#/compare/' + ids.map(esc).join(',') + '">' + esc(t.compare_go) + '</a>'
-                : '<span class="de-sub">' + esc(t.compare_need) + '</span>') +
+                : '<span class="de-sub">' + esc(ids.length ? t.compare_need : (t.compare_need0 || t.compare_need)) + '</span>') +
             (ids.length ? ' <a class="de-cmp-link" href="#/pick/">' + esc(t.compare_clear) + '</a>' : '') + '</p></div>';
     }
 
@@ -244,12 +247,13 @@
         const cards = ids.map(id => model.byId[id]);
         const rows = compareRows(cards, t);
         const head = '<tr><th></th>' + cards.map(c => '<th scope="col"><a href="#/d/' + esc(c.id) + '">' + esc(c.name) + '</a></th>').join('') + '</tr>';
-        const body = rows.map(r => '<tr><th scope="row">' + esc(r.label) + '</th>' + r.cells.map(x => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('');
+        const cellHtml = x => (Array.isArray(x) ? x.map(v => '<span class="de-cl">' + esc(v) + '</span>').join('') : esc(x));
+        const body = rows.map(r => '<tr><th scope="row">' + esc(r.label) + '</th>' + r.cells.map(x => '<td>' + cellHtml(x) + '</td>').join('') + '</tr>').join('');
         return '<div class="de-compare"><a class="de-back" href="#/pick/' + ids.map(esc).join(',') + '">' + esc(t.compare_pick) + '</a>' +
             '<h2 class="de-name">' + esc(t.compare) + '</h2><div class="de-tablewrap"><table class="de-table de-cmp n' + cards.length + '"><thead>' + head +
             '</thead><tbody>' + body + '</tbody></table></div>' +
             '<div class="de-cmp-stack">' + rows.map(r => '<section class="de-cmp-row"><p class="de-h">' + esc(r.label) + '</p>' +
-                r.cells.map((x, i) => '<p><b>' + esc(cards[i].name) + ':</b> ' + esc(x) + '</p>').join('') + '</section>').join('') + '</div>' +
+                r.cells.map((x, i) => '<p><b>' + esc(cards[i].name) + ':</b> ' + cellHtml(x) + '</p>').join('') + '</section>').join('') + '</div>' +
             '<p><a class="de-back" href="#/">' + esc(t.compare_close) + '</a></p></div>';
     }
 

@@ -87,3 +87,6 @@
   .de-name { font-size: 28px; }
 }
 main.ap-main.de-main { max-width: 860px; margin-left: auto; margin-right: auto; }
+.de-cl { display: block; }
+.de-cmp-row .de-cl { display: block; margin-left: 10px; }
+.de-actions-end { margin-top: 16px; }
