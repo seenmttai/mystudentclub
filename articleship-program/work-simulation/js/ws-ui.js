@@ -192,7 +192,7 @@
   function visible(metaRow) { return !!metaRow && (PREVIEW || metaRow.published); }
   // the CA Fresher Program's levels say their level: "Statutory Audit · Level 1 · Revenue: test of details and cut-off"
   function display(metaRow) {
-    if (E.levelLines(app.cat)) { var dd = domain(metaRow.domain); return (dd ? dd.name + ' · ' : '') + 'Level ' + metaRow.number + ' · ' + metaRow.title; }
+    if (E.levelLines(app.cat)) { var dd = domain(metaRow.domain); return (dd ? dd.name + ' · ' : '') + 'Level\u00a0' + metaRow.number + ' · ' + metaRow.title; }
     return E.levelDisplay(domain(metaRow.domain), metaRow);
   }
   function people() {
