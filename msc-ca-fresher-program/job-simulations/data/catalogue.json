@@ -383,7 +383,7 @@
       "minutes": 105,
       "order": 20,
       "published": false,
-      "involved": "Running analytics on a full vendor master and payment file, building the risk and control matrix and drafting three observations with root cause, impact and rating."
+      "involved": "Running analytics on a full vendor master and payment file, building the risk and control matrix and drafting three observations, each with its cause, its effect on the business and a rating."
     },
     {
       "id": "ra-2",

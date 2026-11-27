@@ -129,13 +129,13 @@ test('line: "<Domain> Job Simulation, Level N | My Student Club | <Mon YYYY>: â€
 test('state: completion records are kept and merged (newest wins); a state without them is as before', () => {
     const a = passedState();
     assert.equal('records' in E.normalizeState(a), false);
-    a.records = { 'sa-1': { id: 'a1b2c3d4e5f6', name: 'Riya Shah', on: '2026-11-20', at: 10 }, 'bad': { id: 'X!' } };
+    a.records = { 'sa-1': { id: 'a1b2c3d4e5f6', name: 'Mrunal Kher', on: '2026-11-20', at: 10 }, 'bad': { id: 'X!' } };
     const n = E.normalizeState(a);
     assert.deepEqual(Object.keys(n.records), ['sa-1']);
     const b = passedState();
-    b.records = { 'sa-1': { id: 'a1b2c3d4e5f6', name: 'Riya S Shah', on: '2026-11-20', at: 20 } };
-    assert.equal(E.mergeStates(a, b).records['sa-1'].name, 'Riya S Shah');
-    assert.equal(E.mergeStates(b, a).records['sa-1'].name, 'Riya S Shah');
+    b.records = { 'sa-1': { id: 'a1b2c3d4e5f6', name: 'Mrunal S Kher', on: '2026-11-20', at: 20 } };
+    assert.equal(E.mergeStates(a, b).records['sa-1'].name, 'Mrunal S Kher');
+    assert.equal(E.mergeStates(b, a).records['sa-1'].name, 'Mrunal S Kher');
 });
 
 // ---------- the store: its own keys ----------
@@ -189,7 +189,7 @@ test('the CV Builder\'s import contract: a queued item becomes one project title
     assert.match(item.title, /simulation/i);
     assert.match(item.line, /simulat/i);
     assert.match(item.line, /^(Prepared|Tested|Reconciled|Computed|Drafted|Identified|Documented) /);
-    const withRec = passedState(); withRec.records = { 'sa-1': { id: 'a1b2c3d4e5f6', name: 'Riya Shah', on: '2026-11-20', at: 1 } };
+    const withRec = passedState(); withRec.records = { 'sa-1': { id: 'a1b2c3d4e5f6', name: 'Mrunal Kher', on: '2026-11-20', at: 1 } };
     assert.equal(J.cvItem(E, publishedCat(), withRec, 'sa', 3).verify, 'https://www.mystudentclub.com/msc-ca-fresher-program/job-simulations/verify/?r=a1b2c3d4e5f6');
 });
 
@@ -244,28 +244,28 @@ test('record: issue sends the progress first, then calls the issue function; the
     g.MSCProgress = { flush: () => { calls.push(['flush']); return Promise.resolve(true); } };
     try {
         const ed = J.edition({ programme: PROGRAMME, client: () => fakeClient, location: { hostname: 'mobile.mystudentclub.com', origin: 'https://mobile.mystudentclub.com' } });
-        assert.deepEqual(await ed.issueRecord('sa-1', 'Riya Shah'), { id: 'a1b2c3d4e5f6', on: '2026-11-20' });
-        assert.deepEqual(calls, [['flush'], ['rpc', 'fresher_simulation_record_issue', { p_level: 'sa-1', p_name: 'Riya Shah' }]]);
+        assert.deepEqual(await ed.issueRecord('sa-1', 'Mrunal Kher'), { id: 'a1b2c3d4e5f6', on: '2026-11-20' });
+        assert.deepEqual(calls, [['flush'], ['rpc', 'fresher_simulation_record_issue', { p_level: 'sa-1', p_name: 'Mrunal Kher' }]]);
         assert.equal(ed.recordUrl('a1b2c3d4e5f6'), 'https://www.mystudentclub.com/msc-ca-fresher-program/job-simulations/verify/?r=a1b2c3d4e5f6');
         const local = J.edition({ programme: PROGRAMME, location: { hostname: '127.0.0.1', origin: 'http://127.0.0.1:8765' } });
         assert.match(local.recordUrl('a1b2c3d4e5f6'), /^http:\/\/127\.0\.0\.1:8765\//);
         const failing = J.edition({ programme: PROGRAMME, client: () => ({ rpc: () => Promise.resolve({ data: null, error: { message: 'not passed' } }) }) });
-        await assert.rejects(failing.issueRecord('sa-1', 'Riya Shah'));
+        await assert.rejects(failing.issueRecord('sa-1', 'Mrunal Kher'));
         const none = J.edition({ programme: PROGRAMME, client: () => null });
-        await assert.rejects(none.issueRecord('sa-1', 'Riya Shah'));
-        const named = J.edition({ client: () => ({ rpc() {}, auth: { getSession: () => Promise.resolve({ data: { session: { user: { user_metadata: { full_name: ' Riya Shah ' } } } } }) } }) });
-        assert.equal(await named.profileName(), 'Riya Shah');
+        await assert.rejects(none.issueRecord('sa-1', 'Mrunal Kher'));
+        const named = J.edition({ client: () => ({ rpc() {}, auth: { getSession: () => Promise.resolve({ data: { session: { user: { user_metadata: { full_name: ' Mrunal Kher ' } } } } }) } }) });
+        assert.equal(await named.profileName(), 'Mrunal Kher');
     } finally { g.MSCProgress = had; }
 });
 
 // ---------- the public record page ----------
 
 test('record page: shows the name, the simulation and level, the date and what the level involved, and nothing else', () => {
-    const html = V.render(CAT, { name: 'Riya <b>Shah</b>', level_id: 'sa-1', passed_on: '2026-11-20' }, 'ok');
+    const html = V.render(CAT, { name: 'Mrunal <b>Kher</b>', level_id: 'sa-1', passed_on: '2026-11-20' }, 'ok');
     const dom = new JSDOM('<div id="r">' + html + '</div>');
     const rows = [...dom.window.document.querySelectorAll('.cf-row')].map(r => [r.querySelector('dt').textContent, r.querySelector('dd').textContent]);
     assert.deepEqual(rows, [
-        ['Name', 'Riya <b>Shah</b>'],
+        ['Name', 'Mrunal <b>Kher</b>'],
         ['Simulation', 'Statutory Audit Job Simulation, Level 1: Revenue: test of details and cut-off'],
         ['Passed on', '20 November 2026'],
         ['What the level involved', CAT.levels.find(l => l.id === 'sa-1').involved]
@@ -292,7 +292,7 @@ test('record page: open to anyone (no gate, no sign-in), noindex, the site\'s ow
     assert.ok(!/(src|href)="(https?:)?\/\/(?!www\.mystudentclub\.com)/.test(html), 'no other host');
     const dom = new JSDOM('<div id="record"></div>');
     const asked = [];
-    const client = { rpc: (fn, args) => { asked.push([fn, args]); return Promise.resolve({ data: [{ name: 'Riya Shah', level_id: 'gst-1', passed_on: '2026-12-01' }], error: null }); } };
+    const client = { rpc: (fn, args) => { asked.push([fn, args]); return Promise.resolve({ data: [{ name: 'Mrunal Kher', level_id: 'gst-1', passed_on: '2026-12-01' }], error: null }); } };
     const state = await V.run({ document: dom.window.document, search: '?r=a1b2c3d4e5f6', client, fetchJson: () => Promise.resolve(CAT) });
     assert.equal(state, 'ok');
     assert.deepEqual(asked, [['fresher_simulation_record', { p_id: 'a1b2c3d4e5f6' }]]);
@@ -334,32 +334,32 @@ test('SQL: runs twice; a record is issued only to an enrolled student with a pas
     const data = JSON.stringify({ levels: { 'sa-1': { best: { passed: true, at, stars: 3 } }, 'gst-1': { best: { passed: false, at } } } });
     await as('authenticated', UA);
     await db.query("insert into public.articleship_tool_progress(tool, data) values ('fresher-job-simulations', $1::jsonb)", [data]);
-    await assert.rejects(issue('gst-1', 'Riya Shah'), /not passed/);
-    await assert.rejects(issue('dt-1', 'Riya Shah'), /not passed/);
+    await assert.rejects(issue('gst-1', 'Mrunal Kher'), /not passed/);
+    await assert.rejects(issue('dt-1', 'Mrunal Kher'), /not passed/);
     await assert.rejects(issue('sa-1', 'R'), /name/);
-    await assert.rejects(issue('sa-1', 'Riya <script>'), /name/);
-    await assert.rejects(issue('../x', 'Riya Shah'), /Unknown level/);
-    const first = (await issue('sa-1', '  Riya   Shah ')).rows[0];
+    await assert.rejects(issue('sa-1', 'Mrunal <script>'), /name/);
+    await assert.rejects(issue('../x', 'Mrunal Kher'), /Unknown level/);
+    const first = (await issue('sa-1', '  Mrunal   Kher ')).rows[0];
     assert.match(first.id, /^[a-f0-9]{12}$/);
     assert.equal(first.passed_on.toISOString().slice(0, 10), '2026-11-21', 'the pass date in India');
-    const again = (await issue('sa-1', 'Riya S. Shah')).rows[0];
+    const again = (await issue('sa-1', 'Mrunal S. Kher')).rows[0];
     assert.equal(again.id, first.id, 'one record per student and level; a new name keeps the link');
     assert.equal((await db.query('select count(*)::int as n from public.fresher_simulation_records')).rows[0].n, 1, 'own row readable');
-    await assert.rejects(db.query("insert into public.fresher_simulation_records values ('aaaaaaaaaaaa', '" + UA + "', 'sa-2', 'Riya Shah', '2026-11-21')"), /permission denied/);
+    await assert.rejects(db.query("insert into public.fresher_simulation_records values ('aaaaaaaaaaaa', '" + UA + "', 'sa-2', 'Mrunal Kher', '2026-11-21')"), /permission denied/);
     // not enrolled in the fresher programme (an Articleship enrolment does not count)
     await as('authenticated', UB);
     await db.query("insert into public.articleship_tool_progress(tool, data) values ('fresher-job-simulations', $1::jsonb)", [data]);
-    await assert.rejects(issue('sa-1', 'Arjun Rao'), /Not enrolled/);
+    await assert.rejects(issue('sa-1', 'Devraj Rao'), /Not enrolled/);
     assert.equal((await db.query('select count(*)::int as n from public.fresher_simulation_records')).rows[0].n, 0, 'another student\'s record is not readable');
     // anyone reads one record by its id: three fields, no list
     await as('anon');
     const pub = await db.query('select * from public.fresher_simulation_record($1)', [first.id]);
     assert.deepEqual(pub.fields.map(f => f.name), ['name', 'level_id', 'passed_on']);
-    assert.equal(pub.rows[0].name, 'Riya S. Shah');
+    assert.equal(pub.rows[0].name, 'Mrunal S. Kher');
     assert.equal(pub.rows[0].level_id, 'sa-1');
     assert.equal((await db.query('select * from public.fresher_simulation_record($1)', ['%'])).rows.length, 0);
     await assert.rejects(db.query('select * from public.fresher_simulation_records'), /permission denied/);
-    await assert.rejects(issue('sa-1', 'Riya Shah'), /permission denied|Sign in/);
+    await assert.rejects(issue('sa-1', 'Mrunal Kher'), /permission denied|Sign in/);
     await db.exec('reset role');
 });
 
@@ -457,7 +457,7 @@ test('page: My CV lines shows the level line with Add to my CV; Add queues the C
     const { win, doc, errors } = await bootPage({ catalogue: publishedCat(['sa-1']), levels, storage: { 'msc-fresher:job-simulations': JSON.stringify(s) },
         edition: w => Object.assign(J.edition({ programme: PROGRAMME, location: w.location }), {
             issueRecord: (id, name) => { issued.push([id, name]); return Promise.resolve({ id: 'a1b2c3d4e5f6', on: '2026-11-20' }); },
-            profileName: () => Promise.resolve('Riya Shah')
+            profileName: () => Promise.resolve('Mrunal Kher')
         }) });
     await go(win, '#/cv');
     const line = doc.querySelector('.cvcard .line-text').textContent;
@@ -479,10 +479,10 @@ test('page: My CV lines shows the level line with Add to my CV; Add queues the C
     for (let i = 0; i < 20 && !doc.querySelector('#record'); i++) await sleep(50);
     const rec = doc.querySelector('#record');
     assert.ok(rec, 'the completion record card');
-    assert.equal(doc.querySelector('#rec-name').value, 'Riya Shah', 'the account\'s name, to change if needed');
+    assert.equal(doc.querySelector('#rec-name').value, 'Mrunal Kher', 'the account\'s name, to change if needed');
     rec.querySelector('[data-act="make-record"]').click();
     await sleep(200);
-    assert.deepEqual(issued, [['sa-1', 'Riya Shah']]);
+    assert.deepEqual(issued, [['sa-1', 'Mrunal Kher']]);
     assert.match(doc.querySelector('#record').textContent, /127\.0\.0\.1:8713\/msc-ca-fresher-program\/job-simulations\/verify\/\?r=a1b2c3d4e5f6/);
     assert.equal(JSON.parse(win.localStorage.getItem('msc-fresher:job-simulations')).records['sa-1'].id, 'a1b2c3d4e5f6');
     assert.equal(doc.querySelectorAll('.qa').length, 2, 'two interview questions');
