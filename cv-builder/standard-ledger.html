@@ -397,6 +397,9 @@
                     window.syncDocumentTitle(data);
                 }
                 renderTemplate32(data);
+                try {
+                    window.parent.postMessage({ type: 'education-columns-capability', reorderable: true, nativeOrder: ['degree', 'year', 'institution', 'marks', 'remarks'] }, '*');
+                } catch (e) { /* cross-origin — ignore */ }
                 renderArticleshipBranding(data);
                 requestAnimationFrame(function () {
                     requestAnimationFrame(function () {
@@ -444,8 +447,10 @@
                         };
                     });
 
-                    // Build the nested table HTML
-                    const order = ['degree', 'year', 'institution', 'marks', 'remarks'];
+                    // Build the nested table HTML, in the column order chosen in Table format (if any).
+                    const nativeOrder = ['degree', 'year', 'institution', 'marks', 'remarks'];
+                    const order = (typeof normalizeEducationColumnOrder === 'function'
+                        && normalizeEducationColumnOrder(data.tableSettings?.education?.order)) || nativeOrder;
                     const visibleTotal = order.reduce((sum, key) => sum + (effective[key].visible ? effective[key].width : 0), 0) || 1;
                     
                     let colgroupHtml = '<colgroup>';
@@ -465,7 +470,9 @@
                         { key: 'remarks', label: data.articleshipGallery ? 'Attempt' : 'Remarks', value: (item) => rich(item.remarks), align: 'left', cls: 'qd' }
                     ];
 
-                    const activeCols = colDefs.filter(c => effective[c.key].visible);
+                    const activeCols = colDefs
+                        .filter(c => effective[c.key].visible)
+                        .sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
 
                     if (activeCols.length > 0) {
                         const headerRow = '<tr>' + activeCols.map((c, idx) => {

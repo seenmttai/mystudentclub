@@ -699,7 +699,13 @@
             if (!table) return;
 
             const templateDefaultWidths = { degree: 18, institution: 23, marks: 17, year: 10, remarks: 32 };
-            const order = ['degree', 'institution', 'marks', 'year', 'remarks'];
+            // Follow the columns as cv-common laid them out (the user can reorder them).
+            const defaultOrder = ['degree', 'institution', 'marks', 'year', 'remarks'];
+            const templateRow = document.querySelector('#education-list > tr.template');
+            const liveOrder = templateRow
+                ? Array.from(templateRow.children).map((cell) => cell.getAttribute('data-field')).filter((key) => defaultOrder.includes(key))
+                : [];
+            const order = liveOrder.length === defaultOrder.length ? liveOrder : defaultOrder;
             const columns = data?.tableSettings?.education?.columns || {};
 
             const config = order.map((key) => {
