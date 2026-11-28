@@ -590,11 +590,12 @@
                         if (!mainFrame || e.source !== mainFrame.contentWindow) return;
                         const next = {
                             reorderable: !!e.data.reorderable,
-                            nativeOrder: Array.isArray(e.data.nativeOrder) ? e.data.nativeOrder.slice() : null
+                            nativeOrder: Array.isArray(e.data.nativeOrder) ? e.data.nativeOrder.slice() : null,
+                            layout: e.data.layout === 'cards' ? 'cards' : 'table'
                         };
                         const prev = window.__educationColumnInfo;
                         window.__educationColumnInfo = next;
-                        if (!prev || prev.reorderable !== next.reorderable || String(prev.nativeOrder) !== String(next.nativeOrder)) {
+                        if (!prev || prev.reorderable !== next.reorderable || prev.layout !== next.layout || String(prev.nativeOrder) !== String(next.nativeOrder)) {
                             const panel = document.getElementById('education-format-panel-wrap');
                             if (panel && panel.classList.contains('open')) renderEducationFormatControls();
                         }
@@ -864,6 +865,7 @@
                     
                     const frame = document.getElementById('cv-frame');
                     if (frame) {
+                        window.__educationColumnInfo = null; // classic reports its own columns
                         frame.src = `classic.html?v=${Date.now()}`;
                         frame.onload = () => {
                             postToFrame();
@@ -2391,8 +2393,11 @@
             // script never answers, and card-style templates answer "no").
             const info = window.__educationColumnInfo;
             const canReorder = info?.reorderable === true;
+            const noteText = info?.layout === 'cards'
+                ? 'This template shows education as cards, not columns. Pick a table template to change the column order.'
+                : "This template's education columns can't be reordered. Pick another table template to change the order.";
             const note = info?.reorderable === false ? `
-                <div class="table-format-note">This template shows education as cards, not columns. Pick a table template to change the column order.</div>` : '';
+                <div class="table-format-note">${noteText}</div>` : '';
             container.innerHTML = note + order.map((key, index) => {
                 const meta = EDUCATION_COLUMN_META[key];
                 const config = settings[key];

@@ -1186,10 +1186,10 @@ function reorderEducationCells(cells, rankOf) {
 // Returns { reorderable, nativeOrder } so the editor can show the template's own order.
 function applyEducationColumnOrder(section, customOrder) {
     const listEl = document.getElementById('education-list');
-    if (!listEl || listEl.tagName !== 'TBODY' || !section.contains(listEl)) return { reorderable: false, nativeOrder: null };
+    if (!listEl || listEl.tagName !== 'TBODY' || !section.contains(listEl)) return { reorderable: false, nativeOrder: null, layout: 'cards' };
     const table = listEl.closest('table');
     const templateRow = listEl.querySelector(':scope > tr.template') || listEl.querySelector(':scope > tr');
-    if (!table || !templateRow) return { reorderable: false, nativeOrder: null };
+    if (!table || !templateRow) return { reorderable: false, nativeOrder: null, layout: 'table' };
 
     // First render of this template: remember its own column order and tag the header row
     // and <col>s with the field each one belongs to (they carry no data-field of their own).
@@ -1220,7 +1220,7 @@ function applyEducationColumnOrder(section, customOrder) {
     }
 
     const nativeOrder = table.getAttribute('data-edu-native-order').split(' ').filter(Boolean);
-    if (!nativeOrder.length) return { reorderable: false, nativeOrder: null };
+    if (!nativeOrder.length) return { reorderable: false, nativeOrder: null, layout: 'table' };
 
     const order = normalizeEducationColumnOrder(customOrder) || nativeOrder;
     const rank = new Map(order.map((field, index) => [field, index]));
@@ -1244,7 +1244,7 @@ function applyEducationColumnOrder(section, customOrder) {
 function applyEducationTableFormat(columns) {
     const section = document.querySelector('.sortable-section[data-section-id="education"]');
     if (!section) {
-        window.__educationColumnInfo = { reorderable: false, nativeOrder: null };
+        window.__educationColumnInfo = { reorderable: false, nativeOrder: null, layout: 'none' };
         return;
     }
     window.__educationColumnInfo = applyEducationColumnOrder(section, window.__currentCVData?.tableSettings?.education?.order);
