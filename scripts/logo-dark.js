@@ -60,9 +60,19 @@
         return swapped;
     }
 
+    /** A logo.png that loads later (a blog author photo falling back to it, a logo added by a script) turns dark too. */
+    function onLateLoad(event) {
+        var img = event && event.target;
+        if (!img || img.tagName !== 'IMG') return;
+        var next = darkSrc(img.getAttribute('src'));
+        if (next) img.setAttribute('src', next);
+    }
+
     function init(win) {
         var doc = win && win.document;
         if (!doc || !browserDarkensPage(doc, win)) return 0;
+        // "load" does not bubble, so listen while it travels down (capture).
+        if (doc.addEventListener) doc.addEventListener('load', onLateLoad, true);
         return swapLogos(doc);
     }
 
@@ -71,6 +81,7 @@
         browserDarkensPage: browserDarkensPage,
         darkSrc: darkSrc,
         swapLogos: swapLogos,
+        onLateLoad: onLateLoad,
         init: init
     };
 
