@@ -149,3 +149,33 @@ test('a review with no score is refused with a retry message and never cached',a
  assert.equal(h.calls.kv.filter(c=>c.key.startsWith('cv-review-cache')).length,0);
  assert.equal(h.calls.kv.filter(c=>c.key.startsWith('cv-review-spend')).length,1);
 });
+
+test('a main key over its spend limit hands the same request to the backup key, then rests',async()=>{
+ const h=harness();const sent=[];
+ const ok=`data: ${JSON.stringify({type:'content_block_delta',delta:{type:'text_delta',text:'x'}})}\n\n`;
+ const limit=JSON.stringify({type:'error',error:{type:'rate_limit_error',message:'You have reached your API usage limits: your organization has crossed its monthly API usage threshold.',details:{error_code:'enforced_spend_limit_reached'}}});
+ h.context.fetch=async(url,init)=>{sent.push(init.headers['x-api-key']);return init.headers['x-api-key']==='main'?new Response(limit,{status:429}):new Response(ok,{status:200});};
+ const env={ANTHROPIC_API_KEY:'main',ANTHROPIC_BACKUP_API_KEY:'backup'};
+ assert.equal((await h.context.callClaude(h.context.CLAUDE.haiku,'s',[],'r',env)).text,'x');
+ assert.deepEqual(sent,['main','backup']);
+ await h.context.callClaude(h.context.CLAUDE.haiku,'s',[],'r',env);
+ assert.deepEqual(sent,['main','backup','backup'],'the resting main key is not tried first');
+ const g=harness();const tried=[];
+ g.context.fetch=async(url,init)=>{tried.push(init.headers['x-api-key']);return new Response('{"type":"error","error":{"type":"rate_limit_error","message":"per-minute rate limit"}}',{status:429});};
+ await assert.rejects(g.context.callClaude(g.context.CLAUDE.haiku,'s',[],'r',env),/429/);
+ assert.deepEqual(tried,['main'],'a plain rate limit does not spend the backup');
+});
+
+test('when both Claude keys are refused, the review goes to the OpenAI backup and comes back as a Claude stream',async()=>{
+ const h=harness();const sent=[];
+ const limit=JSON.stringify({type:'error',error:{type:'rate_limit_error',message:'You have reached your API usage limits.',details:{error_code:'enforced_spend_limit_reached'}}});
+ h.context.fetch=async(url,init)=>{
+  if(url.includes('openai.com')){sent.push({openai:JSON.parse(init.body),auth:init.headers.authorization});
+   return new Response(JSON.stringify({id:'c1',model:'gpt-5.5',choices:[{finish_reason:'stop',message:{content:'<<<OVERALL_SCORE>>>\nScore: 70/100\n<<<END_OVERALL_SCORE>>>'}}],usage:{prompt_tokens:900,completion_tokens:300}}),{status:200});}
+  sent.push(init.headers['x-api-key']);return new Response(limit,{status:429});};
+ const out=await h.context.callClaude(h.context.CLAUDE.opus,'sys',['/9j/abc'],'review',{ANTHROPIC_API_KEY:'main',ANTHROPIC_BACKUP_API_KEY:'backup',OPENAI_BACKUP_API_KEY:'oa'});
+ assert.deepEqual(sent.slice(0,2),['main','backup']);
+ assert.equal(sent[2].auth,'Bearer oa');assert.equal(sent[2].openai.model,'gpt-5.6-luna');assert.equal(sent[2].openai.messages[0].content,'sys');
+ assert.equal(sent[2].openai.messages[1].content[0].type,'image_url');
+ assert.equal(out.text,'<<<OVERALL_SCORE>>>\nScore: 70/100\n<<<END_OVERALL_SCORE>>>');assert.equal(out.inputTokens,900);assert.equal(out.outputTokens,300);
+});
