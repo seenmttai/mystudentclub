@@ -3291,7 +3291,9 @@ const CV_PHOTO_LAYOUTS = {
 };
 
 function getCvTemplateFile() {
-    return (window.location.pathname.split('/').pop() || '').toLowerCase();
+    // Cloudflare Pages serves /cv-builder/x.html as /cv-builder/x (308), so the page may have no .html in its path.
+    const file = (window.location.pathname.split('/').pop() || '').toLowerCase();
+    return file && !file.endsWith('.html') ? `${file}.html` : file;
 }
 
 function ensureCvPhotoStyles() {
