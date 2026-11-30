@@ -63,6 +63,13 @@ export async function assessmentGate({ table, job, supabaseClient, session }) {
   }
 }
 
+// Easy Apply criteria (hire docs; Padam, 23 Nov 2026): the gate can also say no because the student misses the
+// vacancy's criteria. It then shows its own "Sorry, you miss this one" dialog, so the caller must not add the
+// "complete the assessment" toast. True when the last assessmentGate() said no for that reason.
+export function stoppedByCriteria() {
+  try { return window.MscAssessment?.lastOutcome === 'criteria'; } catch (_) { return false; }
+}
+
 // Easy Apply on a vacancy the student has ALREADY applied to. An application can exist without the assessment (an app
 // build without the gate, hire unreachable at the time, or an assessment added after they applied); the recruiter then
 // sees "Assessment not taken". Instead of a dead "Already applied", open the assessment so they can take it now: the
