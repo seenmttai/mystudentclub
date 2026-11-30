@@ -530,6 +530,20 @@
                 window.addEventListener('message', (e) => {
                     if (e.data && e.data.type === 'cv-frame-ready') {
                         postToFrame();
+                    } else if (e.data && e.data.type === 'education-columns-capability') {
+                        const mainFrame = document.getElementById('cv-frame');
+                        if (!mainFrame || e.source !== mainFrame.contentWindow) return;
+                        const next = {
+                            reorderable: !!e.data.reorderable,
+                            nativeOrder: Array.isArray(e.data.nativeOrder) ? e.data.nativeOrder.slice() : null,
+                            layout: e.data.layout === 'cards' ? 'cards' : 'table'
+                        };
+                        const prev = window.__educationColumnInfo;
+                        window.__educationColumnInfo = next;
+                        if (!prev || prev.reorderable !== next.reorderable || prev.layout !== next.layout || String(prev.nativeOrder) !== String(next.nativeOrder)) {
+                            const panel = document.getElementById('education-format-panel-wrap');
+                            if (panel && panel.classList.contains('open')) renderEducationFormatControls();
+                        }
                     } else if (e.data && e.data.type === 'section-grouping-capability') {
                         const supported = !!e.data.supported;
                         if (supported !== window.__sectionGroupingSupported) {
@@ -1679,6 +1693,29 @@
                     width: boundedWidth
                 };
             });
+
+            // Optional column order chosen in Table format (absent = the template's own order).
+            const order = normalizeEducationColumnOrderKeys(cvData.tableSettings.education.order);
+            if (order) cvData.tableSettings.education.order = order;
+            else delete cvData.tableSettings.education.order;
+        }
+
+        function normalizeEducationColumnOrderKeys(order) {
+            if (!Array.isArray(order)) return null;
+            const keys = Object.keys(EDUCATION_COLUMN_META);
+            const result = order.filter((key, index) => keys.includes(key) && order.indexOf(key) === index);
+            if (!result.length) return null;
+            keys.forEach((key) => { if (!result.includes(key)) result.push(key); });
+            return result;
+        }
+
+        // The order the Table format panel lists: the user's own order, else the order the
+        // current template draws its columns in (reported by the preview frame).
+        function getEducationColumnOrder() {
+            ensureCvDataShape();
+            return normalizeEducationColumnOrderKeys(cvData.tableSettings.education.order)
+                || normalizeEducationColumnOrderKeys(window.__educationColumnInfo?.nativeOrder)
+                || Object.keys(EDUCATION_COLUMN_META);
         }
 
         function getEducationTableSettings() {
@@ -1938,6 +1975,7 @@
             if (frame && frame.getAttribute('src') !== renderFile) {
                 const overlay = document.querySelector('.loading-overlay');
                 if (overlay) overlay.classList.add('active');
+                window.__educationColumnInfo = null; // the new template reports its own columns
                 frame.src = renderFile;
                 frame.onload = () => {
                     setTimeout(() => {
@@ -2088,16 +2126,39 @@
             if (!container) return;
 
             const settings = getEducationTableSettings();
-            container.innerHTML = Object.entries(EDUCATION_COLUMN_META).map(([key, meta]) => {
+            const order = getEducationColumnOrder();
+            // Arrows appear once the preview confirms it can reorder (an older cached preview
+            // script never answers, and card-style templates answer "no").
+            const info = window.__educationColumnInfo;
+            const canReorder = info?.reorderable === true;
+            const noteText = info?.layout === 'cards'
+                ? 'This template shows education as cards, not columns. Pick a table template to change the column order.'
+                : "This template's education columns can't be reordered. Pick another table template to change the order.";
+            const note = info?.reorderable === false ? `
+                <div class="table-format-note">${noteText}</div>` : '';
+            container.innerHTML = note + order.map((key, index) => {
+                const meta = EDUCATION_COLUMN_META[key];
                 const config = settings[key];
                 const width = Math.round(Number(config?.width) || 0);
                 const disabledAttr = config?.visible === false ? 'disabled' : '';
+                const upDisabled = index === 0 ? 'disabled' : '';
+                const downDisabled = index === order.length - 1 ? 'disabled' : '';
                 return `
                     <div class="table-format-row">
-                        <label class="table-format-label">
-                            <input type="checkbox" ${config?.visible === false ? '' : 'checked'} onchange="toggleEducationColumnVisibility('${key}', this.checked)">
-                            <span>${meta.label}</span>
-                        </label>
+                        <div class="table-format-name">
+                            ${canReorder ? `<div class="table-format-move" role="group" aria-label="Move ${meta.label} column">
+                                <button type="button" class="table-format-move-btn" ${upDisabled} onclick="moveEducationColumn('${key}', -1)" aria-label="Move ${meta.label} left (up)" title="Move left">
+                                    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                                <button type="button" class="table-format-move-btn" ${downDisabled} onclick="moveEducationColumn('${key}', 1)" aria-label="Move ${meta.label} right (down)" title="Move right">
+                                    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                            </div>` : ''}
+                            <label class="table-format-label">
+                                <input type="checkbox" ${config?.visible === false ? '' : 'checked'} onchange="toggleEducationColumnVisibility('${key}', this.checked)">
+                                <span>${meta.label}</span>
+                            </label>
+                        </div>
                         <div class="table-format-controls">
                             <input class="table-format-range" type="range" min="${meta.min}" max="${meta.max}" value="${width}" ${disabledAttr}
                                 oninput="updateEducationColumnWidth('${key}', this.value, true)" onchange="updateEducationColumnWidth('${key}', this.value)">
@@ -2140,6 +2201,22 @@
             settings[columnKey].width = Math.max(meta.min, Math.min(meta.max, parsed));
             if (!skipRender) renderEducationFormatControls();
             postToFrame();
+        }
+
+        function moveEducationColumn(columnKey, direction) {
+            const order = getEducationColumnOrder().slice();
+            const from = order.indexOf(columnKey);
+            const to = from + direction;
+            if (from < 0 || to < 0 || to >= order.length) return;
+            [order[from], order[to]] = [order[to], order[from]];
+            cvData.tableSettings.education.order = order;
+            renderEducationFormatControls();
+            postToFrame();
+            // Keep focus on the moved column's arrow so repeated presses keep moving it.
+            const buttons = document.querySelectorAll(`#education-format-panel .table-format-move-btn[onclick*="'${columnKey}'"]`);
+            const target = buttons[direction < 0 ? 0 : 1];
+            if (target && !target.disabled) target.focus();
+            else if (buttons[direction < 0 ? 1 : 0]) buttons[direction < 0 ? 1 : 0].focus();
         }
 
         function resetEducationTableSettings() {
@@ -3385,6 +3462,7 @@
             cvData.templateFile = select.value || 'classic.html';
             updateArticleshipEditor();
             document.querySelector('.loading-overlay').classList.add('active');
+            window.__educationColumnInfo = null; // the new template reports its own columns
             frame.src = getTemplateRenderFile(select.value);
             syncCurrentTemplateName();
             frame.onload = () => {
@@ -4848,6 +4926,7 @@ async function deliverDownloadedBlob(blob, filename) {
                     
                     const frame = document.getElementById('cv-frame');
                     if (frame) {
+                        window.__educationColumnInfo = null; // classic reports its own columns
                         frame.src = `classic.html?v=${Date.now()}`;
                         frame.onload = () => {
                             postToFrame();

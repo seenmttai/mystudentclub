@@ -443,6 +443,9 @@ function renderCV(data) {
     enforceExperienceOnlyLeftLabels();
     stabilizeSectionLayouts();
     applyTableFormatSettings(data.tableSettings || {});
+    try {
+        window.parent.postMessage({ type: 'education-columns-capability', ...(window.__educationColumnInfo || { reorderable: false, nativeOrder: null }) }, '*');
+    } catch (e) { /* cross-origin — ignore */ }
 
     // 12. Configurable section labels (rename / hide the grey left-label cells)
     applySectionLabels(data.sectionLabels || {});
@@ -1123,9 +1126,129 @@ function applySectionTitles(sectionTitles) {
     });
 }
 
+// --- Education column order -------------------------------------------------
+// tableSettings.education.order (e.g. ['year', 'degree', 'institution', 'marks', 'remarks'])
+// lets the user move education columns left/right. Without it each template keeps its own
+// column order. Header cells, data cells and <col> widths move together, so widths and
+// visibility (applied by field below) stay with their column.
+const EDUCATION_COLUMN_FIELDS = ['degree', 'year', 'institution', 'marks', 'remarks'];
+
+function normalizeEducationColumnOrder(order) {
+    if (!Array.isArray(order)) return null;
+    const seen = new Set();
+    const result = [];
+    order.forEach((key) => {
+        const field = key === 'institute' ? 'institution' : key;
+        if (EDUCATION_COLUMN_FIELDS.includes(field) && !seen.has(field)) {
+            seen.add(field);
+            result.push(field);
+        }
+    });
+    if (!result.length) return null;
+    EDUCATION_COLUMN_FIELDS.forEach((field) => {
+        if (!seen.has(field)) result.push(field);
+    });
+    return result;
+}
+
+function getEducationCellFields(cell) {
+    const tagged = cell.getAttribute('data-edu-col');
+    if (tagged) return tagged.split(' ').filter(Boolean);
+    const fields = [];
+    if (cell.hasAttribute('data-field')) fields.push(cell.getAttribute('data-field'));
+    cell.querySelectorAll('[data-field]').forEach(el => fields.push(el.getAttribute('data-field')));
+    const result = [];
+    fields.forEach((raw) => {
+        const field = raw === 'institute' ? 'institution' : raw;
+        if (EDUCATION_COLUMN_FIELDS.includes(field) && !result.includes(field)) result.push(field);
+    });
+    return result;
+}
+
+function getEducationRowCells(row) {
+    return Array.from(row.children).filter(el => /^(TD|TH)$/i.test(el.tagName));
+}
+
+function getCellSpan(cell) {
+    return Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
+}
+
+function reorderEducationCells(cells, rankOf) {
+    if (cells.length < 2) return;
+    const ranked = cells.map((cell, index) => ({ cell, index, rank: rankOf(cell) }));
+    if (ranked.some(item => item.rank === null)) return;
+    const sorted = ranked.slice().sort((a, b) => (a.rank - b.rank) || (a.index - b.index));
+    if (sorted.every((item, i) => item.cell === cells[i])) return;
+    const parent = cells[0].parentNode;
+    const anchor = cells[cells.length - 1].nextSibling;
+    sorted.forEach(item => parent.insertBefore(item.cell, anchor));
+}
+
+// Returns { reorderable, nativeOrder } so the editor can show the template's own order.
+function applyEducationColumnOrder(section, customOrder) {
+    const listEl = document.getElementById('education-list');
+    if (!listEl || listEl.tagName !== 'TBODY' || !section.contains(listEl)) return { reorderable: false, nativeOrder: null, layout: 'cards' };
+    const table = listEl.closest('table');
+    const templateRow = listEl.querySelector(':scope > tr.template') || listEl.querySelector(':scope > tr');
+    if (!table || !templateRow) return { reorderable: false, nativeOrder: null, layout: 'table' };
+
+    // First render of this template: remember its own column order and tag the header row
+    // and <col>s with the field each one belongs to (they carry no data-field of their own).
+    if (!table.hasAttribute('data-edu-native-order')) {
+        let native = '';
+        const cells = getEducationRowCells(templateRow);
+        const cellFields = cells.map(getEducationCellFields);
+        if (cells.length > 1 && cellFields.every(fields => fields.length)) {
+            const matchesTemplate = (row) => {
+                const rowCells = getEducationRowCells(row);
+                return rowCells.length === cells.length && rowCells.every((cell, i) => getCellSpan(cell) === getCellSpan(cells[i]));
+            };
+            const otherRows = Array.from(table.rows).filter(row => row.parentNode !== listEl && getEducationRowCells(row).length > 1);
+            const headerRows = otherRows.filter(matchesTemplate);
+            // Any other multi-cell row (unknown layout) would fall out of line: leave this table alone.
+            if (headerRows.length === otherRows.length) {
+                cells.forEach((cell, i) => cell.setAttribute('data-edu-col', cellFields[i].join(' ')));
+                headerRows.forEach(row => getEducationRowCells(row).forEach((cell, i) => cell.setAttribute('data-edu-col', cellFields[i].join(' '))));
+                const cols = Array.from(table.querySelectorAll(':scope > colgroup > col'));
+                const totalSpan = cells.reduce((sum, cell) => sum + getCellSpan(cell), 0);
+                if (cols.length === cells.length && totalSpan === cells.length) {
+                    cols.forEach((col, i) => col.setAttribute('data-edu-col', cellFields[i].join(' ')));
+                }
+                native = normalizeEducationColumnOrder(cellFields.map(fields => fields[0])).join(' ');
+            }
+        }
+        table.setAttribute('data-edu-native-order', native);
+    }
+
+    const nativeOrder = table.getAttribute('data-edu-native-order').split(' ').filter(Boolean);
+    if (!nativeOrder.length) return { reorderable: false, nativeOrder: null, layout: 'table' };
+
+    const order = normalizeEducationColumnOrder(customOrder) || nativeOrder;
+    const rank = new Map(order.map((field, index) => [field, index]));
+    const rankOf = (cell) => {
+        const fields = getEducationCellFields(cell);
+        if (!fields.length) return null;
+        return Math.min(...fields.map(field => (rank.has(field) ? rank.get(field) : EDUCATION_COLUMN_FIELDS.length)));
+    };
+
+    Array.from(table.rows).forEach((row) => {
+        const cells = getEducationRowCells(row);
+        if (row.parentNode !== listEl && !cells.every(cell => cell.hasAttribute('data-edu-col'))) return;
+        reorderEducationCells(cells, rankOf);
+    });
+    const taggedCols = Array.from(table.querySelectorAll(':scope > colgroup > col[data-edu-col]'));
+    if (taggedCols.length) reorderEducationCells(taggedCols, rankOf);
+
+    return { reorderable: true, nativeOrder };
+}
+
 function applyEducationTableFormat(columns) {
     const section = document.querySelector('.sortable-section[data-section-id="education"]');
-    if (!section) return;
+    if (!section) {
+        window.__educationColumnInfo = { reorderable: false, nativeOrder: null, layout: 'none' };
+        return;
+    }
+    window.__educationColumnInfo = applyEducationColumnOrder(section, window.__currentCVData?.tableSettings?.education?.order);
 
     const defaults = {
         degree: { visible: true, width: 22 },
