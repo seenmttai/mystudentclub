@@ -101,6 +101,152 @@ async function recordReview(env, access, plan, result, cacheKey) {
   }
   await Promise.allSettled(writes);
 }
+// OpenAI backup for Claude calls (Padam 29 Nov 2026: "first main key, second claude backup key, third open ai
+// backup key, then gemini"). Takes an Anthropic Messages API request body, sends it to OpenAI Chat Completions and
+// returns a Response shaped exactly like Anthropic's (JSON, or an SSE stream when the request asked for stream), so the
+// caller's own Claude parsing keeps working. Text, images, PDFs, tools, tool results and JSON-schema output carry over;
+// thinking blocks, server tools (web search etc.) and Anthropic-only fields are dropped.
+
+const OPENAI_URL = 'https://api.openai.com/v1/chat/completions';
+
+/** Claude model → OpenAI model: Haiku → small and cheap, everything else → the strong model. */
+function openaiModelFor(claudeModel, env = {}) {
+  if (/haiku/i.test(String(claudeModel || ''))) return env.OPENAI_BACKUP_MODEL_SMALL || 'gpt-5.4-mini';
+  return env.OPENAI_BACKUP_MODEL || 'gpt-5.5';
+}
+
+const textOf = (content) => typeof content === 'string' ? content
+  : Array.isArray(content) ? content.filter((b) => b && b.type === 'text').map((b) => b.text).join('\n') : '';
+
+function userPart(block) {
+  if (!block || typeof block !== 'object') return null;
+  if (block.type === 'text') return { type: 'text', text: block.text };
+  if (block.type === 'image') {
+    const s = block.source || {};
+    if (s.type === 'base64') return { type: 'image_url', image_url: { url: `data:${s.media_type || 'image/jpeg'};base64,${s.data}` } };
+    if (s.type === 'url') return { type: 'image_url', image_url: { url: s.url } };
+    return null;
+  }
+  if (block.type === 'document') {
+    const s = block.source || {};
+    if (s.type === 'base64' && /pdf/.test(s.media_type || '')) return { type: 'file', file: { filename: block.title || 'document.pdf', file_data: `data:application/pdf;base64,${s.data}` } };
+    if (s.type === 'text') return { type: 'text', text: s.data };
+    return null;
+  }
+  return null;
+}
+
+/** Anthropic request body → OpenAI Chat Completions body. */
+function toOpenAI(body, env = {}) {
+  const messages = [];
+  const system = textOf(body.system);
+  if (system) messages.push({ role: 'system', content: system });
+  for (const m of body.messages || []) {
+    const blocks = typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : (m.content || []);
+    if (m.role === 'assistant') {
+      const text = blocks.filter((b) => b.type === 'text').map((b) => b.text).join('');
+      const calls = blocks.filter((b) => b.type === 'tool_use').map((b) => ({ id: b.id, type: 'function', function: { name: b.name, arguments: JSON.stringify(b.input ?? {}) } }));
+      const msg = { role: 'assistant', content: text || (calls.length ? null : '') };
+      if (calls.length) msg.tool_calls = calls;
+      messages.push(msg);
+      continue;
+    }
+    // user turn: tool results become their own "tool" messages, in order, before the rest of the user content
+    for (const b of blocks) if (b.type === 'tool_result') {
+      const content = typeof b.content === 'string' ? b.content : textOf(b.content) || JSON.stringify(b.content ?? '');
+      messages.push({ role: 'tool', tool_call_id: b.tool_use_id, content: (b.is_error ? 'ERROR: ' : '') + content });
+    }
+    const parts = blocks.filter((b) => b.type !== 'tool_result').map(userPart).filter(Boolean);
+    if (parts.length) messages.push({ role: 'user', content: parts.every((p) => p.type === 'text') ? parts.map((p) => p.text).join('\n') : parts });
+  }
+  const out = { model: openaiModelFor(body.model, env), messages, max_completion_tokens: Math.min(Number(body.max_tokens) || 4096, 32000) };
+  const tools = (body.tools || []).filter((t) => t && t.input_schema && (!t.type || t.type === 'custom'))
+    .map((t) => ({ type: 'function', function: { name: t.name, description: t.description || '', parameters: t.input_schema } }));
+  if (tools.length) {
+    out.tools = tools;
+    const tc = body.tool_choice;
+    if (tc?.type === 'any') out.tool_choice = 'required';
+    else if (tc?.type === 'tool') out.tool_choice = { type: 'function', function: { name: tc.name } };
+    else if (tc?.type === 'none') out.tool_choice = 'none';
+    if (tc?.disable_parallel_tool_use) out.parallel_tool_calls = false;
+  }
+  const format = body.output_config?.format || body.output_format;
+  if (format?.type === 'json_schema' && format.schema) out.response_format = { type: 'json_schema', json_schema: { name: 'output', schema: format.schema, strict: false } };
+  return out;
+}
+
+const STOP = { stop: 'end_turn', length: 'max_tokens', tool_calls: 'tool_use', function_call: 'tool_use', content_filter: 'refusal' };
+
+/** OpenAI Chat Completions answer → Anthropic message object. */
+function fromOpenAI(data, claudeModel) {
+  const choice = data.choices?.[0] || {}, msg = choice.message || {};
+  const content = [];
+  if (msg.content) content.push({ type: 'text', text: msg.content });
+  if (msg.refusal && !msg.content) content.push({ type: 'text', text: msg.refusal });
+  for (const c of msg.tool_calls || []) {
+    let input = {};
+    try { input = JSON.parse(c.function?.arguments || '{}'); } catch { input = {}; }
+    content.push({ type: 'tool_use', id: c.id, name: c.function?.name, input });
+  }
+  const usage = data.usage || {};
+  return {
+    id: `msg_openai_${data.id || Date.now()}`, type: 'message', role: 'assistant', model: claudeModel || data.model,
+    content, stop_reason: msg.refusal && !msg.content ? 'refusal' : (STOP[choice.finish_reason] || 'end_turn'), stop_sequence: null,
+    usage: { input_tokens: usage.prompt_tokens || 0, output_tokens: usage.completion_tokens || 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
+    served_by: `openai:${data.model || ''}`,
+  };
+}
+
+/** An Anthropic message object as the SSE event stream Anthropic sends for stream: true. */
+function toSSE(message) {
+  const events = [];
+  const ev = (type, data) => events.push(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
+  ev('message_start', { message: { ...message, content: [], stop_reason: null, usage: { ...message.usage, output_tokens: 0 } } });
+  message.content.forEach((block, index) => {
+    if (block.type === 'text') {
+      ev('content_block_start', { index, content_block: { type: 'text', text: '' } });
+      ev('content_block_delta', { index, delta: { type: 'text_delta', text: block.text } });
+    } else {
+      ev('content_block_start', { index, content_block: { type: 'tool_use', id: block.id, name: block.name, input: {} } });
+      ev('content_block_delta', { index, delta: { type: 'input_json_delta', partial_json: JSON.stringify(block.input) } });
+    }
+    ev('content_block_stop', { index });
+  });
+  ev('message_delta', { delta: { stop_reason: message.stop_reason, stop_sequence: null }, usage: { output_tokens: message.usage.output_tokens } });
+  ev('message_stop', {});
+  return events.join('');
+}
+
+/**
+ * Send an Anthropic request body to OpenAI; resolves to a Response in Anthropic's shape (status 200 JSON or SSE), or,
+ * when OpenAI refuses, OpenAI's status with an Anthropic-shaped error body.
+ */
+async function openaiAsAnthropic(body, { apiKey, env = {}, fetchFn = fetch, signal } = {}) {
+  const req = typeof body === 'string' ? JSON.parse(body) : body;
+  const res = await fetchFn(OPENAI_URL, {
+    method: 'POST', signal,
+    headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+    body: JSON.stringify(toOpenAI(req, env)),
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    let message = text.slice(0, 500);
+    try { message = JSON.parse(text).error?.message || message; } catch { /* keep raw */ }
+    const type = res.status === 401 ? 'authentication_error' : res.status === 429 ? 'rate_limit_error' : res.status === 400 ? 'invalid_request_error' : 'api_error';
+    return new Response(JSON.stringify({ type: 'error', error: { type, message: `OpenAI backup: ${message}` } }), { status: res.status, headers: { 'content-type': 'application/json' } });
+  }
+  const message = fromOpenAI(JSON.parse(text), req.model);
+  if (req.stream) return new Response(toSSE(message), { status: 200, headers: { 'content-type': 'text/event-stream', 'request-id': message.id } });
+  return new Response(JSON.stringify(message), { status: 200, headers: { 'content-type': 'application/json', 'request-id': message.id } });
+}
+
+const keyRestUntil = {};
+/** Anthropic refused the key itself (not the request): no credit, a spend/usage limit, revoked or not allowed. */
+function keyUnusable(status, text) {
+  if (status === 401 || status === 403) return true;
+  if (status === 400 || status === 402 || status === 429) return /credit balance|usage limit|spend(ing)? limit|enforced_spend_limit_reached|billing/i.test(text || '');
+  return false;
+}
 async function callClaude(plan, systemPrompt, images, userTextPrompt, env) {
   const content = (images || []).map(img => {
     const match = /^data:(image\/[a-z]+);base64,/.exec(img);
@@ -113,13 +259,31 @@ async function callClaude(plan, systemPrompt, images, userTextPrompt, env) {
   content.push({type: 'text', text: userTextPrompt});
   const body = {model: plan.model, max_tokens: 32000, stream: true, system: systemPrompt,
     output_config: {effort: plan.effort}, messages: [{role: 'user', content}]};
-  const headers = {'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': ANTHROPIC_VERSION, 'content-type': 'application/json'};
-  if (plan.fallbacks) { body.fallbacks = 'default'; headers['anthropic-beta'] = 'server-side-fallback-2026-07-01'; }
-  // Streamed so a long Opus review keeps the connection busy instead of idling for minutes.
-  const response = await fetch('https://api.anthropic.com/v1/messages', {method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(240000)});
-  if (!response.ok) {
-    const error = new Error(`Claude HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`);
-    error.noRetry = response.status === 400 || response.status === 401 || response.status === 403;
+  const baseHeaders = {'anthropic-version': ANTHROPIC_VERSION, 'content-type': 'application/json'};
+  if (plan.fallbacks) { body.fallbacks = 'default'; baseHeaders['anthropic-beta'] = 'server-side-fallback-2026-07-01'; }
+  const payload = JSON.stringify(body);
+  // Backup key (Padam 29 Nov 2026: MSC org hit its monthly limit until 1 Dec): when the main key cannot be used (no
+  // credit, spend/usage limit, revoked), the same request goes to ANTHROPIC_BACKUP_API_KEY at once, and the main key
+  // rests 30 minutes so later reviews start on the backup. Such refusals happen before inference and are not billed.
+  // Order (Padam 29 Nov 2026): main Claude key -> Claude backup key -> OpenAI backup key -> (processCV) Gemini -> Gemma.
+  const keys = [['main', env.ANTHROPIC_API_KEY], ['backup', env.ANTHROPIC_BACKUP_API_KEY], ['openai', env.OPENAI_BACKUP_API_KEY || env.OPENAI_API_KEY]].filter(([, key]) => key);
+  const now = Date.now();
+  const order = [...keys.filter(([slot]) => (keyRestUntil[slot] || 0) <= now), ...keys.filter(([slot]) => (keyRestUntil[slot] || 0) > now)];
+  let response;
+  for (const [index, [slot, key]] of order.entries()) {
+    // Streamed so a long Opus review keeps the connection busy instead of idling for minutes.
+    response = slot === 'openai'
+      ? await openaiAsAnthropic(payload, {apiKey: key, env: {OPENAI_BACKUP_MODEL: 'gpt-5.6-luna', ...env}, fetchFn: (url, init) => fetch(url, init), signal: AbortSignal.timeout(240000)})
+      : await fetch('https://api.anthropic.com/v1/messages', {method: 'POST', headers: {...baseHeaders, 'x-api-key': key}, body: payload, signal: AbortSignal.timeout(240000)});
+    if (response.ok) { keyRestUntil[slot] = 0; break; }
+    const errorText = await response.text();
+    if (index < order.length - 1 && keyUnusable(response.status, errorText)) {
+      keyRestUntil[slot] = Date.now() + 30 * 60000;
+      console.warn(`Claude ${slot} key unusable (HTTP ${response.status}); trying the next key`);
+      continue;
+    }
+    const error = new Error(`Claude HTTP ${response.status}: ${errorText.slice(0, 300)}`);
+    error.noRetry = response.status === 400 || response.status === 401 || response.status === 403 || response.status === 429 || keyUnusable(response.status, errorText);
     throw error;
   }
   const reader = response.body.getReader(), decoder = new TextDecoder();

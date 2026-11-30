@@ -297,6 +297,16 @@
         init: init
     };
 
+    // The logo fix for a browser's own dark mode (logo-dark.js) rides on this file: every job list, job page, blog
+    // post and free resource already loads it, and older generated job pages are never rebuilt to take a new tag.
+    if (global.document && !global.MSC_APP_BANNER_MANUAL && !global.MSCLogoDark &&
+        !global.document.querySelector('script[src*="/scripts/logo-dark.js"]')) {
+        var logoScript = global.document.createElement('script');
+        logoScript.src = '/scripts/logo-dark.js?v=20261129';
+        logoScript.async = true;
+        (global.document.head || global.document.documentElement).appendChild(logoScript);
+    }
+
     // On a page: wait for it to settle, then show. (The tests load this file without a document and call init().)
     if (global.document && global.setTimeout && !global.MSC_APP_BANNER_MANUAL) {
         var start = function () {
