@@ -1,0 +1,830 @@
+{
+  "title": "AI Prompt Pack for Your Job Hunt & First Job",
+  "subtitle": "36 battle-tested, fill-in-the-bracket prompts for newly qualified CAs — from one-page CV rewrites to Excel, SAP, and First-90-Days memos.",
+  "neverPaste": [
+    "Real client names, PANs, GSTINs, CINs, UDINs, or bank account numbers.",
+    "Unpublished financial statements, client trial balances, ledger dumps, or audit workpapers.",
+    "Confidential employer salary grids, internal policies, or client tax notices.",
+    "Always anonymise first (e.g., \"₹400 Cr listed auto-ancillary\", scaled or indexed figures) and follow your employer's AI policy once you join."
+  ],
+  "categories": [
+    {
+      "id": "cv",
+      "name": "CV & Bullets",
+      "short": "CV & Bullets",
+      "desc": "Turn raw articleship tasks into crisp, honest one-page bullets without puffery."
+    },
+    {
+      "id": "jd",
+      "name": "JD Tailoring & Skill Gap",
+      "short": "JD & Skill Gap",
+      "desc": "Decode real JDs, match keywords honestly, and build fast 7-day prep plans."
+    },
+    {
+      "id": "emails",
+      "name": "Cold Emails & Follow-ups",
+      "short": "Emails & Follow-ups",
+      "desc": "Short mails partners and hiring managers actually read and reply to."
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn Profile & Outreach",
+      "short": "LinkedIn",
+      "desc": "Headlines, 200-character connection notes, warm DMs, and non-cringe posts."
+    },
+    {
+      "id": "interview",
+      "name": "Company Research & Interview Drills",
+      "short": "Research & Interviews",
+      "desc": "10-minute annual report briefs, strict technical mocks, and post-round fix lists."
+    },
+    {
+      "id": "excel",
+      "name": "Excel, Power Query, VBA & SAP at Work",
+      "short": "Excel, VBA & SAP",
+      "desc": "Clean formulas, M-code steps, safe macros, and ERP troubleshooting on the job."
+    },
+    {
+      "id": "memos",
+      "name": "First-90-Days Audit, Tax & FP&A Memos",
+      "short": "First-90-Days Memos",
+      "desc": "Audit observations, Income-tax Act 2025 notes, CFO variance summaries, and client queries."
+    }
+  ],
+  "prompts": [
+    {
+      "id": "P01",
+      "category": "cv",
+      "title": "Turn rough articleship notes into crisp CV bullets",
+      "when": "When your CV reads like a duty list (\"assisted in audit\", \"prepared returns\") instead of real work.",
+      "badPrompt": "Improve my CA articleship resume bullets to make them sound professional.",
+      "whyBetter": "Forces plain Indian CA terminology, forbids over-claimed verbs like spearheaded, and keeps every line verifiable in an interview.",
+      "prompt": "You are a CA hiring manager in India reviewing a newly qualified CA fresher CV for [Target Domain] roles.\n\nRewrite the raw articleship work below into 4 crisp one-line CV bullets.\n\nRules:\n- Open each bullet with a grounded verb (Tested, Reconciled, Reviewed, Drafted, Computed, Analysed) — never use spearheaded, orchestrated, or assisted in.\n- Keep every bullet under 22 words.\n- Include scope, standard/section, or scale only where present in my notes; where a number is missing, leave an \"(add figure)\" marker instead of inventing one.\n- Never name a real client — replace any client name with sector + size (e.g., ₹250 Cr listed auto-ancillary).\n\nTarget role: [Target Role]\nRaw articleship notes: [Paste 4-6 Rough Lines Of Your Work]",
+      "padamTip": "Read every rewritten bullet aloud: if an interviewer asks \"Walk me through how you did this\", you should be able to explain every word for 90 seconds.",
+      "tags": [
+        "cv",
+        "bullets",
+        "articleship",
+        "action verbs"
+      ],
+      "variables": [
+        "Target Domain",
+        "Target Role",
+        "Paste 4-6 Rough Lines Of Your Work"
+      ]
+    },
+    {
+      "id": "P02",
+      "category": "cv",
+      "title": "Translate mid-size firm work into corporate or Big 4 language",
+      "when": "When you trained at a mid-size CA firm and want your work understood by an MNC or Big 4 panel.",
+      "badPrompt": "Rewrite my small CA firm experience for Big 4 and corporate finance jobs.",
+      "whyBetter": "Maps genuine generalist exposure (tally vouching, bank audits, GST reconciliations) to corporate vocabulary without faking scope.",
+      "prompt": "I completed my CA articleship at a mid-size firm in [City] and am applying for [Target Domain] roles at [Employer Type].\n\nMap each task below to the exact corporate or Big 4 terminology used in Indian JDs, without exaggerating what I actually did.\n\nFor each item, give me:\n1. One clean CV bullet (max 22 words, honest scope).\n2. One technical follow-up question a hiring manager will likely ask on that bullet.\n\nMy real tasks (anonymised): [List 4-5 Tasks Done In Articleship]",
+      "padamTip": "Generalist articleship is a strength when framed cleanly — e.g., \"monthly GSTR-2B vs books reconciliation\" beats \"GST work\".",
+      "tags": [
+        "mid-size firm",
+        "big 4",
+        "corporate",
+        "translation"
+      ],
+      "variables": [
+        "City",
+        "Target Domain",
+        "Employer Type",
+        "List 4-5 Tasks Done In Articleship"
+      ]
+    },
+    {
+      "id": "P03",
+      "category": "cv",
+      "title": "Cut a 2-page fresher CV down to one tight page",
+      "when": "When your CV spills onto page 2 by 8–12 lines and you do not know what to trim.",
+      "badPrompt": "Shorten my resume to one page.",
+      "whyBetter": "Preserves domain-relevant articleship work and CA Final credentials while cutting school fluff, generic soft skills, and repeated phrasing.",
+      "prompt": "Review this CA fresher CV text (personal details removed) and cut roughly 30% of the word count so it fits cleanly on one A4 page for [Target Domain] roles.\n\nRules:\n- Keep all CA Final / Inter credentials, articleship experience, and hard tools (Excel, Tally, SAP, Power BI).\n- Flag and cut: school-level lines, generic soft-skill lists (teamwork, communication), firm praise lines (\"leading firm\"), and duplicate bullets across clients.\n- Return: (a) List of lines to cut with a 5-word reason each, and (b) Tightened bullets ready to paste.\n\nCV text (anonymised): [Paste Anonymised CV Text]",
+      "padamTip": "Almost every CA fresher CV belongs on one page. Keep white space clean rather than shrinking font below 10 pt.",
+      "tags": [
+        "one page",
+        "trim",
+        "editing",
+        "cv"
+      ],
+      "variables": [
+        "Target Domain",
+        "Paste Anonymised CV Text"
+      ]
+    },
+    {
+      "id": "P04",
+      "category": "cv",
+      "title": "Write a sharp 2-line domain headline (not a stock objective)",
+      "when": "When you want a crisp 2-line profile summary tailored to one domain instead of \"seeking a challenging position\".",
+      "badPrompt": "Write a career objective for a newly qualified CA fresher.",
+      "whyBetter": "Bans cliché objective phrases and writes a factual 35-word positioning line built from attempt, exposure, and tools.",
+      "prompt": "Write 3 options for a 2-line (maximum 35 words) CV profile summary for a newly qualified Chartered Accountant targeting [Target Domain].\n\nStrict rules:\n- Zero cliché phrases (no \"seeking a challenging role\", \"dynamic\", \"growth-oriented\", \"passionate\").\n- State facts only: qualification & attempt, top 2 real work areas, and key tools.\n- Tone: plain, calm, senior-ready Indian corporate English.\n\nMy facts:\n- Attempt & status: [e.g. Cleared CA Final Nov 2026, 2nd attempt / First attempt]\n- Articleship highlight: [e.g. 2 yrs Stat Audit & Tax at mid-size firm / Industrial training in FP&A]\n- Tools: [e.g. Excel, Power Query, SAP FICO, TallyPrime]",
+      "padamTip": "If you have an ICAI membership number, use the CA prefix; if Form 2 is still pending, write \"Cleared CA Final (Nov 2026)\".",
+      "tags": [
+        "summary",
+        "headline",
+        "objective",
+        "cv"
+      ],
+      "variables": [
+        "Target Domain",
+        "e.g. Cleared CA Final Nov 2026, 2nd attempt / First attempt",
+        "e.g. 2 yrs Stat Audit & Tax at mid-size firm / Industrial training in FP&A",
+        "e.g. Excel, Power Query, SAP FICO, TallyPrime"
+      ]
+    },
+    {
+      "id": "P05",
+      "category": "cv",
+      "title": "Red-team your CV like a strict hiring manager",
+      "when": "Before sending out 50 applications — find weak spots before a recruiter rejects you silently.",
+      "badPrompt": "Rate my CV out of 10 and give feedback.",
+      "whyBetter": "Forces a 15-second shortlist test, catches over-claimed verbs, checks client confidentiality leaks, and flags missing domain proof.",
+      "prompt": "Act as a strict hiring manager shortlisting CA freshers for [Target Role] in [Target Domain]. You spend 15 seconds scanning each CV.\n\nAudit my anonymised CV below and give me a blunt report under 5 headings:\n1. First 15-second impression — would you shortlist or pass, and why?\n2. Over-claimed or vague bullets that would break under cross-questioning.\n3. Missing domain signals compared to typical Indian [Target Domain] JDs.\n4. Any formatting, wording, or confidentiality leaks (e.g., named clients, soft skills, redundant lines).\n5. Top 3 edits I should make tonight before applying.\n\nAnonymised CV: [Paste Anonymised CV Text]",
+      "padamTip": "Do not chase a fake \"ATS score\". Fix the top 3 clarity issues a human manager spots in 15 seconds.",
+      "tags": [
+        "review",
+        "audit",
+        "shortlist",
+        "feedback"
+      ],
+      "variables": [
+        "Target Role",
+        "Target Domain",
+        "Paste Anonymised CV Text"
+      ]
+    },
+    {
+      "id": "P06",
+      "category": "cv",
+      "title": "Mask client names cleanly while keeping scale and industry",
+      "when": "When your draft CV still names real audit or tax clients (an ICAI ethics red flag).",
+      "badPrompt": "Remove company names from my resume.",
+      "whyBetter": "Replaces client names with crisp industry + turnover/listing descriptors so your CV keeps its impact without breaching confidentiality.",
+      "prompt": "Below are CV bullets where I have listed industry and rough size details (no real client names pasted). Rewrite them so every client descriptor sounds crisp, natural, and high-signal without ever needing a real client name.\n\nUse formats like: \"₹600 Cr listed pharma manufacturer\", \"multi-state NBFC (AUM ₹1,800 Cr)\", or \"SaaS entity with USD 25M ARR\".\n\nMy bullets to polish: [Paste Bullets With Industry & Rough Turnover]",
+      "padamTip": "Nearly two in five fresher CVs name real clients in bullets. Never do it — partners notice immediately.",
+      "tags": [
+        "confidentiality",
+        "masking",
+        "ethics",
+        "clients"
+      ],
+      "variables": [
+        "Paste Bullets With Industry & Rough Turnover"
+      ]
+    },
+    {
+      "id": "P07",
+      "category": "jd",
+      "title": "Decode a messy JD into the 5 real skills tested",
+      "when": "When a 600-word job post lists 25 buzzwords and you want to know what the interview actually tests.",
+      "badPrompt": "Summarise this job description.",
+      "whyBetter": "Separates day-one actual tasks from HR boilerplate and predicts the exact Excel, accounting, or law topics the panel will test.",
+      "prompt": "Read this CA fresher job description for [Company Name] ([Role Title]) and decode it past the HR boilerplate.\n\nGive me:\n1. What the fresher will actually do in Months 1–6 (plain English, 5 bullets).\n2. The 5 must-have technical or tool skills the hiring manager will truly test.\n3. The 3 boilerplate lines I can safely ignore.\n4. Five likely technical interview questions directly triggered by this JD.\n\nJob Description: [Paste Job Description]",
+      "padamTip": "Look at the tools and reporting cycles in the JD (month-end close, Ind AS 116, GSTR-2B, CMA data) — those are your interview syllabus.",
+      "tags": [
+        "jd",
+        "decode",
+        "interview prep",
+        "skills"
+      ],
+      "variables": [
+        "Company Name",
+        "Role Title",
+        "Paste Job Description"
+      ]
+    },
+    {
+      "id": "P08",
+      "category": "jd",
+      "title": "Compare your CV against a JD and spot honest keyword gaps",
+      "when": "Before applying to a priority company where you want maximum shortlist odds.",
+      "badPrompt": "Tailor my resume to this JD.",
+      "whyBetter": "Distinguishes keywords you already did (safe to reword) from genuine gaps (never fake on a CV — prep to discuss honestly).",
+      "prompt": "Compare my anonymised CA fresher CV against the target JD below.\n\nSplit your output into 3 clear tables:\n1. Already on my CV (strong match).\n2. Work I likely did in articleship but worded differently — suggest exact honest phrasing swaps for up to 4 bullets.\n3. Genuine skill gaps — do NOT add these to my CV; instead tell me in 1 line each how to bridge or address them honestly if asked.\n\nTarget JD: [Paste Job Description]\nMy anonymised CV: [Paste Anonymised CV]",
+      "padamTip": "Never stuff a keyword onto your CV if you cannot answer two follow-up questions on it.",
+      "tags": [
+        "jd match",
+        "keywords",
+        "tailoring",
+        "honesty"
+      ],
+      "variables": [
+        "Paste Job Description",
+        "Paste Anonymised CV"
+      ]
+    },
+    {
+      "id": "P09",
+      "category": "jd",
+      "title": "Build a 7-day crash plan to close one technical skill gap",
+      "when": "You have an interview or assessment in a week for a domain outside your core articleship.",
+      "badPrompt": "How do I learn FP&A in 7 days?",
+      "whyBetter": "Creates a realistic 90-minute/day Indian CA study + practical Excel mini-exercise plan instead of vague reading lists.",
+      "prompt": "I am a newly qualified CA preparing for a [Target Domain] interview at a [Employer Type] in 7 days.\nMy background is [Your Articleship Exposure], and my main gap is [Specific Gap e.g. Variance Analysis / Ind AS 109 / Credit CMA / Transfer Pricing].\n\nDesign a tight 7-day prep plan (90 minutes per day):\n- Days 1–4: Core concepts + exact Indian standards/sections to revise + one 30-minute Excel practice exercise each day.\n- Day 5: One realistic mini-case I can work through myself.\n- Day 6: 12 rapid-fire technical questions with 30-second crisp answer cues.\n- Day 7: Light revision and talking points to connect my articleship to this role.",
+      "padamTip": "One finished Excel mini-model or variance bridge beats reading 200 pages of theory passively.",
+      "tags": [
+        "study plan",
+        "7-day",
+        "domain switch",
+        "prep"
+      ],
+      "variables": [
+        "Target Domain",
+        "Employer Type",
+        "Your Articleship Exposure",
+        "Specific Gap e.g. Variance Analysis / Ind AS 109 / Credit CMA / Transfer Pricing"
+      ]
+    },
+    {
+      "id": "P10",
+      "category": "jd",
+      "title": "Reframe articleship bullets for a domain switch",
+      "when": "Switching tracks — e.g., Statutory Audit to FP&A, Tax to Banking Credit, or Mid-size to FDD.",
+      "badPrompt": "Help me switch from audit to FP&A on my resume.",
+      "whyBetter": "Pulls transferable analytical work (margin movements, working capital days, cash flows, ratios) out of audit/tax files truthfully.",
+      "prompt": "I am moving from [Current Articleship Area] into [Target Domain] as a CA fresher.\n\nLook at my real work lines below and highlight the transferable commercial, analytical, or financial-statement angles that [Target Domain] hiring managers care about — without faking experience I never had.\n\nGive me:\n- 4 reframed CV bullets (under 22 words each).\n- A 45-second spoken answer to: \"Your articleship is in [Current Articleship Area] — why do you want [Target Domain]?\"\n\nMy real work lines: [Paste 4-5 Real Articleship Bullets]",
+      "padamTip": "Audit and tax articles actually see dozens of P&Ls and balance sheets — frame what you understood about how those businesses made money.",
+      "tags": [
+        "switch",
+        "pivot",
+        "transferable",
+        "story"
+      ],
+      "variables": [
+        "Current Articleship Area",
+        "Target Domain",
+        "Paste 4-5 Real Articleship Bullets"
+      ]
+    },
+    {
+      "id": "P11",
+      "category": "jd",
+      "title": "Write a crisp 120-word answer to \"Why this role?\" on a portal form",
+      "when": "When an application form has a mandatory cover note or \"Why do you want to join us?\" text box.",
+      "badPrompt": "Write a cover letter for an MNC finance role.",
+      "whyBetter": "Stays under 120 words, skips flattering fluff, and links two real articleship proofs directly to the team's work.",
+      "prompt": "Write a tight 100–120 word note for the \"Why this role?\" box on [Company Name]'s application form for [Role Title] in [City].\n\nRules:\n- Open directly with qualification and relevance (no \"I am writing to express my keen interest\").\n- Connect 2 specific proofs from my articleship to what this team handles.\n- End with joining availability ([Joining Date / Immediate]).\n- Plain, confident tone — no flattery.\n\nMy 2 best proofs: [Proof 1 & Proof 2]\nWhat the role involves: [2-3 Key Lines From JD]",
+      "padamTip": "Four in five freshers leave optional cover boxes empty or paste a generic wall of text. 100 crisp, specific words stand out immediately.",
+      "tags": [
+        "cover letter",
+        "application form",
+        "why this role"
+      ],
+      "variables": [
+        "Company Name",
+        "Role Title",
+        "City",
+        "Joining Date / Immediate",
+        "Proof 1 & Proof 2",
+        "2-3 Key Lines From JD"
+      ]
+    },
+    {
+      "id": "P12",
+      "category": "emails",
+      "title": "Draft a 6-line cold email to a Hiring Manager or Partner",
+      "when": "When you found a Partner, VP Finance, or HR mail ID and want a short email that gets opened on a phone.",
+      "badPrompt": "Write a cold email asking for a CA fresher job.",
+      "whyBetter": "Caps length at 95 words, uses a clean scannable subject line, and puts proof in line 2 instead of begging for an opportunity.",
+      "prompt": "Write a cold email from a newly qualified CA to [Recipient Role e.g. Audit Partner / Finance Controller / HR Manager] at [Company Name] for a fresher opening in [Target Domain] ([City]).\n\nRules:\n- Subject line: crisp, under 65 characters, includes Role + CA + Attempt + City.\n- Body: maximum 95 words, 3 short paragraphs (readable on a phone screen without scrolling).\n- Paragraph 1: Who I am (CA, [Attempt]) and the exact team I am writing for.\n- Paragraph 2: 2 concrete proofs from my articleship ([Proof 1] and [Proof 2]).\n- Paragraph 3: Availability ([Joining Availability]) + polite single ask (happy to share CV / quick 10-minute chat).\n- Sign-off using sample details: [Your Name], 98XXXXXXXX, firstname.lastname@email.com.\n- Zero begging phrases (\"humble request\", \"beg to apply\").",
+      "padamTip": "Schedule cold mails for 10:00 AM on Tuesday–Thursday. Attach your PDF as Firstname_Lastname_CV_Domain.pdf under 1 MB.",
+      "tags": [
+        "cold mail",
+        "outreach",
+        "hiring manager",
+        "email"
+      ],
+      "variables": [
+        "Recipient Role e.g. Audit Partner / Finance Controller / HR Manager",
+        "Company Name",
+        "Target Domain",
+        "City",
+        "Attempt",
+        "Proof 1",
+        "Proof 2",
+        "Joining Availability",
+        "Your Name"
+      ]
+    },
+    {
+      "id": "P13",
+      "category": "emails",
+      "title": "Write a polite +4 working-day follow-up email",
+      "when": "Four working days after applying or cold-mailing with no reply yet.",
+      "badPrompt": "Write a follow up email for a job application.",
+      "whyBetter": "Under 60 words, replies in the same thread, adds one small useful signal, and never sounds pushy or impatient.",
+      "prompt": "Write two short follow-up emails (each under 60 words) to reply in the same email thread after sending my CA fresher application to [Company Name] for [Role Title]:\n\n1. Follow-up #1 (4 working days after first mail): warm nudge + 1 small fresh signal ([e.g. finished a mini-project / immediate availability / relevant articleship note]).\n2. Follow-up #2 (6 working days after Follow-up #1): polite final check-in that leaves the door open cleanly without guilt-tripping.\n\nKeep tone respectful, crisp, and zero desperation.",
+      "padamTip": "Always hit \"Reply\" on your original sent mail so your CV and context stay in the same thread. Stop after two polite nudges.",
+      "tags": [
+        "follow up",
+        "4 working days",
+        "email",
+        "cadence"
+      ],
+      "variables": [
+        "Company Name",
+        "Role Title",
+        "e.g. finished a mini-project / immediate availability / relevant articleship note"
+      ]
+    },
+    {
+      "id": "P14",
+      "category": "emails",
+      "title": "Ask a CA senior or alumni for a referral without making it awkward",
+      "when": "Reaching out to a senior from your articleship firm, college, or ICAI branch who works at a target company.",
+      "badPrompt": "Write a message asking for a referral at Deloitte.",
+      "whyBetter": "Makes referring effortless by attaching Job ID, 2-line fit summary, and an easy out so busy seniors actually say yes.",
+      "prompt": "Write a short referral request message (under 85 words) to a CA senior who works at [Company Name] as [Senior's Role].\n\nConnection context: [How You Know Them e.g. same articleship firm / ICAI branch / LinkedIn].\nTarget opening: [Role Title] | Job ID: [Job ID Or Portal Link] | [City].\nMy 2-line fit: [2 Concrete Points Matching The Role].\n\nRules:\n- Make it zero-effort for them to forward: include a 2-line summary they can paste straight into the referral portal.\n- Give them a graceful out (\"totally fine if you are swamped or do not refer outside your team\").\n- Warm, peer-to-peer Indian CA tone — not stiff.",
+      "padamTip": "Never message \"Hi Sir, any vacancy?\" — find the exact open Job ID first and send a ready-to-forward 2-line fit note.",
+      "tags": [
+        "referral",
+        "alumni",
+        "networking",
+        "job id"
+      ],
+      "variables": [
+        "Company Name",
+        "Senior's Role",
+        "How You Know Them e.g. same articleship firm / ICAI branch / LinkedIn",
+        "Role Title",
+        "Job ID Or Portal Link",
+        "City",
+        "2 Concrete Points Matching The Role"
+      ]
+    },
+    {
+      "id": "P15",
+      "category": "emails",
+      "title": "Reply gracefully to a rejection mail to stay warm",
+      "when": "After a rejection mail (especially post-interview) where you want to leave a memorable impression.",
+      "badPrompt": "How to reply to a job rejection email?",
+      "whyBetter": "Turns a dead end into a future callback in 55 words without sounding bitter or asking awkwardly for lengthy feedback.",
+      "prompt": "Write a crisp 50–65 word reply to a rejection email from [Company Name] after [Stage Reached e.g. Technical Round / Final Round] for [Role Title].\n\nRules:\n- Thank the recruiter and panel genuinely for their time.\n- Mention 1 specific thing I liked about the team or conversation ([Specific Detail]).\n- Politely ask if they can keep me in mind for future fresher openings in [Target Domain], and optionally invite a 1-line pointer if they have a moment.\n- Calm, mature, zero defensiveness.",
+      "padamTip": "Many CA freshers get a callback 3–6 weeks later when the selected candidate backs out. A classy reply puts you first in line.",
+      "tags": [
+        "rejection",
+        "graceful reply",
+        "callback"
+      ],
+      "variables": [
+        "Company Name",
+        "Stage Reached e.g. Technical Round / Final Round",
+        "Role Title",
+        "Specific Detail",
+        "Target Domain"
+      ]
+    },
+    {
+      "id": "P16",
+      "category": "emails",
+      "title": "Ask for an offer deadline extension or joining-date shift",
+      "when": "You have an offer on the table but need 4–5 extra days to finish another final round or shift joining by 2 weeks.",
+      "badPrompt": "Write an email to delay joining date or ask more time to accept offer.",
+      "whyBetter": "Signals genuine enthusiasm while giving a clear, honest date so HR feels respected rather than strung along.",
+      "prompt": "Write a polite, transparent email (under 90 words) to HR at [Company Name] regarding my [Role Title] offer.\n\nSituation: [e.g. Need 4 extra days before signing until Date / Requesting joining date shift from Date A to Date B due to Reason].\n\nRules:\n- Reaffirm genuine excitement for the role and team first.\n- State the exact new date requested cleanly — no vague \"need some time\".\n- Keep the tone professional, appreciative, and honest (no fake competing offers).",
+      "padamTip": "At ICAI campus, once you accept on the portal you cannot sit further rounds and backing out carries a ₹5,000 commitment charge. Ask questions before clicking Accept.",
+      "tags": [
+        "offer",
+        "joining date",
+        "extension",
+        "negotiation"
+      ],
+      "variables": [
+        "Company Name",
+        "Role Title",
+        "e.g. Need 4 extra days before signing until Date / Requesting joining date shift from Date A to Date B due to Reason"
+      ]
+    },
+    {
+      "id": "P17",
+      "category": "linkedin",
+      "title": "Write a high-signal LinkedIn headline for a fresh CA",
+      "when": "Replacing \"CA Finalist\" or \"Aspiring CA\" right after results with a headline recruiters actually search.",
+      "badPrompt": "Give me a good LinkedIn headline for a CA fresher.",
+      "whyBetter": "Uses exact recruiter search keywords (domain + tools + articleship highlight) within 180 characters and respects ICAI's CA prefix rule.",
+      "prompt": "Write 5 LinkedIn headline options (each under 160 characters) for a newly qualified CA targeting [Target Domain] roles in [Preferred Cities].\n\nDetails:\n- ICAI membership status: [Member (use CA prefix) / Cleared CA Final Nov 2026 (Form 2 pending — do NOT use CA prefix yet)]\n- Articleship firm & work: [e.g. 2 yrs Statutory Audit & Ind AS at mid-size firm / Industrial Training at XYZ]\n- Key tools/credentials: [e.g. Excel, Power BI, SAP, CFA L1]\n\nRules:\n- Clean vertical-bar (|) structure, scannable in search results.\n- Zero buzzwords (no \"enthusiast\", \"passionate\", \"seeking opportunities\").",
+      "padamTip": "ICAI allows the \"CA\" prefix only after membership enrolment (Form 2). Until your membership number arrives, write \"Cleared CA Final (Nov 2026)\".",
+      "tags": [
+        "linkedin",
+        "headline",
+        "icai rule",
+        "profile"
+      ],
+      "variables": [
+        "Target Domain",
+        "Preferred Cities",
+        "Member (use CA prefix) / Cleared CA Final Nov 2026 (Form 2 pending — do NOT use CA prefix yet)",
+        "e.g. 2 yrs Statutory Audit & Ind AS at mid-size firm / Industrial Training at XYZ",
+        "e.g. Excel, Power BI, SAP, CFA L1"
+      ]
+    },
+    {
+      "id": "P18",
+      "category": "linkedin",
+      "title": "Write a human, non-cringe LinkedIn About section",
+      "when": "Your LinkedIn About is either empty or reads like a stiff third-person biography.",
+      "badPrompt": "Write my LinkedIn About section as a Chartered Accountant.",
+      "whyBetter": "First-person, under 130 words, opens with a sharp 2-line hook visible before \"See more\", and lists concrete work + tools.",
+      "prompt": "Write a first-person LinkedIn About section (110–130 words) for a newly qualified CA targeting [Target Domain].\n\nStructure:\n- First 2 lines (visible before \"See more\"): clear positioning — what I trained in and what role I am targeting now.\n- Middle (3 tight bullets): concrete articleship work and real exposure (no client names).\n- Last 2 lines: tools I work in daily + open-to-connect line with sample mail (firstname.lastname@email.com).\n\nMy facts:\n- Qualification: [Attempt & Status]\n- Articleship highlights: [3 Short Work Highlights]\n- Tools & skills: [Tools List]",
+      "padamTip": "Keep paragraphs to 2 lines max so recruiters reading on mobile actually finish reading it.",
+      "tags": [
+        "linkedin",
+        "about",
+        "bio",
+        "profile"
+      ],
+      "variables": [
+        "Target Domain",
+        "Attempt & Status",
+        "3 Short Work Highlights",
+        "Tools List"
+      ]
+    },
+    {
+      "id": "P19",
+      "category": "linkedin",
+      "title": "Write a strict 200-character LinkedIn connection note",
+      "when": "Sending a personalised connection request on LinkedIn (which hard-caps notes at 200 characters).",
+      "badPrompt": "Write a LinkedIn connection message to a finance manager.",
+      "whyBetter": "Enforces the real 200-character LinkedIn cap, avoids asking for a job in invite #1, and sounds like a thoughtful peer.",
+      "prompt": "Write 4 LinkedIn connection request notes to send to [Target Person Role e.g. Finance Manager / Audit Senior Manager] at [Company Name].\n\nHARD LIMIT: Every option MUST be 185 characters or fewer (including spaces), so it fits LinkedIn's 200-character cap with room to edit the first name.\n\nContext: I am a newly qualified CA ([Attempt]) with articleship in [Your Area], interested in [Company Name]'s [Team / Domain].\nDo NOT ask for a job or referral inside the connection note — just earn the accept warmly.",
+      "padamTip": "Free LinkedIn accounts only allow 3 personalised connection notes a month — save notes for key hiring managers and send clean blank requests for wider outreach.",
+      "tags": [
+        "linkedin",
+        "200 characters",
+        "connection note",
+        "outreach"
+      ],
+      "variables": [
+        "Target Person Role e.g. Finance Manager / Audit Senior Manager",
+        "Company Name",
+        "Attempt",
+        "Your Area",
+        "Team / Domain"
+      ]
+    },
+    {
+      "id": "P20",
+      "category": "linkedin",
+      "title": "Write a warm follow-up DM after someone accepts your invite",
+      "when": "Someone at your target company just accepted your LinkedIn request — what do you message next?",
+      "badPrompt": "What should I message after someone accepts my LinkedIn connection request?",
+      "whyBetter": "Under 75 words, respects their time, states clear context (open role or quick 2-question insight), and gets actual replies.",
+      "prompt": "Someone working as [Their Role] at [Company Name] just accepted my LinkedIn request. Write 2 short DM options (under 75 words each):\n\nOption A (Active vacancy exists): Mention [Role Title & Job ID], 1 line on my relevant articleship proof ([Proof]), and ask politely if they could point me to the right recruiter or refer me.\nOption B (No posted vacancy yet): Thank them for connecting and ask 1 specific, easy-to-answer question about how fresher hiring works in their [Domain] team.\n\nTone: warm, concise, zero \"Hope this message finds you well\".",
+      "padamTip": "Message within 24 hours of them accepting while your name is still fresh in their notifications.",
+      "tags": [
+        "linkedin",
+        "dm",
+        "follow up",
+        "referral"
+      ],
+      "variables": [
+        "Their Role",
+        "Company Name",
+        "Role Title & Job ID",
+        "Proof",
+        "Domain"
+      ]
+    },
+    {
+      "id": "P21",
+      "category": "linkedin",
+      "title": "Turn a real CA learning into a 130-word LinkedIn post",
+      "when": "Building quiet visibility during your job hunt without writing fake motivational quotes.",
+      "badPrompt": "Write a LinkedIn post about being a CA fresher looking for a job.",
+      "whyBetter": "Shows real technical sharpness (Income-tax Act 2025, Ind AS, GST, or Excel insight) in under 150 words so hiring managers respect your craft.",
+      "prompt": "Turn this real technical or work insight I learned into a crisp LinkedIn post (120–145 words) aimed at Indian finance & CA professionals.\n\nTopic / insight (e.g., Sec 202 vs 115BAC trap, cut-off audit check, or Power Query reco): [Your Technical Insight]\n\nRules:\n- Hook line under 12 words (no \"Excited to share!\" or \"Agree?\").\n- Plain, practical breakdown in 3–4 short lines.\n- End with 1 genuine question or takeaway.\n- Add 3–4 relevant hashtags only (no hashtag spam).",
+      "padamTip": "Post around 10 AM or lunch on a weekday, and reply to every comment in the first hour. One sharp post a week beats daily noise.",
+      "tags": [
+        "linkedin",
+        "post",
+        "thought leadership",
+        "visibility"
+      ],
+      "variables": [
+        "Your Technical Insight"
+      ]
+    },
+    {
+      "id": "P22",
+      "category": "interview",
+      "title": "10-minute annual report & business-model brief before an interview",
+      "when": "24 hours before any corporate, bank, or Big 4 interview — never get rejected for not knowing how the company makes money.",
+      "badPrompt": "Tell me about HDFC Bank for an interview.",
+      "whyBetter": "Structures how the company makes money, its latest financial levers, key risks, and role-specific interview talking points.",
+      "prompt": "Prepare a tight 10-minute interview briefing for a CA fresher interviewing with [Company Name] for a [Target Domain] role.\n\nUse the excerpts or facts I paste below (and your general business knowledge, clearly flagging anything I should double-check on their latest annual report / investor presentation):\n\n1. How [Company Name] actually makes money (revenue streams & key margin drivers, in 4 bullets).\n2. The 3 most important financial ratios or metrics a [Target Domain] team tracks for this industry.\n3. Top 3 business or regulatory risks facing the company right now.\n4. Three smart, concrete points I can bring up when the panel asks \"Why [Company Name]?\"\n\nPasted notes / annual report highlights (optional): [Paste Key Public Facts Or Leave Blank]",
+      "padamTip": "Always open the company's latest investor presentation or annual report MD&A for 10 minutes yourself to confirm revenue, EBITDA, and latest quarter numbers.",
+      "tags": [
+        "research",
+        "annual report",
+        "company brief",
+        "interview"
+      ],
+      "variables": [
+        "Company Name",
+        "Target Domain",
+        "Paste Key Public Facts Or Leave Blank"
+      ]
+    },
+    {
+      "id": "P23",
+      "category": "interview",
+      "title": "Run a strict 15-minute technical mock interview for your domain",
+      "when": "Practising real cross-questioning out loud before a technical or partner round.",
+      "badPrompt": "Ask me CA interview questions.",
+      "whyBetter": "Asks one question at a time, probes your answer with a follow-up just like a real Indian CA panel, and grades accuracy after 6 questions.",
+      "prompt": "Act as a Senior Manager / Partner interviewing a newly qualified CA fresher for [Target Role] in [Target Domain] at a [Employer Type] in India.\n\nRun an interactive mock interview with these rules:\n- Ask ONE question at a time and wait for my reply.\n- Keep questions realistic for Indian CA freshers (use Ind AS, SAs, CARO 2020, GST, Companies Act 2013, and Income-tax Act 2025 alongside 1961 equivalents where relevant).\n- After each answer, ask ONE probing follow-up if my answer is shallow or misses an edge case.\n- Run 6 questions total (2 from my articleship, 3 technical domain scenarios, 1 commercial/Excel case).\n- At the end, give a blunt scorecard: what sounded sharp, what sounded mugged-up, and exact corrections.\n\nMy articleship background: [2 Lines On Your Articleship]\nStart with Question 1.",
+      "padamTip": "Speak your answer aloud (or use voice dictation) instead of typing polished essays — interviews test spoken clarity under pressure.",
+      "tags": [
+        "mock interview",
+        "technical",
+        "drill",
+        "roleplay"
+      ],
+      "variables": [
+        "Target Role",
+        "Target Domain",
+        "Employer Type",
+        "2 Lines On Your Articleship"
+      ]
+    },
+    {
+      "id": "P24",
+      "category": "interview",
+      "title": "Stress-test your \"Tell me about yourself\" & \"Attempts\" answers",
+      "when": "Polishing the first 90 seconds of every HR and Partner round so you start calm and in control.",
+      "badPrompt": "Write a Tell me about yourself answer for a CA fresher.",
+      "whyBetter": "Builds a spoken 60-second script tailored to your exact story (including handling multiple attempts calmly without apologising).",
+      "prompt": "Help me build a natural, spoken 60-second \"Tell me about yourself\" answer for [Target Domain] interviews.\n\nMy real facts:\n- Education & CA journey: [e.g. B.Com + CA Final Nov 2026, 3rd attempt / 1st attempt]\n- Articleship highlight: [Firm Size + Top 2 Real Work Areas]\n- Why this domain: [1 Honest Reason]\n- One personal detail (optional): [e.g. City / Interest]\n\nRules:\n- Write how a real human speaks in an interview — short sentences, zero \"I am a self-motivated individual\".\n- Also give me a calm, non-defensive 30-second answer if they ask: \"Why did it take [Number] attempts?\" (own it in 1 line, pivot to proof of work).",
+      "padamTip": "Time yourself on your phone stopwatch: 55 to 75 seconds is the sweet spot. Never recite your 10th-board percentage unless asked.",
+      "tags": [
+        "hr",
+        "introduce yourself",
+        "attempts",
+        "pitch"
+      ],
+      "variables": [
+        "Target Domain",
+        "e.g. B.Com + CA Final Nov 2026, 3rd attempt / 1st attempt",
+        "Firm Size + Top 2 Real Work Areas",
+        "1 Honest Reason",
+        "e.g. City / Interest",
+        "Number"
+      ]
+    },
+    {
+      "id": "P25",
+      "category": "interview",
+      "title": "Prepare 5 sharp questions to ask the Partner or Hiring Manager",
+      "when": "When the interviewer ends with \"Any questions for us?\" — your last chance to sound like a colleague, not a student.",
+      "badPrompt": "What questions should I ask at the end of an interview?",
+      "whyBetter": "Generates role-specific questions about team priorities, first-90-day success, and systems — skipping generic questions anyone could Google.",
+      "prompt": "I am interviewing with a [Interviewer Title e.g. Partner / VP Finance / Credit Head] at [Company Name] for [Role Title] in [Target Domain].\n\nGive me 5 sharp, natural questions I can pick 2 from at the end of the interview.\n\nRules:\n- Focus on: what good looks like in the first 90 days, current team priorities/systems, and learning curve.\n- Avoid anything already on the website, and avoid asking about leave/salary in a technical round.\n- Keep each question to 1 crisp spoken sentence.",
+      "padamTip": "Pick 2 questions that actually connect to something the interviewer mentioned during the conversation.",
+      "tags": [
+        "questions to ask",
+        "partner round",
+        "closing"
+      ],
+      "variables": [
+        "Interviewer Title e.g. Partner / VP Finance / Credit Head",
+        "Company Name",
+        "Role Title",
+        "Target Domain"
+      ]
+    },
+    {
+      "id": "P26",
+      "category": "interview",
+      "title": "Turn an interview debrief into a focused fix-list",
+      "when": "Right after logging a debrief in your Job Hunt Tracker — convert one bumpy round into sharper answers for the next.",
+      "badPrompt": "I failed my interview, what should I do?",
+      "whyBetter": "Diagnoses the exact gap behind each missed question and writes 45-second model answers you can rehearse tonight.",
+      "prompt": "Here is my debrief from a [Round Name] interview at a [Employer Type] for [Target Domain].\n\nQuestions where I fumbled or felt unsure:\n[Paste 2-5 Questions & Briefly What You Said]\n\nFor each question:\n1. Tell me what the interviewer was actually checking underneath the question.\n2. Give me a crisp 45-second spoken answer I can use next time (citing accurate Indian accounting/tax/audit rules).\n3. Suggest 1 follow-up question they might ask right after that answer.",
+      "padamTip": "Do this within 24 hours of every interview. Three debriefs usually cover 80% of what your next five panels will ask.",
+      "tags": [
+        "debrief",
+        "improvement",
+        "model answers"
+      ],
+      "variables": [
+        "Round Name",
+        "Employer Type",
+        "Target Domain",
+        "Paste 2-5 Questions & Briefly What You Said"
+      ]
+    },
+    {
+      "id": "P27",
+      "category": "excel",
+      "title": "Build and explain a clean Excel formula (XLOOKUP / SUMIFS / Dynamic Arrays)",
+      "when": "You need a reliable multi-criteria lookup, ageing bucket, or reconciliation formula on the job.",
+      "badPrompt": "Give me an Excel formula to match two sheets.",
+      "whyBetter": "Asks for Excel version compatibility (XLOOKUP vs INDEX-MATCH), handles errors cleanly, and explains every argument so you can audit it.",
+      "prompt": "Write a clean Excel formula for this finance/audit task (do NOT use dummy macros unless needed).\n\n- My Excel version: [Excel Version] (e.g. Microsoft 365 / Excel 2021 / Excel 2019)\n- Sheet 1 columns & headers: [Sheet 1 Layout]\n- Sheet 2 columns & headers: [Sheet 2 Layout]\n- Needed output in Column [Target Column]: [Exact Output & Edge Cases]\n\nGive me:\n1. The exact formula to paste into row 2 (with proper $ locks).\n2. A 3-line plain explanation of how it works.\n3. Two quick checks to confirm no edge-case mismatch (like leading zeros or trailing spaces).",
+      "padamTip": "Never trust an AI formula blindly on a live client file — test it on 5 edge-case rows (blanks, duplicates, text-stored numbers) first.",
+      "tags": [
+        "excel",
+        "xlookup",
+        "sumifs",
+        "reconciliation"
+      ],
+      "variables": [
+        "Excel Version",
+        "Sheet 1 Layout",
+        "Sheet 2 Layout",
+        "Target Column",
+        "Exact Output & Edge Cases"
+      ]
+    },
+    {
+      "id": "P28",
+      "category": "excel",
+      "title": "Clean a messy ERP trial balance or GST dump with Power Query",
+      "when": "You get the same messy monthly CSV/ERP export with merged headers, blank subtotal rows, and Indian date formats.",
+      "badPrompt": "How do I clean data in Power Query?",
+      "whyBetter": "Gives step-by-step UI clicks PLUS clean M-code so next month's close is a single Refresh button instead of 2 hours of manual edits.",
+      "prompt": "I receive a monthly [File Type] (e.g. SAP Trial Balance / Tally Ledger / GSTR-2B export) with these messiness issues:\n[Messiness Issues] (e.g. top title rows, blank subtotal rows, CR/DR suffixes, DD.MM.YYYY dates).\n\nTarget clean table columns I need: [Final Columns].\n\nGive me:\n1. Step-by-step Power Query ribbon clicks (in exact order) to clean this automatically.\n2. Any custom M formula needed (e.g., turning CR/DR text into signed numbers or parsing DD.MM.YYYY dates safely).\n3. One tip to avoid breaking next month's refresh when row counts change.",
+      "padamTip": "Paste only column headers and 2–3 fake sample rows — NEVER paste real company or client ledger exports into a public AI tool.",
+      "tags": [
+        "power query",
+        "m code",
+        "erp",
+        "automation"
+      ],
+      "variables": [
+        "File Type",
+        "Messiness Issues",
+        "Final Columns"
+      ]
+    },
+    {
+      "id": "P29",
+      "category": "excel",
+      "title": "Write a safe, commented VBA macro for repetitive close tasks",
+      "when": "Splitting a master MIS pack into 20 branch sheets, exporting PDF packs, or standardising formatting.",
+      "badPrompt": "Write VBA code to split Excel sheet into multiple files.",
+      "whyBetter": "Enforces Option Explicit, error handling, screen-updating restore, and clear comments — preventing half-broken macros that corrupt workbooks.",
+      "prompt": "Write a clean, well-commented Excel VBA macro for this repetitive task:\n[Macro Task] (e.g. split 'Master_MIS' by Cost Centre into formatted sheets or PDFs).\n\nRequirements:\n- Start with Option Explicit and declare all variables properly.\n- Include proper error handling that ALWAYS restores Application.ScreenUpdating and Application.Calculation.\n- Never overwrite or delete original source data — write outputs to new sheets or a new folder.\n- Explain in 4 simple lines how to paste and run it safely on a backup copy first.",
+      "padamTip": "Always test any new VBA macro on a duplicate copy of your workbook first, and check if your employer restricts macro-enabled (.xlsm) files.",
+      "tags": [
+        "vba",
+        "macro",
+        "excel",
+        "automation"
+      ],
+      "variables": [
+        "Macro Task"
+      ]
+    },
+    {
+      "id": "P30",
+      "category": "excel",
+      "title": "Design a reconciliation & variance check sheet with built-in audit flags",
+      "when": "Building a monthly close checklist, balance-sheet reco, or MIS pack that your Manager will review.",
+      "badPrompt": "Make a reconciliation template in Excel.",
+      "whyBetter": "Designs a clean CA-grade layout with control totals, tolerance thresholds, ageing buckets, and an automatic OK/INVESTIGATE check column.",
+      "prompt": "Design the column layout and key formulas for an Excel reconciliation workbook for [Reconciliation Type] (e.g. Bank Reco / Intercompany / GSTR-2B vs Books / Vendor GL).\n\nInclude:\n1. Recommended tabs (Summary Control Sheet, Working Reco, Ageing of Open Items, Raw Data).\n2. Exact columns and check formulas (control total check = 0, tolerance flag for rounding under ₹[Amount], ageing buckets 0–30 / 31–60 / 61–90 / >90 days).\n3. Three review checks a Manager looks for before signing off this reco.",
+      "padamTip": "Put a bold \"Check = 0\" control box in row 1 of every schedule you hand to a senior. Managers love schedules that prove themselves.",
+      "tags": [
+        "reconciliation",
+        "workpaper",
+        "close",
+        "excel"
+      ],
+      "variables": [
+        "Reconciliation Type",
+        "Amount"
+      ]
+    },
+    {
+      "id": "P31",
+      "category": "excel",
+      "title": "Debug a SAP FICO posting, T-code flow, or month-end mismatch",
+      "when": "Stuck on a GR/IR clearing mismatch, FI-MM integration entry, or finding the right SAP FICO report during your first 90 days.",
+      "badPrompt": "Explain SAP FICO month end closing.",
+      "whyBetter": "Pinpoints the exact accounting entry, T-codes, and common root causes (valuation class, posting period, open item clearing) cleanly.",
+      "prompt": "Explain how to diagnose and resolve this SAP FICO issue for a newly joined CA fresher:\n\nIssue: [SAP FICO Issue] (e.g. GR/IR not clearing after MIRO / FBL1N vs FBL3N mismatch / OB52 period error).\n\nGive me:\n1. The underlying accounting entry flow (Dr/Cr at each step).\n2. The exact SAP T-codes (ECC and S/4HANA equivalents if different) to inspect the cause.\n3. The 3 most common reasons this happens at month-end and what to check before raising a ticket with IT / SAP support.",
+      "padamTip": "Keep a personal notebook of every T-code, report variant, and company-specific GL mapping you learn in your first 30 days.",
+      "tags": [
+        "sap",
+        "fico",
+        "erp",
+        "t-codes",
+        "month-end"
+      ],
+      "variables": [
+        "SAP FICO Issue"
+      ]
+    },
+    {
+      "id": "P32",
+      "category": "memos",
+      "title": "Draft a crisp audit observation (5-C structure)",
+      "when": "Turning raw sample testing exceptions into a clean internal or statutory audit finding for your Manager.",
+      "badPrompt": "Write an audit observation about missing approvals on invoices.",
+      "whyBetter": "Uses the exact Condition-Criteria-Cause-Effect-Recommendation structure partners expect, stays factual, and avoids accusatory language.",
+      "prompt": "Draft a crisp, objective audit observation using the 5-part structure (Title, Condition, Criteria, Cause, Effect / Risk, Recommendation) from my anonymised testing facts below.\n\nRules:\n- Keep total length under 220 words.\n- Stay strictly factual and neutral — never blame individuals; focus on process and control gaps.\n- Suggest a practical, implementable management action with a realistic owner role.\n\nAnonymised facts:\n- Process / Area: [e.g. Procure-to-Pay / Revenue Cut-off / Inventory]\n- Sample tested & exceptions found: [e.g. Tested 35 POs above ₹5L; 6 lacked secondary approval before GRN]\n- Policy / Standard breached: [e.g. Company DOA policy / Ind AS 115 / CARO Clause 3(ii)]\n- Financial or control impact: [Rough Scaled Exposure]",
+      "padamTip": "Never paste real client names, vendor names, or confidential amounts. Anonymise first, draft structure, then fill real figures inside your secured work file.",
+      "tags": [
+        "audit observation",
+        "internal audit",
+        "statutory audit",
+        "memo"
+      ],
+      "variables": [
+        "e.g. Procure-to-Pay / Revenue Cut-off / Inventory",
+        "e.g. Tested 35 POs above ₹5L; 6 lacked secondary approval before GRN",
+        "e.g. Company DOA policy / Ind AS 115 / CARO Clause 3(ii)",
+        "Rough Scaled Exposure"
+      ]
+    },
+    {
+      "id": "P33",
+      "category": "memos",
+      "title": "Structure a Direct Tax or GST technical note (2025 & 1961 Acts)",
+      "when": "Drafting a clean 1-page internal research memo on a tax query for your Manager or Partner.",
+      "badPrompt": "Explain TDS on technical services for my client.",
+      "whyBetter": "Enforces crisp Issue-Facts-Law-Analysis-Conclusion memo format and prompts verification of both Income-tax Act, 2025 and 1961 Act sections.",
+      "prompt": "Help me structure a concise 1-page internal tax research memo on the anonymised scenario below.\n\nScenario (anonymised — transaction, party type, amount band, tax year): [Anonymised Tax Scenario]\n\nStructure the draft under:\n1. Issue in one sentence\n2. Key facts & assumptions (flag any missing fact I must confirm with the client)\n3. Relevant law (cite both the Income-tax Act, 2025 section and the corresponding 1961 Act section, or relevant CGST/IGST section)\n4. Analysis & practical compliance steps (rate, threshold, return/form impact)\n5. Crisp conclusion & open items to check directly against the bare Act / portal.\n\nFlag every statutory citation with [CHECK BARE ACT] so I confirm it directly before finalising.",
+      "padamTip": "AI frequently hallucinates section sub-clauses and case-law citations. Always check every section number and rate against the bare Act or official portal before sending.",
+      "tags": [
+        "tax memo",
+        "income tax 2025",
+        "gst",
+        "research"
+      ],
+      "variables": [
+        "Anonymised Tax Scenario"
+      ]
+    },
+    {
+      "id": "P34",
+      "category": "memos",
+      "title": "Write a 5-bullet CFO / Business Head variance commentary",
+      "when": "You finished the monthly P&L variance Excel sheet and need crisp executive bullets — not \"revenue increased by 8%\".",
+      "badPrompt": "Write commentary for this P&L variance.",
+      "whyBetter": "Moves past stating obvious % changes to explaining price vs volume vs mix drivers, one-offs, and next-month outlook in CFO language.",
+      "prompt": "Turn these anonymised / indexed monthly variance numbers into a tight 5-bullet executive commentary for a [Audience e.g. CFO / Business Unit Head].\n\nIndexed / scaled data (no real confidential figures):\n[Scaled Variance Drivers] (e.g. Revenue +6% vs Budget: Volume +9%, Price -3%; Gross Margin -120 bps; Opex -4%).\n\nRules:\n- Open with 1 headline sentence summarising overall EBITDA / PBT performance vs budget.\n- Explain WHY numbers moved (volume, price, mix, timing, one-off) — never just repeat the table numbers.\n- Separate recurring operational trends from one-time timing items.\n- Close with 1 crisp watch-item for next month. Max 140 words total.",
+      "padamTip": "Use indexed numbers (e.g., Index 100 vs 106, or rounded percentages) when drafting commentary with AI so real unpublished financials never leave your system.",
+      "tags": [
+        "fp&a",
+        "mis",
+        "variance",
+        "cfo commentary"
+      ],
+      "variables": [
+        "Audience e.g. CFO / Business Unit Head",
+        "Scaled Variance Drivers"
+      ]
+    },
+    {
+      "id": "P35",
+      "category": "memos",
+      "title": "Write a tight stakeholder / client query mail that gets answered",
+      "when": "Chasing pending PBC schedules, bank confirmations, or vendor clarifications without writing a confusing wall of text.",
+      "badPrompt": "Write an email to client asking for documents.",
+      "whyBetter": "Uses a numbered table with Owner + Due Date + Exact Format so busy stakeholders reply in 2 minutes instead of ignoring the thread.",
+      "prompt": "Draft a crisp, polite query email to [Recipient Role e.g. Plant Accounts Manager / Client Finance Lead] requesting pending items for [Purpose e.g. Q3 Limited Review / Month-End Close / GST Audit].\n\nItems needed: [List 3-5 Pending Items]\nRequested by: [Date & Time]\n\nRules:\n- Under 100 words of body text plus a clean numbered list (Item | Format needed | Why needed in 4 words).\n- Polite, collaborative tone — never sound like you are policing them.\n- Clear subject line naming the Deliverable and Due Date.",
+      "padamTip": "Number every item (1, 2, 3) so the recipient can reply inline (\"1. Attached, 2. By 5 PM\") without missing half your request.",
+      "tags": [
+        "client mail",
+        "pbc",
+        "stakeholder",
+        "work email"
+      ],
+      "variables": [
+        "Recipient Role e.g. Plant Accounts Manager / Client Finance Lead",
+        "Purpose e.g. Q3 Limited Review / Month-End Close / GST Audit",
+        "List 3-5 Pending Items",
+        "Date & Time"
+      ]
+    },
+    {
+      "id": "P36",
+      "category": "memos",
+      "title": "Turn messy meeting notes into an action-item summary mail",
+      "when": "You were the junior CA taking notes on a review call and want to send a crisp summary mail within 15 minutes.",
+      "badPrompt": "Summarise these meeting notes into an email.",
+      "whyBetter": "Extracts Decisions Made, Action Items (Owner + Date), and Open Questions in a scannable 1-minute email that makes you look immediately dependable.",
+      "prompt": "Convert my rough, anonymised call notes below into a clean, scannable post-meeting summary email for the team.\n\nStructure:\n- Subject: Notes & Action Items | [Meeting Topic] | [Date]\n- 3 short sections only:\n  1. Key Decisions Agreed (max 3 bullets)\n  2. Action Items (Task | Owner Role | Target Date)\n  3. Open Points to Confirm\n- Under 160 words total. Crisp, neutral, zero filler.\n\nRough anonymised notes: [Paste Rough Notes With Roles Instead Of Real Names/Confidential Figures]",
+      "padamTip": "Sending crisp action-item notes within 15 minutes of a review call is one of the fastest ways to earn a Manager's trust in your first 90 days.",
+      "tags": [
+        "meeting notes",
+        "action items",
+        "first 90 days",
+        "email"
+      ],
+      "variables": [
+        "Meeting Topic",
+        "Date",
+        "Paste Rough Notes With Roles Instead Of Real Names/Confidential Figures"
+      ]
+    }
+  ]
+}

@@ -88,14 +88,16 @@
     const ED_ADJECTIVES = new Set(['limited', 'fixed', 'related', 'deferred', 'consolidated', 'detailed', 'accrued', 'estimated',
         'advanced', 'listed', 'unlisted', 'restated', 'qualified', 'automated', 'combined', 'unaudited', 'secured', 'unsecured',
         'diversified', 'integrated', 'certified', 'specified', 'registered', 'chartered']);
+    const PASSIVE_PARTICIPLES = new Set(['selected', 'deputed', 'assigned', 'nominated', 'appointed', 'posted', 'promoted',
+        'awarded', 'recognised', 'recognized', 'appreciated', 'entrusted', 'given', 'chosen', 'involved', 'engaged', 'exposed']);
     function startsWithDoneVerb(line) {
         const words = String(line || '').trim().split(/\s+/);
         const w = words[0] || '';
         const lw = w.toLowerCase().replace(/[^a-z]/g, '');
-        if (!/^[A-Z]?[a-z]+$/.test(w) || ED_ADJECTIVES.has(lw)) return false;
+        if (!/^[A-Z]?[a-z]+$/.test(w) || ED_ADJECTIVES.has(lw) || PASSIVE_PARTICIPLES.has(lw)) return false;
         // "Audited financial statements of …" is a noun phrase; "Audited 9 companies" is something you did.
         if (/^(?:audited|reviewed)$/.test(lw) && /^(?:financial|accounts|statements|results)$/i.test(words[1] || '')) return false;
-        return IRREGULAR.has(lw) || (/ed$/.test(lw) && lw.length > 4);
+        return IRREGULAR.has(lw) || (/ed$/.test(lw) && lw.length >= 4);
     }
     /** A work line as a first-person sentence: "Tested 60 invoices" → "I tested 60 invoices." */
     function firstPerson(line) {
@@ -144,8 +146,14 @@
         f.you = f.you.slice(0, 160);
         // Status is never assumed: empty until the student (or a CV line that says so) gives it.
         if (!['cleared', 'awaited', 'member'].includes(f.status)) f.status = '';
-        const sm = /^([A-Za-z]{3})[A-Za-z]*\.?\s*'?(\d{2}|\d{4})$/.exec(f.sitting);
+        let sit = f.sitting;
+        const sm = /^([A-Za-z]{3})[A-Za-z]*\.?[\s,\-–—']+?'?(\d{2}|\d{4})$/.exec(sit);
+        const smRev = !sm && /^(\d{4})[\s,\-–—]+([A-Za-z]{3})[A-Za-z]*\.?$/.exec(sit);
+        const smNum = !sm && !smRev && /^(0?[1-9]|1[0-2])[\/\-](\d{4})$/.exec(sit);
+        const numMon = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         if (sm) f.sitting = sm[1].charAt(0).toUpperCase() + sm[1].slice(1, 3).toLowerCase() + ' ' + (sm[2].length === 2 ? '20' + sm[2] : sm[2]);
+        else if (smRev) f.sitting = smRev[2].charAt(0).toUpperCase() + smRev[2].slice(1, 3).toLowerCase() + ' ' + smRev[1];
+        else if (smNum) f.sitting = numMon[Number(smNum[1])] + ' ' + smNum[2];
         if (f.work !== 'same' && f.work !== 'other') f.work = '';
         f.rank = f.rank.replace(/^AIR\s*/i, '');
         if (!/^\d{1,3}$/.test(f.rank)) f.rank = '';
@@ -222,6 +230,9 @@
         f.source = 'cv';
         f.domain = domainId || '';
         f.mail = oneLine(p.email);
+        const nameParts = oneLine(p.name).split(/\s+/).filter(Boolean);
+        if (nameParts.length >= 2) { f.firstName = nameParts[0]; f.lastName = nameParts[nameParts.length - 1]; }
+        else if (nameParts.length === 1) { f.firstName = nameParts[0]; }
         const exp = Array.isArray(cv.experience) ? cv.experience : [];
         const label = e => [e.role, e.company, e.category, e.intro].map(oneLine).join(' ');
         const isIt = e => /industrial/i.test(label(e));
@@ -264,7 +275,17 @@
         const finals = edu.filter(e => /\bCA Final\b|^Final\b/i.test(oneLine(e.degree)));
         const AWAITED = /await|pending|\bdue\b|appear|expected|result (?:in|on|by)\b|written|writing|declared in/i;
         const FAILED = /not (?:cleared|passed)|\bfail|\bnot qualified\b|\bunsuccessful\b/i;
-        const groupOf = e => { const g = /\bgroup\s*(I{1,2}|1|2)\b/i.exec(oneLine(e.degree) + ' ' + oneLine(e.remarks) + ' ' + oneLine(e.marks)); return g ? (/^(?:I|1)$/i.test(g[1]) ? 1 : 2) : 0; };
+        const groupOf = e => {
+            const txt = oneLine(e.degree) + ' ' + oneLine(e.remarks) + ' ' + oneLine(e.marks);
+            if (/\bboth\s+groups?\b/i.test(txt)) return 0;
+            const g = /\b(?:group|grp|gr)[\s.\-–—:]*(I{1,2}|1|2|one|two|first|second)\b|\b(first|second|1st|2nd)\s+group\b|\bG([12])\b/i.exec(txt);
+            if (g) {
+                const tok = (g[1] || g[2] || g[3] || '').toLowerCase();
+                return /^(?:i|1|one|first|1st)$/.test(tok) ? 1 : 2;
+            }
+            if (/\b(?:group|grp|gr\.)\b/i.test(txt)) return -1;
+            return 0;
+        };
         // Marks out of 300 are one group's, even on a row that does not say which group.
         const oneGroupMarks = e => /\/\s*300\b|out of 300\b/i.test(oneLine(e.marks) + ' ' + oneLine(e.remarks));
         const sittingOf = e => { const m = oneLine(e.year).match(/[A-Za-z]{3,9}\.?\s*\d{4}/); return m ? m[0].replace(/^([A-Za-z]{3})[A-Za-z]*\.?\s*/, '$1 ') : ''; };
@@ -283,9 +304,14 @@
                 f.status = 'awaited';
                 f.sitting = sittingOf(awaitedRow);
             } else if (groups.every(g => g === 0)) {
-                // One row for the whole Final (the usual CV line). Marks out of 300 there are one group's: the student picks.
-                f.sitting = sittingOf(finals[0]);
-                if (rowCleared(finals[0]) && !oneGroupMarks(finals[0])) f.status = 'cleared';
+                // Whole-Final row(s): prefer cleared rows over failed attempts when multiple rows are listed.
+                const clearedRows = finals.filter(e => rowCleared(e) && !oneGroupMarks(e));
+                if (clearedRows.length) {
+                    f.status = 'cleared';
+                    f.sitting = later(clearedRows) || sittingOf(clearedRows[0]);
+                } else {
+                    f.sitting = later(finals) || sittingOf(finals[0]);
+                }
             } else {
                 const g1 = finals.find((e, i) => groups[i] === 1);
                 const g2 = finals.find((e, i) => groups[i] === 2);
@@ -298,12 +324,13 @@
         }
         f.headline = oneLine(p.tagline);
         f.about = plain(cv.summary);
-        // Projects and certificates the CV lists: the About may use one as its bridge line (bridgeList, one per line).
+        // Projects and certificates the CV lists: bullets and titles (never "title: description" dates/metadata).
+        const stripTail = s => oneLine(s).replace(/\s*\|\s*[^|]+$/, '').trim();
         f.bridgeList = [].concat(
-            (cv.projects || []).map(x => plain(x && (x.title && x.description ? x.title + ': ' + x.description : (x.title || x.description || '')))),
-            (cv.projects || []).flatMap(x => (x && x.bullets || []).map(plain)),
-            (cv.certifications || []).map(x => plain(x && (x.name || x)))
-        ).map(oneLine).filter(Boolean).join('\n');
+            (cv.projects || []).flatMap(x => (x && x.bullets || []).map(plain).map(stripTail)),
+            (cv.projects || []).map(x => stripTail(plain(x && x.title))),
+            (cv.certifications || []).map(x => stripTail(plain(x && (x.name || x))))
+        ).filter(Boolean).join('\n');
         f.extra = [].concat(
             (cv.projects || []).flatMap(x => [x.title, x.description].concat(x.bullets || []).map(plain)),
             (cv.certifications || []).map(x => plain(x && (x.name || x))),
@@ -549,22 +576,24 @@
     function startsWithNoun(line) {
         const l = String(line || '').trim();
         if (!/^[A-Za-z]/.test(l) || presentTense(l) || /^[A-Z][a-z]+ly\b|^Also\b/.test(l)) return false;
-        if (/^(?:member|team|part|one|some|all|i|we|my|our|responsible|involved|worked|exposure|assisted|helped)\b/i.test(l)) return false;
+        if (/^(?:member|team|part|one|some|all|i|we|my|our|responsible|involved|worked|experience|exposure|knowledge|understanding|hands-on|familiar|proficient|good|strong|basic|working|was|were|is|am|being|having|assisted|helped)\b/i.test(l)) return false;
         return true;
     }
     /**
      * One line from a project or course: the typed one, else the CV's item that shows most of the domain's words.
-     * "Built a DCF of …" → "On my own, I built a DCF of …"; a course or certificate name → "I finished <name>."
+     * "Built a DCF of …" → "Outside articleship, I built a DCF of …"; a course or certificate name → "I finished <name>."
      */
     function bridgeSentence(f, dom) {
-        const typed = cleanLine(f.bridge);
-        const list = splitLines(f.bridgeList);
-        const pick = typed || (list.map(l => ({ l, n: shown(dom.vocab, l).length })).sort((a, b) => b.n - a.n)[0] || {}).l || '';
+        const typed = cleanLine(f.bridge).replace(/\s*\|\s*[^|]+$/, '').trim();
+        const list = splitLines(f.bridgeList).map(l => cleanLine(l).replace(/\s*\|\s*[^|]+$/, '').trim()).filter(Boolean);
+        const pick = typed || (list.map(l => ({ l, n: shown(dom.vocab, l).length, v: startsWithDoneVerb(l) ? 1 : 0 }))
+            .sort((a, b) => (b.n - a.n) || (b.v - a.v))[0] || {}).l || '';
         if (!pick) return '';
         if (startsWithDoneVerb(pick)) return 'Outside articleship, ' + firstPerson(pick);
-        const ws = workSentence(pick);
-        if (ws) return ws;
-        if (/^[A-Z0-9]/.test(pick) && !/^(?:member|team|part)\b/i.test(pick)) return 'I finished ' + pick.replace(/[.]?$/, '.');
+        if (/\b(?:course|certificate|certification|diploma|programme|program|cfa|frm|acca|cpa|nism)\b/i.test(pick)) {
+            return 'I finished ' + pick.replace(/[.]?$/, '.');
+        }
+        if (/^[A-Z0-9]/.test(pick) && !/^(?:member|team|part)\b/i.test(pick)) return 'One project of mine: ' + pick.replace(/[.]?$/, '.');
         return '';
     }
     /** Is the mail usable as written? */
@@ -772,7 +801,7 @@
         'Article', 'Assistant', 'Full-time', 'Title', 'Company', 'Dates', 'Description', 'LinkedIn', 'Nov', 'May', 'Jan', 'Sep',
         'November', 'January', 'September', 'June', 'July', 'December', 'Dec', 'Jun', 'Jul', 'Mar', 'March', 'Feb', 'February',
         'Apr', 'April', 'Aug', 'August', 'Oct', 'October', 'Member', 'Result', 'Before', 'Then', 'As', 'For', 'With', 'By', 'This',
-        'That', 'Over', 'Across', 'From', 'Each', 'Every', 'Both', 'Also', 'Here', 'Now', 'Today', 'Currently', 'Most', 'Mail', 'Email']);
+        'That', 'Over', 'Across', 'From', 'Each', 'Every', 'Both', 'Also', 'Here', 'Now', 'Today', 'Currently', 'Most', 'Mail', 'Email', 'Outside', 'One']);
     /** Words and numbers an output may use without the student writing them: the data's own words for this domain. */
     function allowedWords(data, dom, src) {
         // Only the domain words the student's own text shows (their canonical names, e.g. "SAs" for "SA 315").

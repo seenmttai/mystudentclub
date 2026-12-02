@@ -35,10 +35,10 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         'msc-ca-freshers-program': {
             title: 'MSC CA Fresher Program',
-            description: 'Choose your domain, build your CV, apply, prepare for tests and interviews, and accept the right offer.',
+            description: 'Choose your domain, build your CV, apply, prepare for tests and interviews, use AI, and accept the right offer.',
             thumbnail: '/assets/courseimg-fresher.png',
             dayTitles: ['Start Here', 'Choose Your Domain', 'Your CV', 'Applying', 'LinkedIn and Referrals',
-                'Tests and Group Discussion', 'Interviews', 'ICAI Campus Placement', 'Offer and Joining'],
+                'Tests and Group Discussion', 'Interviews', 'ICAI Campus Placement', 'Offer and Joining', 'AI and Special Tracks'],
             // New-style course, like Articleship: compact rows, copyable reader, no template canvas.
             compactResources: true,
             templateCanvas: false
@@ -341,19 +341,17 @@ document.addEventListener('DOMContentLoaded', () => {
         DOMElements.courseProgressMeta.textContent = `${progress}% Complete`;
         DOMElements.sidebarProgressText.textContent = `${progress}% Complete`;
         DOMElements.sidebarProgressBar.style.width = `${progress}%`;
-        if (state.courseSlug === 'industrial-training-mastery') {
+        if (state.courseSlug === 'industrial-training-mastery' || state.courseSlug === 'msc-ca-freshers-program') {
             const sidebarCertContainer = document.getElementById('sidebar-certificate-container');
             const certBtn = document.getElementById('download-certificate-btn');
 
             if (sidebarCertContainer && certBtn) {
-                sidebarCertContainer.style.display = 'block'; // Ensure container is visible
+                sidebarCertContainer.style.display = 'block';
 
-                // Certificate is now always unlocked for Industrial Training Mastery
                 certBtn.classList.remove('locked');
                 certBtn.disabled = false;
                 certBtn.innerHTML = '<i class="fas fa-certificate"></i> <span>Download Certificate</span>';
 
-                // Hide the lock message
                 const lockMsg = sidebarCertContainer.querySelector('.cert-lock-msg');
                 if (lockMsg) lockMsg.style.display = 'none';
             }
@@ -605,41 +603,64 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const totalResCount = state.courseSections.reduce((acc, d) =>
+            acc + d.videos.reduce((s, v) => s + (Array.isArray(v.resources) ? v.resources.length : 0), 0), 0);
+        const searchWrap = document.getElementById('sidebar-search-wrap');
+        const searchInput = document.getElementById('lms-resource-search');
+        if (searchWrap) {
+            searchWrap.style.display = totalResCount >= 25 ? 'block' : 'none';
+            if (searchInput && !searchInput._mscWired) {
+                searchInput._mscWired = true;
+                searchInput.addEventListener('input', () => renderCourseModules());
+            }
+        }
+        const query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+        let matchedModules = 0;
+
         state.courseSections.forEach((day, dayIndex) => {
             const isDayCompleted = day.videos.every(v => v.completed);
             const isDaySelected = day.videos.some(v => v.id === state.currentVideoId);
-            const moduleDiv = document.createElement('div');
-            moduleDiv.className = 'course-module';
+            const dayMatches = query && String(day.title || '').toLowerCase().includes(query);
+            const dayResourceCount = day.videos.reduce((s, v) => s + (Array.isArray(v.resources) ? v.resources.length : 0), 0);
 
             let sessionsHTML = '';
+            let dayHasMatch = dayMatches;
             day.videos.forEach(video => {
                 const isVideoCompleted = video.completed;
                 const isVideoSelected = video.id === state.currentVideoId;
 
                 let resourcesHTML = '';
                 if (video.resources && video.resources.length > 0) {
+                    const filtered = query && !dayMatches
+                        ? video.resources.filter(r =>
+                            String(r.title || '').toLowerCase().includes(query) ||
+                            String(r.group || '').toLowerCase().includes(query))
+                        : video.resources;
+                    if (filtered.length > 0) dayHasMatch = true;
                     const groups = {};
-                    video.resources.forEach(res => {
+                    filtered.forEach(res => {
                         const groupKey = res.group || 'General Resources';
                         if (!groups[groupKey]) groups[groupKey] = [];
                         groups[groupKey].push(res);
                     });
 
-                    resourcesHTML += '<div class="sidebar-resource-list">';
-                    for (const groupName in groups) {
-                        if (groupName !== 'General Resources') {
-                            resourcesHTML += `<h5 class="sidebar-resource-group-title">${groupName}</h5>`;
+                    if (filtered.length > 0) {
+                        resourcesHTML += '<div class="sidebar-resource-list">';
+                        for (const groupName in groups) {
+                            if (groupName !== 'General Resources') {
+                                resourcesHTML += `<h5 class="sidebar-resource-group-title">${groupName}</h5>`;
+                            }
+                            groups[groupName].forEach(resource => {
+                                const safeResourceStr = encodeURIComponent(JSON.stringify(resource));
+                                resourcesHTML += `
+                                    <div class="resource-item-sidebar" data-resource="${safeResourceStr}">
+                                        <span class="resource-icon-sidebar"><i class="${getResourceIcon(resource.type)}"></i></span>
+                                        <span class="resource-title-sidebar">${resource.title}</span>
+                                    </div>`;
+                            });
                         }
-                        groups[groupName].forEach(resource => {
-                            const safeResourceStr = encodeURIComponent(JSON.stringify(resource));
-                            resourcesHTML += `
-                                <div class="resource-item-sidebar" data-resource="${safeResourceStr}">
-                                    <span class="resource-icon-sidebar"><i class="${getResourceIcon(resource.type)}"></i></span>
-                                    <span class="resource-title-sidebar">${resource.title}</span>
-                                </div>`;
-                        });
+                        resourcesHTML += '</div>';
                     }
-                    resourcesHTML += '</div>';
                 }
 
                 // One session per Day: a session named like its Day reads as an action instead of repeating the title.
@@ -656,6 +677,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             });
 
+            if (query && !dayHasMatch) return;
+            matchedModules++;
+            const isExpanded = query ? true : day.expanded;
+            const infoLabel = isCompactResourceCourse() && day.videos.length === 1 && dayResourceCount > 0
+                ? `${dayResourceCount} ${dayResourceCount === 1 ? 'Item' : 'Items'}`
+                : `${day.videos.length} Session${day.videos.length !== 1 ? 's' : ''}`;
+
+            const moduleDiv = document.createElement('div');
+            moduleDiv.className = 'course-module';
             moduleDiv.innerHTML = `
                 <div class="module-header ${isDaySelected ? 'active' : ''} ${isDayCompleted ? 'completed' : ''}" data-day-index="${dayIndex}">
                     <div class="module-title-container">
@@ -663,16 +693,25 @@ document.addEventListener('DOMContentLoaded', () => {
                         <h4>${day.title}</h4>
                     </div>
                     <div class="module-info">
-                        <span>${day.videos.length} Session${day.videos.length !== 1 ? 's' : ''}</span>
-                        <i class="fas ${day.expanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+                        <span>${infoLabel}</span>
+                        <i class="fas ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
                     </div>
                 </div>
-                <div class="module-content ${day.expanded ? 'expanded' : ''}">
+                <div class="module-content ${isExpanded ? 'expanded' : ''}">
                     ${sessionsHTML}
                 </div>
             `;
             DOMElements.courseModulesContainer.appendChild(moduleDiv);
         });
+
+        if (query && matchedModules === 0) {
+            DOMElements.courseModulesContainer.innerHTML = `
+                <div class="empty-content" style="padding: 1.5rem 1rem;">
+                    <i class="fas fa-search"></i>
+                    <p>No resources match "${query.replace(/[<>&"]/g, '')}".</p>
+                </div>`;
+            return;
+        }
 
         DOMElements.courseModulesContainer.querySelectorAll('.module-header').forEach(el => {
             el.addEventListener('click', (e) => {
@@ -2045,112 +2084,77 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const resolveStudentName = () => {
+            let name = state.user.user_metadata?.full_name || state.user.email.split('@')[0];
+            try {
+                const localProfile = localStorage.getItem('userProfileData');
+                if (localProfile) {
+                    const parsed = JSON.parse(localProfile);
+                    if (parsed.full_name) name = parsed.full_name;
+                    else if (parsed.name) name = parsed.name;
+                    else if (parsed.first_name && parsed.last_name) name = `${parsed.first_name} ${parsed.last_name}`;
+                }
+            } catch (e) { /* ignore */ }
+            return name;
+        };
 
-
-        try {
+        const renderToPdf = (imgDataUrl, fmt) => {
             const { jsPDF } = window.jspdf;
-            // A4 Landscape: 297mm x 210mm. In pixels (approx 96dpi or arbitrary units)
-            // We use 'pt' or 'px'. Let's use 'px' for easier image mapping.
-            const doc = new jsPDF({
-                orientation: 'landscape',
-                unit: 'px',
-                format: [842, 595] // Standard A4 landscape in points (1 point = 1/72 inch). 842x595 is standard A4 pt.
-            });
-
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'px', format: [842, 595] });
             const width = doc.internal.pageSize.getWidth();
             const height = doc.internal.pageSize.getHeight();
+            doc.addImage(imgDataUrl, fmt, 0, 0, width, height);
 
-            const img = new Image();
-            // Assuming the user will upload it here. Using a query param to bust cache if needed?
-            img.src = '../assets/certificate_template.png';
-            img.crossOrigin = 'Anonymous';
+            const studentName = resolveStudentName();
+            const completionTime = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+            doc.setFontSize(45);
+            doc.setFont('times', 'bold');
+            doc.setTextColor(0, 0, 0);
+            doc.text(studentName.toUpperCase(), width / 1.9, height * 0.50, { align: 'center' });
 
-            img.onload = () => {
-                doc.addImage(img, 'PNG', 0, 0, width, height);
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(0, 0, 0);
+            doc.text(`${completionTime}`, width * 0.68, height * 0.82, { align: 'center' });
 
-                let studentName = state.user.user_metadata.full_name || state.user.email.split('@')[0];
+            const prefix = state.courseSlug === 'msc-ca-freshers-program' ? 'MSC_CA_Fresher_Certificate' : 'Certificate';
+            doc.save(`${studentName.replace(/\s+/g, '_')}_${prefix}.pdf`);
+        };
 
-                // Try getting name from local storage as requested
+        const loadAsPng = (src) => new Promise((resolve, reject) => {
+            const im = new Image();
+            im.crossOrigin = 'Anonymous';
+            im.onload = () => {
                 try {
-                    const localProfile = localStorage.getItem('userProfileData');
-                    if (localProfile) {
-                        const parsed = JSON.parse(localProfile);
-                        // Check common name fields
-                        if (parsed.full_name) studentName = parsed.full_name;
-                        else if (parsed.name) studentName = parsed.name;
-                        else if (parsed.first_name && parsed.last_name) studentName = `${parsed.first_name} ${parsed.last_name}`;
-                    }
-                } catch (e) {
-                    console.error("Error reading name from localStorage", e);
-                }
-
-                const completionTime = new Date().toLocaleDateString('en-GB', {
-                    day: 'numeric', month: 'long', year: 'numeric'
-                });
-
-                // Name - Moved down to sit in the empty space
-                doc.setFontSize(45);
-                doc.setFont("times", "bold"); // Changed to Times (Serif)
-                doc.setTextColor(0, 0, 0); // Black
-                // Adjusted vertical position to ~53% (was 45%) to avoid overlap with "Presented to"
-                doc.text(studentName.toUpperCase(), width / 1.9, height * 0.50, { align: 'center' });
-
-                // Date - Moved to bottom right to match the "Date" line
-                doc.setFontSize(14);
-                doc.setFont("helvetica", "bold");
-                doc.setTextColor(0, 0, 0); // Black
-                // Positioned at ~81% height and ~75% width to sit on the line
-                doc.text(`${completionTime}`, width * 0.68, height * 0.82, { align: 'center' });
-
-                doc.save(`${studentName.replace(/\s+/g, '_')}_Certificate.pdf`);
+                    const c = document.createElement('canvas');
+                    c.width = im.naturalWidth || 1684;
+                    c.height = im.naturalHeight || 1190;
+                    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                    resolve(c.toDataURL('image/png'));
+                } catch (err) { reject(err); }
             };
+            im.onerror = reject;
+            im.src = src;
+        });
 
-            img.onerror = () => {
-                // Fallback check for JPG
-                const imgJPG = new Image();
-                imgJPG.src = '../assets/certificate_template.jpg';
-                imgJPG.crossOrigin = 'Anonymous';
-                imgJPG.onload = () => {
-                    doc.addImage(imgJPG, 'JPG', 0, 0, width, height);
-
-                    // Get name again for fallback (scoped differently)
-                    let studentNameFallback = studentName;
-
-                    // Re-calculating name for JPG path
-                    studentNameFallback = state.user.user_metadata.full_name || state.user.email.split('@')[0];
-                    try {
-                        const localProfile = localStorage.getItem('userProfileData');
-                        if (localProfile) {
-                            const parsed = JSON.parse(localProfile);
-                            if (parsed.full_name) studentNameFallback = parsed.full_name;
-                            else if (parsed.name) studentNameFallback = parsed.name;
-                            else if (parsed.first_name && parsed.last_name) studentNameFallback = `${parsed.first_name} ${parsed.last_name}`;
-                        }
-                    } catch (e) { }
-
-                    const completionTime = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-
-                    doc.setFontSize(45); doc.setFont("times", "bold"); doc.setTextColor(0, 0, 0);
-                    doc.text(studentNameFallback.toUpperCase(), width / 1.9, height * 0.50, { align: 'center' });
-
-                    doc.setFontSize(14); doc.setFont("helvetica", "bold"); doc.setTextColor(0, 0, 0);
-                    doc.text(`${completionTime}`, width * 0.68, height * 0.82, { align: 'center' });
-
-                    doc.save(`${studentNameFallback.replace(/\s+/g, '_')}_Certificate.pdf`);
-                };
-                imgJPG.onerror = () => {
-                    alert('Certificate template not found. Please ensure "certificate_template.png" or "certificate_template.jpg" exists in the assets folder.');
-                };
-            };
-
+        try {
+            const sources = state.courseSlug === 'msc-ca-freshers-program'
+                ? ['/assets/certificate-fresher.webp', '/assets/certificate_template.png', '../assets/certificate_template.png']
+                : ['/assets/certificate_template.png', '../assets/certificate_template.png', '../assets/certificate_template.jpg'];
+            let dataUrl = null;
+            for (const src of sources) {
+                try { dataUrl = await loadAsPng(src); break; } catch (_) { /* try next */ }
+            }
+            if (!dataUrl) {
+                alert('Certificate template could not be loaded. Please try again.');
+                return;
+            }
+            renderToPdf(dataUrl, 'PNG');
         } catch (e) {
-            console.error("Certificate generation failed", e);
-            alert("Failed to generate certificate functionality. Please try again.");
+            console.error('Certificate generation failed', e);
+            alert('Failed to generate certificate. Please try again.');
         }
     };
-
-    const certBtn = document.getElementById('download-certificate-btn');
-    if (certBtn) certBtn.addEventListener('click', generateCertificate);
 
     let csvTooltipElement = null;
     const attachCsvTooltipListener = (tableEl) => {

@@ -192,7 +192,7 @@
       "title": "Revenue: test of details and cut-off",
       "minutes": 70,
       "order": 1,
-      "published": false,
+      "published": true,
       "involved": "Vouching a sample of year-end sales invoices to dispatch papers for occurrence, accuracy and cut-off in a fictional listed company’s audit, weighing the errors against performance materiality and writing the conclusion."
     },
     {
@@ -202,7 +202,7 @@
       "title": "Procure-to-pay testing at the plant",
       "minutes": 70,
       "order": 2,
-      "published": false,
+      "published": true,
       "involved": "Matching purchase orders, goods receipts, invoices and payments at a fictional food company’s plant against its purchase policy, and logging each exception in the testing sheet."
     },
     {
@@ -212,7 +212,7 @@
       "title": "SOX control test: new user access",
       "minutes": 70,
       "order": 3,
-      "published": false,
+      "published": true,
       "involved": "Testing a new-user access control at a fictional US-listed group’s Indian captive: checking the user list for completeness, testing access tickets against joiners and concluding on the control."
     },
     {
@@ -222,7 +222,7 @@
       "title": "Red flags in a payment ledger",
       "minutes": 70,
       "order": 4,
-      "published": false,
+      "published": true,
       "involved": "Running red-flag tests on a fictional manufacturer’s payment ledger after a whistle-blower complaint: weekend entries, round sums, payments just under limits, duplicates and vendors linked to staff."
     },
     {
@@ -232,7 +232,7 @@
       "title": "Computation of total income for a company",
       "minutes": 70,
       "order": 5,
-      "published": false,
+      "published": true,
       "involved": "Preparing a fictional company’s computation of total income: disallowances, the choice of tax regime, tax credit tied to the statement and interest on any shortfall."
     },
     {
@@ -242,7 +242,7 @@
       "title": "Comparables search and the arm’s-length range",
       "minutes": 70,
       "order": 6,
-      "published": false,
+      "published": true,
       "involved": "Screening a database of companies with quantitative and functional filters, computing the profit indicator and testing a fictional captive’s margin against the arm’s-length range."
     },
     {
@@ -252,7 +252,7 @@
       "title": "Demerger or slump sale: the one-page note",
       "minutes": 70,
       "order": 7,
-      "published": false,
+      "published": true,
       "involved": "Comparing a demerger with a slump sale for a fictional promoter group on tax for both sides, losses, stamp duty and GST, and completing the one-page note with a recommendation."
     },
     {
@@ -262,7 +262,7 @@
       "title": "Input credit: books against 2B",
       "minutes": 70,
       "order": 8,
-      "published": false,
+      "published": true,
       "involved": "Matching a fictional manufacturer’s purchase register to its auto-drafted credit statement for one month, classifying the differences, identifying blocked credit and arriving at the eligible credit."
     },
     {
@@ -272,7 +272,7 @@
       "title": "Month-end close",
       "minutes": 70,
       "order": 9,
-      "published": false,
+      "published": true,
       "involved": "Closing a fictional consumer brand’s month: the bank reconciliation, accruals and prepaid expenses, the fixed-asset roll-forward, the close checklist and the flux comments."
     },
     {
@@ -282,7 +282,7 @@
       "title": "Monthly MIS and the variance bridge",
       "minutes": 70,
       "order": 10,
-      "published": false,
+      "published": true,
       "involved": "Preparing a fictional company’s monthly MIS: mapping ledgers, budget against actual, splitting the margin variance into price, volume and mix, and drafting the note to the CFO."
     },
     {
@@ -292,7 +292,7 @@
       "title": "Credit appraisal: renewing a working-capital limit",
       "minutes": 70,
       "order": 11,
-      "published": false,
+      "published": true,
       "involved": "Appraising a fictional borrower’s request to renew its working-capital limit: spreading three years of financials, computing the lending ratios and assessing the permissible limit."
     },
     {
@@ -302,7 +302,7 @@
       "title": "Quality of earnings",
       "minutes": 70,
       "order": 12,
-      "published": false,
+      "published": true,
       "involved": "Building the quality-of-earnings schedule for a fictional deal target, from reported to adjusted EBITDA, with every adjustment referenced to the data room."
     },
     {
@@ -312,7 +312,7 @@
       "title": "DCF of an unlisted company",
       "minutes": 70,
       "order": 13,
-      "published": false,
+      "published": true,
       "involved": "Valuing a fictional unlisted company by discounted cash flow: free cash flow, cost of capital, terminal value, the bridge to equity value per share and a sensitivity table."
     },
     {
@@ -322,7 +322,7 @@
       "title": "Company profile and trading comps",
       "minutes": 70,
       "order": 14,
-      "published": false,
+      "published": true,
       "involved": "Preparing a one-page profile of a fictional sell-side client, spreading its listed peers and building the trading-comparables table."
     },
     {
@@ -332,7 +332,7 @@
       "title": "Quarterly result update",
       "minutes": 70,
       "order": 15,
-      "published": false,
+      "published": true,
       "involved": "Updating a fictional listed company’s quarterly numbers against last year, last quarter and the estimate, and drafting a short result note with its takeaways and a risk."
     },
     {
@@ -342,7 +342,7 @@
       "title": "Daily NAV for an open-ended fund",
       "minutes": 70,
       "order": 16,
-      "published": false,
+      "published": true,
       "involved": "Striking a fictional open-ended fund’s daily NAV: booking trades, reconciling cash and positions, accruing fees and explaining the movement against the benchmark."
     },
     {
@@ -352,7 +352,7 @@
       "title": "Why did the margin fall: issue tree and one slide",
       "minutes": 70,
       "order": 17,
-      "published": false,
+      "published": true,
       "involved": "Finding why a fictional food company’s margin fell: an issue tree, a market sized two ways and one slide with a headline built from the data pack."
     },
     {
@@ -362,7 +362,7 @@
       "title": "Procure-to-pay fit-gap for a finance system",
       "minutes": 70,
       "order": 18,
-      "published": false,
+      "published": true,
       "involved": "Preparing a procure-to-pay fit-gap for a fictional company’s new finance system: marking each requirement fit, gap or change, drafting test scripts and the cut-over checks."
     },
     {

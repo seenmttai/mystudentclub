@@ -1,0 +1,878 @@
+{
+  "id": "ra-1",
+  "domain": "ra",
+  "number": 1,
+  "title": "SOX control test: new user access",
+  "minutes": 70,
+  "learn": [
+    "How to validate SOX IPE completeness before sampling",
+    "How to test new-user provisioning against role-owner approvals",
+    "How to document ITGC exceptions and conclude on effectiveness"
+  ],
+  "do": [
+    "Order the SOX IPE and completeness steps",
+    "Test eight SAP user accounts against tickets and HR data",
+    "Draft the SOX exception note for Group Internal Audit"
+  ],
+  "case": {
+    "role": "Technology risk associate, Risk Advisory (a simulation)",
+    "client": "Brandhof Engineering Services India Private Limited (Wexmoor group SOX 404 scope)",
+    "team": "Sharvari Bhide (Technology Risk Manager), Dana Whitfield (Director, Group IA)",
+    "goal": "Validate the SAP new-user population, test access control ITGC-AC-02 and report exceptions",
+    "period": "Calendar year ended 31 December 2029 (testing January 2030, SOX 404 standards in force today)",
+    "where": "Hinjewadi Phase 2, Pune"
+  },
+  "brief": {
+    "from": "sharvari",
+    "time": "9:30 am",
+    "messages": [
+      "A screenshot without a date, parameters and a user ID is not evidence. Check the SUIM completeness pack first.",
+      "Test the sampled SAP user accounts against tickets and HR joiners. Dana wants any exception with its ticket number today."
+    ]
+  },
+  "documents": [
+    {
+      "id": "ctrl-sheet",
+      "type": "letter",
+      "style": "policy",
+      "title": "SOX ITGC Control Sheet · ITGC-AC-02",
+      "tab": "Control sheet",
+      "letterhead": {
+        "name": "Brandhof Engineering Services India Private Limited",
+        "address": "Floor 6, Tower B, Rajiv Gandhi Infotech Park Phase 2, Hinjewadi, Pune 411057"
+      },
+      "subject": "SOX 404 General IT Control: New User Access Provisioning (SAP S/4HANA)",
+      "meta": [
+        {
+          "label": "Control ID",
+          "value": "ITGC-AC-02"
+        },
+        {
+          "label": "SOX Period",
+          "value": "01-01-2029 to 31-12-2029"
+        },
+        {
+          "label": "Parent",
+          "value": "Wexmoor Industrial Technologies, Inc. (NYSE: WXMR)"
+        },
+        {
+          "label": "Control Owner",
+          "value": "Sreejith Menon, Head of IT"
+        }
+      ],
+      "body": [
+        "This simulation is set in calendar year 2029 (testing January 2030) and worked on SOX 404 ITGC standards in force today.",
+        "## Control description",
+        "Every new or changed user account in SAP S/4HANA (company code IN10) must be supported by a formal service-desk ticket approved by the designated role owner BEFORE IT provisions the access.",
+        "## Designated role owners",
+        "- Finance, Purchasing and Project Billing roles (FI_*, MM_*, PS_*): Finance Controller (Smita Kale).",
+        "- HR master roles (HR_*): HR Business Partner (Bhakti Jagdale).",
+        "## Population, IPE and sampling",
+        "- Population: 65 SAP user accounts created between 01-01-2029 and 31-12-2029 (firm sample size: 25 users; eight key items extracted here).",
+        "- Information Produced by Entity (IPE): SAP user-creation report run live on 08-01-2030 by IT Basis in the tester’s presence with parameters 01.01.2029–31.12.2029, IN10, all user types (65 rows returned).",
+        "- Reference account FIREFIGHT01 was created on 01-02-2025, remains locked except for logged emergency sessions, and sits outside the 2029 new-user population.",
+        "- Contractors (e.g., statutory audit staff) are not on HR’s employee joiner list, but still require a valid role-owner-approved ticket before provisioning."
+      ]
+    },
+    {
+      "id": "tbl-users",
+      "type": "table",
+      "style": "portal",
+      "brand": "SAP S/4HANA · SUIM User Creation Report (IN10)",
+      "title": "Sampled user list extract · Run 08-01-2030",
+      "tab": "SAP users",
+      "subtitle": "Parameters: Created 01.01.2029–31.12.2029, IN10, All Types (plus FIREFIGHT01 ref.)",
+      "columns": [
+        {
+          "key": "uid",
+          "label": "User ID",
+          "mono": true
+        },
+        {
+          "key": "name",
+          "label": "User Name"
+        },
+        {
+          "key": "type",
+          "label": "User Type"
+        },
+        {
+          "key": "role",
+          "label": "SAP Role",
+          "mono": true
+        },
+        {
+          "key": "created",
+          "label": "Created On",
+          "format": "date"
+        },
+        {
+          "key": "status",
+          "label": "Status"
+        },
+        {
+          "key": "emp",
+          "label": "Emp Code",
+          "mono": true
+        }
+      ],
+      "rows": [
+        {
+          "_id": "u1",
+          "uid": "BH20403",
+          "name": "Tilottama Limaye",
+          "type": "Employee",
+          "role": "MM_VENDOR_MAINT",
+          "created": "03-01-2029",
+          "status": "Active",
+          "emp": "BEI6106"
+        },
+        {
+          "_id": "u2",
+          "uid": "BH20451",
+          "name": "Tarini Banerjee",
+          "type": "Employee",
+          "role": "MM_REQUISITION",
+          "created": "13-02-2029",
+          "status": "Active",
+          "emp": "BEI6133"
+        },
+        {
+          "_id": "u3",
+          "uid": "BH20407",
+          "name": "Manasi Kapoor",
+          "type": "Employee",
+          "role": "FI_AP_CLERK",
+          "created": "09-01-2029",
+          "status": "Active",
+          "emp": "BEI6104"
+        },
+        {
+          "_id": "u4",
+          "uid": "BH20530",
+          "name": "Aabha Bodas",
+          "type": "Employee",
+          "role": "FI_AP_PAY",
+          "created": "16-04-2029",
+          "status": "Active",
+          "emp": "BEI6169"
+        },
+        {
+          "_id": "u5",
+          "uid": "BHC0117",
+          "name": "Aabha Upasani",
+          "type": "Contractor (statutory auditors' staff)",
+          "role": "FI_DISPLAY",
+          "created": "14-05-2029",
+          "status": "Active",
+          "emp": "None"
+        },
+        {
+          "_id": "u6",
+          "uid": "BH20605",
+          "name": "Vihaan Datar",
+          "type": "Employee",
+          "role": "FI_AP_CLERK",
+          "created": "18-06-2029",
+          "status": "Active",
+          "emp": "BEI6200"
+        },
+        {
+          "_id": "u7",
+          "uid": "FIREFIGHT01",
+          "name": "Emergency access (shared, logged)",
+          "type": "Emergency",
+          "role": "FI_GL_POST",
+          "created": "01-02-2025",
+          "status": "Locked; opened per use",
+          "emp": "None"
+        },
+        {
+          "_id": "u8",
+          "uid": "BH20681",
+          "name": "Aabha Menon",
+          "type": "Employee",
+          "role": "PS_PROJECT_BILL",
+          "created": "20-08-2029",
+          "status": "Active",
+          "emp": "BEI6238"
+        }
+      ]
+    },
+    {
+      "id": "tbl-tickets",
+      "type": "table",
+      "style": "register",
+      "title": "IT Service Desk Access Tickets · Calendar 2029",
+      "tab": "Access tickets",
+      "company": {
+        "name": "Brandhof Engineering Services India Private Limited"
+      },
+      "subtitle": "Exported from IT ticketing system (date-stamped 08-01-2030)",
+      "columns": [
+        {
+          "key": "ticket",
+          "label": "Ticket No.",
+          "mono": true
+        },
+        {
+          "key": "uid",
+          "label": "User ID",
+          "mono": true
+        },
+        {
+          "key": "role",
+          "label": "Role",
+          "mono": true
+        },
+        {
+          "key": "req",
+          "label": "Requested",
+          "format": "date"
+        },
+        {
+          "key": "approver",
+          "label": "Approved By"
+        },
+        {
+          "key": "app_dt",
+          "label": "Approved On",
+          "format": "date"
+        },
+        {
+          "key": "prov_dt",
+          "label": "Provisioned On",
+          "format": "date"
+        }
+      ],
+      "rows": [
+        {
+          "_id": "tk1",
+          "ticket": "SR-2029-10234",
+          "uid": "BH20403",
+          "role": "MM_VENDOR_MAINT",
+          "req": "02-01-2029",
+          "approver": "Finance Controller",
+          "app_dt": "02-01-2029",
+          "prov_dt": "03-01-2029"
+        },
+        {
+          "_id": "tk2",
+          "ticket": "SR-2029-10320",
+          "uid": "BH20451",
+          "role": "MM_REQUISITION",
+          "req": "07-02-2029",
+          "approver": "Finance Controller",
+          "app_dt": "16-02-2029",
+          "prov_dt": "13-02-2029"
+        },
+        {
+          "_id": "tk3",
+          "ticket": "SR-2029-10246",
+          "uid": "BH20407",
+          "role": "FI_AP_CLERK",
+          "req": "03-01-2029",
+          "approver": "Finance Controller",
+          "app_dt": "05-01-2029",
+          "prov_dt": "09-01-2029"
+        },
+        {
+          "_id": "tk4",
+          "ticket": "SR-2029-10438",
+          "uid": "BH20530",
+          "role": "FI_AP_PAY",
+          "req": "06-04-2029",
+          "approver": "Reporting manager of the requester (Delivery Manager)",
+          "app_dt": "06-04-2029",
+          "prov_dt": "16-04-2029"
+        },
+        {
+          "_id": "tk5",
+          "ticket": "SR-2029-10500",
+          "uid": "BHC0117",
+          "role": "FI_DISPLAY",
+          "req": "09-05-2029",
+          "approver": "Finance Controller",
+          "app_dt": "11-05-2029",
+          "prov_dt": "14-05-2029"
+        },
+        {
+          "_id": "tk6",
+          "ticket": "SR-2029-10570",
+          "uid": "BH20605",
+          "role": "FI_AP_CLERK",
+          "req": "14-06-2029",
+          "approver": "Finance Controller",
+          "app_dt": "25-06-2029",
+          "prov_dt": "18-06-2029"
+        }
+      ],
+      "notes": [
+        "No ticket record exists in the ticketing system for user ID BH20681."
+      ]
+    },
+    {
+      "id": "tbl-joiners",
+      "type": "table",
+      "style": "plain",
+      "title": "HR Joiners List Extract · Calendar 2029",
+      "tab": "HR joiners",
+      "company": {
+        "name": "Brandhof Engineering Services India Private Limited"
+      },
+      "subtitle": "Confirmed by Bhakti Jagdale (HRBP) on 02-01-2030",
+      "columns": [
+        {
+          "key": "emp",
+          "label": "Emp Code",
+          "mono": true
+        },
+        {
+          "key": "name",
+          "label": "Employee Name"
+        },
+        {
+          "key": "joined",
+          "label": "Joined On",
+          "format": "date"
+        },
+        {
+          "key": "needs",
+          "label": "ERP Needed"
+        }
+      ],
+      "rows": [
+        {
+          "emp": "BEI6106",
+          "name": "Tilottama Limaye",
+          "joined": "02-01-2029",
+          "needs": "Yes"
+        },
+        {
+          "emp": "BEI6133",
+          "name": "Tarini Banerjee",
+          "joined": "12-02-2029",
+          "needs": "Yes"
+        },
+        {
+          "emp": "BEI6104",
+          "name": "Manasi Kapoor",
+          "joined": "02-01-2029",
+          "needs": "Yes"
+        },
+        {
+          "emp": "BEI6169",
+          "name": "Aabha Bodas",
+          "joined": "11-04-2029",
+          "needs": "Yes"
+        },
+        {
+          "emp": "BEI6200",
+          "name": "Vihaan Datar",
+          "joined": "11-06-2029",
+          "needs": "Yes"
+        },
+        {
+          "emp": "BEI6238",
+          "name": "Aabha Menon",
+          "joined": "13-08-2029",
+          "needs": "Yes"
+        }
+      ]
+    },
+    {
+      "id": "mail-sreejith",
+      "type": "letter",
+      "style": "email",
+      "title": "Email from Sreejith Menon · Evidence pack",
+      "tab": "IT mail",
+      "from": "sreejith",
+      "to": "sharvari",
+      "date": "08-01-2030",
+      "subject": "SAP IN10 new user extract and tickets for SOX 2029",
+      "body": [
+        "Sharvari,",
+        "Our basis admin ran the SUIM user-creation report live with your team today (65 users created in 2029). We also kept FIREFIGHT01 in the reference table so your team can confirm it stays locked.",
+        "BHC0117 is Aabha Upasani from the statutory audit team, given FI_DISPLAY on Smita’s ticket approval. I am confident our ticket queue is tight."
+      ],
+      "sign": {
+        "name": "Sreejith Menon",
+        "role": "Head of IT, Brandhof India"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "order",
+      "stage": "Planning",
+      "title": "Put the SOX IPE and population completeness steps in order",
+      "prompt": "Arrange the five evidence steps Sharvari expects before you test a single user ticket.",
+      "hints": [
+        "Validate the system extract and completeness first, then reconcile to HR and draw the sample."
+      ],
+      "docs": [
+        "ctrl-sheet",
+        "mail-sreejith"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "text": "Observe IT Basis running the SAP user-creation report live and screenshot parameters, date and user ID"
+        },
+        {
+          "id": "s2",
+          "text": "Verify population completeness: confirm 65 users created in 2029 and exclude pre-2029 reference accounts"
+        },
+        {
+          "id": "s3",
+          "text": "Cross-check new employee SAP accounts against HR’s 2029 joiner list and document valid contractors"
+        },
+        {
+          "id": "s4",
+          "text": "Select the 25-user audit sample from the validated 65-user population"
+        },
+        {
+          "id": "s5",
+          "text": "Vouch each sampled user to its ticket, role-owner approval and pre-provisioning date"
+        }
+      ],
+      "answer": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "notes": {
+        "s1": "A screenshot without date, parameters and runner user ID is not valid SOX IPE evidence.",
+        "s2": "Population completeness must be proved before sampling; FIREFIGHT01 was created in 2025."
+      },
+      "weight": 28
+    },
+    {
+      "id": "t2",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Test the eight SAP user accounts against access tickets",
+      "prompt": "Inspect each user account in the SAP extract, access tickets and HR joiner list. Mark whether the access control operated effectively or failed.",
+      "hints": [
+        "Check three things on every 2029 user: ticket exists, role owner approved it, and approval date is on or before provisioning date.",
+        "Remember BHC0117 (valid contractor with Finance Controller approval) and FIREFIGHT01 (created in 2025, locked emergency ID)."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "ctrl-sheet",
+        "tbl-users",
+        "tbl-tickets",
+        "tbl-joiners"
+      ],
+      "fields": [
+        {
+          "id": "verdict",
+          "kind": "choice",
+          "label": "Control test result",
+          "gate": true,
+          "options": [
+            {
+              "id": "ok",
+              "label": "No exception"
+            },
+            {
+              "id": "exception",
+              "label": "Control exception"
+            }
+          ]
+        },
+        {
+          "id": "defect",
+          "kind": "choice",
+          "label": "Exception type",
+          "showIf": {
+            "verdict": "exception"
+          },
+          "options": [
+            {
+              "id": "early",
+              "label": "Access provisioned before approval date",
+              "short": "provisioned early"
+            },
+            {
+              "id": "approver",
+              "label": "Approved by wrong person (not role owner)",
+              "short": "wrong approver"
+            },
+            {
+              "id": "noticket",
+              "label": "No access ticket on file",
+              "short": "missing ticket"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "r1",
+          "label": "BH20403 · Tilottama Limaye",
+          "short": "BH20403",
+          "docRow": {
+            "tbl-users": "u1",
+            "tbl-tickets": "tk1"
+          },
+          "answer": {
+            "verdict": "ok"
+          },
+          "note": "SR-2029-10234 approved by Finance Controller on 2 Jan 2029, provisioned 3 Jan 2029. Effective."
+        },
+        {
+          "id": "r2",
+          "label": "BH20451 · Tarini Banerjee",
+          "short": "BH20451",
+          "docRow": {
+            "tbl-users": "u2",
+            "tbl-tickets": "tk2"
+          },
+          "answer": {
+            "verdict": "exception",
+            "defect": "early"
+          },
+          "note": "SR-2029-10320 provisioned 13 Feb 2029, three days before Finance Controller approved on 16 Feb 2029."
+        },
+        {
+          "id": "r3",
+          "label": "BH20407 · Manasi Kapoor",
+          "short": "BH20407",
+          "docRow": {
+            "tbl-users": "u3",
+            "tbl-tickets": "tk3"
+          },
+          "answer": {
+            "verdict": "ok"
+          },
+          "note": "SR-2029-10246 approved by Finance Controller on 5 Jan 2029, provisioned 9 Jan 2029. Effective."
+        },
+        {
+          "id": "r4",
+          "label": "BH20530 · Aabha Bodas",
+          "short": "BH20530",
+          "docRow": {
+            "tbl-users": "u4",
+            "tbl-tickets": "tk4"
+          },
+          "answer": {
+            "verdict": "exception",
+            "defect": "approver"
+          },
+          "note": "SR-2029-10438 for FI_AP_PAY was approved by Delivery Manager instead of Finance Controller (role owner)."
+        },
+        {
+          "id": "r5",
+          "label": "BHC0117 · Aabha Upasani (Contractor)",
+          "short": "BHC0117",
+          "docRow": {
+            "tbl-users": "u5",
+            "tbl-tickets": "tk5"
+          },
+          "answer": {
+            "verdict": "ok"
+          },
+          "note": "Statutory audit contractor with FI_DISPLAY. Not on HR joiner list by design; SR-2029-10500 approved by Finance Controller before provisioning."
+        },
+        {
+          "id": "r6",
+          "label": "BH20605 · Vihaan Datar",
+          "short": "BH20605",
+          "docRow": {
+            "tbl-users": "u6",
+            "tbl-tickets": "tk6"
+          },
+          "answer": {
+            "verdict": "exception",
+            "defect": "early"
+          },
+          "note": "SR-2029-10570 provisioned 18 Jun 2029, seven days before Finance Controller approved on 25 Jun 2029."
+        },
+        {
+          "id": "r7",
+          "label": "FIREFIGHT01 · Emergency access",
+          "short": "FIREFIGHT01",
+          "docRow": {
+            "tbl-users": "u7"
+          },
+          "answer": {
+            "verdict": "ok"
+          },
+          "note": "Created 1 Feb 2025 (outside 2029 new-user population), remains locked and logged per use. Not an exception."
+        },
+        {
+          "id": "r8",
+          "label": "BH20681 · Aabha Menon",
+          "short": "BH20681",
+          "docRow": {
+            "tbl-users": "u8"
+          },
+          "answer": {
+            "verdict": "exception",
+            "defect": "noticket"
+          },
+          "note": "Account created 20 Aug 2029 with PS_PROJECT_BILL access and zero ticket or approval evidence on file."
+        }
+      ],
+      "weight": 4
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Conclude on control effectiveness and SOX impact",
+      "prompt": "Answer the three SOX evaluation questions Dana Whitfield and Sharvari Bhide ask on your testing results.",
+      "hints": [
+        "An ITGC with multiple provisioning and approval failures across a 25-item sample cannot be concluded effective."
+      ],
+      "docs": [
+        "ctrl-sheet",
+        "tbl-users"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why contractor BHC0117 is not an exception",
+          "text": "Why is contractor BHC0117 not flagged as a control exception despite being absent from HR’s joiner list?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Contractors are never in SOX scope",
+              "why": "Contractors with SAP access are in SOX scope and must still follow ticket approval."
+            },
+            {
+              "id": "b",
+              "text": "Display roles need no approval under SOX",
+              "why": "Every new user creation needs documented approval."
+            },
+            {
+              "id": "c",
+              "text": "Statutory audit staff are not employees, and IT obtained Finance Controller approval before provisioning FI_DISPLAY",
+              "correct": true,
+              "why": "HR lists employees only; the provisioning control operated properly via ticket SR-2029-10500."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Overall conclusion on control ITGC-AC-02",
+          "text": "With four exceptions found (retroactive approvals, wrong approver on FI_AP_PAY, and an un-ticketed billing account), what is the control conclusion?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Operating Ineffectively; log an ITGC deficiency and assess severity",
+              "correct": true,
+              "why": "Four failures including payment and project-billing access indicate systemic breakdown in ITGC-AC-02."
+            },
+            {
+              "id": "b",
+              "text": "Operating Effectively with minor observations because the majority of sampled tickets complied",
+              "why": "SOX ITGCs do not pass when unauthorised payment and billing access reaches production."
+            },
+            {
+              "id": "c",
+              "text": "Defer testing until next calendar year",
+              "why": "Wexmoor’s 31 December 2029 SOX opinion requires concluding on 2029 controls now."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Why the FI_AP_PAY wrong-approver failure carries elevated risk",
+          "text": "Why does the wrong-approver exception on FI_AP_PAY matter most to financial-statement risk?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Delivery managers are based outside Pune",
+              "why": "Location is irrelevant; role ownership and payment risk are what matter."
+            },
+            {
+              "id": "b",
+              "text": "FI_AP_PAY allows vendor payment runs; a non-finance approver cannot verify segregation of duties or finance need",
+              "correct": true,
+              "why": "Unchecked access to payment execution creates direct cash-disbursement and SoD exposure."
+            },
+            {
+              "id": "c",
+              "text": "It caused the SAP report to drop one row",
+              "why": "The report was complete; the risk is unauthorised payment-role provisioning."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the SOX exception note for Group Internal Audit",
+      "prompt": "Prepare the same-day exception memo for Dana Whitfield with exact ticket numbers, user IDs and remediation actions.",
+      "hints": [
+        "Dana wants exceptions the day they are found, with exact user IDs, ticket numbers and control conclusion."
+      ],
+      "docs": [
+        "ctrl-sheet",
+        "tbl-tickets"
+      ],
+      "slots": [
+        {
+          "id": "ipe",
+          "label": "Population and IPE statement",
+          "options": [
+            {
+              "id": "a",
+              "text": "We validated the 2029 SAP IN10 user-creation extract live on 8 January 2030 (65 new users; FIREFIGHT01 confirmed locked and pre-2029) and tested access tickets against role-owner approvals.",
+              "correct": true,
+              "why": "Documents live IPE verification, exact population count and exclusion of the pre-2029 emergency account."
+            },
+            {
+              "id": "b",
+              "text": "We relied on an unverified spreadsheet of users emailed by the service desk.",
+              "why": "Never rely on unverified client spreadsheets for SOX IPE."
+            }
+          ]
+        },
+        {
+          "id": "excs",
+          "label": "Specific exceptions logged",
+          "options": [
+            {
+              "id": "a",
+              "text": "Several users had late tickets and one contractor was missing from HR’s list.",
+              "why": "Missing user IDs and ticket numbers, and wrongly flags the compliant contractor."
+            },
+            {
+              "id": "b",
+              "text": "Four exceptions were identified: BH20451 (SR-2029-10320, provisioned 3 days early), BH20605 (SR-2029-10570, 7 days early), BH20530 (SR-2029-10438, FI_AP_PAY approved by Delivery Manager) and BH20681 (PS_PROJECT_BILL, no ticket).",
+              "correct": true,
+              "why": "Gives Dana every exact user ID, ticket number and failure date on day one."
+            }
+          ]
+        },
+        {
+          "id": "conc",
+          "label": "Control conclusion",
+          "options": [
+            {
+              "id": "a",
+              "text": "Control ITGC-AC-02 is concluded Operating Ineffectively for calendar year 2029; management must evaluate compensating user-access reviews and grade the deficiency.",
+              "correct": true,
+              "why": "States the formal SOX conclusion and next evaluation step accurately."
+            },
+            {
+              "id": "b",
+              "text": "Control ITGC-AC-02 is concluded Effective because IT runs a tidy ticket queue.",
+              "why": "Four real provisioning failures make the control ineffective."
+            }
+          ]
+        },
+        {
+          "id": "rem",
+          "label": "Remediation action",
+          "options": [
+            {
+              "id": "a",
+              "text": "Obtain retrospective role-owner confirmation for BH20530 and BH20681, and configure workflow blocks preventing SAP account creation without system-validated role-owner approval.",
+              "correct": true,
+              "why": "Addresses both immediate exposure and preventive workflow remediation."
+            },
+            {
+              "id": "b",
+              "text": "Delete all 65 user accounts created during 2029 immediately.",
+              "why": "Disproportionate and would halt operations; validate/revoke only unapproved access."
+            }
+          ]
+        }
+      ],
+      "template": "{ipe}\n\n{excs}\n\n{conc} {rem}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "sharvari",
+    "text": "Re-read the control sheet carefully. Approval must come from the role owner on or before the provisioning date, and pre-2029 locked accounts sit outside the population."
+  },
+  "wrapPartial": {
+    "from": "sharvari",
+    "text": "Mostly solid, though check approval dates against provisioning dates and who owns FI_AP_PAY before we brief Dana."
+  },
+  "wrap": {
+    "from": "sharvari",
+    "text": "Crisp workpaper. IPE steps are documented, all four real exceptions carry exact user IDs and ticket numbers, and you kept the contractor and locked emergency ID out of exceptions."
+  },
+  "passNeeds": [
+    {
+      "task": "t2",
+      "min": 0.6,
+      "note": "Test more SAP user accounts accurately before passing."
+    }
+  ],
+  "model": {
+    "intro": "ITGC-AC-02 operated ineffectively in calendar 2029: four exceptions across provisioning timing, wrong approver (FI_AP_PAY) and missing ticket (PS_PROJECT_BILL); contractor BHC0117 and locked FIREFIGHT01 were compliant.",
+    "blocks": [
+      {
+        "type": "list",
+        "label": "Confirmed exceptions",
+        "items": [
+          "BH20451 (SR-2029-10320): provisioned 13 Feb, approved 16 Feb (3 days early).",
+          "BH20605 (SR-2029-10570): provisioned 18 Jun, approved 25 Jun (7 days early).",
+          "BH20530 (SR-2029-10438): FI_AP_PAY approved by Delivery Manager instead of Finance Controller.",
+          "BH20681: PS_PROJECT_BILL created 20 Aug with no access ticket on file."
+        ]
+      },
+      {
+        "type": "note",
+        "from": "dana",
+        "text": "Thank you for sending the ticket numbers the same day. Please align with Smita on retrospective confirmation for BH20530 and BH20681 before we grade the deficiency."
+      }
+    ]
+  },
+  "principles": [
+    "SOX evidence begins with proving the population report is complete and accurate (IPE).",
+    "Provisioning before approval or approval by a non-role-owner breaks preventive access control.",
+    "Report SOX exceptions promptly with user IDs, ticket numbers and financial-process risk."
+  ],
+  "earned": {
+    "clause": "tested {users} new SAP user accounts for SOX provisioning controls in an IT audit simulation; identified {found} control {found|exception|exceptions}, reconciled HR joiners and drafted the exception memo",
+    "counts": {
+      "users": {
+        "kind": "items",
+        "task": "t2",
+        "answered": "gate"
+      },
+      "found": {
+        "kind": "itemsWhere",
+        "task": "t2",
+        "field": "verdict",
+        "equals": "exception",
+        "withRight": "defect"
+      }
+    },
+    "fallback": "tested {users} SAP user accounts for SOX access controls and documented IPE completeness and exceptions in an IT audit simulation"
+  },
+  "interview": [
+    {
+      "q": "How do you test completeness of a user-access population under SOX 404?",
+      "checking": "whether you validate IPE (live extraction, parameters, date, runner) and reconcile to HR before sampling",
+      "outline": [
+        "I observe IT Basis extracting the SAP user list live and capture date, parameters and user ID.",
+        "I reconcile new employee IDs to HR’s joiner list and document valid contractors separately.",
+        "I exclude pre-period locked accounts like emergency IDs from the new-user population."
+      ]
+    },
+    {
+      "q": "What makes a new-user access test fail, and what do you do next?",
+      "checking": "whether you identify timing, approver and missing-ticket failures and know SOX deficiency follow-up",
+      "outline": [
+        "I tested {users} SAP accounts[[ and identified {found} exceptions]]: early provisioning, wrong approver and no ticket.",
+        "Approval on FI_AP_PAY by a non-finance manager creates direct payment and SoD risk.",
+        "I conclude the control ineffective, alert Group IA with ticket IDs and test compensating reviews."
+      ]
+    }
+  ]
+}

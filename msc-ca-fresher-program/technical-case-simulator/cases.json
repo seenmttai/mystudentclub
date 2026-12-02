@@ -1,0 +1,3137 @@
+{
+  "title": "Technical Case Simulator",
+  "subtitle": "24 multi-step CA fresher technical challenges across Consulting Cases, Indian Guesstimates, Valuation & FDD, and Tricky Accounting, Audit & Tax — with live math tolerance checks, progressive hints, and full mentor walkthroughs.",
+  "ca_resource_url": "https://www.mystudentclub.com/ca-resource",
+  "ca_resource_title": "Practising for a specific company's technical or case round?",
+  "ca_resource_body": "Check real company-specific interview questions shared by newly qualified CAs at MSC's CA Resource library.",
+  "tracks": [
+    {
+      "id": "consulting",
+      "name": "Business & Consulting Cases",
+      "short": "Consulting",
+      "desc": "Profitability, market entry, NBFC NPA, AMC erosion, working capital, and SaaS churn."
+    },
+    {
+      "id": "guesstimate",
+      "name": "Indian Guesstimates",
+      "short": "Guesstimates",
+      "desc": "Interactive assumption-tree builder checked against grounded Indian benchmarks."
+    },
+    {
+      "id": "valuation-fdd",
+      "name": "Valuation, FDD & Modelling",
+      "short": "Val & FDD",
+      "desc": "QoE EBITDA bridges, WACC & DCF Terminal Value, NWC Peg, Accretion/Dilution, EV Bridge, and 3-Statements."
+    },
+    {
+      "id": "acct-audit-tax",
+      "name": "Tricky Accounting, Audit & Tax",
+      "short": "Acct/Audit/Tax",
+      "desc": "Ind AS 116 & 115, Revenue Cut-off vs Materiality, Sec 37(g)/43B(h) MSME, GST Rule 42, and Bank DSCR/MPBF."
+    }
+  ],
+  "count": 24,
+  "cases": [
+    {
+      "id": "c1-fmcg-margin",
+      "track": "consulting",
+      "title": "FMCG Gross Margin Drop Despite 9% Growth",
+      "difficulty": "Core",
+      "time_mins": 10,
+      "domains": [
+        "FP&A",
+        "Management Consulting"
+      ],
+      "brief": "KisanCrisp Foods, a North India packaged biscuits brand, grew annual revenue by 9% from ₹400 Cr to ₹436 Cr. Yet Gross Margin fell 420 bps from 38.0% to 33.8%, worrying the CFO ahead of the board meeting.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · P&L Snapshot (₹ Cr)",
+          "headers": [
+            "Metric",
+            "FY25",
+            "FY26",
+            "Change"
+          ],
+          "rows": [
+            [
+              "Revenue",
+              "400.0",
+              "436.0",
+              "+9.0%"
+            ],
+            [
+              "Gross Profit",
+              "152.0",
+              "147.4",
+              "-₹4.6 Cr"
+            ],
+            [
+              "Gross Margin %",
+              "38.0%",
+              "33.8%",
+              "-420 bps"
+            ]
+          ]
+        },
+        {
+          "title": "Exhibit 2 · Cost & Mix Notes",
+          "headers": [
+            "Driver",
+            "Observed Shift"
+          ],
+          "rows": [
+            [
+              "Refined Palm Oil (22% of COGS)",
+              "Spot price jumped +18% YoY"
+            ],
+            [
+              "Trade Discounts (Modern Trade)",
+              "Up from 4.0% to 6.2% of gross sales"
+            ],
+            [
+              "₹5 Small-Pack Share",
+              "Rose from 28% to 41% of volume (lower margin)"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "c1-s1",
+          "type": "mcq",
+          "prompt": "Which MECE hypothesis isolates the ₹4.6 Cr Gross Profit drop fastest?",
+          "options": [
+            "Blame factory fixed overheads like rent and admin salaries first",
+            "Decompose the 420 bps drop into Price/Trade-Discount, SKU Mix (₹5 packs), and Raw-Material Cost (Palm Oil)",
+            "Cut marketing spend immediately to recover profit without diagnosing Gross Margin",
+            "Assume competitor entry caused a 9% drop in sales volume"
+          ],
+          "correct_index": 1,
+          "hints": [
+            "Remember Gross Margin sits above fixed SG&A and marketing.",
+            "Use the 3 gross-margin levers: Net Realisation (discounts), Product Mix (₹5 pack shift), and Unit COGS (palm oil)."
+          ],
+          "explanation": "Gross Margin depends strictly on Net Price, SKU Mix, and Unit COGS. All three moved negatively at once: palm oil rose 18%, modern-trade discounts widened 220 bps, and lower-margin ₹5 packs grew to 41% of volume."
+        },
+        {
+          "id": "c1-s2",
+          "type": "numeric",
+          "prompt": "If Gross Margin had stayed at 38.0% on FY26 revenue of ₹436 Cr, how much HIGHER would FY26 Gross Profit have been (in ₹ Cr)?",
+          "unit": "₹ Cr",
+          "expected": 18.3,
+          "tolerance_pct": 5,
+          "input_hint": "Enter number",
+          "hints": [
+            "Compute Expected Gross Profit = 38.0% × ₹436 Cr first.",
+            "Subtract actual FY26 Gross Profit (₹147.4 Cr) from 38% × 436 (₹165.68 Cr)."
+          ],
+          "explanation": "At 38.0% margin on ₹436 Cr, Gross Profit would be ₹165.68 Cr vs actual ₹147.4 Cr — a ₹18.3 Cr margin-compression leak hidden behind top-line growth!"
+        },
+        {
+          "id": "c1-s3",
+          "type": "thesis",
+          "prompt": "Give your 30-second Pyramid recommendation to the CFO to recover at least 250 bps of Gross Margin in 2 quarters.",
+          "key_points": [
+            {
+              "label": "Grammage / pack-price adjustment",
+              "terms": [
+                "grammage",
+                "weight",
+                "price",
+                "reprice",
+                "5 rupee",
+                "pack"
+              ]
+            },
+            {
+              "label": "Tightening modern-trade discounts / SKU mix",
+              "terms": [
+                "discount",
+                "trade",
+                "mix",
+                "premium",
+                "margin",
+                "slab"
+              ]
+            },
+            {
+              "label": "Procurement / palm oil hedging",
+              "terms": [
+                "hedge",
+                "forward",
+                "palm oil",
+                "procurement",
+                "supplier",
+                "contract"
+              ]
+            }
+          ],
+          "hints": [
+            "Think like an FMCG CFO: how do Indian biscuit brands handle ₹5 price points when palm oil spikes?",
+            "Cover 3 levers: shrinkflation/grammage on ₹5 packs, capping unconditional modern-trade discounts, and forward palm-oil contracts."
+          ],
+          "explanation": "Recommend recovering 250+ bps via three levers: (1) Trim ₹5 pack grammage by 6–8% instead of breaking the iconic ₹5 price point; (2) Tie modern-trade discounts to volume slabs and push higher-margin ₹20–₹40 family packs; (3) Lock 6-month palm-oil forward contracts and optimise blend recipes."
+        }
+      ],
+      "walkthrough": "Classic Indian FMCG margin case: headline 9% growth masked an ₹18.3 Cr margin leak driven simultaneously by palm-oil inflation (+18%), rising modern-trade discounts (+220 bps), and mix shift toward ₹5 rural packs. In India, FMCG firms protect ₹5/₹10 coin price points via grammage calibration while using slabbed trade schemes and forward commodity cover."
+    },
+    {
+      "id": "c2-diag-entry",
+      "track": "consulting",
+      "title": "Diagnostics Chain Market Entry into Pune",
+      "difficulty": "Intermediate",
+      "time_mins": 10,
+      "domains": [
+        "Management Consulting",
+        "FP&A"
+      ],
+      "brief": "MediScan Labs, a profitable South India pathology chain, wants to enter Pune. Management can either build an organic hub-and-spoke lab network (₹6 Cr capex, ₹36 lakh/month fixed opex) or acquire a 12-centre Pune family chain for ₹28 Cr (already running 14,000 tests/month).",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Pune Unit Economics",
+          "headers": [
+            "Parameter",
+            "Organic Build",
+            "Local Acquisition"
+          ],
+          "rows": [
+            [
+              "Avg Revenue per Test",
+              "₹600",
+              "₹600"
+            ],
+            [
+              "Variable Cost (reagents + phlebotomy)",
+              "₹150 (25%)",
+              "₹150 (25%)"
+            ],
+            [
+              "Monthly Fixed Cost (hub + 12 spokes)",
+              "₹36.0 lakh",
+              "₹42.0 lakh"
+            ],
+            [
+              "Upfront Outlay",
+              "₹6.0 Cr",
+              "₹28.0 Cr"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "c2-s1",
+          "type": "numeric",
+          "prompt": "For the Organic Build option, how many tests per month must MediScan run to reach operating breakeven?",
+          "unit": "tests / month",
+          "expected": 8000,
+          "tolerance_pct": 3,
+          "input_hint": "Enter number",
+          "hints": [
+            "First compute Contribution Margin per test = Revenue - Variable Cost.",
+            "Contribution = ₹600 - ₹150 = ₹450/test. Divide Monthly Fixed Cost (₹36,00,000) by ₹450."
+          ],
+          "explanation": "Contribution per test = ₹450. Breakeven = ₹36,00,000 ÷ ₹450 = 8,000 tests/month (~267 tests/day across 12 collection centres, or ~22 tests/centre/day)."
+        },
+        {
+          "id": "c2-s2",
+          "type": "mcq",
+          "prompt": "In Pune, 65% of pathology volume is controlled by doctor referrals who stick to known labs for years. What does this imply about Build vs Buy?",
+          "options": [
+            "Organic build will hit 8,000 tests/month in Month 1 easily via billboards",
+            "Acquiring the local chain buys sticky doctor relationships immediately, avoiding 18–24 months of cash burn — provided retention and clean FDD pass",
+            "Avoid Pune altogether because contribution margin is 75%",
+            "Cut test price by 50% organically to steal doctor referrals"
+          ],
+          "correct_index": 1,
+          "hints": [
+            "Pathology is a trust business — patients rarely override a doctor's lab suggestion.",
+            "Check the EBITDA of the target at 14,000 tests/month: (14,000 × ₹450) - ₹42L = ₹21L/month (~₹2.52 Cr/yr -> ~11x EV/EBITDA)."
+          ],
+          "explanation": "Because doctor referral loyalty takes 18–24 months to build organically, acquiring an established local brand de-risks ramp-up — provided FDD verifies clean cash collections and an earn-out locks in promoter doctor relationships."
+        },
+        {
+          "id": "c2-s3",
+          "type": "thesis",
+          "prompt": "Write your entry recommendation and 2 critical diligence checks before signing the ₹28 Cr acquisition.",
+          "key_points": [
+            {
+              "label": "Clear Buy vs Build call",
+              "terms": [
+                "acquire",
+                "acquisition",
+                "buy",
+                "organic",
+                "hybrid",
+                "recommend"
+              ]
+            },
+            {
+              "label": "Doctor / promoter retention (earn-out)",
+              "terms": [
+                "doctor",
+                "earn-out",
+                "promoter",
+                "retention",
+                "referral",
+                "churn"
+              ]
+            },
+            {
+              "label": "Cash / revenue & FDD checks",
+              "terms": [
+                "fdd",
+                "cash",
+                "proof of cash",
+                "b2b",
+                "compliance",
+                "nabl",
+                "price"
+              ]
+            }
+          ],
+          "hints": [
+            "Think like both a Consultant and an FDD CA: what could go wrong after buying a family-run diagnostics chain?",
+            "Mention Proof of Cash (diagnostics has high cash billing), doctor-referral retention / earn-out, and lab reagent overlap synergies."
+          ],
+          "explanation": "Recommend acquiring the Pune chain at a negotiated multiple (targeting ₹24–25 Cr with 20% earn-out tied to Year-1/Year-2 test retention), rather than burning cash organically for 2 years. Two non-negotiable checks: (1) FDD Proof of Cash against bank/UPI receipts and reagent consumption; (2) Locking key referring doctors and existing pathologists via transition contracts."
+        }
+      ],
+      "walkthrough": "Unit economics show 75% contribution margin (₹450/test), putting organic breakeven at 8,000 tests/month. However, Pune's doctor-led B2B referral stickiness favours acquiring the 14,000-test/month local chain (₹2.52 Cr annual EBITDA, ~11x pre-synergy) if FDD validates genuine billing and an earn-out secures doctor retention."
+    },
+    {
+      "id": "c3-nbfc-npa",
+      "track": "consulting",
+      "title": "Mid-Size NBFC GNPA Spike (2.1% to 4.6%)",
+      "difficulty": "Intermediate",
+      "time_mins": 10,
+      "domains": [
+        "Banking, Credit and Treasury",
+        "Management Consulting"
+      ],
+      "brief": "Pragati Finance, an MSME Loan Against Property (LAP) NBFC with ₹2,000 Cr AUM, saw Gross NPA jump from 2.1% to 4.6% in 12 months. The CEO wants root-cause diagnosis and the immediate P&L provisioning impact.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · AUM & GNPA by Sourcing Channel",
+          "headers": [
+            "Channel",
+            "AUM (₹ Cr)",
+            "GNPA %",
+            "Avg LTV"
+          ],
+          "rows": [
+            [
+              "Direct In-House Team (Core 6 Cities)",
+              "1,400",
+              "2.0%",
+              "54%"
+            ],
+            [
+              "External DSAs (4 New Tier-2 Cities)",
+              "600",
+              "10.7%",
+              "72%"
+            ]
+          ]
+        },
+        {
+          "title": "Exhibit 2 · Provisioning Note",
+          "headers": [
+            "Bucket",
+            "Provisioning %"
+          ],
+          "rows": [
+            [
+              "Standard Assets",
+              "0.40%"
+            ],
+            [
+              "New Substandard Secured Slippages (Stage 3)",
+              "20.0% average ECL"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "c3-s1",
+          "type": "mcq",
+          "prompt": "What is the primary root cause of Pragati Finance's GNPA jump?",
+          "options": [
+            "Macroeconomic collapse across all 10 cities simultaneously",
+            "Loose underwriting via external DSAs in 4 new Tier-2 cities at aggressive 72% LTV (driving 10.7% GNPA vs 2.0% core)",
+            "Interest rate increase of 25 bps by RBI",
+            "Excessive cash balances lowering NIM"
+          ],
+          "correct_index": 1,
+          "hints": [
+            "Compare GNPA % and LTV across the two rows in Exhibit 1.",
+            "Core book stayed rock-solid at 2.0% GNPA (54% LTV), while the ₹600 Cr DSA expansion book exploded to 10.7% GNPA at 72% LTV!"
+          ],
+          "explanation": "The entire stress is concentrated in the ₹600 Cr external-DSA cohort across 4 new cities, where high 72% LTV and outsourced sourcing weakened borrower verification and property valuation controls."
+        },
+        {
+          "id": "c3-s2",
+          "type": "numeric",
+          "prompt": "GNPA rose by 2.5 percentage points (2.1% to 4.6%) on ₹2,000 Cr AUM. At 20% average Stage-3 provisioning (net of 0.4% already held), how much incremental provisioning hits PBT (in ₹ Cr)?",
+          "unit": "₹ Cr",
+          "expected": 9.8,
+          "tolerance_pct": 5,
+          "input_hint": "Enter number",
+          "hints": [
+            "First calculate incremental NPA amount = 2.5% × ₹2,000 Cr = ₹50 Cr.",
+            "Incremental provision rate = 20.0% - 0.4% = 19.6%. Multiply 19.6% × ₹50 Cr."
+          ],
+          "explanation": "New NPA slippages = 2.5% × ₹2,000 Cr = ₹50 Cr. Incremental provisioning = ₹50 Cr × (20% - 0.4%) = ₹9.8 Cr direct PBT hit (plus interest-income reversal on NPA accounts!)."
+        },
+        {
+          "id": "c3-s3",
+          "type": "thesis",
+          "prompt": "Outline a crisp 90-day risk & collections turnaround plan for the NBFC CEO.",
+          "key_points": [
+            {
+              "label": "Freeze / tighten DSA underwriting & LTV cap",
+              "terms": [
+                "freeze",
+                "stop",
+                "dsa",
+                "ltv",
+                "60%",
+                "cap",
+                "underwriting",
+                "credit"
+              ]
+            },
+            {
+              "label": "Dedicated field collections & SARFAESI legal track",
+              "terms": [
+                "collections",
+                "sarfaesi",
+                "field",
+                "recovery",
+                "legal",
+                "auction",
+                "bucket"
+              ]
+            },
+            {
+              "label": "Independent valuation & clawback on DSAs",
+              "terms": [
+                "valuation",
+                "audit",
+                "clawback",
+                "commission",
+                "fraud",
+                "early warning"
+              ]
+            }
+          ],
+          "hints": [
+            "Split fixes into two tracks: Stop new bad loans (Origination) and Recover existing bad loans (Collections).",
+            "Cap LTV at <=60%, pause high-delinquency DSAs, deploy dedicated 30+/60+ DPD field teams, trigger SARFAESI on wilful defaulters, and audit property valuations."
+          ],
+          "explanation": "Split turnaround into Origination and Collections: (1) Immediately freeze the worst DSAs in the 4 expansion cities, cap LAP LTV at 60%, and move credit approval + property valuation in-house; (2) Ring-fence the ₹64 Cr stressed DSA book with dedicated field recovery officers and initiate SARFAESI notices on 90+ DPD accounts; (3) Enforce DSA commission clawbacks on early 6-month defaults."
+        }
+      ],
+      "walkthrough": "Classic NBFC vintage-cohort diagnosis: headline 4.6% GNPA hides a clean 2.0% core book and a broken 10.7% DSA book. The ₹50 Cr slippage directly hits PBT by ₹9.8 Cr in extra ECL plus interest reversal. Turning it around requires immediate LTV tightening, in-house valuation controls, DSA clawbacks, and aggressive early-bucket collections."
+    },
+    {
+      "id": "c4-mf-aum",
+      "track": "consulting",
+      "title": "Mutual Fund AMC AUM Erosion (₹4,800 Cr Outflow)",
+      "difficulty": "Intermediate",
+      "time_mins": 9,
+      "domains": [
+        "Fund Accounting",
+        "Management Consulting",
+        "FP&A"
+      ],
+      "brief": "Shikhar Mutual Fund saw its flagship Mid-Cap Equity AUM shrink from ₹42,000 Cr to ₹37,200 Cr over 3 quarters — even though the Nifty Midcap index rose 8% in the same period.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Flagship Fund Metrics",
+          "headers": [
+            "Metric",
+            "3 Quarters Ago",
+            "Today"
+          ],
+          "rows": [
+            [
+              "AUM (₹ Cr)",
+              "42,000",
+              "37,200"
+            ],
+            [
+              "1-Yr Fund Return vs Category Median",
+              "+24% vs +22%",
+              "+9% vs +19% (Bottom Quartile)"
+            ],
+            [
+              "Distributor Trail Commission",
+              "0.85%",
+              "0.60% (cut 25 bps 9 months ago)"
+            ],
+            [
+              "Net Management Fee (AMC Revenue TER)",
+              "0.65%",
+              "0.65%"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "c4-s1",
+          "type": "mcq",
+          "prompt": "Given the Midcap benchmark rose +8% while AUM dropped ₹4,800 Cr, what is the TRUE scale of net investor redemptions?",
+          "options": [
+            "Exactly ₹4,800 Cr of redemptions",
+            "Significantly WORSE than ₹4,800 Cr — roughly ₹7,500–₹8,000 Cr of net redemptions masked by positive market appreciation",
+            "Zero redemptions; purely market-to-market decline",
+            "Only SIP pause with zero lumpsum outflows"
+          ],
+          "correct_index": 1,
+          "hints": [
+            "Remember AUM Closing = AUM Opening + Market Gain (MTM) + Net Inflows/Outflows.",
+            "Even at +9% market gain (~₹3,400–₹3,700 Cr MTM gain), closing AUM fell ₹4,800 Cr, meaning net outflows exceeded ₹8,000 Cr!"
+          ],
+          "explanation": "Because positive market gains added roughly ₹3,400+ Cr to AUM, ending ₹4,800 Cr LOWER means actual net investor redemptions topped ~₹8,000 Cr — driven by bottom-quartile performance AND cutting distributor trail commission by 25 bps at the exact wrong moment!"
+        },
+        {
+          "id": "c4-s2",
+          "type": "numeric",
+          "prompt": "At a 0.65% net AMC management fee (TER), how much annualised AMC revenue (in ₹ Cr) was lost solely from the ₹4,800 Cr headline AUM drop?",
+          "unit": "₹ Cr / year",
+          "expected": 31.2,
+          "tolerance_pct": 3,
+          "input_hint": "Enter number",
+          "hints": [
+            "AMC Revenue = AUM × Net Management Fee %.",
+            "Compute 0.65% × ₹4,800 Cr = 0.0065 × 4,800."
+          ],
+          "explanation": "0.65% × ₹4,800 Cr = ₹31.2 Cr of high-margin recurring annual AMC revenue lost (and since AMC costs are mostly fixed, almost 70–80% of that flows straight out of PBT!)."
+        },
+        {
+          "id": "c4-s3",
+          "type": "thesis",
+          "prompt": "Recommend a 2-track turnaround to stop redemptions and stabilise AUM over the next 2 quarters.",
+          "key_points": [
+            {
+              "label": "Fix fund alpha / portfolio risk discipline",
+              "terms": [
+                "performance",
+                "alpha",
+                "portfolio",
+                "fund manager",
+                "risk",
+                "quartile"
+              ]
+            },
+            {
+              "label": "Repair distributor / MFD engagement & trail parity",
+              "terms": [
+                "distributor",
+                "commission",
+                "trail",
+                "mfd",
+                "bank",
+                "relationship",
+                "parity"
+              ]
+            },
+            {
+              "label": "Protect sticky SIP book & transparent communication",
+              "terms": [
+                "sip",
+                "communication",
+                "investor",
+                "webinar",
+                "retention",
+                "diversify"
+              ]
+            }
+          ],
+          "hints": [
+            "Two groups pull money out: angry distributors switching clients to rivals, and investors seeing bottom-quartile 1-year returns.",
+            "Address both Portfolio Performance Governance and Distributor Trail Competitiveness + SIP retention."
+          ],
+          "explanation": "Attack both root causes simultaneously: (1) Run an immediate portfolio attribution review with the CIO to cut style-drift laggards and restore risk-adjusted quartile performance; (2) Restore competitive distributor trail parity for top-tier MFDs/banks tied to 12-month asset stickiness; (3) Launch proactive advisor briefings and push steady SIP inflows across diversified multi-cap/hybrid funds to reduce single-fund concentration."
+        }
+      ],
+      "walkthrough": "AMC economics are deceptively sensitive: cutting distributor trail commission by 25 bps right as 1-year fund alpha slipped into the bottom quartile triggered ~₹8,000 Cr of net redemptions (masked partly by market gains). The ₹4,800 Cr AUM dip erodes ₹31.2 Cr/yr of nearly pure-margin revenue."
+    },
+    {
+      "id": "c5-retail-wc",
+      "track": "consulting",
+      "title": "Profitable Apparel Retailer Running Out of Cash",
+      "difficulty": "Core",
+      "time_mins": 10,
+      "domains": [
+        "FP&A",
+        "Financial Reporting",
+        "Banking, Credit and Treasury"
+      ],
+      "brief": "VastraTrend Retail operates 40 apparel stores with ₹365 Cr annual COGS (₹1 Cr COGS/day) and ₹550 Cr sales. The P&L shows a healthy ₹22 Cr PAT, yet the company is hitting its ₹90 Cr bank CC ceiling and struggling to pay store rents.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Working Capital Days Shift",
+          "headers": [
+            "Metric",
+            "Last Year",
+            "This Year",
+            "Delta"
+          ],
+          "rows": [
+            [
+              "Inventory Days (DIO, on COGS)",
+              "72 days",
+              "118 days",
+              "+46 days"
+            ],
+            [
+              "Receivable Days (DSO, on Sales)",
+              "12 days",
+              "18 days",
+              "+6 days"
+            ],
+            [
+              "Payable Days (DPO, on COGS)",
+              "64 days",
+              "48 days",
+              "-16 days"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "c5-s1",
+          "type": "numeric",
+          "prompt": "Calculate This Year's Cash Conversion Cycle (CCC = DIO + DSO - DPO) in days.",
+          "unit": "days",
+          "expected": 88,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "Use the standard formula: CCC = DIO + DSO - DPO.",
+            "Plug in This Year: 118 + 18 - 48."
+          ],
+          "explanation": "CCC jumped from 20 days (72 + 12 - 64) last year to 88 days (118 + 18 - 48) this year — an alarming +68 day stretch!"
+        },
+        {
+          "id": "c5-s2",
+          "type": "numeric",
+          "prompt": "With COGS at ₹1.0 Cr/day (₹365 Cr/year), how much EXTRA cash (in ₹ Cr) got trapped purely from the +46 day Inventory jump AND the -16 day Payable drop combined?",
+          "unit": "₹ Cr",
+          "expected": 62,
+          "tolerance_pct": 4,
+          "input_hint": "Enter number",
+          "hints": [
+            "Each extra day of Inventory locks ₹1 Cr cash; each lost day of Payables drains ₹1 Cr cash.",
+            "Add +46 days (DIO) + 16 days (DPO drop) = 62 days × ₹1.0 Cr/day."
+          ],
+          "explanation": "62 days × ₹1.0 Cr/day = ₹62 Cr of cash absorbed by bloated winter/festive stock (+₹46 Cr) and faster vendor payments (-₹16 Cr) — nearly 3x the entire year's PAT!"
+        },
+        {
+          "id": "c5-s3",
+          "type": "thesis",
+          "prompt": "Give the CFO 3 concrete 90-day levers to release at least ₹35 Cr of working capital immediately.",
+          "key_points": [
+            {
+              "label": "Clear aged / slow-moving apparel inventory",
+              "terms": [
+                "markdown",
+                "discount",
+                "liquidate",
+                "aged",
+                "inventory",
+                "clearance",
+                "sku"
+              ]
+            },
+            {
+              "label": "Renegotiate vendor terms / consignment / MSME check",
+              "terms": [
+                "vendor",
+                "supplier",
+                "payable",
+                "credit",
+                "terms",
+                "consignment",
+                "dpo"
+              ]
+            },
+            {
+              "label": "Tighter open-to-buy / store assortment control",
+              "terms": [
+                "open to buy",
+                "reorder",
+                "buying",
+                "assortment",
+                "store",
+                "slow"
+              ]
+            }
+          ],
+          "hints": [
+            "Prioritise the biggest ₹46 Cr leak (Inventory) and the ₹16 Cr vendor squeeze.",
+            "Combine targeted liquidation of >180-day stock, renegotiating credit days with non-MSME large mills (respecting Sec 37(g)/43B(h) for Micro/Small!), and freezing fresh buying on slow SKUs."
+          ],
+          "explanation": "Release ₹35+ Cr within 90 days via: (1) Run targeted end-of-season markdowns and online flash sales on >150-day stock to convert ₹25 Cr of dead apparel into cash immediately; (2) Renegotiate 60-day credit or sale-or-return terms with large non-MSME textile mills (strictly keeping Micro/Small vendors within 45 days for tax compliance); (3) Freeze fresh open-to-buy orders on slow styles and re-allocate sizes across stores."
+        }
+      ],
+      "walkthrough": "Classic CA fresher 'profit vs cash' case: CCC exploded from 20 to 88 days. At ₹1 Cr COGS/day, +46 DIO days and -16 DPO days swallowed ₹62 Cr of cash — wiping out ₹22 Cr of P&L profit and maxing out bank CC lines."
+    },
+    {
+      "id": "c6-saas-churn",
+      "track": "consulting",
+      "title": "B2B Accounting SaaS Churn & LTV/CAC Turnaround",
+      "difficulty": "Intermediate",
+      "time_mins": 10,
+      "domains": [
+        "FP&A",
+        "Management Consulting",
+        "Valuation"
+      ],
+      "brief": "LedgerFlow is a B2B GST & bookkeeping SaaS platform with ₹50 Cr ARR. Over 4 quarters, Net Revenue Retention (NRR) slipped from 112% to 91%, threatening its Series B valuation.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Customer Unit Economics",
+          "headers": [
+            "Metric",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Avg Revenue per Account (ARPA)",
+              "₹60,000 / year"
+            ],
+            [
+              "Gross Margin %",
+              "80%"
+            ],
+            [
+              "Annual Logo Churn Rate",
+              "20% (up from 10%)"
+            ],
+            [
+              "Customer Acquisition Cost (CAC)",
+              "₹1,00,000"
+            ]
+          ]
+        },
+        {
+          "title": "Exhibit 2 · Churn Breakdown",
+          "headers": [
+            "Segment",
+            "Share of Churn",
+            "Primary Exit Reason"
+          ],
+          "rows": [
+            [
+              "Small Firms (<5 users), Months 1–3",
+              "72%",
+              "Never completed Tally data migration / onboarding"
+            ],
+            [
+              "Mid-Size Corporates (20+ users)",
+              "28%",
+              "Missing e-invoicing bulk workflow"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "c6-s1",
+          "type": "numeric",
+          "prompt": "Compute LedgerFlow's current LTV / CAC ratio using standard SaaS LTV = (ARPA × Gross Margin) ÷ Annual Churn Rate.",
+          "unit": "x (ratio)",
+          "expected": 2.4,
+          "tolerance_pct": 5,
+          "input_hint": "Enter number",
+          "hints": [
+            "First calculate LTV = (₹60,000 × 80%) ÷ 0.20.",
+            "Annual Gross Profit per customer = ₹48,000. Divided by 20% churn = ₹2,40,000 LTV. Divide by ₹1,00,000 CAC."
+          ],
+          "explanation": "LTV = ₹48,000 ÷ 0.20 = ₹2,40,000. LTV / CAC = ₹2.40L ÷ ₹1.00L = 2.4x — below the healthy 3.0x SaaS threshold! (At 10% churn earlier, LTV/CAC was a stellar 4.8x.)"
+        },
+        {
+          "id": "c6-s2",
+          "type": "mcq",
+          "prompt": "Look at Exhibit 2. Where should the CEO deploy engineering & customer-success budget FIRST?",
+          "options": [
+            "Double paid Instagram ads to replace churning small accounts faster",
+            "Fix Day-1 to Day-90 Tally migration onboarding for SMBs (72% of all churn) and ship bulk e-invoicing for mid-size accounts",
+            "Cut annual price by 40% across all existing customers",
+            "Shut down the mid-size corporate segment completely"
+          ],
+          "correct_index": 1,
+          "hints": [
+            "Never pour paid ads into a leaky bucket (especially when LTV/CAC is only 2.4x!).",
+            "72% of churn happens in Months 1–3 strictly due to incomplete Tally migration — an onboarding fix, not a pricing problem."
+          ],
+          "explanation": "Fixing automated Tally data import and guided 30-day onboarding attacks 72% of total churn directly — cutting churn from 20% back toward 12% immediately lifts LTV/CAC from 2.4x to 4.0x!"
+        },
+        {
+          "id": "c6-s3",
+          "type": "thesis",
+          "prompt": "Propose a 90-day NRR recovery roadmap back above 105%.",
+          "key_points": [
+            {
+              "label": "Fix Day-30 Tally onboarding / activation",
+              "terms": [
+                "onboarding",
+                "tally",
+                "migration",
+                "activation",
+                "90 days",
+                "first 30"
+              ]
+            },
+            {
+              "label": "Build bulk e-invoicing / upsell modules",
+              "terms": [
+                "e-invoice",
+                "upsell",
+                "expansion",
+                "seats",
+                "tier",
+                "mid-size"
+              ]
+            },
+            {
+              "label": "Shift to annual upfront billing & tighten CAC",
+              "terms": [
+                "annual",
+                "upfront",
+                "cac",
+                "payback",
+                "icp",
+                "sales"
+              ]
+            }
+          ],
+          "hints": [
+            "NRR = (Starting ARR + Expansion - Churn) ÷ Starting ARR. Improve both Churn AND Expansion!",
+            "Combine automated Tally migration, guided onboarding milestones, annual upfront contracts, and bulk e-invoicing upsells for mid-size accounts."
+          ],
+          "explanation": "Drive NRR back above 105% in 90 days via: (1) Launch one-click Tally migration plus mandatory Day-14 activation check-ins to slash Month 1–3 SMB churn in half; (2) Ship bulk e-invoicing and multi-GSTIN seats to drive 15%+ expansion upsell in mid-size accounts; (3) Move SMB plans to annual upfront billing and refocus sales spend on high-retention ICP segments to keep CAC Payback under 18 months."
+        }
+      ],
+      "walkthrough": "SaaS math exposes why churn kills valuation twice: doubling churn from 10% to 20% halved LTV/CAC from 4.8x to 2.4x and dragged NRR to 91%. Since 72% of exits occur in Months 1–3 over Tally migration friction, fixing onboarding delivers the highest ROI."
+    },
+    {
+      "id": "g1-mumbai-chai",
+      "track": "guesstimate",
+      "title": "Mumbai Daily Commercial Chai Market",
+      "difficulty": "Core",
+      "time_mins": 8,
+      "domains": [
+        "Management Consulting",
+        "FP&A"
+      ],
+      "brief": "Estimate the number of commercial (outside-home: tapri, railway station, office canteen, cafe) cups of chai sold every day in the Mumbai Metropolitan Region (MMR), and the annual market value in ₹ Cr.",
+      "exhibits": [
+        {
+          "title": "India & Mumbai Anchors",
+          "headers": [
+            "Anchor",
+            "Realistic Reference"
+          ],
+          "rows": [
+            [
+              "Mumbai Metropolitan Region Population",
+              "~2.0 to 2.2 Crore"
+            ],
+            [
+              "Adult share (age 15+)",
+              "~78% to 82%"
+            ],
+            [
+              "Avg Commercial Chai Price (tapri to cafe blend)",
+              "₹10 to ₹15 per cup"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "g1-s1",
+          "type": "tree",
+          "prompt": "Build your 4-step bottom-up Assumption Tree for Daily Commercial Chai Cups sold in Mumbai (in Crore cups/day).",
+          "inputs": [
+            {
+              "key": "pop",
+              "label": "MMR Population",
+              "unit": "Crore people",
+              "default_val": 2.0,
+              "min": 1.0,
+              "max": 3.5,
+              "step": 0.1,
+              "scale": 1.0
+            },
+            {
+              "key": "adult",
+              "label": "Adult Share (15+ yrs)",
+              "unit": "%",
+              "default_val": 80,
+              "min": 50,
+              "max": 95,
+              "step": 5,
+              "scale": 0.01
+            },
+            {
+              "key": "buyer",
+              "label": "Adults buying outside chai on a given day",
+              "unit": "%",
+              "default_val": 45,
+              "min": 15,
+              "max": 85,
+              "step": 5,
+              "scale": 0.01
+            },
+            {
+              "key": "cups",
+              "label": "Avg commercial cups per buyer / day",
+              "unit": "cups",
+              "default_val": 1.5,
+              "min": 0.5,
+              "max": 4.0,
+              "step": 0.1,
+              "scale": 1.0
+            }
+          ],
+          "formula_op": "product",
+          "output_unit": "Crore cups / day",
+          "benchmark_low": 0.7,
+          "benchmark_high": 1.6,
+          "benchmark_mid": 1.08,
+          "hints": [
+            "Start with ~2.0 Cr MMR population and exclude young children (~20%).",
+            "Roughly 40–55% of Mumbai adults (commuters, office staff, shopkeepers, workers) grab 1 to 2 cups outside daily."
+          ],
+          "explanation": "2.0 Cr × 80% adults × 45% outside buyers × 1.5 cups/day = ~1.08 Crore commercial cups/day (~0.54 commercial cups per Mumbaikar/day — very grounded!)."
+        },
+        {
+          "id": "g1-s2",
+          "type": "numeric",
+          "prompt": "Using 1.08 Crore commercial cups/day at a blended ₹12/cup across 365 days, what is Mumbai's annual commercial chai market size (in ₹ Cr)?",
+          "unit": "₹ Cr / year",
+          "expected": 4730,
+          "tolerance_pct": 8,
+          "input_hint": "Enter number",
+          "hints": [
+            "Daily revenue = 1.08 Cr cups × ₹12 = ₹12.96 Cr/day.",
+            "Multiply ₹12.96 Cr/day × 365 days ≈ ₹4,730 Cr/year."
+          ],
+          "explanation": "1.08 Cr × ₹12 × 365 = ₹4,730 Cr/year (~₹4,500–₹5,000 Cr) — showing how massive India's informal beverage economy is!"
+        },
+        {
+          "id": "g1-s3",
+          "type": "thesis",
+          "prompt": "How would you sanity-check your ~1.1 Cr cups/day answer from the SUPPLY side (tea stalls)?",
+          "key_points": [
+            {
+              "label": "Supply-side check (stalls × cups/stall)",
+              "terms": [
+                "stall",
+                "tapri",
+                "vendor",
+                "shop",
+                "supply",
+                "cups per day"
+              ]
+            },
+            {
+              "label": "Plausible Mumbai density check",
+              "terms": [
+                "200",
+                "300",
+                "500",
+                "50,000",
+                "station",
+                "office",
+                "feasible"
+              ]
+            }
+          ],
+          "hints": [
+            "Flip from consumers to tea vendors: if one busy Mumbai tapri sells ~250–300 cups/day, how many stalls does 1.1 Cr cups imply?",
+            "1.1 Cr ÷ 250 cups/stall ≈ 44,000 tea stalls/canteens across MMR (~1 stall per 450 residents) — totally realistic!"
+          ],
+          "explanation": "Supply-side cross-check: at ~250 cups/day per average tapri or office pantry, 1.08 Cr cups implies ~43,000 outlets across MMR — roughly 1 chai point per 460 people across stations, markets, and corporate parks, confirming our estimate sits cleanly in range."
+        }
+      ],
+      "walkthrough": "Guesstimate gold standard: clarify scope (commercial vs home), segment MMR population cleanly (2.0 Cr → 80% adults → 45% daily outside buyers → 1.5 cups = 1.08 Cr cups/day -> ~₹4,730 Cr/year), and validate with a 15-second supply-side tapri count."
+    },
+    {
+      "id": "g2-blr-ev2w",
+      "track": "guesstimate",
+      "title": "Bengaluru Annual Electric Two-Wheeler Sales",
+      "difficulty": "Core",
+      "time_mins": 9,
+      "domains": [
+        "Management Consulting",
+        "Equity Research"
+      ],
+      "brief": "Estimate the number of Electric Two-Wheelers (EV scooters/bikes) sold annually in Bengaluru, and the resulting annual retail revenue in ₹ Cr.",
+      "exhibits": [
+        {
+          "title": "Bengaluru Mobility Anchors",
+          "headers": [
+            "Anchor",
+            "Realistic Reference"
+          ],
+          "rows": [
+            [
+              "Bengaluru Population",
+              "~1.4 Crore (~35 lakh households at 4/HH)"
+            ],
+            [
+              "Urban Household 2W Penetration",
+              "~65% to 75% (some own 2)"
+            ],
+            [
+              "2W Replacement + New Cycle",
+              "~8 to 9 year life (~11%–13%/yr)"
+            ],
+            [
+              "Bengaluru EV Share of New 2W",
+              "~22% to 32% (higher than national avg)"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "g2-s1",
+          "type": "tree",
+          "prompt": "Build your 4-step Assumption Tree for Annual EV Two-Wheeler Units sold in Bengaluru (in Lakh units/year).",
+          "inputs": [
+            {
+              "key": "hh",
+              "label": "Bengaluru Households",
+              "unit": "Lakh HH",
+              "default_val": 35,
+              "min": 20,
+              "max": 55,
+              "step": 1,
+              "scale": 1.0
+            },
+            {
+              "key": "own",
+              "label": "2W Ownership / Penetration",
+              "unit": "%",
+              "default_val": 70,
+              "min": 40,
+              "max": 95,
+              "step": 5,
+              "scale": 0.01
+            },
+            {
+              "key": "cyc",
+              "label": "Annual Purchase Rate (Replacement + New)",
+              "unit": "% / yr",
+              "default_val": 12,
+              "min": 6,
+              "max": 20,
+              "step": 1,
+              "scale": 0.01
+            },
+            {
+              "key": "ev",
+              "label": "EV Share of New 2W Sales",
+              "unit": "%",
+              "default_val": 28,
+              "min": 10,
+              "max": 50,
+              "step": 2,
+              "scale": 0.01
+            }
+          ],
+          "formula_op": "product",
+          "output_unit": "Lakh EV 2Ws / year",
+          "benchmark_low": 0.5,
+          "benchmark_high": 1.35,
+          "benchmark_mid": 0.82,
+          "hints": [
+            "35L households × 70% 2W penetration = ~24.5L active 2W households.",
+            "At ~12%/yr annual purchases (~2.94L total new 2Ws/yr) and ~28% Bengaluru EV penetration -> ~0.82 lakh (82,000) EV 2Ws/yr!"
+          ],
+          "explanation": "35L × 70% × 12% × 28% = 0.823 Lakh (~82,300) EV 2Ws sold per year in Bengaluru (~6,860/month — aligns cleanly with VAHAN Karnataka metro trends!)."
+        },
+        {
+          "id": "g2-s2",
+          "type": "numeric",
+          "prompt": "At ~82,000 EV two-wheelers/year and an average on-road selling price of ₹1.20 lakh, what is Bengaluru's annual EV 2W market value (in ₹ Cr)?",
+          "unit": "₹ Cr / year",
+          "expected": 984,
+          "tolerance_pct": 8,
+          "input_hint": "Enter number",
+          "hints": [
+            "Remember: 1 lakh × ₹1 lakh = ₹1,000 Cr.",
+            "0.82 lakh × ₹1.20 lakh = 0.984 × ₹1,000 Cr = ₹984 Cr."
+          ],
+          "explanation": "82,000 × ₹1.20 lakh = ₹984 Cr (~₹1,000 Cr annual EV 2W retail market in Bengaluru alone!)."
+        },
+        {
+          "id": "g2-s3",
+          "type": "thesis",
+          "prompt": "Name 2 segments you intentionally excluded or would add separately in a fuller model (e.g., B2B gig delivery fleets).",
+          "key_points": [
+            {
+              "label": "Gig economy / delivery fleets (Swiggy/Zomato/Zepto)",
+              "terms": [
+                "gig",
+                "delivery",
+                "fleet",
+                "zomato",
+                "swiggy",
+                "zepto",
+                "b2b",
+                "rental"
+              ]
+            },
+            {
+              "label": "Multi-2W households / student hostels / subsidies",
+              "terms": [
+                "multiple",
+                "student",
+                "subsidy",
+                "charging",
+                "fame",
+                "pm e-drive"
+              ]
+            }
+          ],
+          "hints": [
+            "Who rides scooters 100 km/day in Bengaluru besides regular families?",
+            "Mention B2B delivery/rental fleets (Yulu, Zepto, Swiggy riders — faster 3-year replacement!) and multi-wheeler households."
+          ],
+          "explanation": "To sharpen the estimate, add a separate B2B fleet bucket (gig delivery and rental scooters replace every 3 years and skew >45% EV due to ₹0.25/km running cost) plus adjust for multi-scooter households and changing PM E-DRIVE subsidies."
+        }
+      ],
+      "walkthrough": "Household-based replacement trees shine for durable goods: 35L HH × 70% ownership × 12% annual purchase rate × 28% Bengaluru EV share = ~82k units/yr (~₹984 Cr), with B2B delivery fleets adding a fast-churn secondary layer."
+    },
+    {
+      "id": "g3-airport-lounge",
+      "track": "guesstimate",
+      "title": "Indian Domestic Airport Lounge Visits per Year",
+      "difficulty": "Intermediate",
+      "time_mins": 9,
+      "domains": [
+        "Management Consulting",
+        "Banking, Credit and Treasury"
+      ],
+      "brief": "Estimate total annual domestic airport lounge visits across India — a favourite case at global banks, card networks, and consulting panels.",
+      "exhibits": [
+        {
+          "title": "Indian Aviation Anchors",
+          "headers": [
+            "Anchor",
+            "Realistic Reference"
+          ],
+          "rows": [
+            [
+              "Annual Domestic Passenger Trips (DGCA)",
+              "~15 to 16.5 Crore trips/year"
+            ],
+            [
+              "Flyers holding lounge-eligible cards / business tickets",
+              "~20% to 28% of domestic trips"
+            ],
+            [
+              "Actual lounge entry rate (time, queue, spend cap)",
+              "~30% to 45% of eligible trips"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "g3-s1",
+          "type": "tree",
+          "prompt": "Build your Assumption Tree for Total Annual Domestic Airport Lounge Visits in India (in Crore visits/year).",
+          "inputs": [
+            {
+              "key": "pax",
+              "label": "Annual Domestic Passenger Trips",
+              "unit": "Crore trips",
+              "default_val": 16.0,
+              "min": 10.0,
+              "max": 24.0,
+              "step": 0.5,
+              "scale": 1.0
+            },
+            {
+              "key": "elig",
+              "label": "Share with Eligible Card / Ticket",
+              "unit": "%",
+              "default_val": 24,
+              "min": 10,
+              "max": 45,
+              "step": 2,
+              "scale": 0.01
+            },
+            {
+              "key": "use",
+              "label": "Utilisation Rate (actually enter lounge)",
+              "unit": "%",
+              "default_val": 35,
+              "min": 15,
+              "max": 70,
+              "step": 5,
+              "scale": 0.01
+            },
+            {
+              "key": "mult",
+              "label": "Avg Lounge Entries per Visiting Trip",
+              "unit": "entries",
+              "default_val": 1.0,
+              "min": 0.8,
+              "max": 1.5,
+              "step": 0.1,
+              "scale": 1.0
+            }
+          ],
+          "formula_op": "product",
+          "output_unit": "Crore visits / year",
+          "benchmark_low": 0.85,
+          "benchmark_high": 2.1,
+          "benchmark_mid": 1.34,
+          "hints": [
+            "India sees ~16 Crore domestic passenger departures annually (~4.4 lakh/day).",
+            "Not everyone with a card enters — banks added quarterly spend caps, and tight boarding times limit utilisation to ~30–40%."
+          ],
+          "explanation": "16.0 Cr × 24% eligible × 35% entry rate × 1.0 = ~1.34 Crore domestic lounge visits per year across India!"
+        },
+        {
+          "id": "g3-s2",
+          "type": "numeric",
+          "prompt": "At 1.34 Crore annual visits, roughly how many domestic lounge visits happen PER DAY across India (in thousands)?",
+          "unit": "thousand visits / day",
+          "expected": 36.7,
+          "tolerance_pct": 6,
+          "input_hint": "Enter number",
+          "hints": [
+            "Divide 1,34,00,000 visits by 365 days.",
+            "13,400 thousand ÷ 365 ≈ 36.7 thousand visits/day."
+          ],
+          "explanation": "~36,700 visits/day nationwide — with Delhi, Mumbai, and Bengaluru alone handling ~45% (~5,000–6,000 visits/day per mega-hub), which matches the crowded queues flyers experience!"
+        },
+        {
+          "id": "g3-s3",
+          "type": "thesis",
+          "prompt": "Why did Indian banks sharply tighten free lounge access via quarterly spend thresholds recently? Explain the unit economics.",
+          "key_points": [
+            {
+              "label": "Per-swipe lounge cost borne by bank (~₹600–₹900)",
+              "terms": [
+                "cost",
+                "600",
+                "700",
+                "800",
+                "900",
+                "swipe",
+                "fee",
+                "operator"
+              ]
+            },
+            {
+              "label": "Low interchange revenue on inactive cards",
+              "terms": [
+                "interchange",
+                "mdr",
+                "spend",
+                "revenue",
+                "inactive",
+                "loss",
+                "profitable"
+              ]
+            }
+          ],
+          "hints": [
+            "Think like a Bank Credit Card FP&A analyst: what does the bank pay the lounge operator per ₹2 swipe vs what it earns?",
+            "Banks pay lounge operators ~₹650–₹900 per entry, while earning ~1–1.5% net interchange — so a cardholder needs ~₹50k–₹75k quarterly spend just to break even on 1 free visit!"
+          ],
+          "explanation": "Every ₹2 card swipe costs the issuing bank ₹650–₹900 in lounge operator fees. At ~1.2% net interchange revenue, a customer must spend ₹55,000–₹75,000 per quarter just for the bank to break even on a single lounge entry. Adding quarterly spend thresholds strips out non-transacting free-riders and restores card-portfolio profitability."
+        }
+      ],
+      "walkthrough": "16 Cr annual trips × 24% eligible × 35% utilisation = ~1.34 Cr visits/year (~36.7k/day). Connecting the guesstimate to credit-card unit economics (₹650–₹900 bank cost vs ~1.2% interchange) turns a good answer into a memorable offer-winning answer!"
+    },
+    {
+      "id": "g4-ca-final-mkt",
+      "track": "guesstimate",
+      "title": "India CA Final Exam Preparation Market Size",
+      "difficulty": "Core",
+      "time_mins": 8,
+      "domains": [
+        "Management Consulting",
+        "Equity Research",
+        "FP&A"
+      ],
+      "brief": "Estimate the annual market size (in ₹ Cr) of CA Final coaching, classes, test series, and exam prep books in India.",
+      "exhibits": [
+        {
+          "title": "CA Exam Anchors",
+          "headers": [
+            "Anchor",
+            "Realistic Reference"
+          ],
+          "rows": [
+            [
+              "Unique active CA Final cohort / year",
+              "~1.4 to 1.8 lakh candidates"
+            ],
+            [
+              "Paid class adoption (at least 3–5 subjects)",
+              "~75% to 85%"
+            ],
+            [
+              "Avg Total Prep Spend per Paying Student (classes + books + mocks)",
+              "₹35,000 to ₹50,000"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "g4-s1",
+          "type": "tree",
+          "prompt": "Build your Assumption Tree for India's Annual CA Final Prep Market Size (in ₹ Cr/year).",
+          "inputs": [
+            {
+              "key": "stu",
+              "label": "Unique Active CA Final Cohort / Yr",
+              "unit": "Lakh students",
+              "default_val": 1.6,
+              "min": 0.8,
+              "max": 3.0,
+              "step": 0.1,
+              "scale": 1.0
+            },
+            {
+              "key": "adopt",
+              "label": "Share Buying Paid Classes / Mocks",
+              "unit": "%",
+              "default_val": 80,
+              "min": 50,
+              "max": 95,
+              "step": 5,
+              "scale": 0.01
+            },
+            {
+              "key": "spend",
+              "label": "Avg Annual Prep Spend (Classes + Test Series)",
+              "unit": "₹ Thousand",
+              "default_val": 42,
+              "min": 20,
+              "max": 75,
+              "step": 2,
+              "scale": 10.0
+            },
+            {
+              "key": "addon",
+              "label": "Repeat / Fast-Track Multiplier",
+              "unit": "x",
+              "default_val": 1.0,
+              "min": 0.8,
+              "max": 1.5,
+              "step": 0.1,
+              "scale": 1.0
+            }
+          ],
+          "formula_op": "product",
+          "output_unit": "₹ Cr / year",
+          "benchmark_low": 340,
+          "benchmark_high": 860,
+          "benchmark_mid": 538,
+          "hints": [
+            "Note unit math: 1 Lakh students × ₹1,000 = ₹10 Cr (so 1.6 Lakh × 80% × ₹42,000 = ₹538 Cr).",
+            "1.6L × 80% = 1.28L paying students × ₹42,000 avg spend ≈ ₹538 Cr/year."
+          ],
+          "explanation": "1.6 lakh unique active Final candidates × 80% paid adoption × ₹42,000 avg spend = ~₹538 Cr/year (realistic range ₹400–₹750 Cr depending on fast-track repeat purchases)."
+        },
+        {
+          "id": "g4-s2",
+          "type": "mcq",
+          "prompt": "ICAI shifted CA exams to 3 attempts a year (Jan, May, Sep). How does that most likely impact the prep market's economics?",
+          "options": [
+            "Total unique CA students instantly triple by 300%",
+            "Total unique students stay similar, yet faster attempt cycles boost demand for shorter fast-track batches, revision marathons, and mock test series",
+            "Coaching market drops to zero overnight",
+            "Faculty fees drop by 80%"
+          ],
+          "correct_index": 1,
+          "hints": [
+            "More exam windows don't triple articleship registrations, though they change student study behaviour.",
+            "Shorter 4-month gaps between attempts favour concise fast-track classes and structured test series over 200-hour full batches."
+          ],
+          "explanation": "3 attempts/year compresses revision timelines, shifting spend toward concise fast-track batches, amendment notes, and high-frequency mock test series rather than tripling total student count."
+        },
+        {
+          "id": "g4-s3",
+          "type": "thesis",
+          "prompt": "If you were valuing a CA EdTech company, what 2 risks would make you apply a conservative multiple?",
+          "key_points": [
+            {
+              "label": "Capped TAM / ICAI pass-rate & syllabus dependency",
+              "terms": [
+                "tam",
+                "capped",
+                "icai",
+                "syllabus",
+                "niche",
+                "ceiling"
+              ]
+            },
+            {
+              "label": "Star-faculty dependency, piracy & free YouTube substitution",
+              "terms": [
+                "faculty",
+                "piracy",
+                "youtube",
+                "free",
+                "margin",
+                "retention",
+                "one-time"
+              ]
+            }
+          ],
+          "hints": [
+            "Think like an Equity Analyst: what limits growth and margins in Indian test-prep?",
+            "Low repeat lifetime (students leave once they pass!), key-man faculty risk, free YouTube revision content, and Telegram piracy."
+          ],
+          "explanation": "Two valuation discounts apply: (1) Zero long-term customer lifetime — the moment a student qualifies, churn is 100%, forcing continuous new-cohort acquisition inside a capped TAM; (2) High star-faculty concentration risk plus free YouTube revision lectures and piracy squeezing pricing power."
+        }
+      ],
+      "walkthrough": "Clean EdTech sizing (~1.6L active Final students × 80% paid × ₹42k ≈ ₹538 Cr/yr). Connecting the sizing to zero post-qualification LTV and faculty/piracy risk impresses consulting and ER panels."
+    },
+    {
+      "id": "g5-qcomm-stores",
+      "track": "guesstimate",
+      "title": "Quick-Commerce Dark Stores in India's Top 8 Cities",
+      "difficulty": "Intermediate",
+      "time_mins": 10,
+      "domains": [
+        "Management Consulting",
+        "FP&A",
+        "Equity Research"
+      ],
+      "brief": "Estimate how many Quick-Commerce dark stores (Blinkit, Zepto, Instamart combined) are needed to serve India's Top 8 metro cities, plus monthly industry GMV.",
+      "exhibits": [
+        {
+          "title": "Quick-Commerce Anchors",
+          "headers": [
+            "Anchor",
+            "Realistic Reference"
+          ],
+          "rows": [
+            [
+              "Affluent / Target Urban Households (Top 8 Cities)",
+              "~1.8 to 2.2 Crore HH"
+            ],
+            [
+              "Monthly Active Q-Comm Adoption",
+              "~20% to 30% of target HH"
+            ],
+            [
+              "Avg Orders / Active HH / Month",
+              "~5 to 7 orders/month"
+            ],
+            [
+              "Daily Order Capacity per Mature Dark Store",
+              "~900 to 1,300 orders/day"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "g5-s1",
+          "type": "tree",
+          "prompt": "Build your Demand-to-Store Capacity Tree for Total Dark Stores required across Top 8 Cities.",
+          "inputs": [
+            {
+              "key": "hh",
+              "label": "Target Households (Top 8 Cities)",
+              "unit": "Crore HH",
+              "default_val": 1.8,
+              "min": 1.0,
+              "max": 3.0,
+              "step": 0.1,
+              "scale": 1.0
+            },
+            {
+              "key": "adopt",
+              "label": "Active Q-Comm Adoption",
+              "unit": "%",
+              "default_val": 25,
+              "min": 10,
+              "max": 50,
+              "step": 5,
+              "scale": 1.0
+            },
+            {
+              "key": "ord",
+              "label": "Avg Orders / Active HH / Month",
+              "unit": "orders/mo",
+              "default_val": 6,
+              "min": 2,
+              "max": 14,
+              "step": 1,
+              "scale": 1.0
+            },
+            {
+              "key": "cap",
+              "label": "Avg Daily Orders per Dark Store",
+              "unit": "orders/day",
+              "default_val": 1100,
+              "min": 500,
+              "max": 2000,
+              "step": 100,
+              "scale": 1.0
+            }
+          ],
+          "formula_op": "qcomm",
+          "output_unit": "dark stores",
+          "benchmark_low": 550,
+          "benchmark_high": 1800,
+          "benchmark_mid": 818,
+          "hints": [
+            "Daily orders = (HH × Adoption% × Monthly Orders) ÷ 30 days.",
+            "1.8 Cr × 25% = 45 lakh active HH × 6 orders/mo = 2.7 Cr orders/month = 9.0 lakh orders/day. Divide by 1,100 orders/store/day ≈ 818 stores (add buffer for 10-min radius coverage -> ~1,000–1,400 live stores!)."
+          ],
+          "explanation": "Demand implies 9.0 lakh orders/day ÷ 1,100 capacity ≈ 818 fully utilised dark stores (and factoring in 2-km geographic coverage for 10-minute delivery across 3 competing players puts live India metro dark stores around 1,200–1,800!)."
+        },
+        {
+          "id": "g5-s2",
+          "type": "numeric",
+          "prompt": "At 2.7 Crore monthly orders and an Average Order Value (AOV) of ₹500, what is the monthly Quick-Commerce GMV in Top 8 cities (in ₹ Cr)?",
+          "unit": "₹ Cr / month",
+          "expected": 1350,
+          "tolerance_pct": 8,
+          "input_hint": "Enter number",
+          "hints": [
+            "Monthly GMV = 2.7 Crore orders × ₹500.",
+            "2.7 × 500 = ₹1,350 Cr/month (~₹16,200 Cr annualised GMV!)."
+          ],
+          "explanation": "2.7 Cr × ₹500 = ₹1,350 Cr/month (~₹16,200 Cr annual run-rate — tightly aligned with listed Indian quick-commerce disclosures!)."
+        },
+        {
+          "id": "g5-s3",
+          "type": "thesis",
+          "prompt": "What 3 financial levers make an individual dark store Contribution-Margin positive?",
+          "key_points": [
+            {
+              "label": "Higher AOV & non-grocery high-margin mix (electronics/beauty/ad revenue)",
+              "terms": [
+                "aov",
+                "basket",
+                "mix",
+                "ads",
+                "brand",
+                "take rate",
+                "non-grocery"
+              ]
+            },
+            {
+              "label": "Daily orders / throughput density (spreading fixed rent & staff)",
+              "terms": [
+                "orders",
+                "throughput",
+                "density",
+                "utilisation",
+                "rent",
+                "fixed"
+              ]
+            },
+            {
+              "label": "Delivery batching / rider cost & shrinkage control",
+              "terms": [
+                "rider",
+                "delivery",
+                "batch",
+                "shrinkage",
+                "wastage",
+                "handling fee"
+              ]
+            }
+          ],
+          "hints": [
+            "Think of a Dark Store's P&L: Revenue = Take Rate + Brand Ads + Delivery/Handling Fee; Costs = Rider + Store Rent/Staff + Fresh Shrinkage.",
+            "Cover AOV & brand-ad take rate, high orders/day spreading rent, and curbing rider cost & fresh-produce shrinkage."
+          ],
+          "explanation": "A dark store turns profitable through three levers: (1) Lifting AOV above ₹550–₹600 while adding high-margin FMCG brand ads and non-grocery SKUs (pushing total take rate to 18–20%); (2) Crossing 1,000+ daily orders to amortise fixed dark-store rent and picker payroll; (3) Tightening rider batching and keeping fresh-produce shrinkage under 1.5%."
+        }
+      ],
+      "walkthrough": "Classic demand-divided-by-capacity guesstimate: 1.8 Cr HH × 25% × 6 orders/mo = 2.7 Cr orders/mo (9L/day) ÷ 1,100/store ≈ 818 full-utilisation stores (plus 2-km radius overlap across players). Linking store P&L to AOV, ads take-rate, and order throughput nails Flipkart/Blinkit/consulting rounds!"
+    },
+    {
+      "id": "g6-cinema-rev",
+      "track": "guesstimate",
+      "title": "India Annual Multiplex Cinema Ticket Revenue",
+      "difficulty": "Core",
+      "time_mins": 9,
+      "domains": [
+        "Management Consulting",
+        "Equity Research"
+      ],
+      "brief": "Estimate India's annual multiplex box-office ticket revenue (in ₹ Cr) from the supply side (screens × shows × seats × occupancy × ticket price).",
+      "exhibits": [
+        {
+          "title": "Indian Multiplex Anchors",
+          "headers": [
+            "Anchor",
+            "Realistic Reference"
+          ],
+          "rows": [
+            [
+              "Multiplex Screens in India (PVR-Inox + Cinepolis + others)",
+              "~3,800 to 4,200 screens"
+            ],
+            [
+              "Avg Shows / Screen / Day",
+              "~4 to 5 shows"
+            ],
+            [
+              "Avg Seats / Screen",
+              "~190 to 230 seats"
+            ],
+            [
+              "Annual Blended Occupancy",
+              "~22% to 28% (higher weekends, lower weekdays)"
+            ],
+            [
+              "Average Ticket Price (ATP)",
+              "₹230 to ₹270"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "g6-s1",
+          "type": "tree",
+          "prompt": "Build your Supply-Side Assumption Tree for Annual Multiplex Ticket Revenue in India (in ₹ Cr/year).",
+          "inputs": [
+            {
+              "key": "scr",
+              "label": "Multiplex Screens in India",
+              "unit": "Thousand screens",
+              "default_val": 4.0,
+              "min": 2.0,
+              "max": 7.0,
+              "step": 0.2,
+              "scale": 1.0
+            },
+            {
+              "key": "shw",
+              "label": "Shows / Screen / Day",
+              "unit": "shows",
+              "default_val": 4.5,
+              "min": 3.0,
+              "max": 6.0,
+              "step": 0.5,
+              "scale": 1.0
+            },
+            {
+              "key": "occ",
+              "label": "Blended Occupancy (on 210 seats × 365d)",
+              "unit": "%",
+              "default_val": 25,
+              "min": 15,
+              "max": 45,
+              "step": 1,
+              "scale": 0.01
+            },
+            {
+              "key": "atp",
+              "label": "Average Ticket Price (ATP)",
+              "unit": "₹ / ticket",
+              "default_val": 250,
+              "min": 150,
+              "max": 400,
+              "step": 10,
+              "scale": 7.665
+            }
+          ],
+          "formula_op": "product",
+          "output_unit": "₹ Cr / year",
+          "benchmark_low": 5500,
+          "benchmark_high": 12500,
+          "benchmark_mid": 8623,
+          "hints": [
+            "Note the base constant: 1,000 screens × 210 seats × 365 days = 7.665 Cr seat-shows/year per daily show.",
+            "4,000 screens × 4.5 shows × 210 seats × 365 days × 25% occupancy = ~34.5 Cr tickets × ₹250 ATP ≈ ₹8,623 Cr!"
+          ],
+          "explanation": "4,000 screens × 4.5 shows/day × 210 seats × 365 days = 138 Cr annual seat capacity. At 25% blended occupancy = 34.5 Cr tickets × ₹250 ATP = ₹8,623 Cr gross box office!"
+        },
+        {
+          "id": "g6-s2",
+          "type": "numeric",
+          "prompt": "Multiplexes share ~45% of net ticket revenue with film distributors, yet keep ~75% gross margin on F&B (popcorn/drinks). If Spend Per Head (SPH) on F&B is ₹120 across 34.5 Cr admits, how much F&B Gross Profit (in ₹ Cr) do multiplexes make?",
+          "unit": "₹ Cr / year",
+          "expected": 3105,
+          "tolerance_pct": 5,
+          "input_hint": "Enter number",
+          "hints": [
+            "First compute F&B Revenue = 34.5 Cr admits × ₹120.",
+            "F&B Revenue = ₹4,140 Cr. Multiply by 75% gross margin = ₹3,105 Cr!"
+          ],
+          "explanation": "34.5 Cr × ₹120 = ₹4,140 Cr F&B revenue × 75% gross margin = ₹3,105 Cr F&B gross profit — proving why multiplexes are really high-margin popcorn & ad businesses anchored by mall leases!"
+        },
+        {
+          "id": "g6-s3",
+          "type": "thesis",
+          "prompt": "Why does Ind AS 116 make a multiplex chain's reported EBITDA look dramatically stronger than its actual cash profit?",
+          "key_points": [
+            {
+              "label": "Mall rents move from Opex into Dep + Finance Cost",
+              "terms": [
+                "rent",
+                "opex",
+                "ebitda",
+                "depreciation",
+                "interest",
+                "ind as 116"
+              ]
+            },
+            {
+              "label": "High fixed lease commitment hurts downside occupancy",
+              "terms": [
+                "fixed",
+                "lease",
+                "cash",
+                "occupancy",
+                "downside",
+                "burn"
+              ]
+            }
+          ],
+          "hints": [
+            "Think about a multiplex's #1 fixed cash expense: 15-year mall leases!",
+            "Ind AS 116 strips huge mall rent out of EBITDA, inflating EBITDA artificially while fixed cash rent still drains cash whenever occupancy dips below 20%."
+          ],
+          "explanation": "Mall rent is a multiplex's largest fixed cash commitment. Ind AS 116 removes lease rent from EBITDA and reclassifies it as ROU Depreciation and Interest — making reported EBITDA look far healthier than true Pre-Ind AS 116 cash flow. Whenever movie slates weaken and occupancy drops below ~22%, fixed cash rent still must be paid, squeezing free cash flow sharply."
+        }
+      ],
+      "walkthrough": "Supply-side capacity sizing (Screens × Shows × Seats × 365 × Occupancy × ATP = ~₹8,623 Cr) paired with F&B economics (₹3,105 Cr gross profit) and Ind AS 116 mall-lease cash awareness makes this a standout CA consulting/ER answer."
+    },
+    {
+      "id": "v1-qoe-ebitda",
+      "track": "valuation-fdd",
+      "title": "Quality of Earnings (QoE) Adjusted EBITDA Bridge",
+      "difficulty": "Core",
+      "time_mins": 10,
+      "domains": [
+        "Financial Due Diligence",
+        "Valuation",
+        "Investment Banking"
+      ],
+      "brief": "A PE fund is buying Apex Precision Components at 8.0x Adjusted EBITDA. Management reported FY26 EBITDA of ₹42.0 Cr. During FDD, you uncover four items in the Trial Balance that need normalisation.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · FDD Findings (₹ Cr)",
+          "headers": [
+            "Item Found in FY26 Books",
+            "Amount",
+            "Details"
+          ],
+          "rows": [
+            [
+              "1. Insurance Claim Gain in Other Income",
+              "+₹4.5 Cr",
+              "One-time payout for FY24 flood damage"
+            ],
+            [
+              "2. Promoter Warehouse Rent Paid",
+              "₹5.0 Cr",
+              "Paid to promoter entity; market rent is ₹3.0 Cr"
+            ],
+            [
+              "3. Discontinued Plastic Division Loss",
+              "-₹3.5 Cr",
+              "Division shut down cleanly in Jan 2026"
+            ],
+            [
+              "4. Routine Machine Repairs Capitalised",
+              "₹3.0 Cr",
+              "Normal annual maintenance capitalised to PPE"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "v1-s1",
+          "type": "mcq",
+          "prompt": "Which exact direction of QoE EBITDA adjustment applies to Item 1 (Insurance Gain) and Item 4 (Capitalised Routine Repairs)?",
+          "options": [
+            "Add back BOTH (+4.5 and +3.0)",
+            "Deduct BOTH (-4.5 and -3.0) because insurance is non-recurring income and repairs belong in Opex",
+            "Deduct Insurance (-4.5) and ignore Repairs (0)",
+            "Ignore Insurance and deduct Repairs (-3.0)"
+          ],
+          "correct_index": 1,
+          "hints": [
+            "Ask: does this item boost reported EBITDA artificially relative to true recurring cash earnings?",
+            "One-time insurance gain inflated EBITDA (+4.5 -> deduct -4.5); capitalising routine repairs kept ₹3.0 Cr out of Opex -> deduct -3.0!"
+          ],
+          "explanation": "Both inflated reported EBITDA artificially: deduct ₹4.5 Cr non-recurring insurance gain and deduct ₹3.0 Cr routine maintenance that belongs inside recurring Opex."
+        },
+        {
+          "id": "v1-s2",
+          "type": "numeric",
+          "prompt": "Compute Normalised / Adjusted EBITDA (in ₹ Cr) after all four FDD adjustments.",
+          "unit": "₹ Cr",
+          "expected": 40.0,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "Start at ₹42.0 Cr. Deduct non-recurring gain (-4.5) and capitalised repairs (-3.0).",
+            "Add back excess promoter rent (+2.0, since ₹5 Cr paid vs ₹3 Cr market) and discontinued division loss (+3.5). 42 - 4.5 + 2.0 + 3.5 - 3.0 = ?"
+          ],
+          "explanation": "Bridge: ₹42.0 - ₹4.5 (one-off gain) + ₹2.0 (excess promoter rent) + ₹3.5 (discontinued loss) - ₹3.0 (capitalised repairs) = ₹40.0 Cr Adjusted EBITDA! At 8x EV/EBITDA, that ₹2.0 Cr net cut trims Enterprise Value by ₹16.0 Cr."
+        },
+        {
+          "id": "v1-s3",
+          "type": "thesis",
+          "prompt": "As Buy-Side FDD Associate, how would you push back if the seller claims the ₹2.0 Cr excess rent add-back requires no proof?",
+          "key_points": [
+            {
+              "label": "Demand binding post-close arm's-length lease agreement",
+              "terms": [
+                "lease",
+                "agreement",
+                "contract",
+                "binding",
+                "market",
+                "sign",
+                "3 crore"
+              ]
+            },
+            {
+              "label": "Verify discontinued division has zero residual costs",
+              "terms": [
+                "discontinued",
+                "residual",
+                "stranded",
+                "overhead",
+                "severance",
+                "verify"
+              ]
+            },
+            {
+              "label": "Translate ₹2 Cr net cut to ₹16 Cr price chip at 8x",
+              "terms": [
+                "16 crore",
+                "8x",
+                "price",
+                "ev",
+                "multiple",
+                "buyer"
+              ]
+            }
+          ],
+          "hints": [
+            "An add-back is only real if the savings actually stay in the company AFTER closing!",
+            "Insist on a signed post-closing lease at ₹3 Cr before granting the +₹2 Cr add-back, and check for stranded fixed costs from the shut division."
+          ],
+          "explanation": "Accept the +₹2.0 Cr rent add-back ONLY conditional on signing a binding post-closing lease at ₹3.0 Cr/yr as a Condition Precedent in the SPA. Also test whether the discontinued plastic division left stranded factory overheads or closure liabilities. Net ₹2.0 Cr QoE reduction saves our PE client ₹16.0 Cr at the 8.0x deal multiple."
+        }
+      ],
+      "walkthrough": "Adjusted EBITDA = 42.0 - 4.5 + 2.0 + 3.5 - 3.0 = ₹40.0 Cr (-₹2.0 Cr net = -₹16 Cr EV at 8x). Great FDD associates stay balanced (accepting valid add-backs like excess rent only with a binding new lease, while firmly deducting capitalised repairs and one-off gains)."
+    },
+    {
+      "id": "v2-dcf-wacc",
+      "track": "valuation-fdd",
+      "title": "DCF WACC & Gordon Growth Terminal Value",
+      "difficulty": "Core",
+      "time_mins": 10,
+      "domains": [
+        "Valuation",
+        "Investment Banking",
+        "Equity Research"
+      ],
+      "brief": "Compute WACC and Year-5 Terminal Value for an Indian mid-cap specialty chemicals manufacturer using standard CAPM and Gordon Growth.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Market & Capital Structure Inputs",
+          "headers": [
+            "Input",
+            "Value"
+          ],
+          "rows": [
+            [
+              "10-Yr Indian G-Sec Risk-Free Rate (Rf)",
+              "7.0%"
+            ],
+            [
+              "Re-levered Equity Beta",
+              "1.20"
+            ],
+            [
+              "India Equity Risk Premium (ERP)",
+              "6.0%"
+            ],
+            [
+              "Pre-tax Cost of Debt (Kd)",
+              "10.0%"
+            ],
+            [
+              "Corporate Tax Rate",
+              "25.0%"
+            ],
+            [
+              "Target Capital Weights (Market Value)",
+              "75% Equity / 25% Debt"
+            ],
+            [
+              "Explicit Year-5 FCFF",
+              "₹40.0 Cr"
+            ],
+            [
+              "Perpetual Terminal Growth Rate (g)",
+              "5.0%"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "v2-s1",
+          "type": "numeric",
+          "prompt": "Calculate WACC (in %, rounded to 2 decimal places).",
+          "unit": "%",
+          "expected": 12.53,
+          "tolerance_pct": 3,
+          "input_hint": "Enter number",
+          "hints": [
+            "First compute Ke = Rf + Beta × ERP = 7.0% + (1.20 × 6.0%).",
+            "Ke = 14.20%. After-tax Kd = 10.0% × (1 - 0.25) = 7.50%. WACC = (0.75 × 14.20%) + (0.25 × 7.50%)."
+          ],
+          "explanation": "Ke = 7.0% + 7.2% = 14.20%. After-tax Kd = 7.50%. WACC = 10.65% + 1.875% = 12.525% ≈ 12.53%!"
+        },
+        {
+          "id": "v2-s2",
+          "type": "numeric",
+          "prompt": "Using WACC = 12.53%, Year-5 FCFF = ₹40.0 Cr, and perpetual growth g = 5.0%, compute undiscounted Terminal Value at end of Year 5 (in ₹ Cr).",
+          "unit": "₹ Cr",
+          "expected": 557.8,
+          "tolerance_pct": 4,
+          "input_hint": "Enter number",
+          "hints": [
+            "Remember Gordon Growth uses Year-6 FCFF = Year-5 FCFF × (1 + g) in the numerator!",
+            "Year-6 FCFF = 40.0 × 1.05 = ₹42.0 Cr. TV = 42.0 ÷ (0.1253 - 0.05) = 42.0 ÷ 0.0753."
+          ],
+          "explanation": "TV = ₹42.0 Cr ÷ 7.53% = ₹557.8 Cr (or ₹558.1 Cr using exact 12.525%). Note: forgetting (1+g) in the numerator is the #1 DCF mistake!"
+        },
+        {
+          "id": "v2-s3",
+          "type": "thesis",
+          "prompt": "Before presenting this DCF to a Managing Director, what 2 sanity checks do you run on that ₹557.8 Cr Terminal Value?",
+          "key_points": [
+            {
+              "label": "Implied Exit EV/EBITDA multiple vs peers",
+              "terms": [
+                "exit multiple",
+                "implied",
+                "ebitda",
+                "peers",
+                "comps",
+                "compare"
+              ]
+            },
+            {
+              "label": "Discount TV back 5 years + sensitivity table + g <= GDP",
+              "terms": [
+                "discount",
+                "pv",
+                "sensitivity",
+                "wacc",
+                "gdp",
+                "reinvestment",
+                "roic"
+              ]
+            }
+          ],
+          "hints": [
+            "Never present one point estimate from a DCF — how do valuation teams cross-check Terminal Value?",
+            "Check Implied Exit Multiple (TV ÷ Year-5 EBITDA) against mature listed peers, verify g (5%) sits at/below long-term nominal GDP, and run a WACC × g sensitivity grid."
+          ],
+          "explanation": "Run two checks before MD review: (1) Compute the Implied Exit EV/EBITDA multiple (₹557.8 Cr ÷ Year-5 EBITDA) and compare it against mature specialty-chemical trading comps; (2) Discount TV back 5 periods at 12.53% (PV ≈ ₹309 Cr), confirm g = 5% stays conservative vs long-term nominal GDP, and present a 2D WACC vs g sensitivity football field."
+        }
+      ],
+      "walkthrough": "Ke = 14.20%, after-tax Kd = 7.50%, WACC = 12.53%. Year-6 FCFF = ₹42.0 Cr -> Terminal Value = ₹557.8 Cr (PV at t=0 ≈ ₹309 Cr). Always cross-check implied exit multiple and build a sensitivity table!"
+    },
+    {
+      "id": "v3-nwc-peg",
+      "track": "valuation-fdd",
+      "title": "NWC Peg & Cash-Free Debt-Free Closing Payout",
+      "difficulty": "Intermediate",
+      "time_mins": 10,
+      "domains": [
+        "Financial Due Diligence",
+        "Investment Banking"
+      ],
+      "brief": "You are closing a Cash-Free Debt-Free (CFDF) acquisition at Headline Enterprise Value of ₹300 Cr with an agreed Normalised NWC Peg of ₹28 Cr. Compute the exact Final Equity Purchase Price payable to the seller from Closing Accounts.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Closing Balance Sheet Extract (₹ Cr)",
+          "headers": [
+            "Line Item",
+            "Closing Value",
+            "FDD Notes"
+          ],
+          "rows": [
+            [
+              "Actual Closing NWC",
+              "₹22.0 Cr",
+              "Agreed NWC Peg is ₹28.0 Cr"
+            ],
+            [
+              "Total Bank & Cash",
+              "₹15.0 Cr",
+              "Includes ₹3.0 Cr FD pledged as BG lien (restricted)"
+            ],
+            [
+              "Bank Term Loans & CC",
+              "₹40.0 Cr",
+              "Standard financial debt"
+            ],
+            [
+              "Unfunded Gratuity Liability",
+              "₹4.0 Cr",
+              "Actuarial valuation deficit"
+            ],
+            [
+              "Adjudicated GST Demand",
+              "₹3.0 Cr",
+              "Probable outflow post-closing"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "v3-s1",
+          "type": "mcq",
+          "prompt": "How should the ₹3.0 Cr pledged FD lien (inside Cash) and the ₹4.0 Cr Unfunded Gratuity + ₹3.0 Cr GST Demand be treated?",
+          "options": [
+            "Give full credit for ₹15 Cr Cash and ignore gratuity/GST",
+            "Exclude ₹3 Cr trapped/restricted FD from Cash (leaving ₹12 Cr free cash) and add ₹7 Cr (gratuity + GST) to Debt as debt-like items",
+            "Put gratuity inside NWC and add ₹3 Cr FD to Enterprise Value",
+            "Ignore all three items because the deal is Cash-Free Debt-Free"
+          ],
+          "correct_index": 1,
+          "hints": [
+            "Under CFDF, can the buyer freely withdraw a ₹3 Cr FD pledged as a bank-guarantee lien on Day 1?",
+            "Restricted/trapped cash is NOT free cash; unfunded gratuity and crystallised pre-closing tax demands are classic debt-like deductions."
+          ],
+          "explanation": "Only ₹12.0 Cr is free cash (₹15 Cr minus ₹3 Cr restricted FD). Total Debt & Debt-Like Items = ₹40 Cr bank debt + ₹4 Cr unfunded gratuity + ₹3 Cr probable GST demand = ₹47.0 Cr."
+        },
+        {
+          "id": "v3-s2",
+          "type": "numeric",
+          "prompt": "Calculate the exact Final Equity Payout payable to the seller (in ₹ Cr).",
+          "unit": "₹ Cr",
+          "expected": 259,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "Equity Payout = Headline EV + (Actual NWC - NWC Peg) + Free Cash - Total Debt & Debt-Like.",
+            "300 + (22 - 28) + 12 - (40 + 4 + 3) = 300 - 6 + 12 - 47 = ?"
+          ],
+          "explanation": "Headline EV ₹300 Cr - ₹6 Cr NWC shortfall (seller delivered ₹22 Cr vs ₹28 Cr peg) + ₹12 Cr free cash - ₹47 Cr debt & debt-like = ₹259.0 Cr Final Equity Payout!"
+        },
+        {
+          "id": "v3-s3",
+          "type": "thesis",
+          "prompt": "Explain in plain English to a first-time promoter why the ₹6 Cr NWC shortfall reduced their payout rupee-for-rupee.",
+          "key_points": [
+            {
+              "label": "Buyer priced the business assuming ₹28 Cr normal NWC inside",
+              "terms": [
+                "normal",
+                "peg",
+                "28",
+                "included",
+                "operate",
+                "day one"
+              ]
+            },
+            {
+              "label": "Delivering ₹22 Cr forces buyer to inject ₹6 Cr extra cash post-close",
+              "terms": [
+                "inject",
+                "hole",
+                "cash",
+                "fund",
+                "6 crore",
+                "equal",
+                "fair"
+              ]
+            }
+          ],
+          "hints": [
+            "Avoid jargon — explain why a business handed over with ₹6 Cr less working capital costs the buyer ₹6 Cr extra cash on Day 1.",
+            "Frame it around fairness: the ₹300 Cr EV assumed a fully fuelled car (₹28 Cr NWC); delivering ₹22 Cr means the buyer must put ₹6 Cr of fuel in on Day 1."
+          ],
+          "explanation": "The ₹300 Cr Enterprise Value priced the business as a running operation with ₹28 Cr of normal working capital inside it. Because closing NWC came in at ₹22 Cr — likely from faster collections or lower stock — our buyer has to inject ₹6 Cr of fresh cash on Day 1 just to run normal operations. Deducting ₹6 Cr keeps total buyer outlay right at the agreed ₹300 Cr."
+        }
+      ],
+      "walkthrough": "CFDF Closing Bridge: ₹300 Cr EV - ₹6 Cr NWC shortfall + ₹12 Cr free cash (excluding ₹3 Cr restricted FD) - ₹47 Cr Debt & Debt-Like (₹40 Cr loans + ₹4 Cr gratuity + ₹3 Cr GST demand) = ₹259 Cr final equity payout."
+    },
+    {
+      "id": "v4-accretion",
+      "track": "valuation-fdd",
+      "title": "M&A Accretion / Dilution Quick Test",
+      "difficulty": "Core",
+      "time_mins": 9,
+      "domains": [
+        "Investment Banking",
+        "Valuation"
+      ],
+      "brief": "TitanGrid Ltd (PAT ₹100 Cr, 10 Cr shares, EPS ₹10, Share Price ₹200 -> 20x P/E) proposes acquiring SparkMeter Pvt Ltd (PAT ₹20 Cr) for ₹300 Cr (15x Offer P/E) in a 100% stock swap with zero Year-1 synergies.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Standalone Snapshot",
+          "headers": [
+            "Metric",
+            "Acquirer (TitanGrid)",
+            "Target (SparkMeter)"
+          ],
+          "rows": [
+            [
+              "Net Profit (PAT)",
+              "₹100 Cr",
+              "₹20 Cr"
+            ],
+            [
+              "Shares Outstanding",
+              "10.0 Cr",
+              "Private"
+            ],
+            [
+              "Share Price / Deal Value",
+              "₹200 / share",
+              "₹300 Cr Purchase Price"
+            ],
+            [
+              "P/E Multiple",
+              "20.0x",
+              "15.0x (Offer P/E)"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "v4-s1",
+          "type": "mcq",
+          "prompt": "Without touching a calculator, is this 100% stock deal EPS-Accretive or EPS-Dilutive?",
+          "options": [
+            "EPS-Accretive, because Acquirer P/E (20x) > Target Offer P/E (15x)",
+            "EPS-Dilutive, because issuing new shares always dilutes EPS",
+            "EPS-Neutral, because synergies are zero",
+            "Cannot tell without knowing Target EBITDA"
+          ],
+          "correct_index": 0,
+          "hints": [
+            "Compare Acquirer's stock currency P/E (20x) against Target's Offer P/E (15x).",
+            "In an all-stock deal with zero synergies, if Acquirer P/E > Target Offer P/E, the deal is ALWAYS accretive!"
+          ],
+          "explanation": "Accretive! TitanGrid is trading at 20x earnings and buying SparkMeter at 15x earnings — paying with a more expensive currency adds more proportional PAT (+20%) than new shares (+15%)."
+        },
+        {
+          "id": "v4-s2",
+          "type": "numeric",
+          "prompt": "Compute Combined Pro-Forma EPS (in ₹ per share, 2 decimals).",
+          "unit": "₹ / share",
+          "expected": 10.43,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "New shares issued = ₹300 Cr deal value ÷ ₹200 Acquirer share price = 1.5 Cr shares.",
+            "Combined PAT = ₹100 + ₹20 = ₹120 Cr. Total Shares = 10.0 + 1.5 = 11.5 Cr. Divide 120 ÷ 11.5."
+          ],
+          "explanation": "Combined PAT = ₹120 Cr ÷ 11.5 Cr shares = ₹10.43/share (+4.35% EPS accretion vs ₹10.00 standalone!)."
+        },
+        {
+          "id": "v4-s3",
+          "type": "thesis",
+          "prompt": "What if TitanGrid instead funded the ₹300 Cr acquisition with 100% Debt at 10% pre-tax interest (25% tax rate)? Is Debt MORE or LESS accretive than Stock here?",
+          "key_points": [
+            {
+              "label": "Compute after-tax interest = ₹22.5 Cr (> ₹20 Cr target PAT)",
+              "terms": [
+                "22.5",
+                "7.5%",
+                "interest",
+                "after-tax",
+                "30",
+                "25%"
+              ]
+            },
+            {
+              "label": "Conclude Debt is DILUTIVE (7.5% cost > 6.67% target earnings yield)",
+              "terms": [
+                "dilutive",
+                "less",
+                "6.67%",
+                "1/15",
+                "earnings yield",
+                "stock better",
+                "9.75"
+              ]
+            }
+          ],
+          "hints": [
+            "Compare Target's Earnings Yield (1 ÷ 15 = 6.67%) against After-Tax Cost of Debt (10% × 0.75 = 7.50%)!",
+            "Pre-tax interest = 10% × ₹300 Cr = ₹30 Cr; after 25% tax = ₹22.5 Cr. Target brings only ₹20 Cr PAT -> Combined PAT falls to ₹97.5 Cr (EPS ₹9.75 -> -2.5% dilutive!)."
+          ],
+          "explanation": "With 100% debt at 10% pre-tax (7.5% after-tax), incremental after-tax interest is ₹22.5 Cr against Target PAT of ₹20 Cr — dropping combined PAT to ₹97.5 Cr and EPS from ₹10.00 to ₹9.75 (-2.5% DILUTIVE!). Intuitively, Target's Earnings Yield (1/15 = 6.67%) sits below the 7.5% after-tax cost of debt, so 100% Stock (+4.3%) beats 100% Debt (-2.5%) on EPS!"
+        }
+      ],
+      "walkthrough": "All-Stock: Acquirer P/E (20x) > Offer P/E (15x) -> Pro-forma EPS ₹10.43 (+4.3% accretive). All-Debt at 10% (7.5% after-tax): After-tax cost (7.5%) > Target Earnings Yield (6.67%) -> Pro-forma EPS ₹9.75 (-2.5% dilutive). A favourite IB interview twist!"
+    },
+    {
+      "id": "v5-ev-bridge",
+      "track": "valuation-fdd",
+      "title": "Enterprise Value to Implied Share Price Bridge",
+      "difficulty": "Core",
+      "time_mins": 8,
+      "domains": [
+        "Valuation",
+        "Investment Banking",
+        "Equity Research"
+      ],
+      "brief": "Your DCF and Comps value Meridian Logistics at ₹650 Cr Enterprise Value. Bridge from EV to Equity Value and Implied Share Price cleanly without tripping on Minority Interest, Leases, or Non-Operating Assets.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Balance Sheet Bridge Items (₹ Cr)",
+          "headers": [
+            "Item",
+            "Value (₹ Cr)"
+          ],
+          "rows": [
+            [
+              "Enterprise Value (EV)",
+              "650"
+            ],
+            [
+              "Long-Term & Short-Term Financial Debt",
+              "120"
+            ],
+            [
+              "Ind AS 116 Lease Liabilities (Post-116 EBITDA used)",
+              "30"
+            ],
+            [
+              "Redeemable Preference Shares",
+              "20"
+            ],
+            [
+              "Minority Interest (NCI) — Market Value",
+              "15"
+            ],
+            [
+              "Unrestricted Cash & Liquid Mutual Funds",
+              "45"
+            ],
+            [
+              "Non-Operating Equity Stake in Listed Associate",
+              "10"
+            ],
+            [
+              "Fully Diluted Share Count",
+              "5.0 Cr shares"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "v5-s1",
+          "type": "mcq",
+          "prompt": "To move from Enterprise Value (EV) to Equity Value, what is the exact sign on Minority Interest (₹15 Cr) and Non-Operating Associate Stake (₹10 Cr)?",
+          "options": [
+            "Add BOTH (+15 and +10)",
+            "Subtract Minority Interest (-15) and Add Non-Operating Associate Stake (+10)",
+            "Add Minority Interest (+15) and Subtract Associate Stake (-10)",
+            "Ignore both because neither is bank debt"
+          ],
+          "correct_index": 1,
+          "hints": [
+            "Remember: EV includes 100% of subsidiaries (so minority holders own ₹15 Cr of that EV!), whereas EV excludes non-operating investments.",
+            "Equity Value = EV - Debt - Leases - Pref - Minority Interest + Cash + Non-Operating Investments."
+          ],
+          "explanation": "Subtract Minority Interest (-₹15 Cr) because external minority shareholders claim that slice of subsidiary EV; Add Non-Operating Associate Stake (+₹10 Cr) because equity shareholders own it separately from core operating EV."
+        },
+        {
+          "id": "v5-s2",
+          "type": "numeric",
+          "prompt": "Compute Implied Equity Value per Fully Diluted Share (in ₹ per share).",
+          "unit": "₹ / share",
+          "expected": 104,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "First compute Total Equity Value = 650 - 120 - 30 - 20 - 15 + 45 + 10.",
+            "Equity Value = 650 - 185 + 55 = ₹520 Cr. Divide ₹520 Cr by 5.0 Cr fully diluted shares."
+          ],
+          "explanation": "Equity Value = ₹520 Cr ÷ 5.0 Cr shares = ₹104.00 per share!"
+        },
+        {
+          "id": "v5-s3",
+          "type": "thesis",
+          "prompt": "Why did Exhibit 1 specifically mention '(Post-116 EBITDA used)' beside the ₹30 Cr Lease Liability?",
+          "key_points": [
+            {
+              "label": "Apples-to-apples consistency with EV multiple / DCF",
+              "terms": [
+                "consistent",
+                "post-116",
+                "pre-116",
+                "double count",
+                "ebitda",
+                "rent"
+              ]
+            },
+            {
+              "label": "If rent was deducted (Pre-116), lease liability would be excluded",
+              "terms": [
+                "deduct",
+                "exclude",
+                "pre-ind as 116",
+                "lease",
+                "multiple"
+              ]
+            }
+          ],
+          "hints": [
+            "Think about how Ind AS 116 changes both the numerator (Net Debt) and denominator (EBITDA / FCFF).",
+            "Post-116 EV includes Lease Liabilities (since rent isn't deducted from EBITDA), so we MUST subtract the ₹30 Cr Lease Liability to arrive at Equity Value."
+          ],
+          "explanation": "Because our ₹650 Cr EV was derived using Post-Ind AS 116 EBITDA (where lease rent is NOT deducted as Opex), the EV covers claims of lessors too — so subtracting the ₹30 Cr Lease Liability is essential to reach true Equity Value. Had we used Pre-Ind AS 116 EBITDA (after rent), we would exclude Lease Liabilities to avoid double-counting."
+        }
+      ],
+      "walkthrough": "Equity Value = 650 - 120 (Debt) - 30 (Leases) - 20 (Pref) - 15 (NCI) + 45 (Cash) + 10 (Non-op Stake) = ₹520 Cr ÷ 5 Cr shares = ₹104/share. Always align Lease Liability treatment with Pre- vs Post-Ind AS 116 EBITDA!"
+    },
+    {
+      "id": "v6-3stmt-impact",
+      "track": "valuation-fdd",
+      "title": "3-Statement Impact: Extra Depreciation & New Lease",
+      "difficulty": "Core",
+      "time_mins": 9,
+      "domains": [
+        "Financial Reporting",
+        "Investment Banking",
+        "Valuation"
+      ],
+      "brief": "Every finance interview tests 3-statement fluency. Trace two clean events across P&L, Cash Flow Statement, and Balance Sheet at a 25% corporate tax rate.",
+      "exhibits": [
+        {
+          "title": "Event A · Depreciation Jump",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Additional Non-Cash Depreciation",
+              "+₹20.0 Cr"
+            ],
+            [
+              "Corporate Tax Rate",
+              "25%"
+            ]
+          ]
+        },
+        {
+          "title": "Event B · New Office Lease (Ind AS 116)",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Initial ROU Asset & Lease Liability",
+              "₹100.0 Cr (5-yr life, 10% IBR)"
+            ],
+            [
+              "Annual Cash Lease Payment (Year-end)",
+              "₹26.38 Cr"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "v6-s1",
+          "type": "numeric",
+          "prompt": "For Event A (+₹20.0 Cr Depreciation at 25% tax), what is the NET change in Closing Cash on the Balance Sheet (in ₹ Cr; use + for increase, - for decrease)?",
+          "unit": "₹ Cr",
+          "expected": 5.0,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "Depreciation is non-cash, yet it cuts taxable profit — creating a cash tax shield!",
+            "EBIT -20 -> Tax -5 -> PAT -15. In CFO: PAT (-15) + Add-back Depreciation (+20) = +₹5.0 Cr cash increase!"
+          ],
+          "explanation": "Closing Cash RISES by +₹5.0 Cr (the 25% × ₹20 Cr depreciation tax shield)! Meanwhile Net PPE falls -₹20 Cr (Total Assets -₹15 Cr), matching Retained Earnings down -₹15 Cr."
+        },
+        {
+          "id": "v6-s2",
+          "type": "mcq",
+          "prompt": "For Event B (Ind AS 116 ₹100 Cr 5-yr lease at 10% IBR vs old Operating Lease rent of ₹26.38 Cr), what happens to Year-1 EBITDA and Year-1 Pre-Tax Profit (PBT)?",
+          "options": [
+            "EBITDA rises by ₹26.38 Cr; Year-1 PBT is LOWER by ₹3.62 Cr (front-loaded expense)",
+            "Both EBITDA and PBT stay completely unchanged",
+            "EBITDA falls by ₹30 Cr; PBT rises by ₹3.62 Cr",
+            "Cash flow from total operations + financing changes by ₹3.62 Cr"
+          ],
+          "correct_index": 0,
+          "hints": [
+            "Under Ind AS 116, Year-1 P&L has Depreciation (₹100/5 = ₹20 Cr) + Interest (10% × ₹100 = ₹10 Cr) = ₹30 Cr, while Rent = ₹0!",
+            "EBITDA rises +₹26.38 Cr (no rent in Opex), while Year-1 PBT takes ₹30.0 Cr (Dep+Int) vs ₹26.38 Cr rent -> PBT is ₹3.62 Cr lower in Year 1!"
+          ],
+          "explanation": "Ind AS 116 front-loads total lease expense: Year-1 EBITDA rises +₹26.38 Cr (rent moves below EBITDA), while Year-1 PBT drops ₹3.62 Cr (₹20 Cr Dep + ₹10 Cr Interest = ₹30 Cr vs ₹26.38 Cr cash rent). Total cash outflow stays exactly ₹26.38 Cr!"
+        },
+        {
+          "id": "v6-s3",
+          "type": "thesis",
+          "prompt": "Trace Event A (+₹20 Cr Dep) across all 3 statements in 45 seconds and prove Balance Sheet Assets = Liabilities + Equity.",
+          "key_points": [
+            {
+              "label": "P&L: EBIT -20, Tax -5, PAT -15",
+              "terms": [
+                "ebit",
+                "20",
+                "tax",
+                "5",
+                "pat",
+                "15"
+              ]
+            },
+            {
+              "label": "Cash Flow: PAT -15 + Dep +20 = CFO +5",
+              "terms": [
+                "cfo",
+                "cash flow",
+                "add back",
+                "+5",
+                "5"
+              ]
+            },
+            {
+              "label": "Balance Sheet: Cash +5, PPE -20 (Assets -15) = RE -15",
+              "terms": [
+                "ppe",
+                "retained earnings",
+                "assets",
+                "-15",
+                "balances"
+              ]
+            }
+          ],
+          "hints": [
+            "Go statement by statement: Income Statement -> Cash Flow -> Balance Sheet check.",
+            "Check: Assets change = +5 (Cash) - 20 (PPE) = -15. Equity change = -15 (Retained Earnings). Perfectly balanced!"
+          ],
+          "explanation": "P&L: Depreciation +₹20 Cr cuts EBIT by ₹20 Cr, lowers tax by ₹5 Cr (25%), so PAT drops ₹15 Cr. Cash Flow: Start with PAT -₹15 Cr and add back non-cash Depreciation +₹20 Cr -> Operating Cash Flow rises +₹5 Cr. Balance Sheet: Cash rises +₹5 Cr and Net PPE falls -₹20 Cr (Total Assets -₹15 Cr); Equity Retained Earnings falls -₹15 Cr. Balance Sheet balances cleanly."
+        }
+      ],
+      "walkthrough": "Event A proves the non-cash tax shield (+₹5 Cr cash, -₹20 Cr PPE, -₹15 Cr RE). Event B proves Ind AS 116's signature P&L/CF signature: higher EBITDA (+₹26.38 Cr), lower Year-1 PBT (-₹3.62 Cr due to front-loaded interest), higher CFO, and unchanged total cash outflow."
+    },
+    {
+      "id": "t1-indas116",
+      "track": "acct-audit-tax",
+      "title": "Ind AS 116 Lease Entry with Initial Direct Cost",
+      "difficulty": "Core",
+      "time_mins": 10,
+      "domains": [
+        "Statutory Audit",
+        "Financial Reporting"
+      ],
+      "brief": "NovaTech signs a 5-year office lease at ₹24.0 lakh/year payable at the end of each year. Incremental Borrowing Rate (IBR) is 10% (5-year PV annuity factor = 3.7908). NovaTech also pays ₹2.0 lakh upfront brokerage as an Initial Direct Cost.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Lease Facts",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Annual Lease Payment (Year-end)",
+              "₹24.00 lakh"
+            ],
+            [
+              "Lease Term",
+              "5 years (straight-line ROU dep)"
+            ],
+            [
+              "IBR & 5-Yr PV Annuity Factor",
+              "10% · Factor = 3.7908"
+            ],
+            [
+              "Initial Direct Cost (Brokerage paid Day 1)",
+              "₹2.00 lakh"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "t1-s1",
+          "type": "numeric",
+          "prompt": "Compute the Day-1 Right-of-Use (ROU) Asset carrying amount (in ₹ lakh, 2 decimals).",
+          "unit": "₹ lakh",
+          "expected": 92.98,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "First compute Lease Liability = ₹24.00 lakh × 3.7908.",
+            "Lease Liability = ₹90.98 lakh. Under Ind AS 116 para 24, Initial Direct Costs (₹2.00 lakh) are ADDED to ROU Asset (not expensed)!"
+          ],
+          "explanation": "Lease Liability = 24 × 3.7908 = ₹90.98 lakh. ROU Asset = ₹90.98 lakh + ₹2.00 lakh initial direct brokerage = ₹92.98 lakh!"
+        },
+        {
+          "id": "t1-s2",
+          "type": "numeric",
+          "prompt": "Compute the TOTAL Year-1 P&L Expense (ROU Depreciation + Lease Finance Cost) in ₹ lakh (2 decimals).",
+          "unit": "₹ lakh",
+          "expected": 27.7,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "Year-1 ROU Depreciation = ₹92.98 lakh ÷ 5 years. Year-1 Interest = 10% × Opening Lease Liability (₹90.98 lakh).",
+            "Depreciation = ₹18.60 lakh + Interest = ₹9.10 lakh = ₹27.70 lakh."
+          ],
+          "explanation": "Year-1 ROU Depreciation = ₹18.60 lakh + Year-1 Unwinding Interest = ₹9.10 lakh = ₹27.70 lakh total P&L hit (compared to ₹24.00 lakh cash rent paid!). Closing Lease Liability = 90.98 + 9.10 - 24.00 = ₹76.08 lakh."
+        },
+        {
+          "id": "t1-s3",
+          "type": "thesis",
+          "prompt": "State the exact Day-1 and Year-1 journal entries cleanly as you would recite them to a Big 4 Manager.",
+          "key_points": [
+            {
+              "label": "Day-1: Dr ROU 92.98 / Cr Lease Liab 90.98 / Cr Bank 2.00",
+              "terms": [
+                "rou",
+                "92.98",
+                "lease liability",
+                "90.98",
+                "bank",
+                "2"
+              ]
+            },
+            {
+              "label": "Year-1 Dep & Interest entries",
+              "terms": [
+                "depreciation",
+                "18.6",
+                "finance cost",
+                "interest",
+                "9.1"
+              ]
+            },
+            {
+              "label": "Year-1 Lease payment reduces liability by ₹24L",
+              "terms": [
+                "24",
+                "debit lease liability",
+                "credit bank",
+                "76.08"
+              ]
+            }
+          ],
+          "hints": [
+            "Keep it crisp: 1 Day-1 entry + 3 Year-1 entries (Depreciation, Finance Cost, Cash Payment).",
+            "Day-1: Dr ROU 92.98 | Cr Lease Liab 90.98, Cr Bank 2.00. Year-1: Dr Dep 18.60 / Cr ROU; Dr Interest 9.10 / Cr Liab; Dr Liab 24.00 / Cr Bank."
+          ],
+          "explanation": "Day 1: Dr Right-of-Use Asset ₹92.98L; Cr Lease Liability ₹90.98L; Cr Bank ₹2.00L (brokerage). Year 1: (1) Dr Depreciation ₹18.60L / Cr Accumulated Dep (ROU) ₹18.60L; (2) Dr Finance Cost ₹9.10L / Cr Lease Liability ₹9.10L; (3) Dr Lease Liability ₹24.00L / Cr Bank ₹24.00L (leaving Closing Lease Liability ₹76.08L)."
+        }
+      ],
+      "walkthrough": "Classic Big 4 Ind AS 116 trap: forgetting to capitalise ₹2L initial direct cost into ROU Asset (₹92.98L vs ₹90.98L Lease Liability). Year-1 P&L takes ₹18.60L Dep + ₹9.10L Interest = ₹27.70L."
+    },
+    {
+      "id": "t2-indas115",
+      "track": "acct-audit-tax",
+      "title": "Ind AS 115 Principal vs Agent (Gross vs Net Revenue)",
+      "difficulty": "Core",
+      "time_mins": 8,
+      "domains": [
+        "Statutory Audit",
+        "Financial Reporting",
+        "FP&A"
+      ],
+      "brief": "TripKart, an online hotel-booking platform, processes ₹1,000 Cr of customer room bookings (GMV) in FY26. Hotels set room rates, own unsold-room inventory risk, and bear service responsibility. TripKart retains a flat 12% booking commission and passes 88% to hotels.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Contract Terms",
+          "headers": [
+            "Ind AS 115 Control Indicator",
+            "Who Holds It?"
+          ],
+          "rows": [
+            [
+              "Primary responsibility to provide hotel stay",
+              "The Hotel"
+            ],
+            [
+              "Inventory risk (unsold rooms)",
+              "The Hotel (TripKart takes zero room block)"
+            ],
+            [
+              "Discretion to set room tariff",
+              "The Hotel (TripKart only runs platform coupons)"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "t2-s1",
+          "type": "mcq",
+          "prompt": "Under Ind AS 115 para B34–B38, is TripKart acting as a Principal or an Agent?",
+          "options": [
+            "Principal — because ₹1,000 Cr cash hits TripKart's bank account first",
+            "Agent — because TripKart never controls the hotel room before transfer (no primary responsibility, inventory risk, or pricing discretion)",
+            "Principal for 50% and Agent for 50%",
+            "Depends purely on whether GST was charged on commission"
+          ],
+          "correct_index": 1,
+          "hints": [
+            "Cash collection flow NEVER decides Principal vs Agent under Ind AS 115 — Control does!",
+            "Check the 3 indicators: Primary fulfilment responsibility, Inventory risk, and Pricing discretion — all 3 sit with the Hotel."
+          ],
+          "explanation": "TripKart is an Agent under Ind AS 115 because it arranges the room booking without controlling the underlying stay (zero inventory risk, no primary fulfilment responsibility, no pricing control)."
+        },
+        {
+          "id": "t2-s2",
+          "type": "numeric",
+          "prompt": "How much Revenue (in ₹ Cr) should TripKart recognise on its FY26 Statement of Profit & Loss?",
+          "unit": "₹ Cr",
+          "expected": 120,
+          "tolerance_pct": 1,
+          "input_hint": "Enter number",
+          "hints": [
+            "An Agent recognises ONLY its net fee / commission, not Gross Merchandise Value (GMV).",
+            "12% commission × ₹1,000 Cr GMV = ₹120 Cr."
+          ],
+          "explanation": "TripKart recognises ₹120 Cr net commission revenue (NOT ₹1,000 Cr GMV!). The ₹880 Cr collected for hotels sits as a pass-through payable on the Balance Sheet."
+        },
+        {
+          "id": "t2-s3",
+          "type": "thesis",
+          "prompt": "If TripKart's CFO had wrongly booked ₹1,000 Cr Gross Revenue (and ₹880 Cr COGS), what changes vs stays identical on the P&L — and why do startups care so much?",
+          "key_points": [
+            {
+              "label": "Absolute Gross Profit & EBITDA stay identical (₹120 Cr GP)",
+              "terms": [
+                "same",
+                "unchanged",
+                "identical",
+                "ebitda",
+                "120",
+                "gross profit"
+              ]
+            },
+            {
+              "label": "Revenue inflates 8.3x while Gross Margin % collapses (100% -> 12%)",
+              "terms": [
+                "margin",
+                "12%",
+                "revenue",
+                "inflate",
+                "ev/revenue",
+                "valuation"
+              ]
+            }
+          ],
+          "hints": [
+            "Compare ₹1,000 Cr Rev - ₹880 Cr COGS = ₹120 Cr GP vs ₹120 Cr Net Rev - ₹0 COGS = ₹120 Cr GP.",
+            "Absolute profit & EBITDA don't move by ₹1 — yet EV/Revenue multiples and Gross Margin % distort wildly!"
+          ],
+          "explanation": "Absolute Gross Profit (₹120 Cr) and EBITDA remain completely unchanged. However, booking gross inflates top-line Revenue by 8.3x (which can distort EV/Revenue valuations in fundraising) while collapsing Gross Margin % from ~100% down to 12%. That is why auditors scrutinise Principal vs Agent heavily on pre-IPO tech companies."
+        }
+      ],
+      "walkthrough": "Ind AS 115 tests Control via 3 indicators (primary responsibility, inventory risk, pricing discretion) — never cash flow. TripKart is an Agent booking ₹120 Cr net revenue, keeping absolute EBITDA intact while preventing 8.3x top-line inflation."
+    },
+    {
+      "id": "t3-cutoff-mat",
+      "track": "acct-audit-tax",
+      "title": "Year-End Revenue Cut-off Misstatement vs Materiality",
+      "difficulty": "Intermediate",
+      "time_mins": 9,
+      "domains": [
+        "Statutory Audit",
+        "Financial Reporting"
+      ],
+      "brief": "During FY26 statutory audit of Orion Valves Ltd, Overall Materiality is ₹2.50 Cr and Performance Materiality is ₹1.80 Cr. You spot Invoice #8841 for ₹3.40 Cr (Cost of Goods ₹2.40 Cr) dispatched on 30 March 2026 under FOB Destination terms — reaching the buyer's warehouse on 3 April 2026.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Audit & Transaction Facts",
+          "headers": [
+            "Parameter",
+            "Amount (₹ Cr)"
+          ],
+          "rows": [
+            [
+              "Invoice #8841 Value (FOB Destination)",
+              "₹3.40 Cr (dispatched 30 Mar, delivered 3 Apr)"
+            ],
+            [
+              "Cost of Goods Sold on Invoice #8841",
+              "₹2.40 Cr (Gross Profit = ₹1.00 Cr)"
+            ],
+            [
+              "Overall Materiality (SA 320)",
+              "₹2.50 Cr"
+            ],
+            [
+              "Performance Materiality",
+              "₹1.80 Cr"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "t3-s1",
+          "type": "mcq",
+          "prompt": "Under Ind AS 115 and SA 450, is Invoice #8841 a material misstatement?",
+          "options": [
+            "No — because goods left the client's factory gate on 30 March",
+            "No — because profit impact (₹1.00 Cr) is below Overall Materiality (₹2.50 Cr)",
+            "Yes — under FOB Destination control transfers on delivery (3 April), so Revenue is overstated by ₹3.40 Cr, exceeding Overall Materiality (₹2.50 Cr)!",
+            "Yes, but it only requires a footnote without adjusting the financial statements"
+          ],
+          "correct_index": 2,
+          "hints": [
+            "Check Incoterms: under FOB Destination, who bears transit risk until the buyer receives the goods?",
+            "Control transfers on 3 April (FY27). Revenue is overstated by ₹3.40 Cr — well above ₹2.50 Cr Overall Materiality!"
+          ],
+          "explanation": "Under FOB Destination, risk and control transfer only on delivery (3 April -> FY27). Even though PBT is overstated by ₹1.00 Cr, Revenue and Trade Receivables are overstated by ₹3.40 Cr, breaching Overall Materiality of ₹2.50 Cr!"
+        },
+        {
+          "id": "t3-s2",
+          "type": "numeric",
+          "prompt": "In the audit adjustment journal entry to reverse this premature sale, how much Closing Inventory (in ₹ Cr) must be restored to the Balance Sheet?",
+          "unit": "₹ Cr",
+          "expected": 2.4,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "Reversing a sale requires TWO entries: reverse Revenue/Receivable AND restore Inventory/COGS!",
+            "Inventory is restored at COST (₹2.40 Cr), never at selling price (₹3.40 Cr)!"
+          ],
+          "explanation": "Entry 1: Dr Sales Revenue ₹3.40 Cr / Cr Trade Receivables ₹3.40 Cr. Entry 2: Dr Closing Inventory (Goods in Transit) ₹2.40 Cr / Cr Cost of Goods Sold ₹2.40 Cr. Net PBT drops by ₹1.00 Cr!"
+        },
+        {
+          "id": "t3-s3",
+          "type": "thesis",
+          "prompt": "Suppose the CFO refuses to book this adjustment, claiming 'we always book on dispatch'. Walk through your SA 450 / SA 705 audit escalation steps.",
+          "key_points": [
+            {
+              "label": "Check rest of March dispatches for systemic cut-off error",
+              "terms": [
+                "sample",
+                "other",
+                "population",
+                "fob",
+                "march",
+                "systemic",
+                "extend"
+              ]
+            },
+            {
+              "label": "Escalate to Audit Committee / TCWG under SA 450",
+              "terms": [
+                "audit committee",
+                "tcwg",
+                "board",
+                "communicate",
+                "sa 450",
+                "representation"
+              ]
+            },
+            {
+              "label": "Modify Audit Opinion (Qualified under SA 705)",
+              "terms": [
+                "qualified",
+                "modify",
+                "sa 705",
+                "except for",
+                "material"
+              ]
+            }
+          ],
+          "hints": [
+            "Never stop at one invoice when the CFO admits 'we ALWAYS book on dispatch'!",
+            "Extend testing to ALL late-March FOB Destination dispatches, communicate uncorrected misstatements to the Audit Committee (SA 450), and issue a Qualified Opinion (SA 705) if uncorrected above materiality."
+          ],
+          "explanation": "First, because the CFO admitted this is a routine practice, expand cut-off testing across ALL last-10-day March FOB Destination dispatches to quantify total misstatement. Second, under SA 450 accumulate the factual misstatement and escalate to Those Charged With Governance (Audit Committee). Third, if management still refuses to adjust a misstatement exceeding ₹2.50 Cr Overall Materiality, modify the audit report with a Qualified Opinion ('except for') under SA 705."
+        }
+      ],
+      "walkthrough": "FOB Destination = delivery-date control (3 April -> FY27). Reverse ₹3.40 Cr Revenue/Debtors and restore ₹2.40 Cr Inventory-in-Transit (net PBT -₹1.00 Cr). Because ₹3.40 Cr breaches ₹2.50 Cr materiality and signals systemic practice, expand cut-off testing, escalate to Audit Committee, and qualify under SA 705 if uncorrected."
+    },
+    {
+      "id": "t4-msme-43bh",
+      "track": "acct-audit-tax",
+      "title": "Sec 37(g) (2025 Act) / Sec 43B(h) MSME Tax Disallowance",
+      "difficulty": "Intermediate",
+      "time_mins": 9,
+      "domains": [
+        "Direct Tax",
+        "Statutory Audit"
+      ],
+      "brief": "Compute the exact Income-tax disallowance on unpaid trade payables as on 31 March under Section 37(g) of the Income-tax Act, 2025 (previously Section 43B(h) of the 1961 Act). Every detail in Exhibit 1 is a classic Big 4 tax trap!",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Unpaid Supplier Bills on 31 March",
+          "headers": [
+            "Vendor",
+            "Udyam Status",
+            "Amount",
+            "Age / Terms / Paid Date"
+          ],
+          "rows": [
+            [
+              "Vendor A",
+              "Small Manufacturer",
+              "₹68 lakh",
+              "52 days old (45-day written contract) · Paid 12 April"
+            ],
+            [
+              "Vendor B",
+              "Medium Manufacturer",
+              "₹40 lakh",
+              "60 days old (45-day contract) · Paid 20 May"
+            ],
+            [
+              "Vendor C",
+              "Micro Trader (Wholesale)",
+              "₹25 lakh",
+              "50 days old (30-day contract) · Paid 15 April"
+            ],
+            [
+              "Vendor D",
+              "Micro Service Provider",
+              "₹12 lakh",
+              "10 days old (no written contract) · Paid 4 April"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "t4-s1",
+          "type": "mcq",
+          "prompt": "Which exact vendor(s) trigger a disallowance in the current tax year under Section 37(g) / old Section 43B(h)?",
+          "options": [
+            "All four vendors (₹145 lakh)",
+            "Vendor A, Vendor B, and Vendor C (₹133 lakh)",
+            "ONLY Vendor A (₹68 lakh) — Medium enterprises and pure Traders are excluded, and Vendor D is still within the 15-day statutory window!",
+            "Zero disallowance — because Vendor A was paid on 12 April before the ITR due date"
+          ],
+          "correct_index": 2,
+          "hints": [
+            "Test 3 statutory filters on each vendor: (1) Micro or Small ONLY (NOT Medium); (2) Manufacturer/Service Provider ONLY (NOT pure Trader); (3) Overdue beyond 15/45 days on 31 March!",
+            "Key trap: paying on 12 April before the ITR due date gives NO relief under Sec 37(g) / 43B(h)!"
+          ],
+          "explanation": "ONLY Vendor A (₹68 lakh) is disallowed! Vendor B is a Medium enterprise (outside MSMED Sec 15); Vendor C is a pure Trader (Udyam registration for traders is solely for priority sector lending); Vendor D is 10 days old on 31 March (within the 15-day window) and paid on 4 April (within 15 days)."
+        },
+        {
+          "id": "t4-s2",
+          "type": "numeric",
+          "prompt": "Enter the exact Total Taxable Disallowance (in ₹ lakh) to add back in this year's Income-tax computation.",
+          "unit": "₹ lakh",
+          "expected": 68,
+          "tolerance_pct": 1,
+          "input_hint": "Enter number",
+          "hints": [
+            "Include only Vendor A.",
+            "Vendor A = ₹68 lakh. (Zero for B, C, and D.)"
+          ],
+          "explanation": "Exact disallowance = ₹68 lakh added back to current-year taxable income (causing ₹17.1 lakh immediate extra cash tax at 25.17%!)."
+        },
+        {
+          "id": "t4-s3",
+          "type": "thesis",
+          "prompt": "When can the company claim deduction for that disallowed ₹68 lakh, and where is it reported in Tax Audit Form 3CD?",
+          "key_points": [
+            {
+              "label": "Allowed in the NEXT tax year (year of actual payment: 12 April)",
+              "terms": [
+                "next year",
+                "actual payment",
+                "12 april",
+                "subsequent",
+                "paid"
+              ]
+            },
+            {
+              "label": "No proviso relief for paying before ITR due date + Form 3CD Clause 22",
+              "terms": [
+                "no relief",
+                "due date",
+                "clause 22",
+                "3cd",
+                "interest",
+                "disallowed"
+              ]
+            }
+          ],
+          "hints": [
+            "State the exact year of allowance (cash basis on 12 April) and the exact Form 3CD reporting clause!",
+            "Deduction shifts to the next tax year when paid on 12 April (plus any delayed-payment interest under MSMED Sec 23 is permanently disallowed!). Reported in Form 3CD Clause 22."
+          ],
+          "explanation": "The ₹68 lakh is allowed as a deduction in the NEXT tax year (when actually paid on 12 April), because Section 37(g) / 43B(h) carries NO proviso relief for payments before the ITR due date. Any statutory compound interest payable under MSMED Section 23 is permanently disallowed, and the full MSME delay & disallowance is reported in Form 3CD Clause 22 and Schedule III MSME ageing."
+        }
+      ],
+      "walkthrough": "All four classic MSME tax traps in one table: Small Manufacturer overdue 52 days = Disallowed ₹68L (even though paid 12 April!). Medium Manufacturer = Excluded. Micro Trader = Excluded. Micro Service Provider within 15 days = Allowed."
+    },
+    {
+      "id": "t5-gst-rule42",
+      "track": "acct-audit-tax",
+      "title": "GST Rule 42 Common Input Tax Credit Reversal",
+      "difficulty": "Intermediate",
+      "time_mins": 10,
+      "domains": [
+        "GST and Indirect Tax",
+        "Financial Reporting"
+      ],
+      "brief": "Apex Healthcare Supplies sells both taxable medical devices (₹160 lakh monthly) and exempt diagnostic supplies (₹40 lakh monthly) in Maharashtra. Compute exact Common Credit and monthly Rule 42 ITC reversal.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Monthly ITC & Turnover Data (₹ lakh)",
+          "headers": [
+            "Component",
+            "Amount (₹ lakh)"
+          ],
+          "rows": [
+            [
+              "Total Monthly Input Tax Credit (T)",
+              "₹18.00 lakh"
+            ],
+            [
+              "ITC exclusively for non-business use (T1)",
+              "₹1.00 lakh"
+            ],
+            [
+              "ITC exclusively for exempt supplies (T2)",
+              "₹2.00 lakh"
+            ],
+            [
+              "Blocked ITC under Sec 17(5) (T3)",
+              "₹1.50 lakh"
+            ],
+            [
+              "ITC exclusively for taxable supplies (T4)",
+              "₹7.50 lakh"
+            ],
+            [
+              "Exempt Turnover (E) / Total State Turnover (F)",
+              "₹40 lakh / ₹200 lakh (20% exempt)"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "t5-s1",
+          "type": "numeric",
+          "prompt": "Step 1: Compute Common Input Tax Credit (C2) available for common taxable & exempt supplies (in ₹ lakh, 2 decimals).",
+          "unit": "₹ lakh",
+          "expected": 6.0,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "First find Credited ITC C1 = T - (T1 + T2 + T3).",
+            "C1 = 18.0 - (1.0 + 2.0 + 1.5) = ₹13.50 lakh. Then Common Credit C2 = C1 - T4 = 13.50 - 7.50."
+          ],
+          "explanation": "C1 = ₹13.50 lakh; Common Credit C2 = ₹13.50L - ₹7.50L (exclusive taxable) = ₹6.00 lakh!"
+        },
+        {
+          "id": "t5-s2",
+          "type": "numeric",
+          "prompt": "Step 2: Compute Total Monthly Rule 42 ITC Reversal (Exempt-Turnover Reversal + 5% Non-Business Reversal on Common Credit C2) in ₹ lakh (2 decimals).",
+          "unit": "₹ lakh",
+          "expected": 1.5,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "Exempt-turnover reversal = (E ÷ F) × C2 = (40 ÷ 200) × 6.00 = ₹1.20 lakh.",
+            "Non-business reversal (when common inputs also serve partly non-business use) = 5% × C2 = 5% × 6.00 = ₹0.30 lakh. Add ₹1.20L + ₹0.30L."
+          ],
+          "explanation": "Exempt-supply reversal = 20% × ₹6.00L = ₹1.20 lakh + 5% non-business reversal = ₹0.30 lakh -> Total Monthly Rule 42 Reversal = ₹1.50 lakh (leaving ₹4.50L eligible common ITC + ₹7.50L exclusive taxable = ₹12.00L net eligible ITC)!"
+        },
+        {
+          "id": "t5-s3",
+          "type": "thesis",
+          "prompt": "What mandatory Year-End True-Up does Rule 42 require, and by what deadline must any shortfall be paid to avoid interest?",
+          "key_points": [
+            {
+              "label": "Recalculate on full-year aggregate E/F turnover",
+              "terms": [
+                "annual",
+                "full year",
+                "recalculate",
+                "true-up",
+                "aggregate",
+                "turnover"
+              ]
+            },
+            {
+              "label": "September return / 30 Nov / interest from 1 April on shortfall",
+              "terms": [
+                "september",
+                "due date",
+                "interest",
+                "18%",
+                "1 april",
+                "reclaim",
+                "excess"
+              ]
+            }
+          ],
+          "hints": [
+            "Monthly E/F ratios bounce around — Rule 42 requires an annual recalculation across the entire financial year.",
+            "Recalculate using full-year E/F before the September GSTR-3B due date of next FY; pay shortfall with 18% interest from 1 April, or reclaim excess reversal as credit!"
+          ],
+          "explanation": "Monthly Rule 42 reversals are provisional. After 31 March, the company must recompute Rule 42 using aggregate full-year Exempt and Total State Turnover before the September GSTR-3B due date of the following FY. Any excess reversal can be reclaimed as ITC; any shortfall must be added to output liability with 18% interest running from 1 April until payment."
+        }
+      ],
+      "walkthrough": "Clean Rule 42 ladder: T (₹18L) - T1/T2/T3 (₹4.5L) = C1 (₹13.5L) - T4 (₹7.5L) = Common Credit C2 (₹6.0L). Reversals = 20% exempt (₹1.20L) + 5% non-business (₹0.30L) = ₹1.50L/month, followed by mandatory annual true-up."
+    },
+    {
+      "id": "t6-bank-dscr-mpbf",
+      "track": "acct-audit-tax",
+      "title": "Bank Credit Appraisal: DSCR & MPBF Working Capital Limit",
+      "difficulty": "Core",
+      "time_mins": 10,
+      "domains": [
+        "Banking, Credit and Treasury",
+        "FP&A"
+      ],
+      "brief": "As a Credit Manager at a leading private bank, you are appraising Deccan Auto Parts Ltd for renewal of its Term Loan and Working Capital Cash Credit limit under Tandon Committee Method II.",
+      "exhibits": [
+        {
+          "title": "Exhibit 1 · Projected FY27 Financials (₹ Cr)",
+          "headers": [
+            "Line Item",
+            "Amount (₹ Cr)"
+          ],
+          "rows": [
+            [
+              "Profit After Tax (PAT)",
+              "₹6.00 Cr"
+            ],
+            [
+              "Depreciation & Amortisation",
+              "₹3.00 Cr"
+            ],
+            [
+              "Interest on Term Loan",
+              "₹2.00 Cr"
+            ],
+            [
+              "Term Loan Principal Instalment Due",
+              "₹5.50 Cr"
+            ],
+            [
+              "Total Current Assets (TCA)",
+              "₹40.00 Cr"
+            ],
+            [
+              "Other Current Liabilities (Trade Payables, excl. Bank Borrowing)",
+              "₹12.00 Cr"
+            ]
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "t6-s1",
+          "type": "numeric",
+          "prompt": "Step 1: Compute the projected Term Loan DSCR (ratio, rounded to 2 decimals).",
+          "unit": "x (DSCR)",
+          "expected": 1.47,
+          "tolerance_pct": 3,
+          "input_hint": "Enter number",
+          "hints": [
+            "DSCR = (PAT + Depreciation + Term Loan Interest) ÷ (Term Loan Interest + Principal Due).",
+            "Numerator = 6.0 + 3.0 + 2.0 = ₹11.0 Cr. Denominator = 2.0 + 5.5 = ₹7.5 Cr. Divide 11.0 ÷ 7.5."
+          ],
+          "explanation": "DSCR = ₹11.0 Cr ÷ ₹7.5 Cr = 1.47x — comfortably above the standard 1.25x banking threshold!"
+        },
+        {
+          "id": "t6-s2",
+          "type": "numeric",
+          "prompt": "Step 2: Compute the Maximum Permissible Bank Finance (MPBF) under Tandon Committee Method II (in ₹ Cr).",
+          "unit": "₹ Cr",
+          "expected": 18.0,
+          "tolerance_pct": 2,
+          "input_hint": "Enter number",
+          "hints": [
+            "Under Method II, Minimum Stipulated NWC = 25% of Total Current Assets (so Bank + OCL can fund at most 75% of TCA).",
+            "MPBF = (75% × Total Current Assets) - Other Current Liabilities = (0.75 × 40) - 12."
+          ],
+          "explanation": "Working Capital Gap = ₹40 Cr - ₹12 Cr = ₹28 Cr. Minimum NWC (25% of TCA) = ₹10 Cr. MPBF = ₹28 Cr - ₹10 Cr = ₹18.0 Cr (giving Current Ratio >= 1.33x!)."
+        },
+        {
+          "id": "t6-s3",
+          "type": "thesis",
+          "prompt": "With DSCR at 1.47x and MPBF at ₹18 Cr, write your concise Credit Sanction Recommendation plus 2 monitoring covenants.",
+          "key_points": [
+            {
+              "label": "Clear Sanction approval (DSCR >=1.25x, CR >=1.33x)",
+              "terms": [
+                "approve",
+                "sanction",
+                "1.47",
+                "18",
+                "1.33",
+                "healthy"
+              ]
+            },
+            {
+              "label": "Monthly stock statement / Drawing Power & GST/bank checks",
+              "terms": [
+                "stock statement",
+                "drawing power",
+                "dp",
+                "margin",
+                "gst",
+                "debtors",
+                "90 days"
+              ]
+            },
+            {
+              "label": "Financial / security covenants (NWC >= ₹10 Cr, hypothecation, CERSAI)",
+              "terms": [
+                "covenant",
+                "nwc",
+                "hypothecation",
+                "cersai",
+                "dscr",
+                "routing"
+              ]
+            }
+          ],
+          "hints": [
+            "Think like an ICICI/HDFC Credit Manager: ratios look good — what operational guardrails keep the loan safe all year?",
+            "Approve ₹18 Cr CC subject to monthly stock & book-debt statements (DP capped at paid stock + <90-day debtors minus 25% margin), routing 100% cash flows through our CC account, and maintaining NWC >= ₹10 Cr."
+          ],
+          "explanation": "Recommend sanctioning renewal of the Term Loan (healthy 1.47x DSCR) and ₹18.0 Cr Cash Credit limit under Tandon Method II (preserving ₹10 Cr NWC and >=1.33x Current Ratio). Key covenants: (1) Monthly stock and book-debt statements by the 10th to cap Drawing Power (25% margin on paid stocks and <90-day debtors); (2) Primary hypothecation registered on ROC/CERSAI plus mandatory routing of sales collections matching GSTR-3B through our bank account."
+        }
+      ],
+      "walkthrough": "DSCR = (6+3+2)/(2+5.5) = 1.47x (passes >=1.25x benchmark). Tandon Method II MPBF = 75% × 40 - 12 = ₹18.0 Cr (enforces 25% NWC = ₹10 Cr -> 1.33x Current Ratio). Pairing crisp math with monthly DP & cash-routing covenants aces Indian banking interviews!"
+    }
+  ]
+}

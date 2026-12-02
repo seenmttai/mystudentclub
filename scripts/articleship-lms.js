@@ -38,7 +38,7 @@
             bucket: BUCKET_ARTICLESHIP, root: BUCKET_PATH, pdfPrefix: STORAGE_PREFIX, days: 7
         }),
         'msc-ca-freshers-program': Object.freeze({
-            bucket: BUCKET_FRESHER, root: /^fresher-program-v\d+\//, pdfPrefix: /^fresher-program-v\d+\/day-[0-8]\//, days: 9
+            bucket: BUCKET_FRESHER, root: /^fresher-program-v\d+\//, pdfPrefix: /^fresher-program-v\d+\/day-[0-9]\//, days: 10
         })
     });
 

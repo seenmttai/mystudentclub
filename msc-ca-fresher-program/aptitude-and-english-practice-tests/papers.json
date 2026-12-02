@@ -1,0 +1,2853 @@
+{
+  "title": "Aptitude and English Practice Tests",
+  "lede": "Five timed practice papers built around the exact sections Big 4 firms, global banks, and corporates screen CA freshers on. Sit a full timed mock or work through one question at a time in Practice Mode.",
+  "papers": [
+    {
+      "id": "paper-1-quant",
+      "code": "Paper 1",
+      "title": "Quantitative Aptitude",
+      "subtitle": "Percentages, Profit & Loss, Ratios, Time/Work/Speed, Interest, Permutations & Probability",
+      "durationMin": 25,
+      "difficulty": "Campus & Big 4 Standard",
+      "sections": [
+        "Percentages",
+        "Profit & Loss",
+        "Ratios & Mixtures",
+        "Time, Speed & Work",
+        "Interest",
+        "P&C & Probability"
+      ],
+      "tip": "Skip any calculation that looks longer than 75 seconds on the first pass. Bank the clean ratio and percentage wins first, then come back.",
+      "questions": [
+        {
+          "id": "qa-01",
+          "topic": "Percentages",
+          "stem": "A listed firm's quarterly revenue rose by 25% in Q1 and then dipped by 12% in Q2. What is the net percentage change in revenue across the two quarters?",
+          "options": [
+            "+10% increase",
+            "+13% increase",
+            "+8% increase",
+            "+15% increase"
+          ],
+          "answer": 0,
+          "explanation": "Start with a base of 100. After a 25% rise: 100 × 1.25 = 125. After a 12% drop on 125: 125 × 0.88 = 110. Net change = (110 − 100) / 100 = +10%."
+        },
+        {
+          "id": "qa-02",
+          "topic": "Percentages",
+          "stem": "Freight charges per tonne rise by 25%. By what percentage must a distributor cut shipped volume so that total freight spend stays unchanged?",
+          "options": [
+            "25%",
+            "20%",
+            "16.67%",
+            "18%"
+          ],
+          "answer": 1,
+          "explanation": "Spend = Rate × Volume. If Rate becomes 5/4 of original, Volume must become 4/5 of original. Reduction = (1 − 4/5) = 1/5 = 20%."
+        },
+        {
+          "id": "qa-03",
+          "topic": "Percentages",
+          "stem": "A mid-size CA firm billed ₹4,80,000 in October. Statutory audit accounted for 35% of billings, direct tax for 40%, and GST advisory for the rest. How much did GST advisory bill?",
+          "options": [
+            "₹96,000",
+            "₹1,12,000",
+            "₹1,20,000",
+            "₹1,44,000"
+          ],
+          "answer": 2,
+          "explanation": "GST share = 100% − (35% + 40%) = 25%. 25% of ₹4,80,000 = ₹4,80,000 ÷ 4 = ₹1,20,000."
+        },
+        {
+          "id": "qa-04",
+          "topic": "Percentages",
+          "stem": "In a campus aptitude test, one candidate scored 36% and missed the cut-off by 24 marks. Another scored 48% and beat the cut-off by 36 marks. What is the pass mark?",
+          "options": [
+            "180",
+            "196",
+            "204",
+            "216"
+          ],
+          "answer": 2,
+          "explanation": "The gap between 48% and 36% is 12%, which equals 24 + 36 = 60 marks. So 1% = 5 marks and maximum marks = 500. Pass mark = 36% of 500 + 24 = 180 + 24 = 204."
+        },
+        {
+          "id": "qa-05",
+          "topic": "Profit & Loss",
+          "stem": "A wholesaler marks up inventory 40% above cost and offers a 15% trade discount to retailers. What is the wholesaler's profit percentage on cost?",
+          "options": [
+            "25%",
+            "21%",
+            "19%",
+            "17.5%"
+          ],
+          "answer": 2,
+          "explanation": "Take cost price = 100. Marked price = 140. After a 15% discount: Selling price = 140 × 0.85 = 119. Profit = 119 − 100 = 19%."
+        },
+        {
+          "id": "qa-06",
+          "topic": "Profit & Loss",
+          "stem": "A dealer sells two laptops for ₹9,900 each — making a 10% profit on the first and a 10% loss on the second. What is the overall profit or loss on both laptops together?",
+          "options": [
+            "No profit, no loss",
+            "Loss of ₹200",
+            "Profit of ₹200",
+            "Loss of ₹180"
+          ],
+          "answer": 1,
+          "explanation": "First cost = 9,900 ÷ 1.10 = ₹9,000. Second cost = 9,900 ÷ 0.90 = ₹11,000. Total cost = ₹20,000; total sales = ₹19,800. Net result = Loss of ₹200 (1% overall loss)."
+        },
+        {
+          "id": "qa-07",
+          "topic": "Profit & Loss",
+          "stem": "Selling a batch of cartons at an 8% loss instead of a 12% profit reduces cash inflow by ₹3,600. What is the cost price of the batch?",
+          "options": [
+            "₹15,000",
+            "₹16,500",
+            "₹18,000",
+            "₹20,000"
+          ],
+          "answer": 2,
+          "explanation": "Moving from +12% to −8% is a swing of 20% of cost price. Since 20% of CP = ₹3,600, CP = ₹3,600 × 5 = ₹18,000."
+        },
+        {
+          "id": "qa-08",
+          "topic": "Profit & Loss",
+          "stem": "An office printer has a catalogue price of ₹20,000. The vendor allows a 10% trade discount followed by a 5% cash discount on the reduced invoice value. What is the net payable amount before GST?",
+          "options": [
+            "₹17,000",
+            "₹17,100",
+            "₹17,200",
+            "₹17,500"
+          ],
+          "answer": 1,
+          "explanation": "After 10% trade discount: ₹20,000 × 0.90 = ₹18,000. After 5% cash discount on ₹18,000: ₹18,000 × 0.95 = ₹17,100."
+        },
+        {
+          "id": "qa-09",
+          "topic": "Ratios & Mixtures",
+          "stem": "Arjun invests ₹6 lakh for 12 months, Bhavna invests ₹9 lakh for 8 months, and Chirag invests ₹12 lakh for 6 months in a venture that earns ₹5,40,000 profit. What is Bhavna's share?",
+          "options": [
+            "₹1,60,000",
+            "₹1,80,000",
+            "₹2,00,000",
+            "₹2,16,000"
+          ],
+          "answer": 1,
+          "explanation": "Capital × Time ratios: Arjun = 6 × 12 = 72; Bhavna = 9 × 8 = 72; Chirag = 12 × 6 = 72. The ratio is 1 : 1 : 1, so each partner gets ₹5,40,000 ÷ 3 = ₹1,80,000."
+        },
+        {
+          "id": "qa-10",
+          "topic": "Ratios & Mixtures",
+          "stem": "A company sells Product X at a 20% gross margin and Product Y at a 35% gross margin. In what sales ratio (X : Y) should it sell them to hit a blended gross margin of 26%?",
+          "options": [
+            "2 : 3",
+            "3 : 2",
+            "4 : 3",
+            "5 : 3"
+          ],
+          "answer": 1,
+          "explanation": "By alligation: X : Y = (35 − 26) : (26 − 20) = 9 : 6 = 3 : 2. Check: (3×20 + 2×35) / 5 = 130 / 5 = 26%."
+        },
+        {
+          "id": "qa-11",
+          "topic": "Ratios & Mixtures",
+          "stem": "In a transaction advisory team, the ratio of Analysts to Associates is 5 : 3. After 8 new Associates join, the ratio becomes 5 : 4. How many Analysts are in the team?",
+          "options": [
+            "30",
+            "35",
+            "40",
+            "45"
+          ],
+          "answer": 2,
+          "explanation": "Analysts stay fixed at 5 parts while Associates rise from 3 parts to 4 parts. That 1-part increase equals 8 people. Hence Analysts = 5 × 8 = 40."
+        },
+        {
+          "id": "qa-12",
+          "topic": "Ratios & Mixtures",
+          "stem": "A finance vertical has 12 newly qualified CAs averaging ₹11 lakh CTC and 8 senior managers averaging ₹18.5 lakh CTC. What is the average CTC across all 20 staff?",
+          "options": [
+            "₹13.5 lakh",
+            "₹14.0 lakh",
+            "₹14.5 lakh",
+            "₹14.75 lakh"
+          ],
+          "answer": 1,
+          "explanation": "Total CTC = (12 × 11) + (8 × 18.5) = 132 + 148 = ₹280 lakh. Average = 280 ÷ 20 = ₹14.0 lakh."
+        },
+        {
+          "id": "qa-13",
+          "topic": "Time, Speed & Work",
+          "stem": "An auditor drives from her office to a plant at 40 km/h and returns along the exact same route at 60 km/h. What is her average speed for the round trip?",
+          "options": [
+            "50 km/h",
+            "48 km/h",
+            "46 km/h",
+            "52 km/h"
+          ],
+          "answer": 1,
+          "explanation": "For equal distances at speeds u and v, average speed = 2uv / (u + v) = (2 × 40 × 60) / (40 + 60) = 4,800 / 100 = 48 km/h."
+        },
+        {
+          "id": "qa-14",
+          "topic": "Time, Speed & Work",
+          "stem": "A 180-metre express train running at 72 km/h crosses a 220-metre station platform. How many seconds does it take to clear the platform completely?",
+          "options": [
+            "15 seconds",
+            "18 seconds",
+            "20 seconds",
+            "24 seconds"
+          ],
+          "answer": 2,
+          "explanation": "Speed in m/s = 72 × (5/18) = 20 m/s. Total distance to cover = 180 + 220 = 400 m. Time = 400 ÷ 20 = 20 seconds."
+        },
+        {
+          "id": "qa-15",
+          "topic": "Time, Speed & Work",
+          "stem": "Walking at 4/5 of his usual pace, Dev reaches his client's office 15 minutes late. What is his usual travel time?",
+          "options": [
+            "45 minutes",
+            "50 minutes",
+            "60 minutes",
+            "75 minutes"
+          ],
+          "answer": 2,
+          "explanation": "Speed is 4/5 of usual, so time becomes 5/4 of usual — an extra 1/4 of usual time. Since 1/4 of usual time = 15 minutes, usual time = 15 × 4 = 60 minutes."
+        },
+        {
+          "id": "qa-16",
+          "topic": "Time, Speed & Work",
+          "stem": "Meera can complete a GST reconciliation in 12 days and Kabir can finish the same work in 15 days. Meera works alone for 4 days and leaves. How many days will Kabir take to finish the rest?",
+          "options": [
+            "8 days",
+            "9 days",
+            "10 days",
+            "11 days"
+          ],
+          "answer": 2,
+          "explanation": "In 4 days Meera completes 4/12 = 1/3 of the work. Remaining work = 2/3. Kabir finishes 1 full job in 15 days, so 2/3 takes (2/3) × 15 = 10 days."
+        },
+        {
+          "id": "qa-17",
+          "topic": "Time, Speed & Work",
+          "stem": "Eight articles finish a warehouse stock count in 15 days working 6 hours a day. How many days will 10 articles take working 8 hours a day at the same pace?",
+          "options": [
+            "8 days",
+            "9 days",
+            "10 days",
+            "12 days"
+          ],
+          "answer": 1,
+          "explanation": "Total effort needed = 8 × 15 × 6 = 720 person-hours. With 10 articles working 8 hours/day (80 person-hours/day), days needed = 720 ÷ 80 = 9 days."
+        },
+        {
+          "id": "qa-18",
+          "topic": "Time, Speed & Work",
+          "stem": "Priya is 50% more efficient than Rohit. Working together, they close a monthly book set in 12 days. How many days would Priya take working alone?",
+          "options": [
+            "18 days",
+            "20 days",
+            "24 days",
+            "30 days"
+          ],
+          "answer": 1,
+          "explanation": "Let Rohit do 2 units/day; then Priya does 3 units/day. Together they do 5 units/day, so total work = 5 × 12 = 60 units. Priya alone takes 60 ÷ 3 = 20 days."
+        },
+        {
+          "id": "qa-19",
+          "topic": "Interest",
+          "stem": "What is the difference between compound interest (compounded annually) and simple interest on ₹2,50,000 at 8% per annum for 2 years?",
+          "options": [
+            "₹1,200",
+            "₹1,400",
+            "₹1,600",
+            "₹2,000"
+          ],
+          "answer": 2,
+          "explanation": "For 2 years, CI − SI = P × (r / 100)². Here 2,50,000 × (8 / 100)² = 2,50,000 × 0.0064 = ₹1,600."
+        },
+        {
+          "id": "qa-20",
+          "topic": "Interest",
+          "stem": "A fixed deposit of ₹1,00,000 earns 10% per annum compounded half-yearly. What is its maturity value after 1.5 years?",
+          "options": [
+            "₹1,15,000.00",
+            "₹1,15,500.00",
+            "₹1,15,762.50",
+            "₹1,16,125.00"
+          ],
+          "answer": 2,
+          "explanation": "Half-yearly rate = 5%, and 1.5 years = 3 half-years. Amount = 1,00,000 × (1.05)³ = 1,00,000 × 1.157625 = ₹1,15,762.50."
+        },
+        {
+          "id": "qa-21",
+          "topic": "Interest",
+          "stem": "A sum placed at simple interest grows to 1.36 times its principal in 4 years. What is the annual rate of simple interest?",
+          "options": [
+            "8%",
+            "8.5%",
+            "9%",
+            "9.5%"
+          ],
+          "answer": 2,
+          "explanation": "Interest earned in 4 years is 0.36 of principal, or 36%. Simple interest per year = 36% ÷ 4 = 9%."
+        },
+        {
+          "id": "qa-22",
+          "topic": "P&C & Probability",
+          "stem": "A hiring panel of 4 members must be chosen from 5 Finance managers and 4 Tax managers, with at least 3 Finance managers on the panel. In how many ways can the panel be formed?",
+          "options": [
+            "40",
+            "45",
+            "50",
+            "65"
+          ],
+          "answer": 1,
+          "explanation": "Two valid splits: (3 Finance, 1 Tax) = C(5,3) × C(4,1) = 10 × 4 = 40; (4 Finance, 0 Tax) = C(5,4) × C(4,0) = 5 × 1 = 5. Total = 40 + 5 = 45."
+        },
+        {
+          "id": "qa-23",
+          "topic": "P&C & Probability",
+          "stem": "In how many distinct ways can the letters of the word AUDIT be arranged so that all three vowels (A, U, I) always appear together?",
+          "options": [
+            "24",
+            "36",
+            "48",
+            "72"
+          ],
+          "answer": 1,
+          "explanation": "Treat the 3 vowels (AUI) as one block. Together with D and T, there are 3 items to arrange in 3! = 6 ways. Inside the vowel block, A, U, I arrange in 3! = 6 ways. Total = 6 × 6 = 36."
+        },
+        {
+          "id": "qa-24",
+          "topic": "P&C & Probability",
+          "stem": "A stack of 10 vendor invoices contains 3 invoices with GST rate mismatches. If an auditor picks 2 invoices at random without replacement, what is the probability that at least 1 has a mismatch?",
+          "options": [
+            "7/15",
+            "8/15",
+            "3/5",
+            "2/3"
+          ],
+          "answer": 1,
+          "explanation": "Total pairs = C(10,2) = 45. Clean pairs (0 mismatches) = C(7,2) = 21. Pairs with at least 1 mismatch = 45 − 21 = 24. Probability = 24/45 = 8/15."
+        },
+        {
+          "id": "qa-25",
+          "topic": "P&C & Probability",
+          "stem": "Two friends sit an online screening test independently. The probability that Ananya clears it is 0.60 and the probability that Vikram clears it is 0.75. What is the probability that at least one clears?",
+          "options": [
+            "0.85",
+            "0.90",
+            "0.92",
+            "0.45"
+          ],
+          "answer": 1,
+          "explanation": "P(neither clears) = (1 − 0.60) × (1 − 0.75) = 0.40 × 0.25 = 0.10. Therefore P(at least one clears) = 1 − 0.10 = 0.90."
+        }
+      ]
+    },
+    {
+      "id": "paper-2-lr",
+      "code": "Paper 2",
+      "title": "Logical Reasoning",
+      "subtitle": "Seating Puzzles, Syllogisms, Blood Relations, Directions, Coding, Series & Critical Assumptions",
+      "durationMin": 25,
+      "difficulty": "Big 4 & MNC Aptitude Standard",
+      "sections": [
+        "Seating Arrangements",
+        "Syllogisms",
+        "Blood Relations & Directions",
+        "Coding & Odd One Out",
+        "Number & Letter Series",
+        "Critical Reasoning"
+      ],
+      "tip": "Draw every seating and direction question on rough paper in 15 seconds — trying to hold left/right turns in your head causes avoidable slips.",
+      "questions": [
+        {
+          "id": "lr-01",
+          "topic": "Seating Arrangements",
+          "sharedContext": {
+            "title": "Linear Seating Set (Questions 1 to 3)",
+            "text": "Six candidates — P, Q, R, S, T, and U — sit in a straight row facing North. U sits third from the left end. P sits immediately to the left of U. Exactly two people sit between T and Q. R sits at the extreme right end, and S sits between Q and R."
+          },
+          "stem": "Who sits at the extreme left end of the row?",
+          "options": [
+            "P",
+            "T",
+            "Q",
+            "S"
+          ],
+          "answer": 1,
+          "explanation": "Place positions 1 to 6 left to right. U is at 3, so P is at 2. R is at 6. S sits between Q and R, forcing Q at 4 and S at 5. With 2 seats between T and Q (4), T must sit at 1 (extreme left). Full order: T, P, U, Q, S, R."
+        },
+        {
+          "id": "lr-02",
+          "topic": "Seating Arrangements",
+          "sharedContext": {
+            "title": "Linear Seating Set (Questions 1 to 3)",
+            "text": "Six candidates — P, Q, R, S, T, and U — sit in a straight row facing North. U sits third from the left end. P sits immediately to the left of U. Exactly two people sit between T and Q. R sits at the extreme right end, and S sits between Q and R."
+          },
+          "stem": "How many candidates sit between P and S?",
+          "options": [
+            "One",
+            "Two",
+            "Three",
+            "None"
+          ],
+          "answer": 1,
+          "explanation": "The full order left to right is T, P, U, Q, S, R. Between P (position 2) and S (position 5), exactly two people sit: U and Q."
+        },
+        {
+          "id": "lr-03",
+          "topic": "Seating Arrangements",
+          "sharedContext": {
+            "title": "Linear Seating Set (Questions 1 to 3)",
+            "text": "Six candidates — P, Q, R, S, T, and U — sit in a straight row facing North. U sits third from the left end. P sits immediately to the left of U. Exactly two people sit between T and Q. R sits at the extreme right end, and S sits between Q and R."
+          },
+          "stem": "Who sits second to the right of U?",
+          "options": [
+            "Q",
+            "S",
+            "R",
+            "P"
+          ],
+          "answer": 1,
+          "explanation": "From T, P, U, Q, S, R (facing North), first to the right of U is Q, and second to the right of U is S."
+        },
+        {
+          "id": "lr-04",
+          "topic": "Seating Arrangements",
+          "sharedContext": {
+            "title": "Circular Table Set (Questions 4 to 5)",
+            "text": "Six panellists — A, B, C, D, E, and F — sit around a circular table facing the centre. D sits directly opposite A. E sits immediately to the left of A, while C sits immediately to the right of A. B sits immediately to the left of E."
+          },
+          "stem": "Who sits directly opposite E?",
+          "options": [
+            "C",
+            "D",
+            "F",
+            "B"
+          ],
+          "answer": 2,
+          "explanation": "Facing the centre, moving clockwise from A gives left neighbours: A → E → B → D (opposite A) → F → C (immediate right of A). In a 6-seat circle, opposite of E (seat 2) is seat 5, which is F."
+        },
+        {
+          "id": "lr-05",
+          "topic": "Seating Arrangements",
+          "sharedContext": {
+            "title": "Circular Table Set (Questions 4 to 5)",
+            "text": "Six panellists — A, B, C, D, E, and F — sit around a circular table facing the centre. D sits directly opposite A. E sits immediately to the left of A, while C sits immediately to the right of A. B sits immediately to the left of E."
+          },
+          "stem": "Who sits immediately to the left of D?",
+          "options": [
+            "B",
+            "F",
+            "C",
+            "E"
+          ],
+          "answer": 1,
+          "explanation": "In clockwise order A → E → B → D → F → C (facing centre, left = clockwise), the seat immediately to the left of D is F."
+        },
+        {
+          "id": "lr-06",
+          "topic": "Syllogisms",
+          "stem": "Statements: All ledgers are journals. Some journals are reconciliations. Conclusions: (I) Some ledgers are reconciliations. (II) Some reconciliations are journals.",
+          "options": [
+            "Only Conclusion I follows",
+            "Only Conclusion II follows",
+            "Both I and II follow",
+            "Neither I nor II follows"
+          ],
+          "answer": 1,
+          "explanation": "From 'Some journals are reconciliations', the converse 'Some reconciliations are journals' (II) always follows. Ledgers sit inside journals, but reconciliations need not touch the ledger subset, so (I) does not definitely follow."
+        },
+        {
+          "id": "lr-07",
+          "topic": "Syllogisms",
+          "stem": "Statements: No audit report is informal. All statutory opinions are audit reports. Conclusions: (I) No statutory opinion is informal. (II) Some informal notes are statutory opinions.",
+          "options": [
+            "Only Conclusion I follows",
+            "Only Conclusion II follows",
+            "Both I and II follow",
+            "Neither I nor II follows"
+          ],
+          "answer": 0,
+          "explanation": "Statutory opinions lie wholly inside audit reports, and audit reports have zero overlap with informal documents. Therefore no statutory opinion can be informal (I follows; II contradicts it)."
+        },
+        {
+          "id": "lr-08",
+          "topic": "Syllogisms",
+          "stem": "Statements: All banks are regulated entities. All regulated entities file periodic returns. Conclusions: (I) All banks file periodic returns. (II) All entities that file periodic returns are banks.",
+          "options": [
+            "Only Conclusion I follows",
+            "Only Conclusion II follows",
+            "Both I and II follow",
+            "Neither I nor II follows"
+          ],
+          "answer": 0,
+          "explanation": "Banks ⊂ Regulated entities ⊂ Return filers. Thus every bank files periodic returns (I follows). However, non-bank regulated entities also file returns, so (II) does not follow."
+        },
+        {
+          "id": "lr-09",
+          "topic": "Syllogisms",
+          "stem": "Statements: Some analysts are CFAs. No CFA is an intern. Conclusions: (I) Some analysts are not interns. (II) No analyst is an intern.",
+          "options": [
+            "Only Conclusion I follows",
+            "Only Conclusion II follows",
+            "Both I and II follow",
+            "Neither I nor II follows"
+          ],
+          "answer": 0,
+          "explanation": "The analysts who are CFAs cannot be interns, so definitely 'Some analysts are not interns' (I follows). Other analysts who are not CFAs could still be interns, so (II) is not forced."
+        },
+        {
+          "id": "lr-10",
+          "topic": "Blood Relations & Directions",
+          "stem": "Pointing to a photograph of a man, Nisha says, 'He is the only son of my mother's father.' How is that man related to Nisha?",
+          "options": [
+            "Father",
+            "Brother",
+            "Maternal Uncle",
+            "Cousin"
+          ],
+          "answer": 2,
+          "explanation": "Nisha's mother's father is her maternal grandfather. His only son is Nisha's mother's brother — her Maternal Uncle."
+        },
+        {
+          "id": "lr-11",
+          "topic": "Blood Relations & Directions",
+          "stem": "K is the sister of M. M is the father of S. S is married to V. V is the daughter of W. How is M related to V?",
+          "options": [
+            "Father",
+            "Father-in-law",
+            "Uncle",
+            "Brother-in-law"
+          ],
+          "answer": 1,
+          "explanation": "M is the father of S, and V is married to S. Hence M is V's father-in-law."
+        },
+        {
+          "id": "lr-12",
+          "topic": "Blood Relations & Directions",
+          "stem": "Rohan leaves his office and walks 6 km North, turns right and walks 8 km, turns right again and walks 2 km, and finally turns right and walks 5 km. How far is he from the starting point?",
+          "options": [
+            "3 km",
+            "4 km",
+            "5 km",
+            "7 km"
+          ],
+          "answer": 2,
+          "explanation": "Track coordinates from (0,0): North 6 → (0,6); right is East 8 → (8,6); right is South 2 → (8,4); right is West 5 → (3,4). Straight-line distance = √(3² + 4²) = √25 = 5 km."
+        },
+        {
+          "id": "lr-13",
+          "topic": "Blood Relations & Directions",
+          "stem": "If South-East becomes North, and North-East becomes West, what does South-West become?",
+          "options": [
+            "East",
+            "North",
+            "South",
+            "North-West"
+          ],
+          "answer": 0,
+          "explanation": "South-East moving to North is a 135° counter-clockwise rotation (and NE to West is also 135° counter-clockwise). Rotating South-West by 135° counter-clockwise lands directly on East."
+        },
+        {
+          "id": "lr-14",
+          "topic": "Coding & Odd One Out",
+          "stem": "In a certain code language, AUDIT is written as BVEJU. How is TAXED written in the same code?",
+          "options": [
+            "UBYFE",
+            "UBZFE",
+            "SCWDC",
+            "UBYEF"
+          ],
+          "answer": 0,
+          "explanation": "Every letter shifts forward by +1 in the alphabet: A→B, U→V, D→E, I→J, T→U. Applying +1 to TAXED gives T→U, A→B, X→Y, E→F, D→E → UBYFE."
+        },
+        {
+          "id": "lr-15",
+          "topic": "Coding & Odd One Out",
+          "stem": "If CASH is coded as 31 and BANK is coded as 28, what is the code for LOAN?",
+          "options": [
+            "38",
+            "40",
+            "42",
+            "44"
+          ],
+          "answer": 2,
+          "explanation": "Sum the alphabetical positions (A=1 … Z=26). CASH = 3+1+19+8 = 31. BANK = 2+1+14+11 = 28. LOAN = 12+15+1+14 = 42."
+        },
+        {
+          "id": "lr-16",
+          "topic": "Coding & Odd One Out",
+          "stem": "In a code, 'tim rok pil' means 'quarterly audit done', 'pil mek sav' means 'done before Friday', and 'rok sav ven' means 'audit before close'. What word stands for 'quarterly'?",
+          "options": [
+            "tim",
+            "rok",
+            "pil",
+            "sav"
+          ],
+          "answer": 0,
+          "explanation": "Compare lines 1 & 2: common word 'done' = 'pil'. Compare lines 1 & 3: common word 'audit' = 'rok'. Remaining word in line 1: 'quarterly' = 'tim'."
+        },
+        {
+          "id": "lr-17",
+          "topic": "Coding & Odd One Out",
+          "stem": "Four of the following letter-clusters follow the same rule. Find the odd one out: ACEG, MOQS, PRTV, BDGI.",
+          "options": [
+            "ACEG",
+            "MOQS",
+            "PRTV",
+            "BDGI"
+          ],
+          "answer": 3,
+          "explanation": "ACEG (+2,+2,+2), MOQS (+2,+2,+2), and PRTV (+2,+2,+2) all step by +2. BDGI steps by +2, +3, +2 (D to G is +3), making BDGI the odd one out."
+        },
+        {
+          "id": "lr-18",
+          "topic": "Number & Letter Series",
+          "stem": "Find the next term in the series: 3, 7, 15, 31, 63, ?",
+          "options": [
+            "95",
+            "115",
+            "125",
+            "127"
+          ],
+          "answer": 3,
+          "explanation": "Each term follows (2 × previous term) + 1: 3×2+1=7, 7×2+1=15, 15×2+1=31, 31×2+1=63, 63×2+1=127."
+        },
+        {
+          "id": "lr-19",
+          "topic": "Number & Letter Series",
+          "stem": "Find the next term in the series: 5, 11, 21, 35, 53, ?",
+          "options": [
+            "71",
+            "73",
+            "75",
+            "79"
+          ],
+          "answer": 2,
+          "explanation": "Look at first differences: +6, +10, +14, +18. The differences grow by +4 each step, so the next difference is +22. 53 + 22 = 75."
+        },
+        {
+          "id": "lr-20",
+          "topic": "Number & Letter Series",
+          "stem": "Find the missing number: 2, 6, 12, 20, 30, 42, ?",
+          "options": [
+            "52",
+            "54",
+            "56",
+            "60"
+          ],
+          "answer": 2,
+          "explanation": "Each term is k × (k + 1): 1×2=2, 2×3=6, 3×4=12, 4×5=20, 5×6=30, 6×7=42. Next is 7×8 = 56."
+        },
+        {
+          "id": "lr-21",
+          "topic": "Number & Letter Series",
+          "stem": "Complete the alphanumeric series: B2D, E4G, H8J, K16M, ?",
+          "options": [
+            "M32O",
+            "N32P",
+            "N24P",
+            "O32Q"
+          ],
+          "answer": 1,
+          "explanation": "First letters shift +3 (B→E→H→K→N), numbers double (2→4→8→16→32), and last letters shift +3 (D→G→J→M→P). Answer: N32P."
+        },
+        {
+          "id": "lr-22",
+          "topic": "Critical Reasoning",
+          "stem": "Statement: 'Our company shifted vendor invoicing completely to automated three-way matching in April; duplicate vendor payouts dropped by 84% in the next two quarters.' Which assumption is implicit in attributing the drop to the shift?",
+          "options": [
+            "Vendor count increased significantly during the same two quarters.",
+            "No other unrelated change caused the entire 84% drop in duplicate payouts.",
+            "Manual invoice verification was never performed before April.",
+            "All remaining 16% duplicates were caused by staff fraud."
+          ],
+          "answer": 1,
+          "explanation": "To credit the automation shift for the drop, the speaker assumes no separate outside factor alone drove the decline. The other options add unsupported claims."
+        },
+        {
+          "id": "lr-23",
+          "topic": "Critical Reasoning",
+          "stem": "Statement: 'An FMCG company cut its distributor credit period from 45 days to 25 days to improve operating cash flow, yet quarterly sales volume fell 14%.' Which conclusion follows most reasonably?",
+          "options": [
+            "Tighter credit terms may have pushed liquidity-constrained distributors to order less.",
+            "The company's products declined in manufacturing quality during the quarter.",
+            "Shortening credit days always reduces annual net profit.",
+            "Distributors prefer cash-on-delivery terms over credit."
+          ],
+          "answer": 0,
+          "explanation": "Cutting distributor credit directly strains working capital for smaller distributors, offering the clearest logical link to lower order volume without jumping to sweeping absolutes."
+        },
+        {
+          "id": "lr-24",
+          "topic": "Critical Reasoning",
+          "stem": "Statement: 'Should mid-size audit firms mandate a blind Excel test before interviewing fresh CAs?' Argument I: 'Yes, it verifies practical speed with reconciliations before partners spend interview time.' Argument II: 'No, everyone who cleared CA Final already knows advanced Excel.' Which argument is strong?",
+          "options": [
+            "Only Argument I is strong",
+            "Only Argument II is strong",
+            "Both I and II are strong",
+            "Neither I nor II is strong"
+          ],
+          "answer": 0,
+          "explanation": "Argument I gives a direct, practical business reason tied to screening efficiency. Argument II makes a factually false generalisation (CA Final exams are pen-and-paper and do not test spreadsheet speed)."
+        },
+        {
+          "id": "lr-25",
+          "topic": "Critical Reasoning",
+          "stem": "Five trainees A, B, C, D, and E scored different marks in an internal accounting quiz. C scored more than B but less than A. D scored more than E but less than B. Who scored the second highest?",
+          "options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "answer": 2,
+          "explanation": "Chain the inequalities: A > C > B and B > D > E. Combined order from highest to lowest: A > C > B > D > E. Second highest is C."
+        }
+      ]
+    },
+    {
+      "id": "paper-3-di",
+      "code": "Paper 3",
+      "title": "Data Interpretation",
+      "subtitle": "Financial Tables, Bank NPA Books, FMCG Margin Mix, GCC Utilisation & Working Capital Caselets",
+      "durationMin": 30,
+      "difficulty": "Big 4, Global Bank & MNC Standard",
+      "sections": [
+        "Plant P&L Tables",
+        "Bank Credit & NPA",
+        "FMCG Volume-Price Mix",
+        "GCC Unit Economics",
+        "Working Capital Caselet"
+      ],
+      "tip": "Read the units (₹ lakh vs ₹ crore) before touching a single number. Notice how one table powers five questions — jot row totals once on rough paper.",
+      "questions": [
+        {
+          "id": "di-01",
+          "topic": "Plant P&L Tables",
+          "table": {
+            "title": "Set 1 · Quarterly Revenue & FY26 EBITDA by Plant (₹ crore)",
+            "headers": [
+              "Plant",
+              "Q1 Rev",
+              "Q2 Rev",
+              "Q3 Rev",
+              "Q4 Rev",
+              "FY26 EBITDA"
+            ],
+            "rows": [
+              [
+                "Pune",
+                "120",
+                "130",
+                "140",
+                "150",
+                "108.0"
+              ],
+              [
+                "Chennai",
+                "100",
+                "110",
+                "120",
+                "130",
+                "82.8"
+              ],
+              [
+                "Sanand",
+                "80",
+                "90",
+                "110",
+                "120",
+                "60.0"
+              ],
+              [
+                "Bhiwadi",
+                "100",
+                "110",
+                "130",
+                "160",
+                "110.0"
+              ]
+            ]
+          },
+          "stem": "Which plant recorded the highest FY26 EBITDA margin (EBITDA ÷ Full-year Revenue)?",
+          "options": [
+            "Pune",
+            "Chennai",
+            "Sanand",
+            "Bhiwadi"
+          ],
+          "answer": 3,
+          "explanation": "Full-year revenues & margins: Pune = 540 cr (108/540 = 20.0%); Chennai = 460 cr (82.8/460 = 18.0%); Sanand = 400 cr (60/400 = 15.0%); Bhiwadi = 500 cr (110/500 = 22.0%). Bhiwadi leads at 22.0%."
+        },
+        {
+          "id": "di-02",
+          "topic": "Plant P&L Tables",
+          "table": {
+            "title": "Set 1 · Quarterly Revenue & FY26 EBITDA by Plant (₹ crore)",
+            "headers": [
+              "Plant",
+              "Q1 Rev",
+              "Q2 Rev",
+              "Q3 Rev",
+              "Q4 Rev",
+              "FY26 EBITDA"
+            ],
+            "rows": [
+              [
+                "Pune",
+                "120",
+                "130",
+                "140",
+                "150",
+                "108.0"
+              ],
+              [
+                "Chennai",
+                "100",
+                "110",
+                "120",
+                "130",
+                "82.8"
+              ],
+              [
+                "Sanand",
+                "80",
+                "90",
+                "110",
+                "120",
+                "60.0"
+              ],
+              [
+                "Bhiwadi",
+                "100",
+                "110",
+                "130",
+                "160",
+                "110.0"
+              ]
+            ]
+          },
+          "stem": "What is the combined percentage growth in total company revenue from Q1 to Q4 across all four plants?",
+          "options": [
+            "35%",
+            "38%",
+            "40%",
+            "42.5%"
+          ],
+          "answer": 2,
+          "explanation": "Total Q1 revenue = 120 + 100 + 80 + 100 = ₹400 cr. Total Q4 revenue = 150 + 130 + 120 + 160 = ₹560 cr. Growth = (560 − 400) / 400 = 160 / 400 = 40%."
+        },
+        {
+          "id": "di-03",
+          "topic": "Plant P&L Tables",
+          "table": {
+            "title": "Set 1 · Quarterly Revenue & FY26 EBITDA by Plant (₹ crore)",
+            "headers": [
+              "Plant",
+              "Q1 Rev",
+              "Q2 Rev",
+              "Q3 Rev",
+              "Q4 Rev",
+              "FY26 EBITDA"
+            ],
+            "rows": [
+              [
+                "Pune",
+                "120",
+                "130",
+                "140",
+                "150",
+                "108.0"
+              ],
+              [
+                "Chennai",
+                "100",
+                "110",
+                "120",
+                "130",
+                "82.8"
+              ],
+              [
+                "Sanand",
+                "80",
+                "90",
+                "110",
+                "120",
+                "60.0"
+              ],
+              [
+                "Bhiwadi",
+                "100",
+                "110",
+                "130",
+                "160",
+                "110.0"
+              ]
+            ]
+          },
+          "stem": "What is the company's blended FY26 EBITDA margin across all four plants (rounded to two decimals)?",
+          "options": [
+            "18.42%",
+            "18.75%",
+            "18.99%",
+            "19.35%"
+          ],
+          "answer": 2,
+          "explanation": "Total FY26 revenue = 540 + 460 + 400 + 500 = ₹1,900 cr. Total EBITDA = 108.0 + 82.8 + 60.0 + 110.0 = ₹360.8 cr. Blended margin = 360.8 / 1,900 = 18.989% ≈ 18.99%."
+        },
+        {
+          "id": "di-04",
+          "topic": "Plant P&L Tables",
+          "table": {
+            "title": "Set 1 · Quarterly Revenue & FY26 EBITDA by Plant (₹ crore)",
+            "headers": [
+              "Plant",
+              "Q1 Rev",
+              "Q2 Rev",
+              "Q3 Rev",
+              "Q4 Rev",
+              "FY26 EBITDA"
+            ],
+            "rows": [
+              [
+                "Pune",
+                "120",
+                "130",
+                "140",
+                "150",
+                "108.0"
+              ],
+              [
+                "Chennai",
+                "100",
+                "110",
+                "120",
+                "130",
+                "82.8"
+              ],
+              [
+                "Sanand",
+                "80",
+                "90",
+                "110",
+                "120",
+                "60.0"
+              ],
+              [
+                "Bhiwadi",
+                "100",
+                "110",
+                "130",
+                "160",
+                "110.0"
+              ]
+            ]
+          },
+          "stem": "Which plant saw the highest percentage jump in quarterly revenue from Q1 to Q4?",
+          "options": [
+            "Pune",
+            "Chennai",
+            "Sanand",
+            "Bhiwadi"
+          ],
+          "answer": 3,
+          "explanation": "Q1 to Q4 growth: Pune = +30/120 = 25%; Chennai = +30/100 = 30%; Sanand = +40/80 = 50%; Bhiwadi = +60/100 = 60%. Bhiwadi leads at 60%."
+        },
+        {
+          "id": "di-05",
+          "topic": "Plant P&L Tables",
+          "table": {
+            "title": "Set 1 · Quarterly Revenue & FY26 EBITDA by Plant (₹ crore)",
+            "headers": [
+              "Plant",
+              "Q1 Rev",
+              "Q2 Rev",
+              "Q3 Rev",
+              "Q4 Rev",
+              "FY26 EBITDA"
+            ],
+            "rows": [
+              [
+                "Pune",
+                "120",
+                "130",
+                "140",
+                "150",
+                "108.0"
+              ],
+              [
+                "Chennai",
+                "100",
+                "110",
+                "120",
+                "130",
+                "82.8"
+              ],
+              [
+                "Sanand",
+                "80",
+                "90",
+                "110",
+                "120",
+                "60.0"
+              ],
+              [
+                "Bhiwadi",
+                "100",
+                "110",
+                "130",
+                "160",
+                "110.0"
+              ]
+            ]
+          },
+          "stem": "What share of total FY26 company revenue did the Pune plant contribute (nearest 0.1%)?",
+          "options": [
+            "26.3%",
+            "27.8%",
+            "28.4%",
+            "29.5%"
+          ],
+          "answer": 2,
+          "explanation": "Pune full-year revenue = 120 + 130 + 140 + 150 = ₹540 cr. Total company revenue = ₹1,900 cr. Share = 540 / 1,900 = 28.42% ≈ 28.4%."
+        },
+        {
+          "id": "di-06",
+          "topic": "Bank Credit & NPA",
+          "table": {
+            "title": "Set 2 · Commercial Bank Loan Book & Asset Quality (₹ crore)",
+            "headers": [
+              "Segment",
+              "Gross Loans (₹ cr)",
+              "Gross NPA (%)",
+              "Provision Coverage (PCR %)"
+            ],
+            "rows": [
+              [
+                "Corporate",
+                "4,000",
+                "4.0%",
+                "75%"
+              ],
+              [
+                "MSME",
+                "2,500",
+                "6.0%",
+                "60%"
+              ],
+              [
+                "Retail",
+                "3,000",
+                "2.0%",
+                "70%"
+              ],
+              [
+                "Agri",
+                "500",
+                "6.0%",
+                "50%"
+              ]
+            ]
+          },
+          "stem": "What is the bank's total Gross NPA (in ₹ crore) across all four lending segments?",
+          "options": [
+            "₹370 crore",
+            "₹400 crore",
+            "₹420 crore",
+            "₹450 crore"
+          ],
+          "answer": 1,
+          "explanation": "GNPA by segment: Corporate = 4% of 4,000 = 160; MSME = 6% of 2,500 = 150; Retail = 2% of 3,000 = 60; Agri = 6% of 500 = 30. Total GNPA = 160 + 150 + 60 + 30 = ₹400 crore."
+        },
+        {
+          "id": "di-07",
+          "topic": "Bank Credit & NPA",
+          "table": {
+            "title": "Set 2 · Commercial Bank Loan Book & Asset Quality (₹ crore)",
+            "headers": [
+              "Segment",
+              "Gross Loans (₹ cr)",
+              "Gross NPA (%)",
+              "Provision Coverage (PCR %)"
+            ],
+            "rows": [
+              [
+                "Corporate",
+                "4,000",
+                "4.0%",
+                "75%"
+              ],
+              [
+                "MSME",
+                "2,500",
+                "6.0%",
+                "60%"
+              ],
+              [
+                "Retail",
+                "3,000",
+                "2.0%",
+                "70%"
+              ],
+              [
+                "Agri",
+                "500",
+                "6.0%",
+                "50%"
+              ]
+            ]
+          },
+          "stem": "What is the bank's overall Gross NPA percentage on its total loan book?",
+          "options": [
+            "3.75%",
+            "4.00%",
+            "4.25%",
+            "4.50%"
+          ],
+          "answer": 1,
+          "explanation": "Total loan book = 4,000 + 2,500 + 3,000 + 500 = ₹10,000 crore. Total GNPA = ₹400 crore. Overall GNPA % = 400 / 10,000 = 4.00%."
+        },
+        {
+          "id": "di-08",
+          "topic": "Bank Credit & NPA",
+          "table": {
+            "title": "Set 2 · Commercial Bank Loan Book & Asset Quality (₹ crore)",
+            "headers": [
+              "Segment",
+              "Gross Loans (₹ cr)",
+              "Gross NPA (%)",
+              "Provision Coverage (PCR %)"
+            ],
+            "rows": [
+              [
+                "Corporate",
+                "4,000",
+                "4.0%",
+                "75%"
+              ],
+              [
+                "MSME",
+                "2,500",
+                "6.0%",
+                "60%"
+              ],
+              [
+                "Retail",
+                "3,000",
+                "2.0%",
+                "70%"
+              ],
+              [
+                "Agri",
+                "500",
+                "6.0%",
+                "50%"
+              ]
+            ]
+          },
+          "stem": "Which segment carries the largest Net NPA in rupee terms (Net NPA = Gross NPA minus Provisions)?",
+          "options": [
+            "Corporate",
+            "MSME",
+            "Retail",
+            "Agri"
+          ],
+          "answer": 1,
+          "explanation": "Net NPA = GNPA × (1 − PCR): Corporate = 160 × 25% = ₹40 cr; MSME = 150 × 40% = ₹60 cr; Retail = 60 × 30% = ₹18 cr; Agri = 30 × 50% = ₹15 cr. MSME is largest at ₹60 cr."
+        },
+        {
+          "id": "di-09",
+          "topic": "Bank Credit & NPA",
+          "table": {
+            "title": "Set 2 · Commercial Bank Loan Book & Asset Quality (₹ crore)",
+            "headers": [
+              "Segment",
+              "Gross Loans (₹ cr)",
+              "Gross NPA (%)",
+              "Provision Coverage (PCR %)"
+            ],
+            "rows": [
+              [
+                "Corporate",
+                "4,000",
+                "4.0%",
+                "75%"
+              ],
+              [
+                "MSME",
+                "2,500",
+                "6.0%",
+                "60%"
+              ],
+              [
+                "Retail",
+                "3,000",
+                "2.0%",
+                "70%"
+              ],
+              [
+                "Agri",
+                "500",
+                "6.0%",
+                "50%"
+              ]
+            ]
+          },
+          "stem": "What is the total provision amount (in ₹ crore) held by the bank against Gross NPAs?",
+          "options": [
+            "₹252 crore",
+            "₹260 crore",
+            "₹267 crore",
+            "₹274 crore"
+          ],
+          "answer": 2,
+          "explanation": "Provisions = GNPA × PCR: Corporate = 160×0.75 = 120; MSME = 150×0.60 = 90; Retail = 60×0.70 = 42; Agri = 30×0.50 = 15. Total = 120 + 90 + 42 + 15 = ₹267 crore."
+        },
+        {
+          "id": "di-10",
+          "topic": "Bank Credit & NPA",
+          "table": {
+            "title": "Set 2 · Commercial Bank Loan Book & Asset Quality (₹ crore)",
+            "headers": [
+              "Segment",
+              "Gross Loans (₹ cr)",
+              "Gross NPA (%)",
+              "Provision Coverage (PCR %)"
+            ],
+            "rows": [
+              [
+                "Corporate",
+                "4,000",
+                "4.0%",
+                "75%"
+              ],
+              [
+                "MSME",
+                "2,500",
+                "6.0%",
+                "60%"
+              ],
+              [
+                "Retail",
+                "3,000",
+                "2.0%",
+                "70%"
+              ],
+              [
+                "Agri",
+                "500",
+                "6.0%",
+                "50%"
+              ]
+            ]
+          },
+          "stem": "What is the bank's blended Provision Coverage Ratio (Total Provisions ÷ Total GNPA)?",
+          "options": [
+            "63.75%",
+            "65.50%",
+            "66.75%",
+            "68.25%"
+          ],
+          "answer": 2,
+          "explanation": "Total Provisions = ₹267 cr and Total GNPA = ₹400 cr. Blended PCR = 267 / 400 = 66.75%."
+        },
+        {
+          "id": "di-11",
+          "topic": "FMCG Volume-Price Mix",
+          "table": {
+            "title": "Set 3 · Regional FMCG Volume (Lakh Units) & Average Realisation (₹/Unit)",
+            "headers": [
+              "Region",
+              "FY25 Vol",
+              "FY25 Price (₹)",
+              "FY26 Vol",
+              "FY26 Price (₹)"
+            ],
+            "rows": [
+              [
+                "North",
+                "40",
+                "50",
+                "45",
+                "54"
+              ],
+              [
+                "West",
+                "50",
+                "60",
+                "55",
+                "60"
+              ],
+              [
+                "South",
+                "30",
+                "50",
+                "36",
+                "55"
+              ],
+              [
+                "East",
+                "20",
+                "50",
+                "24",
+                "50"
+              ]
+            ]
+          },
+          "stem": "Which region posted the highest percentage growth in revenue from FY25 to FY26?",
+          "options": [
+            "North",
+            "West",
+            "South",
+            "East"
+          ],
+          "answer": 2,
+          "explanation": "Revenue (Vol × Price ÷ 100 in ₹ cr): North 20.0 → 24.3 (+21.5%); West 30.0 → 33.0 (+10.0%); South 15.0 → 19.8 (+32.0%); East 10.0 → 12.0 (+20.0%). South leads at 32.0%."
+        },
+        {
+          "id": "di-12",
+          "topic": "FMCG Volume-Price Mix",
+          "table": {
+            "title": "Set 3 · Regional FMCG Volume (Lakh Units) & Average Realisation (₹/Unit)",
+            "headers": [
+              "Region",
+              "FY25 Vol",
+              "FY25 Price (₹)",
+              "FY26 Vol",
+              "FY26 Price (₹)"
+            ],
+            "rows": [
+              [
+                "North",
+                "40",
+                "50",
+                "45",
+                "54"
+              ],
+              [
+                "West",
+                "50",
+                "60",
+                "55",
+                "60"
+              ],
+              [
+                "South",
+                "30",
+                "50",
+                "36",
+                "55"
+              ],
+              [
+                "East",
+                "20",
+                "50",
+                "24",
+                "50"
+              ]
+            ]
+          },
+          "stem": "What is the company's total FY26 revenue (in ₹ crore) across all four regions?",
+          "options": [
+            "₹85.6 crore",
+            "₹87.4 crore",
+            "₹89.1 crore",
+            "₹91.2 crore"
+          ],
+          "answer": 2,
+          "explanation": "FY26 revenue by region: North = 45×54 = 2,430 lakh (₹24.3 cr); West = 55×60 = ₹33.0 cr; South = 36×55 = ₹19.8 cr; East = 24×50 = ₹12.0 cr. Sum = ₹89.1 crore."
+        },
+        {
+          "id": "di-13",
+          "topic": "FMCG Volume-Price Mix",
+          "table": {
+            "title": "Set 3 · Regional FMCG Volume (Lakh Units) & Average Realisation (₹/Unit)",
+            "headers": [
+              "Region",
+              "FY25 Vol",
+              "FY25 Price (₹)",
+              "FY26 Vol",
+              "FY26 Price (₹)"
+            ],
+            "rows": [
+              [
+                "North",
+                "40",
+                "50",
+                "45",
+                "54"
+              ],
+              [
+                "West",
+                "50",
+                "60",
+                "55",
+                "60"
+              ],
+              [
+                "South",
+                "30",
+                "50",
+                "36",
+                "55"
+              ],
+              [
+                "East",
+                "20",
+                "50",
+                "24",
+                "50"
+              ]
+            ]
+          },
+          "stem": "What is the overall company revenue growth percentage from FY25 to FY26?",
+          "options": [
+            "16.4%",
+            "17.5%",
+            "18.8%",
+            "20.2%"
+          ],
+          "answer": 2,
+          "explanation": "FY25 total = 20 + 30 + 15 + 10 = ₹75.0 cr. FY26 total = ₹89.1 cr. Growth = (89.1 − 75.0) / 75.0 = 14.1 / 75 = 18.8%."
+        },
+        {
+          "id": "di-14",
+          "topic": "FMCG Volume-Price Mix",
+          "table": {
+            "title": "Set 3 · Regional FMCG Volume (Lakh Units) & Average Realisation (₹/Unit)",
+            "headers": [
+              "Region",
+              "FY25 Vol",
+              "FY25 Price (₹)",
+              "FY26 Vol",
+              "FY26 Price (₹)"
+            ],
+            "rows": [
+              [
+                "North",
+                "40",
+                "50",
+                "45",
+                "54"
+              ],
+              [
+                "West",
+                "50",
+                "60",
+                "55",
+                "60"
+              ],
+              [
+                "South",
+                "30",
+                "50",
+                "36",
+                "55"
+              ],
+              [
+                "East",
+                "20",
+                "50",
+                "24",
+                "50"
+              ]
+            ]
+          },
+          "stem": "In the South region, out of the ₹4.8 crore revenue increase in FY26, how much came purely from volume growth at FY25 prices?",
+          "options": [
+            "₹2.4 crore",
+            "₹3.0 crore",
+            "₹3.3 crore",
+            "₹1.8 crore"
+          ],
+          "answer": 1,
+          "explanation": "South volume rose by 6 lakh units (30 to 36). At the FY25 price of ₹50/unit, pure volume variance = 6 lakh × ₹50 = ₹300 lakh = ₹3.0 crore (the remaining ₹1.8 cr came from the ₹5 price hike across 36 lakh units)."
+        },
+        {
+          "id": "di-15",
+          "topic": "FMCG Volume-Price Mix",
+          "table": {
+            "title": "Set 3 · Regional FMCG Volume (Lakh Units) & Average Realisation (₹/Unit)",
+            "headers": [
+              "Region",
+              "FY25 Vol",
+              "FY25 Price (₹)",
+              "FY26 Vol",
+              "FY26 Price (₹)"
+            ],
+            "rows": [
+              [
+                "North",
+                "40",
+                "50",
+                "45",
+                "54"
+              ],
+              [
+                "West",
+                "50",
+                "60",
+                "55",
+                "60"
+              ],
+              [
+                "South",
+                "30",
+                "50",
+                "36",
+                "55"
+              ],
+              [
+                "East",
+                "20",
+                "50",
+                "24",
+                "50"
+              ]
+            ]
+          },
+          "stem": "What was the company's blended average realisation per unit in FY26 across all four regions (nearest ₹0.01)?",
+          "options": [
+            "₹54.75",
+            "₹55.20",
+            "₹55.69",
+            "₹56.10"
+          ],
+          "answer": 2,
+          "explanation": "Total FY26 revenue = ₹8,910 lakh. Total FY26 volume = 45 + 55 + 36 + 24 = 160 lakh units. Blended realisation = 8,910 ÷ 160 = ₹55.6875 ≈ ₹55.69."
+        },
+        {
+          "id": "di-16",
+          "topic": "GCC Unit Economics",
+          "table": {
+            "title": "Set 4 · Finance GCC Monthly Practice Economics",
+            "headers": [
+              "Practice",
+              "Total FTE",
+              "Utilisation",
+              "Billing / Billable FTE",
+              "Cost / Total FTE"
+            ],
+            "rows": [
+              [
+                "Audit Support",
+                "200",
+                "80%",
+                "₹3.0 lakh",
+                "₹1.6 lakh"
+              ],
+              [
+                "Tax Ops",
+                "150",
+                "80%",
+                "₹3.5 lakh",
+                "₹1.8 lakh"
+              ],
+              [
+                "FP&A",
+                "100",
+                "75%",
+                "₹4.0 lakh",
+                "₹2.0 lakh"
+              ],
+              [
+                "Risk & Controls",
+                "50",
+                "90%",
+                "₹4.0 lakh",
+                "₹2.1 lakh"
+              ]
+            ]
+          },
+          "stem": "What is the overall utilisation rate of the GCC across all 500 FTEs?",
+          "options": [
+            "78.5%",
+            "80.0%",
+            "81.25%",
+            "82.0%"
+          ],
+          "answer": 1,
+          "explanation": "Billable FTEs: Audit 160 (80% of 200) + Tax 120 (80% of 150) + FP&A 75 (75% of 100) + Risk 45 (90% of 50) = 400 billable FTEs out of 500 total = 80.0%."
+        },
+        {
+          "id": "di-17",
+          "topic": "GCC Unit Economics",
+          "table": {
+            "title": "Set 4 · Finance GCC Monthly Practice Economics",
+            "headers": [
+              "Practice",
+              "Total FTE",
+              "Utilisation",
+              "Billing / Billable FTE",
+              "Cost / Total FTE"
+            ],
+            "rows": [
+              [
+                "Audit Support",
+                "200",
+                "80%",
+                "₹3.0 lakh",
+                "₹1.6 lakh"
+              ],
+              [
+                "Tax Ops",
+                "150",
+                "80%",
+                "₹3.5 lakh",
+                "₹1.8 lakh"
+              ],
+              [
+                "FP&A",
+                "100",
+                "75%",
+                "₹4.0 lakh",
+                "₹2.0 lakh"
+              ],
+              [
+                "Risk & Controls",
+                "50",
+                "90%",
+                "₹4.0 lakh",
+                "₹2.1 lakh"
+              ]
+            ]
+          },
+          "stem": "What is the total monthly billing revenue (in ₹ lakh) generated by the entire centre?",
+          "options": [
+            "₹1,320 lakh",
+            "₹1,350 lakh",
+            "₹1,380 lakh",
+            "₹1,420 lakh"
+          ],
+          "answer": 2,
+          "explanation": "Monthly revenue = Billable FTE × Billing rate: Audit 160×3.0 = 480; Tax 120×3.5 = 420; FP&A 75×4.0 = 300; Risk 45×4.0 = 180. Total = 480 + 420 + 300 + 180 = ₹1,380 lakh."
+        },
+        {
+          "id": "di-18",
+          "topic": "GCC Unit Economics",
+          "table": {
+            "title": "Set 4 · Finance GCC Monthly Practice Economics",
+            "headers": [
+              "Practice",
+              "Total FTE",
+              "Utilisation",
+              "Billing / Billable FTE",
+              "Cost / Total FTE"
+            ],
+            "rows": [
+              [
+                "Audit Support",
+                "200",
+                "80%",
+                "₹3.0 lakh",
+                "₹1.6 lakh"
+              ],
+              [
+                "Tax Ops",
+                "150",
+                "80%",
+                "₹3.5 lakh",
+                "₹1.8 lakh"
+              ],
+              [
+                "FP&A",
+                "100",
+                "75%",
+                "₹4.0 lakh",
+                "₹2.0 lakh"
+              ],
+              [
+                "Risk & Controls",
+                "50",
+                "90%",
+                "₹4.0 lakh",
+                "₹2.1 lakh"
+              ]
+            ]
+          },
+          "stem": "Which practice delivers the highest gross margin percentage ((Revenue − Staff Cost) ÷ Revenue)?",
+          "options": [
+            "Audit Support",
+            "Tax Ops",
+            "FP&A",
+            "Risk & Controls"
+          ],
+          "answer": 3,
+          "explanation": "Gross margin % by practice: Audit = (480−320)/480 = 33.3%; Tax = (420−270)/420 = 35.7%; FP&A = (300−200)/300 = 33.3%; Risk = (180−105)/180 = 75/180 = 41.67%. Risk & Controls leads."
+        },
+        {
+          "id": "di-19",
+          "topic": "GCC Unit Economics",
+          "table": {
+            "title": "Set 4 · Finance GCC Monthly Practice Economics",
+            "headers": [
+              "Practice",
+              "Total FTE",
+              "Utilisation",
+              "Billing / Billable FTE",
+              "Cost / Total FTE"
+            ],
+            "rows": [
+              [
+                "Audit Support",
+                "200",
+                "80%",
+                "₹3.0 lakh",
+                "₹1.6 lakh"
+              ],
+              [
+                "Tax Ops",
+                "150",
+                "80%",
+                "₹3.5 lakh",
+                "₹1.8 lakh"
+              ],
+              [
+                "FP&A",
+                "100",
+                "75%",
+                "₹4.0 lakh",
+                "₹2.0 lakh"
+              ],
+              [
+                "Risk & Controls",
+                "50",
+                "90%",
+                "₹4.0 lakh",
+                "₹2.1 lakh"
+              ]
+            ]
+          },
+          "stem": "What is the centre's total monthly gross profit (Revenue minus Staff Cost) in ₹ lakh?",
+          "options": [
+            "₹455 lakh",
+            "₹470 lakh",
+            "₹485 lakh",
+            "₹505 lakh"
+          ],
+          "answer": 2,
+          "explanation": "Total revenue = ₹1,380 lakh. Total staff cost = 200×1.6 (320) + 150×1.8 (270) + 100×2.0 (200) + 50×2.1 (105) = ₹895 lakh. Monthly gross profit = 1,380 − 895 = ₹485 lakh."
+        },
+        {
+          "id": "di-20",
+          "topic": "GCC Unit Economics",
+          "table": {
+            "title": "Set 4 · Finance GCC Monthly Practice Economics",
+            "headers": [
+              "Practice",
+              "Total FTE",
+              "Utilisation",
+              "Billing / Billable FTE",
+              "Cost / Total FTE"
+            ],
+            "rows": [
+              [
+                "Audit Support",
+                "200",
+                "80%",
+                "₹3.0 lakh",
+                "₹1.6 lakh"
+              ],
+              [
+                "Tax Ops",
+                "150",
+                "80%",
+                "₹3.5 lakh",
+                "₹1.8 lakh"
+              ],
+              [
+                "FP&A",
+                "100",
+                "75%",
+                "₹4.0 lakh",
+                "₹2.0 lakh"
+              ],
+              [
+                "Risk & Controls",
+                "50",
+                "90%",
+                "₹4.0 lakh",
+                "₹2.1 lakh"
+              ]
+            ]
+          },
+          "stem": "If FP&A improves its utilisation from 75% to 85% with the same 100 FTEs and rates, by how much will monthly gross profit rise?",
+          "options": [
+            "₹30 lakh",
+            "₹35 lakh",
+            "₹40 lakh",
+            "₹45 lakh"
+          ],
+          "answer": 2,
+          "explanation": "Utilisation rising by 10 percentage points on 100 FTEs adds 10 billable FTEs. Since total headcount and staff cost are fixed, incremental gross profit = 10 × ₹4.0 lakh = ₹40 lakh."
+        },
+        {
+          "id": "di-21",
+          "topic": "Working Capital Caselet",
+          "sharedContext": {
+            "title": "Set 5 · Working Capital Caselet (Assume a 360-day year)",
+            "text": "Three regional pharma distributors report the following annual figures (all in ₹ crore): Alpha has Sales of ₹72 cr, COGS of ₹54 cr, Trade Receivables of ₹9 cr, Inventory of ₹6 cr, and Trade Payables of ₹4.5 cr. Beta has Sales of ₹90 cr, COGS of ₹72 cr, Trade Receivables of ₹15 cr, Inventory of ₹8 cr, and Trade Payables of ₹12 cr. Gamma has Sales of ₹108 cr, COGS of ₹72 cr, Trade Receivables of ₹12 cr, Inventory of ₹10 cr, and Trade Payables of ₹6 cr. Use DSO = (Receivables/Sales)×360, DIO = (Inventory/COGS)×360, and DPO = (Payables/COGS)×360."
+          },
+          "stem": "What is Alpha's Cash Conversion Cycle (CCC = DSO + DIO − DPO) in days?",
+          "options": [
+            "45 days",
+            "50 days",
+            "55 days",
+            "60 days"
+          ],
+          "answer": 2,
+          "explanation": "Alpha: DSO = (9/72)×360 = 45 days; DIO = (6/54)×360 = 40 days; DPO = (4.5/54)×360 = 30 days. CCC = 45 + 40 − 30 = 55 days."
+        },
+        {
+          "id": "di-22",
+          "topic": "Working Capital Caselet",
+          "sharedContext": {
+            "title": "Set 5 · Working Capital Caselet (Assume a 360-day year)",
+            "text": "Three regional pharma distributors report the following annual figures (all in ₹ crore): Alpha has Sales of ₹72 cr, COGS of ₹54 cr, Trade Receivables of ₹9 cr, Inventory of ₹6 cr, and Trade Payables of ₹4.5 cr. Beta has Sales of ₹90 cr, COGS of ₹72 cr, Trade Receivables of ₹15 cr, Inventory of ₹8 cr, and Trade Payables of ₹12 cr. Gamma has Sales of ₹108 cr, COGS of ₹72 cr, Trade Receivables of ₹12 cr, Inventory of ₹10 cr, and Trade Payables of ₹6 cr. Use DSO = (Receivables/Sales)×360, DIO = (Inventory/COGS)×360, and DPO = (Payables/COGS)×360."
+          },
+          "stem": "Which distributor runs the shortest (most efficient) Cash Conversion Cycle?",
+          "options": [
+            "Alpha",
+            "Beta",
+            "Gamma",
+            "Alpha and Beta are tied"
+          ],
+          "answer": 1,
+          "explanation": "Alpha CCC = 45 + 40 − 30 = 55 days. Beta: DSO = (15/90)×360 = 60, DIO = (8/72)×360 = 40, DPO = (12/72)×360 = 60 → CCC = 40 days. Gamma: DSO = (12/108)×360 = 40, DIO = (10/72)×360 = 50, DPO = (6/72)×360 = 30 → CCC = 60 days. Beta is shortest at 40 days."
+        },
+        {
+          "id": "di-23",
+          "topic": "Working Capital Caselet",
+          "sharedContext": {
+            "title": "Set 5 · Working Capital Caselet (Assume a 360-day year)",
+            "text": "Three regional pharma distributors report the following annual figures (all in ₹ crore): Alpha has Sales of ₹72 cr, COGS of ₹54 cr, Trade Receivables of ₹9 cr, Inventory of ₹6 cr, and Trade Payables of ₹4.5 cr. Beta has Sales of ₹90 cr, COGS of ₹72 cr, Trade Receivables of ₹15 cr, Inventory of ₹8 cr, and Trade Payables of ₹12 cr. Gamma has Sales of ₹108 cr, COGS of ₹72 cr, Trade Receivables of ₹12 cr, Inventory of ₹10 cr, and Trade Payables of ₹6 cr. Use DSO = (Receivables/Sales)×360, DIO = (Inventory/COGS)×360, and DPO = (Payables/COGS)×360."
+          },
+          "stem": "What is the Net Working Capital (Receivables + Inventory − Payables) of Gamma in ₹ crore?",
+          "options": [
+            "₹10.5 crore",
+            "₹11.0 crore",
+            "₹14.0 crore",
+            "₹16.0 crore"
+          ],
+          "answer": 3,
+          "explanation": "Gamma NWC = Receivables (12) + Inventory (10) − Payables (6) = ₹16.0 crore."
+        },
+        {
+          "id": "di-24",
+          "topic": "Working Capital Caselet",
+          "sharedContext": {
+            "title": "Set 5 · Working Capital Caselet (Assume a 360-day year)",
+            "text": "Three regional pharma distributors report the following annual figures (all in ₹ crore): Alpha has Sales of ₹72 cr, COGS of ₹54 cr, Trade Receivables of ₹9 cr, Inventory of ₹6 cr, and Trade Payables of ₹4.5 cr. Beta has Sales of ₹90 cr, COGS of ₹72 cr, Trade Receivables of ₹15 cr, Inventory of ₹8 cr, and Trade Payables of ₹12 cr. Gamma has Sales of ₹108 cr, COGS of ₹72 cr, Trade Receivables of ₹12 cr, Inventory of ₹10 cr, and Trade Payables of ₹6 cr. Use DSO = (Receivables/Sales)×360, DIO = (Inventory/COGS)×360, and DPO = (Payables/COGS)×360."
+          },
+          "stem": "Which distributor earns the highest gross profit margin ((Sales − COGS) ÷ Sales)?",
+          "options": [
+            "Alpha",
+            "Beta",
+            "Gamma",
+            "Alpha and Gamma are tied"
+          ],
+          "answer": 2,
+          "explanation": "Gross margins: Alpha = (72−54)/72 = 25.0%; Beta = (90−72)/90 = 20.0%; Gamma = (108−72)/108 = 36/108 = 33.33%. Gamma is highest."
+        },
+        {
+          "id": "di-25",
+          "topic": "Working Capital Caselet",
+          "sharedContext": {
+            "title": "Set 5 · Working Capital Caselet (Assume a 360-day year)",
+            "text": "Three regional pharma distributors report the following annual figures (all in ₹ crore): Alpha has Sales of ₹72 cr, COGS of ₹54 cr, Trade Receivables of ₹9 cr, Inventory of ₹6 cr, and Trade Payables of ₹4.5 cr. Beta has Sales of ₹90 cr, COGS of ₹72 cr, Trade Receivables of ₹15 cr, Inventory of ₹8 cr, and Trade Payables of ₹12 cr. Gamma has Sales of ₹108 cr, COGS of ₹72 cr, Trade Receivables of ₹12 cr, Inventory of ₹10 cr, and Trade Payables of ₹6 cr. Use DSO = (Receivables/Sales)×360, DIO = (Inventory/COGS)×360, and DPO = (Payables/COGS)×360."
+          },
+          "stem": "If Beta tightens collections and lowers its DSO from 60 days to 48 days at the same annual sales of ₹90 crore, how much cash is freed up?",
+          "options": [
+            "₹2.0 crore",
+            "₹2.5 crore",
+            "₹3.0 crore",
+            "₹3.6 crore"
+          ],
+          "answer": 2,
+          "explanation": "One day of Beta's sales = ₹90 crore ÷ 360 = ₹0.25 crore/day. Trimming DSO by 12 days releases 12 × ₹0.25 crore = ₹3.0 crore of cash."
+        }
+      ]
+    },
+    {
+      "id": "paper-4-verbal",
+      "code": "Paper 4",
+      "title": "Verbal Ability & Reading Comprehension",
+      "subtitle": "Business Passages, Corporate Sentence Correction, Para-Jumbles & Context Vocabulary",
+      "durationMin": 25,
+      "difficulty": "Big 4, Bank & Consulting Screening Standard",
+      "sections": [
+        "Reading Comprehension",
+        "Sentence Correction",
+        "Para-Jumbles",
+        "Business Vocabulary"
+      ],
+      "tip": "In Reading Comprehension, eliminate choices that stretch beyond the passage — even if they sound true in real life. Answer strictly from the author's text.",
+      "questions": [
+        {
+          "id": "va-01",
+          "topic": "Reading Comprehension",
+          "sharedContext": {
+            "title": "Passage 1 · Finance GCCs and the Entry-Level Shift (Questions 1 to 5)",
+            "text": "Over the past five years, global capability centres (GCCs) operating out of Bengaluru, Mumbai, Hyderabad, Pune, and Gurugram have quietly reshaped the hiring market for newly qualified Chartered Accountants. Ten years ago, most offshore finance seats were built around high-volume transaction processing — posting vendor invoices, clearing suspense accounts, and running routine bank reconciliations. Today, robotic process automation and ERP rule engines absorb much of that repetitive volume. As a result, global banks and multinational groups now move higher-judgement work to India: IFRS-to-local-GAAP technical memos, consolidated variance commentary for CFO decks, valuation model checks, and continuous SOX controls testing.\n\nThis shift carries a sharp lesson for freshers. Fluency with debits, credits, and statutory checklists gets you past the resume filter, yet interviewers spend half the conversation testing whether you can explain an accounting movement to a non-finance stakeholder in three crisp sentences. A candidate who can spot a working-capital anomaly and articulate its commercial root cause outperforms one who merely recites standard paragraphs."
+          },
+          "stem": "What is the central argument of Passage 1?",
+          "options": [
+            "GCCs are reducing hiring of Chartered Accountants because of automation.",
+            "Offshore finance roles in India have moved from routine processing to judgement-heavy work that rewards clear commercial communication.",
+            "Fresh CAs should avoid transaction processing roles in domestic firms.",
+            "ERP systems have completely eliminated the need for technical accounting knowledge."
+          ],
+          "answer": 1,
+          "explanation": "Paragraph 1 documents the move from routine transaction work to higher-judgement finance work; Paragraph 2 explains why freshers now need commercial explanation skills alongside technical foundations."
+        },
+        {
+          "id": "va-02",
+          "topic": "Reading Comprehension",
+          "sharedContext": {
+            "title": "Passage 1 · Finance GCCs and the Entry-Level Shift (Questions 1 to 5)",
+            "text": "Over the past five years, global capability centres (GCCs) operating out of Bengaluru, Mumbai, Hyderabad, Pune, and Gurugram have quietly reshaped the hiring market for newly qualified Chartered Accountants. Ten years ago, most offshore finance seats were built around high-volume transaction processing — posting vendor invoices, clearing suspense accounts, and running routine bank reconciliations. Today, robotic process automation and ERP rule engines absorb much of that repetitive volume. As a result, global banks and multinational groups now move higher-judgement work to India: IFRS-to-local-GAAP technical memos, consolidated variance commentary for CFO decks, valuation model checks, and continuous SOX controls testing.\n\nThis shift carries a sharp lesson for freshers. Fluency with debits, credits, and statutory checklists gets you past the resume filter, yet interviewers spend half the conversation testing whether you can explain an accounting movement to a non-finance stakeholder in three crisp sentences. A candidate who can spot a working-capital anomaly and articulate its commercial root cause outperforms one who merely recites standard paragraphs."
+          },
+          "stem": "According to the passage, why do GCCs shift higher-judgement finance tasks to India now?",
+          "options": [
+            "Indian regulators mandated local filing of IFRS memos.",
+            "Automation and ERP rules now handle much of the repetitive transaction volume.",
+            "Domestic CA firms stopped offering audit services.",
+            "CFO decks are no longer reviewed at headquarters."
+          ],
+          "answer": 1,
+          "explanation": "The passage states that robotic process automation and ERP rule engines absorb much of the repetitive volume, prompting global firms to move higher-judgement work to India."
+        },
+        {
+          "id": "va-03",
+          "topic": "Reading Comprehension",
+          "sharedContext": {
+            "title": "Passage 1 · Finance GCCs and the Entry-Level Shift (Questions 1 to 5)",
+            "text": "Over the past five years, global capability centres (GCCs) operating out of Bengaluru, Mumbai, Hyderabad, Pune, and Gurugram have quietly reshaped the hiring market for newly qualified Chartered Accountants. Ten years ago, most offshore finance seats were built around high-volume transaction processing — posting vendor invoices, clearing suspense accounts, and running routine bank reconciliations. Today, robotic process automation and ERP rule engines absorb much of that repetitive volume. As a result, global banks and multinational groups now move higher-judgement work to India: IFRS-to-local-GAAP technical memos, consolidated variance commentary for CFO decks, valuation model checks, and continuous SOX controls testing.\n\nThis shift carries a sharp lesson for freshers. Fluency with debits, credits, and statutory checklists gets you past the resume filter, yet interviewers spend half the conversation testing whether you can explain an accounting movement to a non-finance stakeholder in three crisp sentences. A candidate who can spot a working-capital anomaly and articulate its commercial root cause outperforms one who merely recites standard paragraphs."
+          },
+          "stem": "What does the author imply about reciting standard paragraphs verbatim during an interview?",
+          "options": [
+            "It is the fastest way to clear a GCC hiring panel.",
+            "It is unnecessary to know technical standards at all.",
+            "It loses out to candidates who can connect anomalies to business causes clearly.",
+            "It matters only in SOX control roles."
+          ],
+          "answer": 2,
+          "explanation": "The closing line directly contrasts a candidate who explains a commercial root cause with one who merely recites standard paragraphs, stating the former outperforms."
+        },
+        {
+          "id": "va-04",
+          "topic": "Reading Comprehension",
+          "sharedContext": {
+            "title": "Passage 1 · Finance GCCs and the Entry-Level Shift (Questions 1 to 5)",
+            "text": "Over the past five years, global capability centres (GCCs) operating out of Bengaluru, Mumbai, Hyderabad, Pune, and Gurugram have quietly reshaped the hiring market for newly qualified Chartered Accountants. Ten years ago, most offshore finance seats were built around high-volume transaction processing — posting vendor invoices, clearing suspense accounts, and running routine bank reconciliations. Today, robotic process automation and ERP rule engines absorb much of that repetitive volume. As a result, global banks and multinational groups now move higher-judgement work to India: IFRS-to-local-GAAP technical memos, consolidated variance commentary for CFO decks, valuation model checks, and continuous SOX controls testing.\n\nThis shift carries a sharp lesson for freshers. Fluency with debits, credits, and statutory checklists gets you past the resume filter, yet interviewers spend half the conversation testing whether you can explain an accounting movement to a non-finance stakeholder in three crisp sentences. A candidate who can spot a working-capital anomaly and articulate its commercial root cause outperforms one who merely recites standard paragraphs."
+          },
+          "stem": "In the context of Paragraph 2, the word 'articulate' is closest in meaning to:",
+          "options": [
+            "Memorise thoroughly",
+            "Express clearly and coherently",
+            "Dispute aggressively",
+            "Calculate mentally"
+          ],
+          "answer": 1,
+          "explanation": "'Articulate its commercial root cause' means to express or state the underlying business driver clearly and coherently."
+        },
+        {
+          "id": "va-05",
+          "topic": "Reading Comprehension",
+          "sharedContext": {
+            "title": "Passage 1 · Finance GCCs and the Entry-Level Shift (Questions 1 to 5)",
+            "text": "Over the past five years, global capability centres (GCCs) operating out of Bengaluru, Mumbai, Hyderabad, Pune, and Gurugram have quietly reshaped the hiring market for newly qualified Chartered Accountants. Ten years ago, most offshore finance seats were built around high-volume transaction processing — posting vendor invoices, clearing suspense accounts, and running routine bank reconciliations. Today, robotic process automation and ERP rule engines absorb much of that repetitive volume. As a result, global banks and multinational groups now move higher-judgement work to India: IFRS-to-local-GAAP technical memos, consolidated variance commentary for CFO decks, valuation model checks, and continuous SOX controls testing.\n\nThis shift carries a sharp lesson for freshers. Fluency with debits, credits, and statutory checklists gets you past the resume filter, yet interviewers spend half the conversation testing whether you can explain an accounting movement to a non-finance stakeholder in three crisp sentences. A candidate who can spot a working-capital anomaly and articulate its commercial root cause outperforms one who merely recites standard paragraphs."
+          },
+          "stem": "Which of the following is NOT listed in the passage as an example of higher-judgement GCC work?",
+          "options": [
+            "IFRS-to-local-GAAP technical memos",
+            "Consolidated variance commentary for CFO decks",
+            "Continuous SOX controls testing",
+            "Statutory income-tax litigation before tribunals"
+          ],
+          "answer": 3,
+          "explanation": "Technical memos, CFO variance commentary, valuation checks, and SOX testing are explicitly listed. Tax tribunal litigation is not mentioned anywhere."
+        },
+        {
+          "id": "va-06",
+          "topic": "Reading Comprehension",
+          "sharedContext": {
+            "title": "Passage 2 · Credit Discipline Beyond Headline Growth (Questions 6 to 10)",
+            "text": "Periods of brisk loan growth often flatter a lender's reported asset quality. When a credit portfolio expands by 20% a year, newly originated loans — which rarely default in their first twelve months — swell the denominator of the Gross NPA ratio, making stressed legacy accounts look smaller on paper than they truly are. Seasoned credit committees therefore look past headline NPA percentages and examine vintage delinquency curves, early-bucket roll rates from SMA-0 to SMA-2, and cash collection efficiency against scheduled dues.\n\nEqually telling is the funding side. A non-bank lender that finances five-year equipment loans using ninety-day commercial paper can post enviable net interest margins while liquidity is abundant, yet faces acute refinancing stress the moment bond yields spike. Prudent treasury desks accept slightly thinner margins today by matching asset and liability maturities, buying resilience before the cycle turns."
+          },
+          "stem": "Why can rapid loan growth mask weak asset quality in the short term?",
+          "options": [
+            "Regulators pause NPA audits during high-growth years.",
+            "Newly issued loans rarely default early, inflating the denominator of the Gross NPA ratio.",
+            "Old bad loans are automatically written off after twelve months.",
+            "Borrowers prepay old loans whenever interest rates rise."
+          ],
+          "answer": 1,
+          "explanation": "Paragraph 1 explains that new loans expand the loan-book denominator while taking time to season, making existing bad loans appear smaller as a percentage."
+        },
+        {
+          "id": "va-07",
+          "topic": "Reading Comprehension",
+          "sharedContext": {
+            "title": "Passage 2 · Credit Discipline Beyond Headline Growth (Questions 6 to 10)",
+            "text": "Periods of brisk loan growth often flatter a lender's reported asset quality. When a credit portfolio expands by 20% a year, newly originated loans — which rarely default in their first twelve months — swell the denominator of the Gross NPA ratio, making stressed legacy accounts look smaller on paper than they truly are. Seasoned credit committees therefore look past headline NPA percentages and examine vintage delinquency curves, early-bucket roll rates from SMA-0 to SMA-2, and cash collection efficiency against scheduled dues.\n\nEqually telling is the funding side. A non-bank lender that finances five-year equipment loans using ninety-day commercial paper can post enviable net interest margins while liquidity is abundant, yet faces acute refinancing stress the moment bond yields spike. Prudent treasury desks accept slightly thinner margins today by matching asset and liability maturities, buying resilience before the cycle turns."
+          },
+          "stem": "What risk does the second paragraph highlight for a non-bank lender funding 5-year loans with 90-day commercial paper?",
+          "options": [
+            "Foreign exchange translation loss",
+            "Refinancing and asset-liability mismatch stress when bond yields rise",
+            "Excessive cash sitting idle on the balance sheet",
+            "Inability to open retail branches"
+          ],
+          "answer": 1,
+          "explanation": "Funding long-term loans with short-term paper creates a maturity mismatch that triggers acute refinancing stress when yields spike."
+        },
+        {
+          "id": "va-08",
+          "topic": "Reading Comprehension",
+          "sharedContext": {
+            "title": "Passage 2 · Credit Discipline Beyond Headline Growth (Questions 6 to 10)",
+            "text": "Periods of brisk loan growth often flatter a lender's reported asset quality. When a credit portfolio expands by 20% a year, newly originated loans — which rarely default in their first twelve months — swell the denominator of the Gross NPA ratio, making stressed legacy accounts look smaller on paper than they truly are. Seasoned credit committees therefore look past headline NPA percentages and examine vintage delinquency curves, early-bucket roll rates from SMA-0 to SMA-2, and cash collection efficiency against scheduled dues.\n\nEqually telling is the funding side. A non-bank lender that finances five-year equipment loans using ninety-day commercial paper can post enviable net interest margins while liquidity is abundant, yet faces acute refinancing stress the moment bond yields spike. Prudent treasury desks accept slightly thinner margins today by matching asset and liability maturities, buying resilience before the cycle turns."
+          },
+          "stem": "What trade-off do prudent treasury desks make according to the closing sentence?",
+          "options": [
+            "They stop lending to equipment buyers altogether.",
+            "They accept slightly narrower margins today to gain maturity-matched resilience.",
+            "They replace all commercial paper with equity capital.",
+            "They raise lending rates every ninety days."
+          ],
+          "answer": 1,
+          "explanation": "The last sentence explicitly states prudent treasury desks accept slightly thinner margins today by matching asset and liability maturities to buy resilience."
+        },
+        {
+          "id": "va-09",
+          "topic": "Reading Comprehension",
+          "sharedContext": {
+            "title": "Passage 2 · Credit Discipline Beyond Headline Growth (Questions 6 to 10)",
+            "text": "Periods of brisk loan growth often flatter a lender's reported asset quality. When a credit portfolio expands by 20% a year, newly originated loans — which rarely default in their first twelve months — swell the denominator of the Gross NPA ratio, making stressed legacy accounts look smaller on paper than they truly are. Seasoned credit committees therefore look past headline NPA percentages and examine vintage delinquency curves, early-bucket roll rates from SMA-0 to SMA-2, and cash collection efficiency against scheduled dues.\n\nEqually telling is the funding side. A non-bank lender that finances five-year equipment loans using ninety-day commercial paper can post enviable net interest margins while liquidity is abundant, yet faces acute refinancing stress the moment bond yields spike. Prudent treasury desks accept slightly thinner margins today by matching asset and liability maturities, buying resilience before the cycle turns."
+          },
+          "stem": "What is the tone of Passage 2?",
+          "options": [
+            "Alarmist and sensational",
+            "Analytical and cautionary",
+            "Sarcastic and dismissive",
+            "Promotional and celebratory"
+          ],
+          "answer": 1,
+          "explanation": "The author dissects ratio mechanics calmly and warns against complacency in both underwriting and ALM funding — classic analytical and cautionary tone."
+        },
+        {
+          "id": "va-10",
+          "topic": "Reading Comprehension",
+          "sharedContext": {
+            "title": "Passage 2 · Credit Discipline Beyond Headline Growth (Questions 6 to 10)",
+            "text": "Periods of brisk loan growth often flatter a lender's reported asset quality. When a credit portfolio expands by 20% a year, newly originated loans — which rarely default in their first twelve months — swell the denominator of the Gross NPA ratio, making stressed legacy accounts look smaller on paper than they truly are. Seasoned credit committees therefore look past headline NPA percentages and examine vintage delinquency curves, early-bucket roll rates from SMA-0 to SMA-2, and cash collection efficiency against scheduled dues.\n\nEqually telling is the funding side. A non-bank lender that finances five-year equipment loans using ninety-day commercial paper can post enviable net interest margins while liquidity is abundant, yet faces acute refinancing stress the moment bond yields spike. Prudent treasury desks accept slightly thinner margins today by matching asset and liability maturities, buying resilience before the cycle turns."
+          },
+          "stem": "As used in Paragraph 2, 'enviable' most nearly means:",
+          "options": [
+            "Suspicious",
+            "Desirable enough to attract admiration",
+            "Illegally inflated",
+            "Unpredictable"
+          ],
+          "answer": 1,
+          "explanation": "'Enviable net interest margins' refers to high, attractive margins that competitors would admire — before accounting for the hidden refinancing risk."
+        },
+        {
+          "id": "va-11",
+          "topic": "Sentence Correction",
+          "stem": "Choose the grammatically correct sentence:",
+          "options": [
+            "Neither the audit manager nor the two seniors was informed about the cutoff change.",
+            "Neither the audit manager nor the two seniors were informed about the cutoff change.",
+            "Neither the audit manager or the two seniors were informed about the cutoff change.",
+            "Neither the audit manager nor the two seniors has been informed about the cutoff change."
+          ],
+          "answer": 1,
+          "explanation": "With 'neither … nor', the verb agrees with the subject closer to it ('the two seniors', plural), so 'were informed' is right. 'Neither' always pairs with 'nor', never 'or'."
+        },
+        {
+          "id": "va-12",
+          "topic": "Sentence Correction",
+          "stem": "Choose the clearest, most grammatically sound option:",
+          "options": [
+            "Having reviewed the ageing schedule, the doubtful debt provision was increased by the team.",
+            "Having reviewed the ageing schedule, the team increased the doubtful debt provision.",
+            "Reviewing the ageing schedule, the doubtful debt provision had increased.",
+            "After reviewing the ageing schedule, an increase in doubtful debt provision occurred."
+          ],
+          "answer": 1,
+          "explanation": "The introductory modifier 'Having reviewed the ageing schedule' must be followed immediately by who did the reviewing ('the team'), avoiding a dangling modifier."
+        },
+        {
+          "id": "va-13",
+          "topic": "Sentence Correction",
+          "stem": "Select the option with proper parallel structure:",
+          "options": [
+            "The role involves preparing monthly MIS packs, reconciling vendor balances, and to support statutory audits.",
+            "The role involves preparing monthly MIS packs, reconciling vendor balances, and supporting statutory audits.",
+            "The role involves to prepare monthly MIS packs, reconciling vendor balances, and statutory audit support.",
+            "The role involves preparation of monthly MIS packs, to reconcile vendor balances, and supporting statutory audits."
+          ],
+          "answer": 1,
+          "explanation": "All three items in the series must share the same grammatical form: 'preparing … reconciling … and supporting'."
+        },
+        {
+          "id": "va-14",
+          "topic": "Sentence Correction",
+          "stem": "Identify the sentence that uses prepositions and tense accurately:",
+          "options": [
+            "The revised budget was discussed about in the board meeting yesterday.",
+            "The revised budget was discussed at the board meeting yesterday.",
+            "The revised budget has been discussed at the board meeting yesterday.",
+            "The revised budget was discussing in the board meeting yesterday."
+          ],
+          "answer": 1,
+          "explanation": "'Discuss' is transitive and never takes 'about'. Because 'yesterday' marks a finished past time, simple past ('was discussed') is required rather than present perfect ('has been discussed')."
+        },
+        {
+          "id": "va-15",
+          "topic": "Sentence Correction",
+          "stem": "Choose the sentence with correct usage of 'fewer' vs 'less' and subject-verb agreement:",
+          "options": [
+            "Each of the six regional branches reported less errors than last quarter.",
+            "Each of the six regional branches have reported fewer errors than last quarter.",
+            "Each of the six regional branches has reported fewer errors than last quarter.",
+            "Each of the six regional branches has reported less errors than last quarter."
+          ],
+          "answer": 2,
+          "explanation": "'Each' is singular ('has reported'), and 'errors' is a countable noun, so 'fewer errors' (not 'less errors') is correct."
+        },
+        {
+          "id": "va-16",
+          "topic": "Para-Jumbles",
+          "stem": "Arrange the four sentences to form a logical paragraph:\n(P) Consequently, finance teams moved from static annual sheets to rolling quarterly forecasts.\n(Q) Commodity prices and freight rates swung sharply twice within a single financial year.\n(R) Traditional annual budgets lost relevance within weeks of board approval.\n(S) Those rolling models now allow CFOs to test pricing changes before margins erode.",
+          "options": [
+            "Q-R-P-S",
+            "R-Q-S-P",
+            "P-Q-R-S",
+            "Q-P-R-S"
+          ],
+          "answer": 0,
+          "explanation": "Q sets the cause (sharp cost swings) → R states the immediate problem (annual budgets went stale) → P introduces the shift ('Consequently… rolling forecasts') → S closes with the benefit ('Those rolling models…'). Order: Q-R-P-S."
+        },
+        {
+          "id": "va-17",
+          "topic": "Para-Jumbles",
+          "stem": "Arrange the four sentences to form a logical paragraph:\n(P) Yet many fresh graduates still open their answers by reciting their school marks.\n(Q) The first ninety seconds of an interview shape how the panel listens to everything after.\n(R) Instead, leading with two concrete articleship deliverables immediately anchors the room.\n(S) Panels quickly tune out generic introductions that sound identical across twenty candidates.",
+          "options": [
+            "Q-S-P-R",
+            "P-Q-S-R",
+            "Q-P-S-R",
+            "S-Q-P-R"
+          ],
+          "answer": 2,
+          "explanation": "Q opens with the principle (first 90 seconds) → P contrasts what many still do ('Yet…') → S explains why panels react badly → R gives the corrective action ('Instead…'). Order: Q-P-S-R."
+        },
+        {
+          "id": "va-18",
+          "topic": "Para-Jumbles",
+          "stem": "Arrange the four sentences to form a logical paragraph:\n(P) This mismatch between reported profit and bank balance often surprises first-time founders.\n(Q) A growing startup can post healthy accounting profits while struggling to meet payroll.\n(R) Until receivables are collected and excess stock clears, profits remain locked on paper.\n(S) That is why lenders track operating cash flow alongside EBITDA.",
+          "options": [
+            "Q-P-R-S",
+            "P-Q-R-S",
+            "Q-R-P-S",
+            "R-Q-P-S"
+          ],
+          "answer": 0,
+          "explanation": "Q introduces the paradox (profit vs payroll) → P refers directly back to it ('This mismatch…') → R explains the working-capital reason → S draws the concluding lender takeaway ('That is why…'). Order: Q-P-R-S."
+        },
+        {
+          "id": "va-19",
+          "topic": "Para-Jumbles",
+          "stem": "Arrange the four sentences to form a logical paragraph:\n(P) Before rejecting an invoice on the portal, however, the tax team must verify whether the supplier simply used the wrong GSTIN.\n(Q) Automated invoice matching has drastically reduced clerical GST mismatches.\n(R) A hasty rejection blocks credit needlessly and creates avoidable vendor friction.\n(S) Still, software flags anomalies; it cannot decide commercial intent on its own.",
+          "options": [
+            "Q-S-P-R",
+            "P-Q-R-S",
+            "Q-P-S-R",
+            "S-Q-P-R"
+          ],
+          "answer": 0,
+          "explanation": "Q gives the baseline benefit → S qualifies it ('Still, software flags…') → P applies that qualification to a concrete step ('Before rejecting…') → R states the consequence of skipping that check. Order: Q-S-P-R."
+        },
+        {
+          "id": "va-20",
+          "topic": "Para-Jumbles",
+          "stem": "Arrange the four sentences to form a logical paragraph:\n(P) Splitting the group into two speakers and six silent observers rarely works.\n(Q) A productive mock group discussion mirrors the timing and pressure of campus day.\n(R) When every participant speaks and then scores one peer on clear criteria, improvement shows within three rounds.\n(S) Without structured feedback, candidates merely repeat the same habits louder.",
+          "options": [
+            "Q-P-S-R",
+            "P-Q-S-R",
+            "Q-S-P-R",
+            "R-Q-P-S"
+          ],
+          "answer": 0,
+          "explanation": "Q states the main idea → P flags a common flawed setup → S explains the deeper flaw (no structured feedback) → R closes with the method that works. Order: Q-P-S-R."
+        },
+        {
+          "id": "va-21",
+          "topic": "Business Vocabulary",
+          "stem": "The CFO's memo was praised for being ______ — it covered the entire quarterly tax risk in half a page without omitting a single key figure.",
+          "options": [
+            "verbose",
+            "succinct",
+            "ambiguous",
+            "redundant"
+          ],
+          "answer": 1,
+          "explanation": "'Succinct' means briefly and clearly expressed without wasted words. 'Verbose' means overly wordy, 'ambiguous' means unclear, and 'redundant' means repetitively unnecessary."
+        },
+        {
+          "id": "va-22",
+          "topic": "Business Vocabulary",
+          "stem": "During due diligence, the buyer asked management to ______ the revenue jump with third-party shipping logs and bank statements.",
+          "options": [
+            "fabricate",
+            "corroborate",
+            "obfuscate",
+            "repudiate"
+          ],
+          "answer": 1,
+          "explanation": "'Corroborate' means to confirm or back up a claim with independent evidence. 'Obfuscate' means to make unclear, and 'repudiate' means to reject."
+        },
+        {
+          "id": "va-23",
+          "topic": "Business Vocabulary",
+          "stem": "Because the subsidiary's compliance lapses were ______, the audit committee ordered an immediate forensic review across three prior years.",
+          "options": [
+            "sporadic",
+            "systemic",
+            "trivial",
+            "benign"
+          ],
+          "answer": 1,
+          "explanation": "'Systemic' means affecting the entire system or recurring structurally — matching why the committee expanded the review across three years. 'Sporadic' means occasional."
+        },
+        {
+          "id": "va-24",
+          "topic": "Business Vocabulary",
+          "stem": "Choose the word most opposite in meaning to 'PRUDENT' in the phrase 'prudent provisioning policy':",
+          "options": [
+            "Cautious",
+            "Reckless",
+            "Conservative",
+            "Measured"
+          ],
+          "answer": 1,
+          "explanation": "'Prudent' means careful and showing foresight. Its direct antonym is 'reckless' (careless of risk)."
+        },
+        {
+          "id": "va-25",
+          "topic": "Business Vocabulary",
+          "stem": "Choose the word that fits BOTH blanks naturally: 'The committee wanted to ______ the impact of higher borrowing costs, so it locked in fixed-rate funding to ______ cash-flow swings.'",
+          "options": [
+            "aggravate",
+            "mitigate",
+            "escalate",
+            "provoke"
+          ],
+          "answer": 1,
+          "explanation": "'Mitigate' means to make less severe or soften risk — it fits both reducing the impact of borrowing costs and dampening cash-flow swings."
+        }
+      ]
+    },
+    {
+      "id": "paper-5-mixed",
+      "code": "Paper 5",
+      "title": "Full Mixed Campus & Off-Campus Mock",
+      "subtitle": "All 4 Sections Combined Under One Clock — Quant (7), LR (6), DI (6) & Verbal (6)",
+      "durationMin": 30,
+      "difficulty": "Full Screening Simulation",
+      "sections": [
+        "Quantitative Aptitude",
+        "Logical Reasoning",
+        "Data Interpretation",
+        "Verbal Ability"
+      ],
+      "tip": "Treat this like an actual 30-minute company screening link. Keep your eye on the clock: aim for 18+ right out of 25 with calm pacing.",
+      "questions": [
+        {
+          "id": "mx-01",
+          "topic": "Quantitative Aptitude",
+          "stem": "A newly qualified CA joins at a fixed pay of ₹12 lakh. After one year, fixed pay rises by 15%, plus a performance bonus equal to 10% of the revised fixed pay. What is total compensation in Year 2?",
+          "options": [
+            "₹15.00 lakh",
+            "₹15.18 lakh",
+            "₹15.30 lakh",
+            "₹14.80 lakh"
+          ],
+          "answer": 1,
+          "explanation": "Revised fixed pay = ₹12 × 1.15 = ₹13.80 lakh. Bonus = 10% of ₹13.80 = ₹1.38 lakh. Total Year 2 pay = 13.80 + 1.38 = ₹15.18 lakh."
+        },
+        {
+          "id": "mx-02",
+          "topic": "Quantitative Aptitude",
+          "stem": "The cost price of 15 desk lamps equals the selling price of 12 desk lamps. What is the percentage profit?",
+          "options": [
+            "20%",
+            "22.5%",
+            "25%",
+            "30%"
+          ],
+          "answer": 2,
+          "explanation": "15 × CP = 12 × SP → SP/CP = 15/12 = 5/4 = 1.25. Profit percentage = 25%."
+        },
+        {
+          "id": "mx-03",
+          "topic": "Quantitative Aptitude",
+          "stem": "A company holds Cash, Bank Balance, and Fixed Deposits in the ratio 2 : 5 : 8. If Fixed Deposits exceed Cash by ₹18 lakh, what is the total liquidity across all three?",
+          "options": [
+            "₹36 lakh",
+            "₹42 lakh",
+            "₹45 lakh",
+            "₹48 lakh"
+          ],
+          "answer": 2,
+          "explanation": "Difference between FD (8 parts) and Cash (2 parts) = 6 parts = ₹18 lakh, so 1 part = ₹3 lakh. Total = (2 + 5 + 8) = 15 parts = 15 × 3 = ₹45 lakh."
+        },
+        {
+          "id": "mx-04",
+          "topic": "Quantitative Aptitude",
+          "stem": "Pipe A fills a tank in 12 hours, Pipe B fills it in 15 hours, and an outlet pipe C empties the full tank in 20 hours. If all three are opened together, in how many hours will the empty tank fill?",
+          "options": [
+            "8 hours",
+            "9 hours",
+            "10 hours",
+            "12 hours"
+          ],
+          "answer": 2,
+          "explanation": "Net rate per hour = 1/12 + 1/15 − 1/20 = (5 + 4 − 3) / 60 = 6/60 = 1/10 of the tank per hour. Hence it fills in 10 hours."
+        },
+        {
+          "id": "mx-05",
+          "topic": "Quantitative Aptitude",
+          "stem": "What is the compound interest earned on ₹80,000 invested at 5% per annum compounded annually for 2 years?",
+          "options": [
+            "₹8,000",
+            "₹8,100",
+            "₹8,200",
+            "₹8,400"
+          ],
+          "answer": 2,
+          "explanation": "Year 1 interest = 5% of 80,000 = ₹4,000. Year 2 interest = 5% of 84,000 = ₹4,200. Total compound interest = ₹8,200."
+        },
+        {
+          "id": "mx-06",
+          "topic": "Quantitative Aptitude",
+          "stem": "Two vans start at the same time from cities 360 km apart and drive directly towards each other at 55 km/h and 65 km/h. After how many hours do they meet?",
+          "options": [
+            "2.5 hours",
+            "3 hours",
+            "3.2 hours",
+            "3.5 hours"
+          ],
+          "answer": 1,
+          "explanation": "Relative speed moving towards each other = 55 + 65 = 120 km/h. Time to meet = 360 ÷ 120 = 3 hours."
+        },
+        {
+          "id": "mx-07",
+          "topic": "Quantitative Aptitude",
+          "stem": "A drawer contains 4 red audit files and 6 blue tax files. If 2 files are drawn at random without replacement, what is the probability that both are blue?",
+          "options": [
+            "1/3",
+            "2/5",
+            "3/10",
+            "4/15"
+          ],
+          "answer": 0,
+          "explanation": "Favourable ways = C(6,2) = 15. Total ways = C(10,2) = 45. Probability = 15 / 45 = 1/3."
+        },
+        {
+          "id": "mx-08",
+          "topic": "Logical Reasoning",
+          "stem": "Find the missing number in the series: 4, 9, 19, 39, 79, ?",
+          "options": [
+            "149",
+            "155",
+            "159",
+            "169"
+          ],
+          "answer": 2,
+          "explanation": "Rule is (2 × previous) + 1: 4×2+1=9, 9×2+1=19, 19×2+1=39, 39×2+1=79, 79×2+1=159."
+        },
+        {
+          "id": "mx-09",
+          "topic": "Logical Reasoning",
+          "stem": "Statements: All invoices are vouchers. Some vouchers are unapproved. Conclusions: (I) Some invoices are unapproved. (II) Some unapproved items are vouchers.",
+          "options": [
+            "Only Conclusion I follows",
+            "Only Conclusion II follows",
+            "Both I and II follow",
+            "Neither I nor II follows"
+          ],
+          "answer": 1,
+          "explanation": "'Some vouchers are unapproved' converts directly to 'Some unapproved items are vouchers' (II). Invoices are a subset of vouchers and may lie completely outside the unapproved portion, so (I) does not definitely follow."
+        },
+        {
+          "id": "mx-10",
+          "topic": "Logical Reasoning",
+          "stem": "In a certain code, PROFIT is written as QSPGJU. How is MARGIN written in that code?",
+          "options": [
+            "NBSHJO",
+            "NBSHJP",
+            "LZQFHM",
+            "NBSGJO"
+          ],
+          "answer": 0,
+          "explanation": "Each letter moves +1 forward: M→N, A→B, R→S, G→H, I→J, N→O → NBSHJO."
+        },
+        {
+          "id": "mx-11",
+          "topic": "Logical Reasoning",
+          "stem": "Five offices — Mumbai, Delhi, Chennai, Pune, and Jaipur — finished their monthly close on five consecutive days (Monday to Friday). Pune closed immediately after Mumbai. Jaipur closed on Friday. Delhi closed before Mumbai. On which day did Chennai close if Delhi closed on Monday?",
+          "options": [
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Cannot be determined"
+          ],
+          "answer": 3,
+          "explanation": "Monday = Delhi and Friday = Jaipur. Mumbai and Pune must sit consecutively (Mumbai then Pune), leaving two valid schedules for Tue–Thu: (Mumbai, Pune, Chennai) OR (Chennai, Mumbai, Pune). So Chennai could close on Tuesday or Thursday — it cannot be determined uniquely."
+        },
+        {
+          "id": "mx-12",
+          "topic": "Logical Reasoning",
+          "stem": "A is the brother of B. C is the mother of A. D is the father of C. E is the son of B. How is A related to E?",
+          "options": [
+            "Father",
+            "Uncle",
+            "Grandfather",
+            "Cousin"
+          ],
+          "answer": 1,
+          "explanation": "A is B's brother, and E is B's son. Therefore A is E's uncle (paternal or maternal depending on B's gender, either way Uncle)."
+        },
+        {
+          "id": "mx-13",
+          "topic": "Logical Reasoning",
+          "stem": "A firm saw voluntary attrition fall from 24% to 14% six months after replacing fixed 10 am login times with flexible core hours. Which fact would MOST WEAKEN the claim that flexible hours caused the drop?",
+          "options": [
+            "Client satisfaction scores stayed steady during the six months.",
+            "Across the wider industry, hiring froze during those six months, cutting job-switching options everywhere.",
+            "Junior staff reported shorter morning commute times.",
+            "Office electricity bills rose slightly in the evenings."
+          ],
+          "answer": 1,
+          "explanation": "An industry-wide hiring freeze provides a strong alternative cause for lower attrition, directly weakening the causal link to flexible hours."
+        },
+        {
+          "id": "mx-14",
+          "topic": "Data Interpretation",
+          "table": {
+            "title": "Mini-DI Set A · SaaS Company ARR Bridge FY26 (₹ crore)",
+            "headers": [
+              "Quarter",
+              "Opening ARR",
+              "New Logos",
+              "Expansion",
+              "Churn",
+              "Closing ARR"
+            ],
+            "rows": [
+              [
+                "Q1",
+                "200",
+                "+30",
+                "+10",
+                "-10",
+                "230"
+              ],
+              [
+                "Q2",
+                "230",
+                "+35",
+                "+15",
+                "-12",
+                "268"
+              ],
+              [
+                "Q3",
+                "268",
+                "+40",
+                "+18",
+                "-14",
+                "312"
+              ],
+              [
+                "Q4",
+                "312",
+                "+48",
+                "+20",
+                "-16",
+                "364"
+              ]
+            ]
+          },
+          "stem": "What was the company's full-year percentage growth in ARR from Opening Q1 to Closing Q4?",
+          "options": [
+            "76%",
+            "80%",
+            "82%",
+            "85%"
+          ],
+          "answer": 2,
+          "explanation": "Opening Q1 ARR = ₹200 cr; Closing Q4 ARR = ₹364 cr. Growth = (364 − 200) / 200 = 164 / 200 = 82%."
+        },
+        {
+          "id": "mx-15",
+          "topic": "Data Interpretation",
+          "table": {
+            "title": "Mini-DI Set A · SaaS Company ARR Bridge FY26 (₹ crore)",
+            "headers": [
+              "Quarter",
+              "Opening ARR",
+              "New Logos",
+              "Expansion",
+              "Churn",
+              "Closing ARR"
+            ],
+            "rows": [
+              [
+                "Q1",
+                "200",
+                "+30",
+                "+10",
+                "-10",
+                "230"
+              ],
+              [
+                "Q2",
+                "230",
+                "+35",
+                "+15",
+                "-12",
+                "268"
+              ],
+              [
+                "Q3",
+                "268",
+                "+40",
+                "+18",
+                "-14",
+                "312"
+              ],
+              [
+                "Q4",
+                "312",
+                "+48",
+                "+20",
+                "-16",
+                "364"
+              ]
+            ]
+          },
+          "stem": "Across the full year (Q1 to Q4), by how much did total Expansion ARR exceed total Churn ARR?",
+          "options": [
+            "₹9 crore",
+            "₹11 crore",
+            "₹13 crore",
+            "₹15 crore"
+          ],
+          "answer": 1,
+          "explanation": "Total Expansion = 10 + 15 + 18 + 20 = ₹63 cr. Total Churn = 10 + 12 + 14 + 16 = ₹52 cr. Excess = 63 − 52 = ₹11 crore."
+        },
+        {
+          "id": "mx-16",
+          "topic": "Data Interpretation",
+          "table": {
+            "title": "Mini-DI Set A · SaaS Company ARR Bridge FY26 (₹ crore)",
+            "headers": [
+              "Quarter",
+              "Opening ARR",
+              "New Logos",
+              "Expansion",
+              "Churn",
+              "Closing ARR"
+            ],
+            "rows": [
+              [
+                "Q1",
+                "200",
+                "+30",
+                "+10",
+                "-10",
+                "230"
+              ],
+              [
+                "Q2",
+                "230",
+                "+35",
+                "+15",
+                "-12",
+                "268"
+              ],
+              [
+                "Q3",
+                "268",
+                "+40",
+                "+18",
+                "-14",
+                "312"
+              ],
+              [
+                "Q4",
+                "312",
+                "+48",
+                "+20",
+                "-16",
+                "364"
+              ]
+            ]
+          },
+          "stem": "In which quarter was Net New ARR (New Logos + Expansion − Churn) the highest, and by what value?",
+          "options": [
+            "Q3 at ₹44 crore",
+            "Q4 at ₹48 crore",
+            "Q4 at ₹52 crore",
+            "Q2 at ₹38 crore"
+          ],
+          "answer": 2,
+          "explanation": "Net New ARR: Q1 = 30; Q2 = 38; Q3 = 44; Q4 = 48 + 20 − 16 = ₹52 crore."
+        },
+        {
+          "id": "mx-17",
+          "topic": "Data Interpretation",
+          "table": {
+            "title": "Mini-DI Set B · Sample Recruitment Drive Funnel Across Four Cities",
+            "headers": [
+              "City",
+              "Applicants",
+              "Shortlisted",
+              "Final Offers"
+            ],
+            "rows": [
+              [
+                "Mumbai",
+                "600",
+                "360",
+                "180"
+              ],
+              [
+                "Delhi NCR",
+                "500",
+                "250",
+                "120"
+              ],
+              [
+                "Bengaluru",
+                "400",
+                "240",
+                "150"
+              ],
+              [
+                "Pune",
+                "300",
+                "150",
+                "90"
+              ]
+            ]
+          },
+          "stem": "Across all four cities combined, what percentage of total applicants received a final offer?",
+          "options": [
+            "28%",
+            "30%",
+            "32%",
+            "34%"
+          ],
+          "answer": 1,
+          "explanation": "Total Applicants = 600 + 500 + 400 + 300 = 1,800. Total Offers = 180 + 120 + 150 + 90 = 540. Conversion = 540 / 1,800 = 30%."
+        },
+        {
+          "id": "mx-18",
+          "topic": "Data Interpretation",
+          "table": {
+            "title": "Mini-DI Set B · Sample Recruitment Drive Funnel Across Four Cities",
+            "headers": [
+              "City",
+              "Applicants",
+              "Shortlisted",
+              "Final Offers"
+            ],
+            "rows": [
+              [
+                "Mumbai",
+                "600",
+                "360",
+                "180"
+              ],
+              [
+                "Delhi NCR",
+                "500",
+                "250",
+                "120"
+              ],
+              [
+                "Bengaluru",
+                "400",
+                "240",
+                "150"
+              ],
+              [
+                "Pune",
+                "300",
+                "150",
+                "90"
+              ]
+            ]
+          },
+          "stem": "Which city posted the highest offer-to-shortlist conversion rate (Final Offers ÷ Shortlisted)?",
+          "options": [
+            "Mumbai",
+            "Delhi NCR",
+            "Bengaluru",
+            "Pune"
+          ],
+          "answer": 2,
+          "explanation": "Offer/Shortlist rates: Mumbai = 180/360 = 50.0%; Delhi NCR = 120/250 = 48.0%; Bengaluru = 150/240 = 62.5%; Pune = 90/150 = 60.0%. Bengaluru leads at 62.5%."
+        },
+        {
+          "id": "mx-19",
+          "topic": "Data Interpretation",
+          "table": {
+            "title": "Mini-DI Set B · Sample Recruitment Drive Funnel Across Four Cities",
+            "headers": [
+              "City",
+              "Applicants",
+              "Shortlisted",
+              "Final Offers"
+            ],
+            "rows": [
+              [
+                "Mumbai",
+                "600",
+                "360",
+                "180"
+              ],
+              [
+                "Delhi NCR",
+                "500",
+                "250",
+                "120"
+              ],
+              [
+                "Bengaluru",
+                "400",
+                "240",
+                "150"
+              ],
+              [
+                "Pune",
+                "300",
+                "150",
+                "90"
+              ]
+            ]
+          },
+          "stem": "What is the overall shortlist-to-offer conversion rate across all four cities combined?",
+          "options": [
+            "50%",
+            "52%",
+            "54%",
+            "56%"
+          ],
+          "answer": 2,
+          "explanation": "Total Shortlisted = 360 + 250 + 240 + 150 = 1,000. Total Final Offers = 540. Rate = 540 / 1,000 = 54%."
+        },
+        {
+          "id": "mx-20",
+          "topic": "Verbal Ability",
+          "sharedContext": {
+            "title": "Short Business Passage (Questions 20 to 22)",
+            "text": "When interest rates stay elevated for several quarters, mid-market manufacturers rarely cut capacity overnight; instead, they quietly shrink inventory buffers and stretch supplier credit to preserve liquidity. That defensive move improves short-term cash flow, yet leaves factories exposed to sudden stock-outs the moment consumer demand rebounds. Finance controllers who track both working-capital velocity and order-fill rates help management balance cash discipline against lost sales."
+          },
+          "stem": "According to the passage, what unintended downside follows when manufacturers shrink inventory buffers during high-rate cycles?",
+          "options": [
+            "They immediately lose bank credit limits.",
+            "They risk stock-outs and lost sales if consumer demand bounces back sharply.",
+            "Supplier credit terms shorten automatically.",
+            "Fixed factory rent doubles."
+          ],
+          "answer": 1,
+          "explanation": "The passage notes that shrinking inventory preserves short-term cash yet leaves factories exposed to sudden stock-outs when demand rebounds."
+        },
+        {
+          "id": "mx-21",
+          "topic": "Verbal Ability",
+          "sharedContext": {
+            "title": "Short Business Passage (Questions 20 to 22)",
+            "text": "When interest rates stay elevated for several quarters, mid-market manufacturers rarely cut capacity overnight; instead, they quietly shrink inventory buffers and stretch supplier credit to preserve liquidity. That defensive move improves short-term cash flow, yet leaves factories exposed to sudden stock-outs the moment consumer demand rebounds. Finance controllers who track both working-capital velocity and order-fill rates help management balance cash discipline against lost sales."
+          },
+          "stem": "Why does the author mention tracking 'order-fill rates' alongside working-capital velocity?",
+          "options": [
+            "To show that controllers must balance cash savings against missed customer revenue.",
+            "To argue that inventory levels should never be reduced.",
+            "To prove that interest rates do not affect factories.",
+            "To replace financial statements with warehouse logs."
+          ],
+          "answer": 0,
+          "explanation": "The final sentence links the two metrics directly: tracking both helps management balance cash discipline against lost sales."
+        },
+        {
+          "id": "mx-22",
+          "topic": "Verbal Ability",
+          "sharedContext": {
+            "title": "Short Business Passage (Questions 20 to 22)",
+            "text": "When interest rates stay elevated for several quarters, mid-market manufacturers rarely cut capacity overnight; instead, they quietly shrink inventory buffers and stretch supplier credit to preserve liquidity. That defensive move improves short-term cash flow, yet leaves factories exposed to sudden stock-outs the moment consumer demand rebounds. Finance controllers who track both working-capital velocity and order-fill rates help management balance cash discipline against lost sales."
+          },
+          "stem": "In the passage, 'elevated' most closely means:",
+          "options": [
+            "Unpredictable",
+            "High",
+            "Declining",
+            "Subsidised"
+          ],
+          "answer": 1,
+          "explanation": "'Elevated' interest rates refers to interest rates remaining high for several quarters."
+        },
+        {
+          "id": "mx-23",
+          "topic": "Verbal Ability",
+          "stem": "Choose the grammatically correct sentence:",
+          "options": [
+            "The partner, along with three senior managers, are attending the audit committee meeting.",
+            "The partner, along with three senior managers, is attending the audit committee meeting.",
+            "The partner, along with three senior managers, were attending the audit committee meeting.",
+            "The partner along with three senior managers have attended the audit committee meeting."
+          ],
+          "answer": 1,
+          "explanation": "Phrases introduced by 'along with' do not make a singular subject plural. The core subject is 'The partner' (singular), taking 'is attending'."
+        },
+        {
+          "id": "mx-24",
+          "topic": "Verbal Ability",
+          "stem": "Pick the word closest in meaning to 'DISCREPANCY' in an audit context:",
+          "options": [
+            "Agreement",
+            "Mismatch",
+            "Approval",
+            "Forecast"
+          ],
+          "answer": 1,
+          "explanation": "A 'discrepancy' is a lack of agreement or a mismatch between two figures or records."
+        },
+        {
+          "id": "mx-25",
+          "topic": "Verbal Ability",
+          "stem": "Arrange the sentences into a coherent paragraph:\n(P) Many candidates rush into solving every question in order from Question 1.\n(Q) Online aptitude tests reward accuracy per minute, not stubbornness on one tough puzzle.\n(R) Marking a heavy question for review and returning at the end preserves both score and composure.\n(S) Getting stuck for four minutes on a single seating set quietly costs three easy marks later.",
+          "options": [
+            "Q-P-S-R",
+            "P-Q-S-R",
+            "Q-S-P-R",
+            "S-Q-P-R"
+          ],
+          "answer": 0,
+          "explanation": "Q sets the core exam rule → P identifies the common mistake → S explains the hidden cost of that mistake → R gives the smart tactic. Order: Q-P-S-R."
+        }
+      ]
+    }
+  ]
+}

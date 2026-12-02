@@ -1,0 +1,879 @@
+{
+  "id": "tp-1",
+  "domain": "tp",
+  "number": 1,
+  "title": "Comparables search and the arm’s-length range",
+  "minutes": 70,
+  "learn": [
+    "How to apply quantitative and qualitative TP filters in order",
+    "How to build the Indian 35th–65th percentile range",
+    "Why falling below the 35th percentile triggers a median adjustment"
+  ],
+  "do": [
+    "Screen eight database candidates using S1–S7 and annual reports",
+    "Compute Brandhof’s OP/OC, percentile range and ₹161 lakh gap",
+    "Draft the benchmarking conclusion for the finance controller"
+  ],
+  "case": {
+    "role": "Transfer pricing associate, Tax and Regulatory (a simulation)",
+    "client": "Brandhof Engineering Services India Private Limited, Pune captive of Wexmoor Industrial Technologies",
+    "team": "Gayathri Sundaram (TP Director)",
+    "goal": "Screen comparables, compute the arm’s-length OP/OC range and test Brandhof India’s FY 2029–30 margin",
+    "period": "FY 2029–30 (study February 2030, Income-tax Act, 2025 sections 161–172 and Rule 10CA)",
+    "where": "Pune office"
+  },
+  "brief": {
+    "from": "gayathri",
+    "time": "9:45 am",
+    "messages": [
+      "Screen comparables like an examiner and write the exact filter each rejected company failed. Read the annual-report extracts before touching S7.",
+      "Then work the 35th, 50th and 65th percentiles on the 15 accepted comparables and tell Smita where Brandhof sits."
+    ]
+  },
+  "documents": [
+    {
+      "id": "memo-tp",
+      "type": "letter",
+      "style": "memo",
+      "title": "Transfer pricing benchmarking brief · FY 2029–30",
+      "tab": "TP brief",
+      "letterhead": "Gokarn Varadarajan & Co LLP · Transfer Pricing",
+      "from": "gayathri",
+      "to": "smita",
+      "date": "11-02-2030",
+      "ref": "GV/BH/29-30/TP-01",
+      "subject": "TNMM comparables search and arm’s-length range (Section 161–172 ITA 2025 / old 92–92E)",
+      "body": [
+        "This simulation is set in FY 2029–30 and worked on transfer-pricing rules in force today (Income-tax Act, 2025 sections 161–172 / old 92–92E and Rule 10CA).",
+        "## Tested party: Brandhof Engineering Services India Private Limited",
+        "- Function: Captive embedded software and engineering design services exclusively for Wexmoor group entities; no market risk, no product IP.",
+        "- Inter-company pricing: Cost plus 13% on operating cost, except third-party software licences of ₹945 lakh recharged at cost.",
+        "- FY 2029–30 financials: Operating revenue ₹10,900 lakh · Operating cost ₹9,755 lakh · Operating profit ₹1,145 lakh.",
+        "## Seven screening filters (applied in order to 60 database companies)",
+        "1. S1: Financial year ends 31 March.",
+        "2. S2: Financial data available for all three years (FY 2027–28 to FY 2029–30).",
+        "3. S3: Latest-year operating revenue between ₹100 lakh (₹1 crore) and ₹50,000 lakh (₹500 crore).",
+        "4. S4: Service income at least 75% of operating revenue.",
+        "5. S5: Related-party transactions not above 25% of operating revenue.",
+        "6. S6: Not persistently loss-making (losses in two or more of the three years rejected).",
+        "7. S7: Functionally comparable to software development, embedded software or engineering design.",
+        "## Range rule (35th to 65th percentile, 15 comparables)",
+        "Order the 15 weighted-average OP/OC margins ascending. Position = 15 × percentile: if fractional, take the next whole rank; if whole, average that rank and the next. If tested party sits outside the range, adjustment is computed to the 50th percentile (median)."
+      ],
+      "sign": {
+        "name": "Gayathri Sundaram",
+        "role": "Director, Transfer Pricing"
+      }
+    },
+    {
+      "id": "tbl-cands",
+      "type": "table",
+      "style": "sheet",
+      "title": "Database screening extract · Eight candidate companies",
+      "tab": "Screening sheet",
+      "sheetName": "Screen60",
+      "formula": "=IF(AND(D2>=100,D2<=50000,E2>=75,F2<=25),“Pass”,“Reject”)",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Company"
+        },
+        {
+          "key": "ye",
+          "label": "Year End"
+        },
+        {
+          "key": "yrs",
+          "label": "Years"
+        },
+        {
+          "key": "rev",
+          "label": "FY30 Rev (₹ L)",
+          "format": "num"
+        },
+        {
+          "key": "svc",
+          "label": "Service %",
+          "format": "pct0"
+        },
+        {
+          "key": "rpt",
+          "label": "RPT %",
+          "format": "pct0"
+        },
+        {
+          "key": "loss",
+          "label": "Loss Yrs"
+        },
+        {
+          "key": "biz",
+          "label": "Database Description",
+          "wrap": true
+        }
+      ],
+      "rows": [
+        {
+          "_id": "c1",
+          "name": "Akshaya Digital Engineering Ltd",
+          "ye": "31 December",
+          "yrs": "3 of 3",
+          "rev": 3978.0,
+          "svc": 99.0,
+          "rpt": 10.0,
+          "loss": "0 of 3",
+          "biz": "Embedded software services"
+        },
+        {
+          "_id": "c2",
+          "name": "Hemavati Infoware Ltd",
+          "ye": "31 March",
+          "yrs": "2 of 3",
+          "rev": 4767.0,
+          "svc": 98.0,
+          "rpt": 16.0,
+          "loss": "0 of 2",
+          "biz": "Software development services"
+        },
+        {
+          "_id": "c3",
+          "name": "Bedti Technologies Ltd",
+          "ye": "31 March",
+          "yrs": "3 of 3",
+          "rev": 195526.0,
+          "svc": 88.0,
+          "rpt": 7.0,
+          "loss": "0 of 3",
+          "biz": "Software development services"
+        },
+        {
+          "_id": "c4",
+          "name": "Brindala Softlabs Ltd",
+          "ye": "31 March",
+          "yrs": "3 of 3",
+          "rev": 6255.0,
+          "svc": 67.0,
+          "rpt": 15.0,
+          "loss": "0 of 3",
+          "biz": "Software services with a hardware resale business"
+        },
+        {
+          "_id": "c5",
+          "name": "Chandrabhaga Infotech Ltd",
+          "ye": "31 March",
+          "yrs": "3 of 3",
+          "rev": 30660.0,
+          "svc": 90.0,
+          "rpt": 75.0,
+          "loss": "0 of 3",
+          "biz": "Embedded software services"
+        },
+        {
+          "_id": "c6",
+          "name": "Ghataprabha Engineering Software Ltd",
+          "ye": "31 March",
+          "yrs": "3 of 3",
+          "rev": 5205.0,
+          "svc": 93.0,
+          "rpt": 13.0,
+          "loss": "2 of 3",
+          "biz": "Software development services"
+        },
+        {
+          "_id": "c7",
+          "name": "Chitrakoot Code Systems Ltd",
+          "ye": "31 March",
+          "yrs": "3 of 3",
+          "rev": 16468.0,
+          "svc": 95.0,
+          "rpt": 1.0,
+          "loss": "0 of 3",
+          "biz": "Business process outsourcing and data processing"
+        },
+        {
+          "_id": "c8",
+          "name": "Arkavathi Design Systems Ltd",
+          "ye": "31 March",
+          "yrs": "3 of 3",
+          "rev": 2397.0,
+          "svc": 96.0,
+          "rpt": 2.0,
+          "loss": "1 of 3",
+          "biz": "Embedded software services"
+        }
+      ],
+      "notes": [
+        "Extract of eight companies from the 60-company search matrix (₹ lakh). Check annual-report extracts before deciding S7."
+      ]
+    },
+    {
+      "id": "doc-ar",
+      "type": "letter",
+      "style": "note",
+      "title": "Annual-report functional extracts",
+      "tab": "Annual reports",
+      "subject": "Excerpts from annual reports for qualitative screening (S7)",
+      "date": "11-02-2030",
+      "body": [
+        "## Chitrakoot Code Systems Ltd",
+        "The Company provides transaction processing, claims adjudication and data management services from its delivery centres. It does not undertake software development for customers.",
+        "## Arkavathi Design Systems Ltd",
+        "The Company renders embedded software and engineering design services to overseas customers on a cost-plus and time-and-material basis. It owns no product and bears no inventory risk."
+      ]
+    },
+    {
+      "id": "tbl-acc",
+      "type": "table",
+      "style": "sheet",
+      "title": "Final 15 accepted comparables · Weighted-average OP/OC",
+      "tab": "Final 15",
+      "sheetName": "Range15",
+      "formula": "=PERCENTILE.INC(C2:C16, 0.5)",
+      "columns": [
+        {
+          "key": "rank",
+          "label": "Rank",
+          "format": "int"
+        },
+        {
+          "key": "name",
+          "label": "Comparable Company"
+        },
+        {
+          "key": "op_oc",
+          "label": "3-Yr Wtd OP/OC (%)",
+          "format": "pct2"
+        }
+      ],
+      "rows": [
+        {
+          "rank": 1,
+          "name": "Arkavathi Design Systems Ltd",
+          "op_oc": 0.09
+        },
+        {
+          "rank": 2,
+          "name": "Pushkarni Technologies Ltd",
+          "op_oc": 8.95
+        },
+        {
+          "rank": 3,
+          "name": "Nilgiriya Design Engineering Ltd",
+          "op_oc": 9.93
+        },
+        {
+          "rank": 4,
+          "name": "Kalindara Engineering Services Ltd",
+          "op_oc": 10.1
+        },
+        {
+          "rank": 5,
+          "name": "Pratibimb Design Technologies Ltd",
+          "op_oc": 11.7
+        },
+        {
+          "rank": 6,
+          "name": "Halasya Technologies Ltd",
+          "op_oc": 11.85
+        },
+        {
+          "rank": 7,
+          "name": "Panchganga Software Ltd",
+          "op_oc": 12.75
+        },
+        {
+          "rank": 8,
+          "name": "Avyukta Infotech Ltd",
+          "op_oc": 13.39
+        },
+        {
+          "rank": 9,
+          "name": "Ekvira Software Services Ltd",
+          "op_oc": 13.85
+        },
+        {
+          "rank": 10,
+          "name": "Kumudvati Softlabs Ltd",
+          "op_oc": 14.01
+        },
+        {
+          "rank": 11,
+          "name": "Zanskar Embedded Labs Ltd",
+          "op_oc": 14.93
+        },
+        {
+          "rank": 12,
+          "name": "Hiranyakeshi Systems Ltd",
+          "op_oc": 15.68
+        },
+        {
+          "rank": 13,
+          "name": "Yamunotri Data Services Ltd",
+          "op_oc": 17.21
+        },
+        {
+          "rank": 14,
+          "name": "Mandavya Infotech Ltd",
+          "op_oc": 18.17
+        },
+        {
+          "rank": 15,
+          "name": "Bhagirathi Code Works Ltd",
+          "op_oc": 18.82
+        }
+      ],
+      "notes": [
+        "15 accepted comparables from 60 screened companies (45 rejected across S1–S7). Sorted ascending for Indian Rule 10CA percentile construction."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Screen eight candidate companies with quantitative and functional filters",
+      "prompt": "Apply filters S1 through S7 in order to each candidate company using the database extract and annual-report excerpts. Mark whether each is accepted or rejected, and cite the first failing filter.",
+      "hints": [
+        "Apply filters S1 to S7 strictly in numerical order so each rejected company carries its exact rejection screen.",
+        "Read the annual-report extracts for companies that pass S1–S6: Arkavathi Design Systems is functionally comparable despite its short database description."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "memo-tp",
+        "tbl-cands",
+        "doc-ar"
+      ],
+      "fields": [
+        {
+          "id": "verdict",
+          "kind": "choice",
+          "label": "Screening decision",
+          "gate": true,
+          "options": [
+            {
+              "id": "accept",
+              "label": "Accept comparable"
+            },
+            {
+              "id": "reject",
+              "label": "Reject"
+            }
+          ]
+        },
+        {
+          "id": "screen",
+          "kind": "choice",
+          "label": "First filter failed",
+          "showIf": {
+            "verdict": "reject"
+          },
+          "options": [
+            {
+              "id": "s1",
+              "label": "S1: Year-end not 31 March",
+              "short": "S1 year-end"
+            },
+            {
+              "id": "s2",
+              "label": "S2: Missing year data",
+              "short": "S2 missing data"
+            },
+            {
+              "id": "s3",
+              "label": "S3: Turnover outside ₹1–500 cr",
+              "short": "S3 turnover"
+            },
+            {
+              "id": "s4",
+              "label": "S4: Service income < 75%",
+              "short": "S4 service %"
+            },
+            {
+              "id": "s5",
+              "label": "S5: RPT > 25%",
+              "short": "S5 RPT"
+            },
+            {
+              "id": "s6",
+              "label": "S6: Persistent losses (>=2 yrs)",
+              "short": "S6 losses"
+            },
+            {
+              "id": "s7",
+              "label": "S7: Functionally different",
+              "short": "S7 functional"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "tp1",
+          "label": "Akshaya Digital Engineering Ltd",
+          "short": "Akshaya",
+          "docRow": {
+            "tbl-cands": "c1"
+          },
+          "answer": {
+            "verdict": "reject",
+            "screen": "s1"
+          },
+          "note": "Financial year ends 31 December, failing filter S1 (31 March year-end required)."
+        },
+        {
+          "id": "tp2",
+          "label": "Hemavati Infoware Ltd",
+          "short": "Hemavati",
+          "docRow": {
+            "tbl-cands": "c2"
+          },
+          "answer": {
+            "verdict": "reject",
+            "screen": "s2"
+          },
+          "note": "Missing financial data for one of the three benchmark years, failing filter S2."
+        },
+        {
+          "id": "tp3",
+          "label": "Bedti Technologies Ltd",
+          "short": "Bedti",
+          "docRow": {
+            "tbl-cands": "c3"
+          },
+          "answer": {
+            "verdict": "reject",
+            "screen": "s3"
+          },
+          "note": "Latest-year operating revenue of ₹1,95,526 lakh sits outside the ₹100–₹50,000 lakh band (S3)."
+        },
+        {
+          "id": "tp4",
+          "label": "Brindala Softlabs Ltd",
+          "short": "Brindala",
+          "docRow": {
+            "tbl-cands": "c4"
+          },
+          "answer": {
+            "verdict": "reject",
+            "screen": "s4"
+          },
+          "note": "Service income is 67% of operating revenue, below the 75% threshold (S4)."
+        },
+        {
+          "id": "tp5",
+          "label": "Chandrabhaga Infotech Ltd",
+          "short": "Chandrabhaga",
+          "docRow": {
+            "tbl-cands": "c5"
+          },
+          "answer": {
+            "verdict": "reject",
+            "screen": "s5"
+          },
+          "note": "Related-party transactions are 75% of revenue, exceeding the 25% cap (S5)."
+        },
+        {
+          "id": "tp6",
+          "label": "Ghataprabha Engineering Software Ltd",
+          "short": "Ghataprabha",
+          "docRow": {
+            "tbl-cands": "c6"
+          },
+          "answer": {
+            "verdict": "reject",
+            "screen": "s6"
+          },
+          "note": "Persistent operating losses in at least two of the three years, failing filter S6."
+        },
+        {
+          "id": "tp7",
+          "label": "Chitrakoot Code Systems Ltd",
+          "short": "Chitrakoot",
+          "docRow": {
+            "tbl-cands": "c7"
+          },
+          "answer": {
+            "verdict": "reject",
+            "screen": "s7"
+          },
+          "note": "Annual report shows BPO transaction processing and claims adjudication, not software or engineering design (S7)."
+        },
+        {
+          "id": "tp8",
+          "label": "Arkavathi Design Systems Ltd",
+          "short": "Arkavathi",
+          "docRow": {
+            "tbl-cands": "c8"
+          },
+          "answer": {
+            "verdict": "accept"
+          },
+          "note": "Passes all six quantitative filters; annual report confirms embedded software and engineering design with no product IP (keep)."
+        }
+      ],
+      "weight": 4
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Compute the arm’s-length range and transfer pricing adjustment",
+      "prompt": "Compute Brandhof India’s OP/OC margin, derive the 35th, 50th and 65th percentiles from the 15-comparable array, and calculate the adjustment to the median.",
+      "hints": [
+        "For n = 15: 35% × 15 = 5.25 -> rank 6; 50% × 15 = 7.5 -> rank 8; 65% × 15 = 9.75 -> rank 10.",
+        "Adjustment = (Median % − Tested Party %) ÷ 100 × Operating Cost (₹9,755 lakh), rounded to the nearest ₹ lakh."
+      ],
+      "docs": [
+        "memo-tp",
+        "tbl-acc"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "Benchmarking working"
+        },
+        {
+          "key": "val",
+          "label": "Value",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "id": "tp_opoc",
+          "cells": {
+            "line": "Brandhof India FY 2029–30 OP/OC margin (%)",
+            "val": {
+              "input": true,
+              "answer": 11.74,
+              "tolerance": 0.02,
+              "format": "pct2",
+              "working": "(10,900 − 9,755) ÷ 9,755 × 100 = 11.7376%"
+            }
+          }
+        },
+        {
+          "id": "p35",
+          "cells": {
+            "line": "35th percentile of 15 comparables (rank 6) (%)",
+            "val": {
+              "input": true,
+              "answer": 11.85,
+              "tolerance": 0.01,
+              "format": "pct2",
+              "working": "15 × 0.35 = 5.25 -> rank 6 (Halasya Technologies)"
+            }
+          }
+        },
+        {
+          "id": "p50",
+          "cells": {
+            "line": "50th percentile / median (rank 8) (%)",
+            "val": {
+              "input": true,
+              "answer": 13.39,
+              "tolerance": 0.01,
+              "format": "pct2",
+              "working": "15 × 0.50 = 7.50 -> rank 8 (Avyukta Infotech)"
+            }
+          }
+        },
+        {
+          "id": "p65",
+          "cells": {
+            "line": "65th percentile (rank 10) (%)",
+            "val": {
+              "input": true,
+              "answer": 14.01,
+              "tolerance": 0.01,
+              "format": "pct2",
+              "working": "15 × 0.65 = 9.75 -> rank 10 (Kumudvati Softlabs)"
+            }
+          }
+        },
+        {
+          "id": "adj",
+          "cells": {
+            "line": "Transfer pricing adjustment to median (₹ lakh)",
+            "val": {
+              "input": true,
+              "answer": 161,
+              "tolerance": 1,
+              "follow": "({p50.val} - {tp_opoc.val}) / 100 * 9755",
+              "working": "(13.39% − 11.74%) × 9,755 = 160.96 -> ₹161 lakh"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "p35.val": "15 × 0.35 = 5.25 (fractional), so Rule 10CA takes the 6th value: 11.85%.",
+        "adj.val": "Because 11.74% sits below the 35th percentile (11.85%), Indian TP rules compute the adjustment to the median (13.39%): ₹161 lakh."
+      },
+      "weight": 6
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Transfer pricing rules and economic driver calls",
+      "prompt": "Answer Gayathri Sundaram’s three technical review questions on the Brandhof study.",
+      "hints": [
+        "Look closely at the ₹945 lakh third-party software licences recharged at cost."
+      ],
+      "docs": [
+        "memo-tp",
+        "doc-ar"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why Brandhof’s margin fell below 13%",
+          "text": "The inter-company agreement specifies cost plus 13%. Why did Brandhof India report only 11.74% OP/OC?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Third-party software licences of ₹945 lakh were recharged at cost with zero mark-up, diluting margin on total cost",
+              "correct": true,
+              "why": "₹1,145 lakh profit ÷ ₹8,810 lakh own costs = 13.00%, but dividing by ₹9,755 lakh total cost dilutes OP/OC to 11.74%."
+            },
+            {
+              "id": "b",
+              "text": "Wexmoor cut the mark-up from 13% to 11.74% mid-year",
+              "why": "The agreement remained cost plus 13% throughout FY 2029–30."
+            },
+            {
+              "id": "c",
+              "text": "Headcount dropped sharply during the year",
+              "why": "Operating cost grew from ₹8,588 lakh to ₹9,755 lakh; dilution came from pass-through licences."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Point of adjustment when outside the 35th–65th range",
+          "text": "Brandhof’s 11.74% sits 11 bps below the 35th percentile (11.85%). To which point is the Indian TP adjustment computed?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The 35th percentile (11.85%) because it is the nearest edge of the range",
+              "why": "Indian Rule 10CA does not adjust to the lower edge; falling outside triggers adjustment to the median."
+            },
+            {
+              "id": "b",
+              "text": "The 50th percentile / median (13.39%), yielding a ₹161 lakh adjustment",
+              "correct": true,
+              "why": "Under Rule 10CA, if the tested party’s PLI falls outside the 35th–65th percentile dataset, the median becomes the arm’s-length price."
+            },
+            {
+              "id": "c",
+              "text": "The arithmetic mean of all 60 database companies",
+              "why": "Rejected companies are excluded, and 15 accepted comparables use the range/median method."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Why Arkavathi Design Systems is kept despite low margin",
+          "text": "Arkavathi Design Systems earned 0.09% weighted-average OP/OC. Why is it retained in the 15-company set?",
+          "options": [
+            {
+              "id": "a",
+              "text": "To artificially pull down the median for the client",
+              "why": "Cherry-picking comparables by margin violates objective screening and fails audit scrutiny."
+            },
+            {
+              "id": "b",
+              "text": "Only loss-making companies are ever kept in TP sets",
+              "why": "Persistent loss-makers are rejected under S6; Arkavathi was profitable overall."
+            },
+            {
+              "id": "c",
+              "text": "It passed all six quantitative filters and its annual report confirms identical embedded-software design functions with no IP",
+              "correct": true,
+              "why": "Objective functional comparability governs inclusion; low positive margin is not a rejection filter."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the benchmarking conclusion for the controller",
+      "prompt": "Assemble the concise benchmarking note for Smita Kale and Gayathri Sundaram.",
+      "hints": [
+        "State the funnel, the exact percentile range, the ₹161 lakh gap and the year-end true-up / pass-through action."
+      ],
+      "docs": [
+        "memo-tp",
+        "tbl-acc"
+      ],
+      "slots": [
+        {
+          "id": "funnel",
+          "label": "Search matrix summary",
+          "options": [
+            {
+              "id": "a",
+              "text": "From 60 database companies screened sequentially across seven quantitative and functional filters (S1–S7), 45 were rejected with documented reasons and 15 comparable engineering-service companies were accepted.",
+              "correct": true,
+              "why": "Gives the exact search funnel and reinforces documented rejection discipline."
+            },
+            {
+              "id": "b",
+              "text": "We picked 15 engineering companies that had margins closest to Brandhof India.",
+              "why": "Selection must follow objective pre-set screens, never margin proximity."
+            }
+          ]
+        },
+        {
+          "id": "range",
+          "label": "Arm’s-length range & test",
+          "options": [
+            {
+              "id": "a",
+              "text": "The 35th-to-65th percentile OP/OC range is 11.85% to 14.01% (median 13.39%). Brandhof India’s FY 2029–30 margin of 11.74% (₹1,145 lakh on ₹9,755 lakh cost) falls outside the range.",
+              "correct": true,
+              "why": "Exact range, median and tested-party figures."
+            },
+            {
+              "id": "b",
+              "text": "Brandhof’s 11.74% margin is close enough to 11.85% to sit inside the arm’s-length range.",
+              "why": "Rule 10CA applies strictly; 11.74% is outside 11.85%–14.01%."
+            }
+          ]
+        },
+        {
+          "id": "cause",
+          "label": "Driver & exposure",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because 11.74% sits below the 35th percentile, exposure to the 13.39% median is ₹161 lakh; the dip below the contractual 13% stems from ₹945 lakh of third-party licences recharged at cost.",
+              "correct": true,
+              "why": "Explains both the statutory median adjustment and the exact commercial cause."
+            },
+            {
+              "id": "b",
+              "text": "Exposure is ₹11 lakh to reach the 35th percentile.",
+              "why": "Understates exposure; Indian TP adjusts to the median, not the 35th percentile."
+            }
+          ]
+        },
+        {
+          "id": "act",
+          "label": "Recommended action",
+          "options": [
+            {
+              "id": "a",
+              "text": "Before 31 March, evaluate either issuing a year-end true-up invoice so overall OP/OC sits cleanly above 11.85% (or at 13%), or documenting pure pass-through treatment for the ₹945 lakh licences in the TP study and Form 48 (old 3CEB).",
+              "correct": true,
+              "why": "Practical pre-year-end remedy tied to Form 48 compliance."
+            },
+            {
+              "id": "b",
+              "text": "Wait for the transfer pricing officer’s order in three years and accept the ₹161 lakh addition.",
+              "why": "Avoidable litigation and penalty when year-end action is still open."
+            }
+          ]
+        }
+      ],
+      "template": "{funnel}\n\n{range}\n\n{cause} {act}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "gayathri",
+    "text": "Apply filters S1 to S7 strictly in sequence, read both annual-report extracts, and remember that falling below the 35th percentile triggers an adjustment to the 50th percentile."
+  },
+  "wrapPartial": {
+    "from": "gayathri",
+    "text": "Most of the screening and percentile math is on track, though double-check the sequential filter order and the median adjustment rule."
+  },
+  "wrap": {
+    "from": "gayathri",
+    "text": "Methodical work. Every rejection cites its exact screen, Arkavathi is retained on function, and the ₹161 lakh median exposure is clear before March closes."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.6,
+      "note": "Screen more comparable candidates accurately across S1–S7 before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Compute the tested-party margin, percentiles and adjustment accurately, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "15 accepted comparables yield a 35th–65th percentile OP/OC range of 11.85%–14.01% (median 13.39%). Brandhof’s 11.74% falls outside, creating a ₹161 lakh median adjustment exposure.",
+    "blocks": [
+      {
+        "type": "list",
+        "label": "Key takeaways for Smita Kale",
+        "items": [
+          "Brandhof earns 13.00% on own costs (₹8,810 lakh), but ₹945 lakh of licences billed at cost dilute total-cost OP/OC to 11.74%.",
+          "Adjusting to the median (13.39%) on ₹9,755 lakh total cost equals ₹161 lakh.",
+          "Act before 31 March via a year-end true-up invoice or documented pass-through exclusion."
+        ]
+      },
+      {
+        "type": "note",
+        "from": "smita",
+        "text": "Thank you for flagging the ₹945 lakh licence dilution before year-end close. Let us review the true-up invoice with Milwaukee this week."
+      }
+    ]
+  },
+  "principles": [
+    "Apply quantitative and functional filters sequentially and document every rejection reason.",
+    "Under Indian Rule 10CA, falling outside the 35th–65th percentile range triggers adjustment to the median.",
+    "Pass-through costs billed without mark-up can dilute total-cost PLI below the arm’s-length range."
+  ],
+  "earned": {
+    "clause": "tested {cands} comparable companies across seven filters in a transfer pricing simulation; computed the 35th–65th percentile OP/OC range, median adjustment of ₹{adj} lakh and drafted the memo",
+    "counts": {
+      "cands": {
+        "kind": "items",
+        "task": "t1",
+        "answered": "gate"
+      },
+      "rej": {
+        "kind": "itemsWhere",
+        "task": "t1",
+        "field": "verdict",
+        "equals": "reject",
+        "withRight": "screen"
+      },
+      "adj": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "adj",
+        "col": "val"
+      }
+    },
+    "fallback": "tested {cands} comparable companies across seven screens and computed the arm’s-length percentile range in a transfer pricing simulation"
+  },
+  "interview": [
+    {
+      "q": "How do you build the arm’s-length range in an Indian transfer pricing benchmarking study?",
+      "checking": "whether you know sequential quantitative/qualitative filters, 3-year weighted average PLI and Rule 10CA 35th–65th percentiles",
+      "outline": [
+        "I screened {cands} candidates across seven sequential filters, checking annual reports for functional fit.",
+        "I ordered the 15 accepted 3-year weighted OP/OC margins to find 35th, 50th and 65th percentiles.",
+        "Because 11.74% sat below the 35th percentile (11.85%), the adjustment ran to the median (13.39%)."
+      ]
+    },
+    {
+      "q": "Why can a captive billed at cost plus 13% still fail an OP/OC benchmark test?",
+      "checking": "whether you spot pass-through cost dilution and pre-year-end true-up options",
+      "outline": [
+        "Recharging third-party software licences at zero mark-up expanded the cost denominator without profit.",
+        "That diluted reported OP/OC to 11.74%, creating a ₹161 lakh median adjustment risk.",
+        "I recommended a pre-31 March true-up invoice or documented pass-through treatment."
+      ]
+    }
+  ]
+}

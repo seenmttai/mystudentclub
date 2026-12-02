@@ -1,0 +1,785 @@
+{
+  "id": "fa-1",
+  "domain": "fa",
+  "number": 1,
+  "title": "Daily NAV for an open-ended fund",
+  "minutes": 70,
+  "learn": [
+    "How to distinguish timing breaks from real custodian breaks",
+    "How ex-date bonus and dividend corporate actions affect daily NAV",
+    "How daily fee accruals and benchmark tolerances govern NAV release"
+  ],
+  "do": [
+    "Classify all seven cash and position breaks vs custodian",
+    "Compute corporate actions, daily fees and final Class A/I NAV",
+    "Draft the NAV release and oversight note for the manager"
+  ],
+  "case": {
+    "role": "Fund accounting analyst, Indravati Fund Services (a simulation)",
+    "client": "Sharavati Peak India Opportunities Fund (open-ended equity fund)",
+    "team": "Shruti Nambiar (Fund Accounting Lead), Mrinal Ghosal (NAV Oversight Manager)",
+    "goal": "Reconcile custodian breaks, resolve a 65.5 bps corporate-action breach, accrue fees and strike daily NAV",
+    "period": "NAV Day Wednesday 16 January 2030 (prior day 15 January 2030)",
+    "where": "Indravati Fund Services, Kalyani Nagar, Pune"
+  },
+  "brief": {
+    "from": "shruti",
+    "time": "8:45 am",
+    "messages": [
+      "First-cut NAV came in 65.5 bps behind the benchmark; Mrinal will not sign until we prove why. Check the custodian breaks first: timing or real?",
+      "Fix the ex-date corporate actions, verify daily admin and management fee accruals, and strike the final Class A and Class I NAVs."
+    ]
+  },
+  "documents": [
+    {
+      "id": "memo-nav",
+      "type": "letter",
+      "style": "memo",
+      "title": "Daily NAV Pack & Oversight Alert · Wednesday 16 January 2030",
+      "tab": "NAV pack",
+      "letterhead": "Indravati Fund Services India Private Limited · Fund Accounting",
+      "from": "shruti",
+      "to": "mrinal",
+      "date": "16-01-2030",
+      "ref": "IFS/SPIOF/20300116",
+      "subject": "Sharavati Peak India Opportunities Fund · Daily NAV run & first-cut alert",
+      "body": [
+        "This simulation is set on Wednesday 16 January 2030 and worked on open-ended equity fund accounting rules in force today.",
+        "## Prior-day balances (15 January 2030)",
+        "- Total Net Assets: ₹1,52,27,90,400 · Class A Net Assets: ₹45,13,55,075 (2,86,40,512.418 units; NAV ₹15.7593) · Class I Net Assets: ₹1,07,14,35,325 (6,12,75,880.000 units; NAV ₹17.4854).",
+        "- Fee rates (daily accrual = prior-day Net Assets × annual rate ÷ 365, rounded to nearest rupee): Administration fee 0.08% (fund-wide) · Management fee Class A 1.75% · Management fee Class I 0.90%.",
+        "## Today’s portfolio activity & corporate actions (16 January 2030)",
+        "- Five trades executed today (settle T+1 on 17 Jan): total brokerage & trading charges ₹35,527.",
+        "- Corporate Action 1: Ponni Motors Limited 1:1 bonus issue, ex-date today (12,500 -> 25,000 shares). Market price file already reflects the ex-bonus price of ₹938.50 (yesterday ₹1,864.00).",
+        "- Corporate Action 2: Dhruvatara Home Products Limited dividend ₹4.00 per share, ex-date today on 2,40,000 entitled shares.",
+        "- Portfolio market-value gain (with Ponni Motors correctly at 25,000 shares): ₹60,48,550. Common income less common expenses (₹60,48,550 + dividend − trading charges − admin fee) allocates across classes in prior-day net-asset proportions (Class A 29.6400%, Class I 70.3600%), before deducting each class’s own management fee.",
+        "## First-cut alert & tolerance",
+        "- Benchmark moved +34.0 bps today (18,426.35 -> 18,489.00). Oversight tolerance: any NAV movement > 50 bps against benchmark must be explained before release.",
+        "- The initial automated NAV run omitted Ponni Motors’ 12,500 bonus shares while pricing at ₹938.50 ex-bonus, showing Class I down −31.5 bps (−65.5 bps vs benchmark; BREACHING the 50 bps threshold!).",
+        "- Today’s dealing (Class A net inflow ₹23,90,000; Class I subscription ₹3,00,00,000) deals at today’s struck NAV and enters tomorrow’s unit count; it does not alter today’s NAV per unit."
+      ],
+      "sign": {
+        "name": "Shruti Nambiar",
+        "role": "Team Lead, Fund Accounting"
+      }
+    },
+    {
+      "id": "tbl-trades",
+      "type": "table",
+      "style": "register",
+      "title": "Trade Blotter · 16 January 2030",
+      "tab": "Trades",
+      "company": {
+        "name": "Sharavati Peak India Opportunities Fund"
+      },
+      "subtitle": "All trades executed on 16-01-2030 (T+1 settlement 17-01-2030)",
+      "columns": [
+        {
+          "key": "trd",
+          "label": "Trade",
+          "mono": true
+        },
+        {
+          "key": "side",
+          "label": "Side"
+        },
+        {
+          "key": "sec",
+          "label": "Security"
+        },
+        {
+          "key": "qty",
+          "label": "Qty",
+          "format": "int"
+        },
+        {
+          "key": "price",
+          "label": "Price (₹)",
+          "format": "num"
+        },
+        {
+          "key": "gross",
+          "label": "Gross (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "chg",
+          "label": "Charges (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "settle",
+          "label": "Settles",
+          "format": "date"
+        }
+      ],
+      "rows": [
+        {
+          "trd": "TRD1",
+          "side": "Buy",
+          "sec": "Velantra Systems Ltd",
+          "qty": 4500,
+          "price": 768.4,
+          "gross": 3457800,
+          "chg": 4149,
+          "settle": "17-01-2030"
+        },
+        {
+          "trd": "TRD2",
+          "side": "Sell",
+          "sec": "Vindhya Commercial Bank Ltd",
+          "qty": 65000,
+          "price": 168.1,
+          "gross": 10926500,
+          "chg": 13112,
+          "settle": "17-01-2030"
+        },
+        {
+          "trd": "TRD3",
+          "side": "Buy",
+          "sec": "Agnika Appliances Limited",
+          "qty": 15000,
+          "price": 474.6,
+          "gross": 7119000,
+          "chg": 8543,
+          "settle": "17-01-2030"
+        },
+        {
+          "trd": "TRD4",
+          "side": "Sell",
+          "sec": "Tessarine Software Services Ltd",
+          "qty": 4000,
+          "price": 1382.25,
+          "gross": 5529000,
+          "chg": 6635,
+          "settle": "17-01-2030"
+        },
+        {
+          "trd": "TRD5",
+          "side": "Buy",
+          "sec": "Kaumudi Housewares Limited",
+          "qty": 6000,
+          "price": 428.9,
+          "gross": 2573400,
+          "chg": 3088,
+          "settle": "17-01-2030"
+        },
+        {
+          "_class": "total",
+          "_check": false,
+          "trd": "Total charges",
+          "side": "",
+          "sec": "All five trades settle T+1 (17-01-2030)",
+          "qty": null,
+          "price": null,
+          "gross": null,
+          "chg": 35527,
+          "settle": ""
+        }
+      ]
+    },
+    {
+      "id": "tbl-breaks",
+      "type": "table",
+      "style": "portal",
+      "brand": "Custodian Reconciliation · Narmada Valley Bank Ltd vs Fund Books",
+      "title": "Cash and position breaks · 16 January 2030",
+      "tab": "Reconciliation",
+      "columns": [
+        {
+          "key": "kind",
+          "label": "Type"
+        },
+        {
+          "key": "item",
+          "label": "Security / Account"
+        },
+        {
+          "key": "books",
+          "label": "Fund Books"
+        },
+        {
+          "key": "cust",
+          "label": "Custodian"
+        },
+        {
+          "key": "diff",
+          "label": "Break"
+        },
+        {
+          "key": "fact",
+          "label": "Investigation Note",
+          "wrap": true
+        }
+      ],
+      "rows": [
+        {
+          "_id": "b1",
+          "kind": "Cash",
+          "item": "Narmada Valley Bank custody cash",
+          "books": "₹6,84,20,000",
+          "cust": "₹6,84,18,820",
+          "diff": "+₹1,180",
+          "fact": "Custodian debited ₹1,180 custody charges today; not yet recorded in fund books"
+        },
+        {
+          "_id": "b2",
+          "kind": "Position",
+          "item": "Velantra Systems Ltd",
+          "books": "99,500 sh",
+          "cust": "95,000 sh",
+          "diff": "+4,500 sh",
+          "fact": "TRD1 Buy 4,500 shares traded 16 Jan, settles T+1 on 17 Jan"
+        },
+        {
+          "_id": "b3",
+          "kind": "Position",
+          "item": "Vindhya Commercial Bank Ltd",
+          "books": "3,00,000 sh",
+          "cust": "3,65,000 sh",
+          "diff": "−65,000 sh",
+          "fact": "TRD2 Sell 65,000 shares traded 16 Jan, settles T+1 on 17 Jan"
+        },
+        {
+          "_id": "b4",
+          "kind": "Position",
+          "item": "Agnika Appliances Limited",
+          "books": "2,00,000 sh",
+          "cust": "1,85,000 sh",
+          "diff": "+15,000 sh",
+          "fact": "TRD3 Buy 15,000 shares traded 16 Jan, settles T+1 on 17 Jan"
+        },
+        {
+          "_id": "b5",
+          "kind": "Position",
+          "item": "Tessarine Software Services Ltd",
+          "books": "60,000 sh",
+          "cust": "64,000 sh",
+          "diff": "−4,000 sh",
+          "fact": "TRD4 Sell 4,000 shares traded 16 Jan, settles T+1 on 17 Jan"
+        },
+        {
+          "_id": "b6",
+          "kind": "Position",
+          "item": "Kaumudi Housewares Limited",
+          "books": "66,000 sh",
+          "cust": "60,000 sh",
+          "diff": "+6,000 sh",
+          "fact": "TRD5 Buy 6,000 shares traded 16 Jan, settles T+1 on 17 Jan"
+        },
+        {
+          "_id": "b7",
+          "kind": "Position",
+          "item": "Ponni Motors Limited",
+          "books": "25,000 sh",
+          "cust": "12,500 sh",
+          "diff": "+12,500 sh",
+          "fact": "1:1 bonus issue ex-date 16 Jan; custodian credits bonus shares in 2 days"
+        }
+      ],
+      "notes": [
+        "Custodian statement reflects settled positions only. Cash break tolerance for restating same-day NAV is 1 bp (~₹1.5 lakh)."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Classify all seven cash and position breaks against the custodian",
+      "prompt": "Review each break between Sharavati Peak Fund’s books and Narmada Valley Bank’s custody statement. Distinguish genuine accounting breaks from settlement/corporate-action timing breaks.",
+      "hints": [
+        "Shruti’s first rule: ‘Is it a timing break or a real one?’ Unsettled T+1 trades and pending bonus share credits are timing; unrecorded custody fees are real."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "memo-nav",
+        "tbl-trades",
+        "tbl-breaks"
+      ],
+      "fields": [
+        {
+          "id": "brk_type",
+          "kind": "choice",
+          "label": "Break classification",
+          "gate": true,
+          "options": [
+            {
+              "id": "timing",
+              "label": "Timing break (auto-clears)"
+            },
+            {
+              "id": "real",
+              "label": "Real break (needs accounting entry)"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "k1",
+          "label": "Cash · Narmada Valley Bank (+₹1,180)",
+          "short": "Cash break",
+          "docRow": {
+            "tbl-breaks": "b1"
+          },
+          "answer": {
+            "brk_type": "real"
+          },
+          "note": "Unrecorded ₹1,180 custody fee debited by bank; genuine accounting break to be booked tomorrow (below NAV restatement materiality)."
+        },
+        {
+          "id": "k2",
+          "label": "Velantra Systems Ltd (+4,500 shares)",
+          "short": "Velantra",
+          "docRow": {
+            "tbl-breaks": "b2"
+          },
+          "answer": {
+            "brk_type": "timing"
+          },
+          "note": "TRD1 Buy booked on trade date (16 Jan); settles T+1 at custodian on 17 Jan. Timing break."
+        },
+        {
+          "id": "k3",
+          "label": "Vindhya Commercial Bank (−65,000 shares)",
+          "short": "Vindhya",
+          "docRow": {
+            "tbl-breaks": "b3"
+          },
+          "answer": {
+            "brk_type": "timing"
+          },
+          "note": "TRD2 Sell booked on trade date (16 Jan); settles T+1 on 17 Jan. Timing break."
+        },
+        {
+          "id": "k4",
+          "label": "Agnika Appliances (+15,000 shares)",
+          "short": "Agnika",
+          "docRow": {
+            "tbl-breaks": "b4"
+          },
+          "answer": {
+            "brk_type": "timing"
+          },
+          "note": "TRD3 Buy booked on trade date; custodian reflects settled balance until 17 Jan. Timing break."
+        },
+        {
+          "id": "k5",
+          "label": "Tessarine Software (−4,000 shares)",
+          "short": "Tessarine",
+          "docRow": {
+            "tbl-breaks": "b5"
+          },
+          "answer": {
+            "brk_type": "timing"
+          },
+          "note": "TRD4 Sell settles T+1 tomorrow. Timing break."
+        },
+        {
+          "id": "k6",
+          "label": "Kaumudi Housewares (+6,000 shares)",
+          "short": "Kaumudi",
+          "docRow": {
+            "tbl-breaks": "b6"
+          },
+          "answer": {
+            "brk_type": "timing"
+          },
+          "note": "TRD5 Buy settles T+1 tomorrow. Timing break."
+        },
+        {
+          "id": "k7",
+          "label": "Ponni Motors (+12,500 bonus shares)",
+          "short": "Ponni bonus",
+          "docRow": {
+            "tbl-breaks": "b7"
+          },
+          "answer": {
+            "brk_type": "timing"
+          },
+          "note": "Bonus shares recognised on ex-date (16 Jan) to match ex-bonus price; custodian credits shares in 2 days. Timing break."
+        }
+      ],
+      "weight": 4
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Compute corporate actions, daily fee accruals and final NAV",
+      "prompt": "Compute today’s dividend receivable, Ponni Motors bonus understatement, daily fee accruals, corrected Total Net Assets and final Class A and Class I NAV per unit (₹).",
+      "hints": [
+        "Daily fee = Prior-day Net Assets × Annual rate ÷ 365 (nearest rupee). Admin = ₹1,52,27,90,400 × 0.08% ÷ 365.",
+        "Final Net Assets = ₹1,52,27,90,400 + ₹60,48,550 + Dividend − ₹35,527 − Admin − Mgmt A − Mgmt I."
+      ],
+      "docs": [
+        "memo-nav",
+        "tbl-trades"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "Daily NAV Computation Line (16 Jan 2030)"
+        },
+        {
+          "key": "val",
+          "label": "Amount / NAV (₹)",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "id": "div",
+          "cells": {
+            "line": "Dhruvatara Home Products dividend receivable (2,40,000 × ₹4.00)",
+            "val": {
+              "input": true,
+              "answer": 960000,
+              "tolerance": 0,
+              "working": "2,40,000 × 4.00 = ₹9,60,000"
+            }
+          }
+        },
+        {
+          "id": "bon_err",
+          "cells": {
+            "line": "First-cut NAV understatement from missing Ponni bonus (12,500 × ₹938.50)",
+            "val": {
+              "input": true,
+              "answer": 11731250,
+              "tolerance": 0,
+              "working": "12,500 × 938.50 = ₹1,17,31,250"
+            }
+          }
+        },
+        {
+          "id": "adm",
+          "cells": {
+            "line": "Daily administration fee (0.08% on ₹1,52,27,90,400 ÷ 365)",
+            "val": {
+              "input": true,
+              "answer": 3338,
+              "tolerance": 1,
+              "working": "1,52,27,90,400 × 0.0008 ÷ 365 = 3,337.6 -> ₹3,338"
+            }
+          }
+        },
+        {
+          "id": "m_a",
+          "cells": {
+            "line": "Daily Class A management fee (1.75% on ₹45,13,55,075 ÷ 365)",
+            "val": {
+              "input": true,
+              "answer": 21640,
+              "tolerance": 1,
+              "working": "45,13,55,075 × 0.0175 ÷ 365 = 21,640.3 -> ₹21,640"
+            }
+          }
+        },
+        {
+          "id": "m_i",
+          "cells": {
+            "line": "Daily Class I management fee (0.90% on ₹1,07,14,35,325 ÷ 365)",
+            "val": {
+              "input": true,
+              "answer": 26419,
+              "tolerance": 1,
+              "working": "1,07,14,35,325 × 0.0090 ÷ 365 = 26,418.9 -> ₹26,419"
+            }
+          }
+        },
+        {
+          "id": "tna",
+          "cells": {
+            "line": "Corrected Total Net Assets on 16 January 2030 (₹)",
+            "val": {
+              "input": true,
+              "answer": 1529712026,
+              "tolerance": 5,
+              "follow": "1522790400 + 6048550 + {div.val} - 35527 - {adm.val} - {m_a.val} - {m_i.val}",
+              "working": "1,52,27,90,400 + 60,48,550 + 9,60,000 − 35,527 − 3,338 − 21,640 − 26,419 = 1,52,97,12,026"
+            }
+          }
+        },
+        {
+          "id": "nav_i",
+          "cells": {
+            "line": "Final Class I NAV per unit (₹1,07,63,12,776 ÷ 6,12,75,880)",
+            "val": {
+              "input": true,
+              "answer": 17.565,
+              "tolerance": 0.001,
+              "format": "qty",
+              "working": "1,07,63,12,776 ÷ 6,12,75,880 = ₹17.5650"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "bon_err.val": "Missing the 12,500 bonus shares understated NAV by ₹1.17 crore (~77 bps), turning a +45.5 bps gain into −31.5 bps.",
+        "nav_i.val": "Final Class A NAV is ₹15.8307 (+45.3 bps) and Class I NAV is ₹17.5650 (+45.5 bps vs benchmark +34.0 bps)."
+      },
+      "weight": 4
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "NAV oversight, corporate actions and dealing calls",
+      "prompt": "Answer Mrinal Ghosal’s three NAV sign-off questions before releasing prices.",
+      "hints": [
+        "Remember trade-date accounting, forward-pricing unit dealing and materiality on small cash breaks."
+      ],
+      "docs": [
+        "memo-nav",
+        "tbl-breaks"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why Ponni Motors’ bonus caused the −65.5 bps alert",
+          "text": "Why did the first NAV run show a −65.5 bps lag against the benchmark, breaching the 50 bps oversight tolerance?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because the price feed already dropped Ponni Motors to its ex-bonus price (₹938.50) while the first run still multiplied by the old 12,500 quantity, understating NAV by ₹1,17,31,250",
+              "correct": true,
+              "why": "Ex-date accounting must pair the ex-bonus price with the doubled 25,000 share entitlement immediately."
+            },
+            {
+              "id": "b",
+              "text": "Because the five trades had not yet settled at the custodian",
+              "why": "Trade-date accounting already includes today’s trades correctly."
+            },
+            {
+              "id": "c",
+              "text": "Because Class I received ₹3 crore of new subscriptions",
+              "why": "Subscriptions deal at today’s NAV and do not change NAV per unit."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Impact of today’s ₹3.24 cr net subscriptions on NAV per unit",
+          "text": "Investors subscribed ₹3.00 crore in Class I and ₹23.90 lakh net in Class A today. How does that affect today’s NAV per unit?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It raises today’s NAV per unit because cash increases",
+              "why": "New cash enters simultaneously with new units issued at today’s NAV."
+            },
+            {
+              "id": "b",
+              "text": "It does not change today’s NAV per unit; units are allotted at today’s struck NAV and enter tomorrow’s opening unit count",
+              "correct": true,
+              "why": "Forward pricing ensures investor inflows and outflows neither dilute nor inflate today’s NAV per unit."
+            },
+            {
+              "id": "c",
+              "text": "It lowers today’s NAV per unit due to dilution",
+              "why": "Issuing units at exact current NAV per unit causes zero dilution."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Why Class A gained +45.3 bps versus Class I’s +45.5 bps",
+          "text": "Both classes hold the identical 20-stock portfolio, yet Class A gained +45.3 bps while Class I gained +45.5 bps. Why?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Class I owns more Ponni Motors shares",
+              "why": "Both share classes participate pro-rata in the single underlying portfolio."
+            },
+            {
+              "id": "b",
+              "text": "A fractional unit-rounding variance arose when processing ₹3.24 crore of closing subscriptions",
+              "why": "The 0.2 bps daily difference is an exact fee differential."
+            },
+            {
+              "id": "c",
+              "text": "Class A’s higher management fee (1.75% vs 0.90%) adds ~0.23 bps daily drag",
+              "correct": true,
+              "why": "(1.75% − 0.90%) ÷ 365 = 0.0023% = 0.23 bps daily fee drag on Class A."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the NAV release & oversight explanation for Mrinal Ghosal",
+      "prompt": "Assemble the formal NAV sign-off note explaining the fixed first-cut breach, reconciliation breaks and benchmark comparison.",
+      "hints": [
+        "Mrinal signs the NAV only when any >50 bps breach is explained and every break is accounted for."
+      ],
+      "docs": [
+        "memo-nav",
+        "tbl-breaks"
+      ],
+      "slots": [
+        {
+          "id": "nav",
+          "label": "Final NAV release figures",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sharavati Peak India Opportunities Fund NAV for Wednesday 16 January 2030 is ready for release: Total Net Assets ₹1,52,97,12,026 · Class A ₹15.8307 (+45.3 bps) · Class I ₹17.5650 (+45.5 bps).",
+              "correct": true,
+              "why": "Exact fund TNA, both class NAVs to four decimals and daily bps moves."
+            },
+            {
+              "id": "b",
+              "text": "Releasing first-cut Class I NAV of ₹17.4303 (−31.5 bps) until custodian credits the bonus shares.",
+              "why": "Would misprice subscriptions and redemptions by ₹1.17 crore."
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "label": "Resolution of the first-cut −65.5 bps alert",
+          "options": [
+            {
+              "id": "a",
+              "text": "The initial −65.5 bps breach vs benchmark occurred because Ponni Motors’ 1:1 bonus (12,500 shares, ex-date today) was omitted while priced at ₹938.50 ex-bonus (−₹1,17,31,250 error); booking the bonus entitlement and ₹9,60,000 Dhruvatara dividend restored NAV cleanly.",
+              "correct": true,
+              "why": "Pinpoints exact security, rupee understatement and both ex-date corporate actions."
+            },
+            {
+              "id": "b",
+              "text": "The −65.5 bps variance was caused by market volatility in auto stocks.",
+              "why": "Misses the actual corporate-action booking error."
+            }
+          ]
+        },
+        {
+          "id": "reco",
+          "label": "Custodian reconciliation summary",
+          "options": [
+            {
+              "id": "a",
+              "text": "All six position breaks (five T+1 trades settling 17 Jan and 12,500 Ponni Motors bonus shares) are confirmed timing breaks. The sole real break is ₹1,180 of Narmada Valley Bank custody charges, below NAV restatement tolerance and queued for booking tomorrow.",
+              "correct": true,
+              "why": "Clean separation of 6 timing breaks vs 1 immaterial real cash break."
+            },
+            {
+              "id": "b",
+              "text": "All seven breaks are real errors requiring manual custodian adjustment.",
+              "why": "Six of the seven breaks are ordinary settlement/bonus timing differences."
+            }
+          ]
+        },
+        {
+          "id": "bm",
+          "label": "Benchmark variance sign-off",
+          "options": [
+            {
+              "id": "a",
+              "text": "Final NAV (+45.5 bps Class I; +45.3 bps Class A) tracked +11.5 bps ahead of the broad 200-stock benchmark (+34.0 bps), well within the 50 bps oversight tolerance, with all daily fees (₹51,397 total) accrued accurately.",
+              "correct": true,
+              "why": "Closes the 50 bps oversight gate cleanly and confirms exact fee accrual."
+            },
+            {
+              "id": "b",
+              "text": "Benchmark comparison is skipped on corporate-action days.",
+              "why": "Benchmark oversight runs every single NAV day without exception."
+            }
+          ]
+        }
+      ],
+      "template": "{nav}\n\n{fix}\n\n{reco}\n\n{bm}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "shruti",
+    "text": "Start with the seven breaks: unsettled T+1 trades and ex-date bonus shares are timing; unrecorded custody charges are real. Then add the ₹9.60 lakh dividend and deduct all three fees."
+  },
+  "wrapPartial": {
+    "from": "shruti",
+    "text": "Close, though check the daily fee accruals (prior-day NAV ÷ 365) or the Ponni Motors bonus timing classification before sending to Mrinal."
+  },
+  "wrap": {
+    "from": "shruti",
+    "text": "Clean NAV strike before cut-off. You caught the ₹1.17 crore Ponni Motors bonus miss, separated the six timing breaks from the ₹1,180 custody fee and tied Class I to ₹17.5650 (+45.5 bps)."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.6,
+      "note": "Classify more cash and position breaks accurately before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Compute the daily fees, TNA and NAV accurately, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "Booking Ponni Motors’ 12,500 ex-date bonus shares (+₹1,17,31,250) and Dhruvatara’s ₹9,60,000 dividend resolves the −65.5 bps alert, yielding TNA ₹1,52,97,12,026 and Class I NAV ₹17.5650 (+45.5 bps).",
+    "blocks": [
+      {
+        "type": "list",
+        "label": "Daily NAV Summary (16 January 2030)",
+        "items": [
+          "Fees accrued: Admin ₹3,338 + Class A Mgmt ₹21,640 + Class I Mgmt ₹26,419 = ₹51,397.",
+          "Reconciliation: 6 timing breaks (5 T+1 trades + Ponni bonus), 1 real break (₹1,180 custody fee, below tolerance).",
+          "Final NAV: Class A ₹15.8307 (+45.3 bps), Class I ₹17.5650 (+45.5 bps vs benchmark +34.0 bps)."
+        ]
+      },
+      {
+        "type": "note",
+        "from": "mrinal",
+        "text": "Signed off for release. Catching ex-date bonus quantity mismatches before investor dealing is exactly what NAV oversight exists for."
+      }
+    ]
+  },
+  "principles": [
+    "Book trades on trade date and corporate actions on ex-date so quantities match market prices.",
+    "Classify every cash and position reconciliation break as timing (auto-clearing) or real (needs posting).",
+    "Investigate any NAV-vs-benchmark move beyond tolerance before releasing prices for investor dealing."
+  ],
+  "earned": {
+    "clause": "reconciled {brks} cash and position breaks against the custodian in a fund accounting simulation; computed daily fee accruals and struck final Class I NAV of ₹{nav}",
+    "counts": {
+      "brks": {
+        "kind": "items",
+        "task": "t1",
+        "answered": "gate"
+      },
+      "nav": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "nav_i",
+        "col": "val",
+        "format": "qty"
+      }
+    },
+    "fallback": "reconciled {brks} custodian cash and position breaks, computed daily fee accruals and struck daily NAV for a two-class fund in a fund accounting simulation"
+  },
+  "interview": [
+    {
+      "q": "When reconciling a fund’s books to the custodian on NAV day, how do you handle breaks?",
+      "checking": "whether you separate T+1 trade and ex-date corporate-action timing breaks from real cash/fee breaks",
+      "outline": [
+        "I classified {brks} custodian breaks into auto-clearing timing breaks versus real accounting breaks.",
+        "Unsettled T+1 trades and ex-date bonus credits are timing breaks because funds use trade-date accounting.",
+        "An unrecorded ₹1,180 custody charge was a real break, checked against materiality before posting next day."
+      ]
+    },
+    {
+      "q": "What happens to daily NAV if a 1:1 bonus stock is priced ex-bonus on the old share quantity?",
+      "checking": "whether you spot corporate-action quantity mismatches via benchmark tolerance checks",
+      "outline": [
+        "The price halves on ex-date while quantity stays unadjusted, artificially halving that holding’s value.",
+        "Here that error understated NAV by ₹1.17 crore, triggering a −65.5 bps breach vs benchmark.",
+        "Booking the 12,500 bonus shares restored NAV to +45.5 bps before investor subscriptions were priced."
+      ]
+    }
+  ]
+}
