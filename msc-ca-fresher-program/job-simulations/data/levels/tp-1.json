@@ -520,7 +520,7 @@
       "title": "Compute the arm’s-length range and transfer pricing adjustment",
       "prompt": "Compute Brandhof India’s OP/OC margin, derive the 35th, 50th and 65th percentiles from the 15-comparable array, and calculate the adjustment to the median.",
       "hints": [
-        "For n = 15: 35% × 15 = 5.25 -> rank 6; 50% × 15 = 7.5 -> rank 8; 65% × 15 = 9.75 -> rank 10.",
+        "With 15 comparables: 35% × 15 = 5.25 -> rank 6; 50% × 15 = 7.5 -> rank 8; 65% × 15 = 9.75 -> rank 10.",
         "Adjustment = (Median % − Tested Party %) ÷ 100 × Operating Cost (₹9,755 lakh), rounded to the nearest ₹ lakh."
       ],
       "docs": [
@@ -662,7 +662,7 @@
               "id": "b",
               "text": "The 50th percentile / median (13.39%), yielding a ₹161 lakh adjustment",
               "correct": true,
-              "why": "Under Rule 10CA, if the tested party’s PLI falls outside the 35th–65th percentile dataset, the median becomes the arm’s-length price."
+              "why": "Under Rule 10CA, if the tested party’s PLI falls outside the 35th–65th percentile range, the median becomes the arm’s-length price."
             },
             {
               "id": "c",

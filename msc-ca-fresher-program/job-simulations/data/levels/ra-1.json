@@ -732,8 +732,8 @@
             },
             {
               "id": "b",
-              "text": "We relied on an unverified spreadsheet of users emailed by the service desk.",
-              "why": "Never rely on unverified client spreadsheets for SOX IPE."
+              "text": "We relied on an unchecked spreadsheet of users emailed by the service desk.",
+              "why": "Never rely on unchecked client spreadsheets for SOX IPE."
             }
           ]
         },

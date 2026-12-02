@@ -46,7 +46,7 @@
       "body": [
         "This simulation is set in March 2030 (cut-over Sunday 31 March 2030, go-live Monday 1 April 2030) and worked on ERP implementation controls in force today.",
         "## Transition scope",
-        "- Legacy landscape: Tally Prime for GL/AP, manual Excel spreadsheets for POs, standalone stores module for GRNs, and paper three-way matching by AP every Friday.",
+        "- Legacy setup: Tally Prime for GL/AP, manual Excel spreadsheets for POs, standalone stores module for GRNs, and paper three-way matching by AP every Friday.",
         "- Target cloud ERP: Integrated P2P (Requisition -> PO Approval Workflow -> GRN -> Automated 3-Way Match & Account Determination -> Friday Payment Run) for 16 users (6 requesters, 4 approvers, 3 stores, 3 AP) and 29 active vendors (~145 POs/month).",
         "## Fit-Gap classification rules",
         "- Standard Fit: Out-of-the-box ERP feature works as-is with no custom code or business change.",

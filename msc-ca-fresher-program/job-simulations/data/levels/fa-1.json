@@ -574,7 +574,7 @@
               "id": "b",
               "text": "It does not change today’s NAV per unit; units are allotted at today’s struck NAV and enter tomorrow’s opening unit count",
               "correct": true,
-              "why": "Forward pricing ensures investor inflows and outflows neither dilute nor inflate today’s NAV per unit."
+              "why": "Forward pricing keeps investor inflows and outflows from diluting or inflating today’s NAV per unit."
             },
             {
               "id": "c",

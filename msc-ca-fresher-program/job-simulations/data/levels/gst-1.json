@@ -593,7 +593,7 @@
               "id": "b",
               "text": "The proviso to section 17(5)(b) allows ITC on food where the employer is legally obliged under labour law to provide a canteen (310 factory workers)",
               "correct": true,
-              "why": "Statutory obligation under factory labour law unlocks the proviso to section 17(5)(b); dealers’ meet catering carries no statutory obligation."
+              "why": "Statutory obligation under factory labour law triggers the proviso to section 17(5)(b); dealers’ meet catering carries no statutory obligation."
             },
             {
               "id": "c",
