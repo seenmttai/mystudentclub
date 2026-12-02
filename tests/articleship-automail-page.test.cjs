@@ -92,7 +92,7 @@ test('nothing loads from outside the site but the platform fonts: every file exi
   }
   const scripts = [...HTML.matchAll(/<script\b([^>]*)>([^<]*)<\/script>/g)]
     .map((m) => ((m[1].match(/src="([^"]+)"/) || [])[1]) || m[2].trim());
-  assert.deepEqual(scripts, ['/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js',
+  assert.deepEqual(scripts, ['/scripts/network-fallback.js', '/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js',
     'MSCArticleshipGate.protect();', '/articleship-program/automail/config.js', '/articleship-program/automail/automail.js']);
   assert.ok(refs.length > 5);
   assert.ok(!/url\(\s*["']?(https?:)?\/\//i.test(CSS), 'remote url() in CSS');

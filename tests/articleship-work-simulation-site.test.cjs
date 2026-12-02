@@ -38,7 +38,7 @@ test('page: the site scripts load before the page\'s own, every one is on this b
     const html = read('articleship-program/work-simulation/index.html');
     const srcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]);
     // Enrolled students only: the shared gate runs before the page's own scripts.
-    assert.deepEqual(srcs, ['/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js', '/scripts/articleship-progress.js',
+    assert.deepEqual(srcs, ['/scripts/network-fallback.js', '/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js', '/scripts/articleship-progress.js',
         '/scripts/articleship-work-simulation-bridge.js', 'js/ws-engine.js', 'js/ws-docs.js', 'js/ws-store.js', 'js/ws-ui.js']);
     srcs.forEach(src => assert.ok(fs.existsSync(src.startsWith('/') ? path.join(ROOT, src) : path.join(APP, src)), src));
     assert.ok(!/(src|href)="(https?:)?\/\//.test(html), 'no other host');

@@ -230,7 +230,7 @@ test('page: gated, noindex, MSC logo, notebook headings, scripts in order, every
     assert.match(PAGE, /class="ap-page ap-day-1"/);
     // A version query (?v=…) only busts the cache; the files and their order are what matter.
     const scripts = [...PAGE.matchAll(/<script src="([^"]+)"/g)].map(m => m[1].split('?')[0]);
-    assert.deepEqual(scripts, ['/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js',
+    assert.deepEqual(scripts, ['/scripts/network-fallback.js', '/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js',
         '/scripts/articleship-progress.js', '/scripts/articleship-checklist.js', '/scripts/articleship-cv-checklist.js']);
     assert.match(PAGE, /MSCArticleshipCvChecklist\.boot\(\)/);
     const local = [...PAGE.matchAll(/(?:src|href)="(\/[^"#?]+)/g)].map(m => m[1]).filter(p => !p.startsWith('/learning-management-system/'));

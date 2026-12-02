@@ -606,7 +606,7 @@ test('page: noindex, MSC logo, Caveat + Inter, platform scripts in order, Day 4 
     assert.match(html, /course\?course=msc-articleship-program&amp;session=5/);
     assert.match(html, /<span class="ap-topbar-title">Interview syllabus tracker<\/span>/, 'Padam\'s name for the tool (V3-STRUCTURE Appendix E)');
     const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
-    assert.deepEqual(scripts, ['/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js', '/scripts/articleship-progress.js',
+    assert.deepEqual(scripts, ['/scripts/network-fallback.js', '/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js', '/scripts/articleship-progress.js',
         '/scripts/articleship-checklist.js', '/scripts/articleship-lms.js', '/scripts/articleship-interview-tracker.js']);
     scripts.forEach(src => assert.ok(fs.existsSync(path.join(ROOT, src)), src + ' exists'));
     assert.ok(fs.existsSync(CSS));
