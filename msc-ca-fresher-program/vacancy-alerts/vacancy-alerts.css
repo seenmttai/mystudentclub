@@ -1,0 +1,78 @@
+/* MSC CA Fresher Program: Vacancy Alerts. Builds on /articleship-program/shared/articleship-tools.css (Day 3 colour). */
+.va-day { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ap-accent); letter-spacing: .02em; }
+.va-form { display: grid; gap: 12px; }
+.va-set { margin: 0; min-width: 0; display: grid; gap: 10px; }
+.va-set[disabled] { opacity: .5; }
+.va-legend { padding: 0; font-weight: 700; font-size: 16px; color: var(--ap-navy); float: left; width: 100%; }
+.va-legend + * { clear: both; }
+.va-hint { margin: 0; font-size: 13px; color: var(--ap-muted); }
+.va-note { margin: 0; padding: 8px 12px; border-radius: var(--ap-radius-sm); background: var(--ap-primary-light); font-size: 14px; }
+.va-group { display: grid; gap: 6px; }
+.va-group-name { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ap-light); }
+.va-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.va-chip { position: relative; display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px;
+    border: 1px solid var(--ap-border-dark); border-radius: 999px; background: #fff; font-size: 14px; cursor: pointer;
+    user-select: none; -webkit-tap-highlight-color: transparent; }
+.va-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.va-chip.is-on { border-color: var(--ap-accent); background: color-mix(in srgb, var(--ap-accent) 12%, #fff); color: var(--ap-navy); font-weight: 600; }
+.va-chip:focus-within { outline: 2px solid var(--ap-accent); outline-offset: 2px; }
+.va-more summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ap-primary); padding: 4px 0; }
+.va-more[open] summary { margin-bottom: 8px; }
+.va-toggle { display: flex; align-items: center; gap: 12px; justify-content: space-between; cursor: pointer; }
+.va-toggle-text { display: grid; gap: 2px; }
+.va-toggle-label { font-weight: 600; font-size: 15px; }
+.va-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.va-switch { flex: 0 0 auto; position: relative; width: 46px; height: 28px; border-radius: 999px; background: var(--ap-border-dark); transition: background .15s; }
+.va-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: var(--ap-shadow-sm); transition: transform .15s; }
+.va-toggle input:checked + .va-switch { background: var(--ap-accent); }
+.va-toggle input:checked + .va-switch::after { transform: translateX(18px); }
+.va-toggle input:focus-visible + .va-switch { outline: 2px solid var(--ap-accent); outline-offset: 2px; }
+.va-onoff .va-toggle-label { font-size: 17px; }
+.va-status { margin: 0; min-height: 1.2em; font-size: 14px; }
+.va-status.is-error { color: var(--ap-danger); }
+.va-status.is-ok { color: var(--ap-success); }
+.va-sticky { margin-top: 16px; }
+.va-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.va-item { display: grid; gap: 4px; }
+.va-item-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.va-company { font-weight: 700; color: var(--ap-navy); }
+.va-posted { flex: 0 0 auto; font-size: 12px; color: var(--ap-light); }
+.va-role { font-size: 15px; }
+.va-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ap-muted); }
+.va-apply { justify-self: start; margin-top: 6px; }
+.va-empty { color: var(--ap-muted); }
+.va-more-link { margin: 12px 0 0; }
+.va-card { display: grid; gap: 10px; justify-items: start; margin-top: 24px; }
+.va-card-title { margin: 0; font-family: var(--ap-hand); font-size: 30px; line-height: 1.1; color: var(--ap-navy); }
+.va-card p { margin: 0; color: var(--ap-muted); }
+.va-loading { display: flex; gap: 10px; align-items: center; }
+@media (min-width: 720px) {
+    .va-list { grid-template-columns: 1fr 1fr; }
+}
+
+/* Round 2: a filled block shows only its picks until "Change"; the setting under one line; the day's digest first. */
+.va-block { position: relative; }
+.va-block.is-shut .va-chip:not(.is-on),
+.va-block.is-shut .va-group:not(:has(.is-on)),
+.va-block.is-shut .va-group-name,
+.va-block.is-shut .va-open-only { display: none; }
+.va-block:not(.is-shut) .va-shut-only { display: none; }
+.va-change { position: absolute; top: 14px; right: 14px; border: 0; background: none; padding: 4px 0; font: inherit;
+    font-size: 14px; font-weight: 600; color: var(--ap-primary); cursor: pointer; }
+.va-field { display: grid; gap: 4px; }
+.va-field input { font: inherit; padding: 10px 12px; border: 1px solid var(--ap-border-dark); border-radius: var(--ap-radius-sm); }
+.va-field input:focus { outline: 2px solid var(--ap-accent); outline-offset: 1px; }
+.va-filters { display: grid; gap: 10px; }
+.va-filters summary { cursor: pointer; font-weight: 700; color: var(--ap-navy); }
+.va-filters[open] summary { margin-bottom: 4px; }
+.va-filters .va-toggle-label { margin: 6px 0 0; }
+.va-summary { margin: 10px 0 0; font-size: 14px; color: var(--ap-muted); }
+.va-edit, .va-notify { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.va-device { margin: 8px 0 0; font-size: 14px; }
+.va-device.is-error { color: var(--ap-danger); }
+.va-tag { color: var(--ap-accent); font-weight: 600; }
+.va-rest { margin-top: 10px; }
+.va-rest summary { cursor: pointer; font-weight: 600; color: var(--ap-primary); padding: 6px 0; }
+.va-rest[open] summary { margin-bottom: 10px; }
+.va-week { margin-top: 8px; }
+#va-day { scroll-margin-top: 72px; }
