@@ -625,6 +625,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             let sessionsHTML = '';
             let dayHasMatch = dayMatches;
+            let dayMatchCount = 0;
             day.videos.forEach(video => {
                 const isVideoCompleted = video.completed;
                 const isVideoSelected = video.id === state.currentVideoId;
@@ -636,7 +637,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             String(r.title || '').toLowerCase().includes(query) ||
                             String(r.group || '').toLowerCase().includes(query))
                         : video.resources;
-                    if (filtered.length > 0) dayHasMatch = true;
+                    if (filtered.length > 0) {
+                        dayHasMatch = true;
+                        dayMatchCount += filtered.length;
+                    }
                     const groups = {};
                     filtered.forEach(res => {
                         const groupKey = res.group || 'General Resources';
@@ -680,9 +684,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (query && !dayHasMatch) return;
             matchedModules++;
             const isExpanded = query ? true : day.expanded;
-            const infoLabel = isCompactResourceCourse() && day.videos.length === 1 && dayResourceCount > 0
-                ? `${dayResourceCount} ${dayResourceCount === 1 ? 'Item' : 'Items'}`
-                : `${day.videos.length} Session${day.videos.length !== 1 ? 's' : ''}`;
+            const infoLabel = (query && !dayMatches && dayMatchCount > 0)
+                ? `${dayMatchCount} ${dayMatchCount === 1 ? 'Match' : 'Matches'}`
+                : (isCompactResourceCourse() && day.videos.length === 1 && dayResourceCount > 0
+                    ? `${dayResourceCount} ${dayResourceCount === 1 ? 'Item' : 'Items'}`
+                    : `${day.videos.length} Session${day.videos.length !== 1 ? 's' : ''}`);
 
             const moduleDiv = document.createElement('div');
             moduleDiv.className = 'course-module';
