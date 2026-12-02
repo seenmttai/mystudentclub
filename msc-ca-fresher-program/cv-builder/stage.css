@@ -1,0 +1,223 @@
+/*
+ * MSC CA Fresher Program: the CV Builder's fresher mode.
+ * The CV Builder look (Inter, white cards, 14 px radius, the builder's blue) with the notebook accent in headings
+ * (Caveat, MSC navy, the Day 2 green highlight). Scoped to .fsb / body.fsb-on, so the other modes are untouched.
+ */
+.fsb {
+    --fsb-navy: #06152F;
+    --fsb-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+    --fsb-day: #1E9E58;
+    --fsb-day-ink: #137A44;
+    --fsb-day-soft: rgba(30, 158, 88, 0.26);
+    --fsb-sticky: #FFF1A6;
+    position: relative;
+    margin: 0 0 14px;
+    padding: 14px 16px 16px;
+    background: var(--bg-panel, #fff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-md, 14px);
+    box-shadow: var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.04));
+    color: var(--text-main, #0f172a);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.fsb *, .fsb *::before, .fsb *::after { box-sizing: border-box; }
+.fsb-offscreen { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+
+.fsb-head { display: grid; gap: 2px; }
+.fsb-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fsb-title { margin: 0; font-family: var(--fsb-hand); font-weight: 700; font-size: 29px; line-height: 1.05; color: var(--fsb-navy); }
+.fsb-mark { background: linear-gradient(transparent 58%, var(--fsb-day-soft) 58%); padding: 0 2px; }
+.fsb-back { justify-self: start; color: var(--text-muted, #64748b); font-size: 12px; font-weight: 600; text-decoration: none; }
+.fsb-back::before { content: '\2190\00a0'; }
+.fsb-back:hover { color: var(--primary, #3b82f6); }
+.fsb-fold {
+    flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px;
+    background: #fff; cursor: pointer; position: relative;
+}
+.fsb-fold::before {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -6px 0 0 -4.5px;
+    border-right: 2px solid var(--fsb-navy); border-bottom: 2px solid var(--fsb-navy); transform: rotate(-135deg);
+}
+.fsb-fold[aria-expanded="false"]::before { transform: rotate(45deg); margin-top: -7px; }
+.fsb.is-folded { padding-bottom: 10px; }
+.fsb-folded-line { margin: 6px 0 0; }
+
+.fsb-h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 700; color: var(--fsb-navy); }
+.fsb-note { margin: 4px 0 10px; color: var(--text-muted, #64748b); font-size: 13px; }
+.fsb-link { color: var(--primary, #3b82f6); font-weight: 600; text-decoration: none; }
+.fsb-link:hover { text-decoration: underline; }
+
+/* Rows: domain, order, design, bullet ideas */
+.fsb-rows { display: grid; gap: 8px; margin-top: 10px; }
+.fsb-row {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px;
+    border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; background: var(--bg-app, #f8fafc);
+    color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+}
+.fsb-row:hover, .fsb-row[aria-expanded="true"] { border-color: var(--primary, #3b82f6); background: #fff; }
+.fsb-row-k { flex: 0 0 58px; color: var(--text-muted, #64748b); font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.fsb-row-v { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
+.fsb-row-go { flex: 0 0 auto; color: var(--primary, #3b82f6); font-size: 12.5px; font-weight: 600; }
+
+.fsb-field { display: grid; gap: 4px; margin: 2px 0 4px; }
+.fsb-field-k { color: var(--text-muted, #64748b); font-size: 12px; font-weight: 600; }
+.fsb-select {
+    width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--border-dark, #cbd5e1); border-radius: 10px;
+    background: #fff; color: inherit; font: inherit; font-size: 15px;
+}
+
+/* Buttons */
+.fsb-btn {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 48px;
+    padding: 8px 10px; border: 1px solid transparent; border-radius: 10px; background: var(--primary, #3b82f6); color: #fff;
+    font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer;
+}
+.fsb-btn:hover { background: var(--primary-hover, #2563eb); }
+.fsb-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.fsb-btn.is-secondary { background: #fff; color: var(--fsb-navy); border-color: var(--border-dark, #cbd5e1); }
+.fsb-btn.is-secondary:hover { background: var(--bg-hover, #f1f5f9); }
+.fsb-btn.is-block { width: 100%; margin-top: 10px; }
+.fsb-btn-sub { font-size: 11.5px; font-weight: 500; opacity: 0.8; }
+.fsb-textbtn {
+    display: inline-block; margin-top: 6px; padding: 6px 2px; border: 0; background: none; color: var(--primary, #3b82f6);
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.fsb-textbtn:hover { text-decoration: underline; }
+.fsb-btn:focus-visible, .fsb-row:focus-visible, .fsb-strength:focus-visible, .fsb-textbtn:focus-visible, .fsb-chip:focus-visible,
+.fsb-tab:focus-visible, .fsb-add:focus-visible, .fsb-fold:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--primary, #3b82f6) 40%, transparent); outline-offset: 2px;
+}
+.fsb-start { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.fsb-restart { margin-top: 10px; }
+.fsb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Choose your CV */
+.fsb-choose { margin-top: 8px; }
+.fsb-choose-title { margin-top: 6px; font-family: var(--fsb-hand); font-size: 25px; font-weight: 700; }
+.fsb-quote { margin: 2px 0 6px; padding-left: 10px; border-left: 3px solid var(--fsb-day); font-weight: 600; color: var(--fsb-navy); }
+.fsb-strengths { display: grid; gap: 8px; }
+.fsb-strength {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px;
+    border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; background: #fff; color: inherit; font: inherit;
+    text-align: left; cursor: pointer;
+}
+.fsb-strength:hover { border-color: var(--primary, #3b82f6); }
+.fsb-strength.is-on { border-color: var(--fsb-day); background: #f2fbf6; }
+.fsb-rank {
+    flex: 0 0 30px; height: 30px; border-radius: 50%; border: 2px dashed var(--border-dark, #cbd5e1); color: #fff;
+    font-weight: 700; font-size: 14px; line-height: 26px; text-align: center;
+}
+.fsb-strength.is-on .fsb-rank { border: 2px solid var(--fsb-day-ink); background: var(--fsb-day-ink); }
+.fsb-strength-text { display: grid; gap: 1px; min-width: 0; }
+.fsb-strength-text b { font-size: 14.5px; color: var(--fsb-navy); }
+.fsb-strength-text span { font-size: 12.5px; color: var(--text-muted, #64748b); }
+.fsb-q { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 2px; font-weight: 600; font-size: 13.5px; }
+.fsb-result { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f2fbf6; border: 1px solid rgba(30, 158, 88, 0.35); }
+.fsb-result p { margin: 0; }
+.fsb-result .fsb-note { margin: 4px 0 0; }
+.fsb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; }
+.fsb-actions .fsb-btn { flex: 1 1 100%; }
+.fsb-sticky { margin-top: 12px; padding: 10px 12px; background: var(--fsb-sticky); border-radius: 4px; font-size: 13px; transform: rotate(-0.4deg); }
+.fsb-sticky-label { font-weight: 700; }
+
+/* Chips */
+.fsb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.fsb-chip {
+    min-height: 36px; padding: 6px 12px; border: 1px solid var(--border-dark, #cbd5e1); border-radius: 999px; background: #fff;
+    color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.fsb-chip.is-on { border-color: var(--primary, #3b82f6); background: var(--primary-light, #eff6ff); color: var(--primary-hover, #1d4ed8); }
+
+/* Bullet ideas */
+.fsb-block { margin-top: 10px; }
+.fsb-bullets { margin-top: 8px; }
+.fsb-lines { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.fsb-lines li { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; background: #fff; font-size: 13px; }
+.fsb-line-text { flex: 1 1 auto; min-width: 0; }
+.fsb-add {
+    flex: 0 0 auto; min-width: 52px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--primary, #3b82f6); border-radius: 8px;
+    background: #fff; color: var(--primary, #3b82f6); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.fsb-add:hover { background: var(--primary-light, #eff6ff); }
+.fsb-plain .fsb-note { margin-bottom: 8px; }
+
+/* Checks */
+.fsb-checks { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border-color, #e2e8f0); }
+.fsb-checks .fsb-h3 { margin-top: 0; }
+.fsb-count-pill { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 999px; background: #fde8ee; color: #b4234d; font-size: 12px; line-height: 20px; text-align: center; }
+.fsb-flags { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
+.fsb-ok { margin: 0; color: var(--fsb-day-ink); font-weight: 600; font-size: 13px; }
+
+/* Tags and the design picker */
+.fsb-tag { display: inline-block; padding: 1px 7px; border-radius: 6px; background: #eef2f7; color: #334155; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+.fsb-tag.is-ats { background: #e3f6ea; color: var(--fsb-day-ink, #137A44); }
+.fsb-badge { display: inline-block; padding: 1px 7px; border-radius: 6px; background: #FFF1A6; color: #5b4a00; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.fsb-tabs { display: flex; gap: 6px; padding: 8px 16px 0; }
+.fsb-tab {
+    min-height: 38px; padding: 6px 12px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; background: #fff;
+    font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.fsb-tab.is-on { border-color: var(--primary, #3b82f6); background: var(--primary-light, #eff6ff); color: var(--primary-hover, #1d4ed8); }
+.fsb-filters { padding: 4px 16px 0; }
+.fsb-legend { margin: 2px 0 4px; color: var(--text-muted, #64748b); font-size: 12px; }
+/* A design card: the picture, then its number, name and tag, then what it is best for (never over the picture). */
+body.fsb-on .template-grid.fsb-grid { scroll-snap-type: none; }
+.fsb-grid .template-card.fsb-card { min-height: 0; display: flex; flex-direction: column; scroll-snap-align: none; }
+.fsb-grid .fsb-card .template-card-preview { flex: none; height: 360px; }
+.fsb-grid .fsb-card .fsb-card-name {
+    position: static; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 6px;
+    padding: 8px 12px 2px; background: #fff; text-align: left; font-size: 14px;
+}
+.fsb-no { font-family: 'Caveat', 'Segoe Print', cursive; font-size: 21px; font-weight: 700; color: #06152F; line-height: 1; }
+.fsb-card-title { font-weight: 600; }
+.fsb-card-line { margin: 0; padding: 2px 12px 10px; color: var(--text-muted, #64748b); font-size: 12.5px; line-height: 1.35; text-align: left; }
+@media (max-width: 768px) {
+    .fsb-grid .fsb-card .template-card-preview { height: 300px; }
+}
+.fsb-loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 12px; color: #9ca3af; }
+
+@media (max-width: 420px) {
+    .fsb { padding: 12px 12px 14px; }
+    .fsb-start, .fsb-two { grid-template-columns: 1fr; }
+}
+
+/* The first screen first: while "Choose your CV" is open the completion bar and the versions list step aside, and
+   the panel's own title gives way to the screen's. */
+body.fsb-first .progress-head, body.fsb-first .progress-track, body.fsb-first #history-strip { display: none; }
+.fsb.is-choosing .fsb-title { display: none; }
+.fsb.is-choosing .fsb-choose { margin-top: 0; }
+.fsb.is-choosing .fsb-choose-title { margin-top: 0; }
+
+/* Where a bullet idea went: its block lights up in the form for a moment. */
+#exp-container > .list-item.fsb-flash { animation: fsb-flash 2.4s ease-out; }
+@keyframes fsb-flash {
+    0%, 30% { box-shadow: 0 0 0 3px rgba(30, 158, 88, 0.55); background-color: #eefaf2; }
+    100% { box-shadow: 0 0 0 0 rgba(30, 158, 88, 0); }
+}
+
+/* The toolbar's template name never pushes the toolbar wider than its pill. */
+body.fsb-on #current-template-name {
+    display: inline-block; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom;
+}
+
+/* The strength screen fits one phone screen: the fold button beside the back link, slimmer cards, the question on
+   its own line with its two answers under it. */
+.fsb.is-choosing .fsb-head { grid-template-columns: 1fr auto; align-items: center; }
+.fsb.is-choosing .fsb-head-row { grid-column: 2; grid-row: 1; }
+.fsb.is-choosing .fsb-back { grid-column: 1; grid-row: 1; }
+.fsb.is-choosing .fsb-quote { font-size: 13.5px; }
+.fsb.is-choosing .fsb-strengths { gap: 6px; }
+.fsb.is-choosing .fsb-strength { min-height: 50px; padding: 5px 12px; }
+.fsb-q > span:first-child { flex: 1 1 100%; }
+.fsb.is-choosing .fsb-actions { margin-top: 8px; }
+
+/* The versions list waits until there is a version to show. */
+body.fsb-on #history-strip:has(.history-empty) { display: none; }
+.fsb-progress-box { padding: 0 2px 10px; }
+/* A saved copy open from JD Match (?copy=<id>): the copy's name and the way back to the CV. */
+.fresher-copy-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #FFF1A6; color: #0f172a; font-size: 14px; line-height: 1.4; }
+.fresher-copy-bar a { color: #1E9E58; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.fresher-copy-bar .fresher-copy-todo { flex-basis: 100%; font-weight: 600; }
