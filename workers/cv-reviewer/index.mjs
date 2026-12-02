@@ -17,7 +17,7 @@ const COURSE_ALIASES = {
 function isEligibleCourse(course) {
   const value = String(course || '').trim().toLowerCase();
   const canonical = COURSE_ALIASES[value] || value;
-  return ['industrial-training-mastery','msc-ca-freshers-program'].includes(canonical) ||
+  return ['industrial-training-mastery','msc-ca-freshers-program','msc-ca-freshers-program-legacy'].includes(canonical) ||
     /^(?:msc-)?(?:ca-)?articleship(?:-mastery|-program)?$/.test(canonical);
 }
 

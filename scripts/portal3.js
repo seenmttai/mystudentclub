@@ -2854,7 +2854,7 @@ async function fetchUserEnrollmentsOnce(userId) {
     enrollmentStatusCache = {
         any: hasAny,
         industrialTraining: userEnrollmentsCache.includes('industrial-training-mastery'),
-        freshers: userEnrollmentsCache.includes('msc-ca-freshers-program'),
+        freshers: userEnrollmentsCache.includes('msc-ca-freshers-program') || userEnrollmentsCache.includes('msc-ca-freshers-program-legacy'),
         articleship: userEnrollmentsCache.includes('msc-articleship-program') || programRegistrations.includes('msc-articleship-program')
     };
     return userEnrollmentsCache;

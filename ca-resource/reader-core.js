@@ -53,6 +53,9 @@
     }
 
     const ARTICLESHIP_BUCKET = 'articleship-program-resources';
+    const FRESHER_BUCKET = 'fresher-program-resources';
+    // The new-style courses' own buckets: copy mode is on only for their files.
+    const COPY_BUCKETS = Object.freeze([ARTICLESHIP_BUCKET, FRESHER_BUCKET]);
 
     /**
      * The storage object a signed (or public) Supabase URL points at, unwrapping the PDF proxy: { bucket, path }, or
@@ -69,16 +72,17 @@
     }
 
     /**
-     * Copy mode is on only for a file in the Articleship Program's own bucket (a signed link the storage policy hands
-     * out to enrolled students only), so adding ?copy=1 to any other course's file changes nothing. On a localhost
-     * preview, a same-origin file under an articleship-program-vN folder also counts.
+     * Copy mode is on only for a file in a new-style course's own bucket (the Articleship Program's or the CA Fresher
+     * Program's: a signed link the storage policy hands out to enrolled students only), so adding ?copy=1 to any other
+     * course's file changes nothing. On a localhost preview, a same-origin file under an articleship-program-vN or
+     * fresher-program-vN folder also counts.
      */
     function isArticleshipFileUrl(url, loc) {
         if (!isAllowedPdfUrl(url, loc)) return false;
         const object = storageObject(url);
-        if (object) return object.bucket === ARTICLESHIP_BUCKET;
+        if (object) return COPY_BUCKETS.includes(object.bucket);
         if (!loc || !isLocalHost(loc.hostname)) return false;
-        try { return /\/articleship-program-v\d+\//.test(new URL(url, loc.href).pathname); } catch (_) { return false; }
+        try { return /\/(?:articleship|fresher)-program-v\d+\//.test(new URL(url, loc.href).pathname); } catch (_) { return false; }
     }
 
     /** Supabase project URLs go through the PDF proxy (range/CORS); the rest are fetched directly. */
@@ -456,7 +460,7 @@
     }
 
     return Object.freeze({
-        PROXY, ARTICLESHIP_BUCKET, clampPage, parseQuery, isLocalHost, isAllowedPdfUrl, storageObject, isArticleshipFileUrl,
+        PROXY, ARTICLESHIP_BUCKET, FRESHER_BUCKET, COPY_BUCKETS, clampPage, parseQuery, isLocalHost, isAllowedPdfUrl, storageObject, isArticleshipFileUrl,
         fetchUrlFor, proxyUrlFor, isSafeLink, siteLink, opensInPlace,
         normaliseSearch, searchPattern, findMatches, rawIndex, copyBoxes, textInBox, isCvSample, copyButtonSpot, _multiply: multiply
     });
