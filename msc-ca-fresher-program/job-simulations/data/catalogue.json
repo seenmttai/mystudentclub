@@ -1,0 +1,469 @@
+{
+  "v": 1,
+  "edition": {
+    "id": "fresher",
+    "name": "Job Simulations",
+    "programme": "MSC CA Fresher Program",
+    "issuer": "My Student Club",
+    "lineFormat": "level",
+    "cvSection": "Projects and Job Simulations",
+    "copy": {
+      "padam": "Do the first-year work of a domain before you choose it. Every answer gets a senior’s note, and every CV line here carries your own numbers, because you did the work.",
+      "padamBy": "CA Padam Bhansali",
+      "cvRule": "Put these under Projects and Job Simulations, never under Work Experience. Keep two at most, both for the domain you apply to.",
+      "oneLine": "One line per domain on your CV: your highest level passed, kept in ",
+      "oneLineSolo": "One line per domain on your CV: this is your {d} line, kept in ",
+      "allDone": "You have done every level here. Your lines are ready in My CV lines.",
+      "recordTitle": "Completion record",
+      "recordAsk": "Make a link a recruiter can open. It shows your name, this level, the date you passed and what the level involved.",
+      "recordSays": "It shows your name, this level, the date you passed and what the level involved.",
+      "recordName": "Name as on your CV",
+      "recordMake": "Make my record link",
+      "recordBusy": "Making the link…",
+      "recordDone": "Your record link is ready",
+      "recordFail": "The link could not be made. Try again in a while.",
+      "recordBadName": "Type your name as on your CV, in letters."
+    },
+    "verify": {
+      "title": "Completion record",
+      "labels": {
+        "name": "Name",
+        "simulation": "Simulation",
+        "date": "Passed on",
+        "involved": "What the level involved"
+      },
+      "loading": "Opening the record…",
+      "missing": "This record is not here. Check the link you were given.",
+      "error": "The record did not open. Check your connection and try again.",
+      "foot": "Job Simulations, My Student Club"
+    }
+  },
+  "domains": [
+    {
+      "id": "sa",
+      "name": "Statutory Audit",
+      "short": "SA",
+      "cvName": "Statutory Audit Job Simulation",
+      "icon": "magnifier",
+      "blurb": "Year-end files: you vouch, check cut-off, weigh every error against materiality and write the conclusion your manager reviews."
+    },
+    {
+      "id": "ia",
+      "name": "Internal Audit",
+      "short": "IA",
+      "cvName": "Internal Audit Job Simulation",
+      "icon": "flow",
+      "blurb": "You walk a process end to end, test whether its controls held through the year and write observations the business head reads."
+    },
+    {
+      "id": "ra",
+      "name": "Risk Advisory and IT Audit",
+      "short": "Risk and IT Audit",
+      "cvName": "Risk Advisory and IT Audit Job Simulation",
+      "icon": "clipboard",
+      "blurb": "SOX and IT controls for a US-listed group: who got access, who left, what changed, and whether each control worked."
+    },
+    {
+      "id": "fo",
+      "name": "Forensic",
+      "short": "Forensic",
+      "cvName": "Forensic Job Simulation",
+      "icon": "flag",
+      "blurb": "A complaint arrives. You run red-flag tests on thousands of payment lines and report only what the data proves."
+    },
+    {
+      "id": "dt",
+      "name": "Direct Tax",
+      "short": "DT",
+      "cvName": "Direct Tax Job Simulation",
+      "icon": "calculator",
+      "blurb": "Computations, tax audit schedules, TDS reconciliations and notice replies, with every figure proved from the books."
+    },
+    {
+      "id": "tp",
+      "name": "Transfer Pricing",
+      "short": "TP",
+      "cvName": "Transfer Pricing Job Simulation",
+      "icon": "link",
+      "blurb": "You screen companies for comparables, compute their margins and test whether the group company sits inside the range."
+    },
+    {
+      "id": "mt",
+      "name": "M&A and International Tax",
+      "short": "M&A Tax",
+      "cvName": "M&A and International Tax Job Simulation",
+      "icon": "briefcase",
+      "blurb": "Demerger, slump sale or merger: you compare what each route costs in tax and write the one-page note for the partner."
+    },
+    {
+      "id": "gst",
+      "name": "GST and Indirect Tax",
+      "short": "GST",
+      "cvName": "GST and Indirect Tax Job Simulation",
+      "icon": "receipt",
+      "blurb": "Every month: the purchase register against 2B, blocked credit, the returns, and a reply when the department writes."
+    },
+    {
+      "id": "fr",
+      "name": "Financial Reporting and Controllership",
+      "short": "Reporting",
+      "cvName": "Financial Reporting and Controllership Job Simulation",
+      "icon": "ledger",
+      "blurb": "Month-end and year-end: reconciliations, accruals, schedules, Ind AS workings and the auditor’s queries."
+    },
+    {
+      "id": "fpa",
+      "name": "FP&A and Business Finance",
+      "short": "FP&A",
+      "cvName": "FP&A and Business Finance Job Simulation",
+      "icon": "target",
+      "blurb": "The monthly MIS, the variance bridge, the forecast and the five lines the CFO reads first."
+    },
+    {
+      "id": "cr",
+      "name": "Banking, Credit and Treasury",
+      "short": "Credit",
+      "cvName": "Banking, Credit and Treasury Job Simulation",
+      "icon": "sheet",
+      "blurb": "You spread the borrower’s financials, compute the ratios, assess the limit and write the appraisal note."
+    },
+    {
+      "id": "fdd",
+      "name": "Financial Due Diligence",
+      "short": "FDD",
+      "cvName": "Financial Due Diligence Job Simulation",
+      "icon": "magnifier",
+      "blurb": "A buyer is looking at a company. You turn its reported EBITDA into an adjusted one and reference every adjustment."
+    },
+    {
+      "id": "val",
+      "name": "Valuation",
+      "short": "Valuation",
+      "cvName": "Valuation Job Simulation",
+      "icon": "calculator",
+      "blurb": "Projections, cost of capital, terminal value and the bridge to a value per share, checked figure by figure."
+    },
+    {
+      "id": "ib",
+      "name": "Investment Banking",
+      "short": "IB",
+      "cvName": "Investment Banking Job Simulation",
+      "icon": "briefcase",
+      "blurb": "A sell-side mandate: the company profile, the listed peers spread and the trading-comparables table."
+    },
+    {
+      "id": "er",
+      "name": "Equity Research",
+      "short": "ER",
+      "cvName": "Equity Research Job Simulation",
+      "icon": "bulb",
+      "blurb": "Results day: you update the numbers against last year and the estimate and write a short note with your takeaways."
+    },
+    {
+      "id": "fa",
+      "name": "Fund Accounting",
+      "short": "Fund Accounting",
+      "cvName": "Fund Accounting Job Simulation",
+      "icon": "ledger",
+      "blurb": "One fund, one day: book the trades, reconcile cash and positions, accrue the fees and strike the NAV."
+    },
+    {
+      "id": "mc",
+      "name": "Management Consulting",
+      "short": "Consulting",
+      "cvName": "Management Consulting Job Simulation",
+      "icon": "bulb",
+      "blurb": "A margin fell. You build the issue tree, size a market and put three facts on one slide with a headline."
+    },
+    {
+      "id": "erp",
+      "name": "SAP and ERP Consulting",
+      "short": "ERP",
+      "cvName": "SAP and ERP Consulting Job Simulation",
+      "icon": "flow",
+      "blurb": "A finance system goes live: you mark each requirement fit or gap, write test scripts and check the cut-over."
+    }
+  ],
+  "levels": [
+    {
+      "id": "sa-1",
+      "domain": "sa",
+      "number": 1,
+      "title": "Revenue: test of details and cut-off",
+      "minutes": 70,
+      "order": 1,
+      "published": false,
+      "involved": "Vouching a sample of year-end sales invoices to dispatch papers for occurrence, accuracy and cut-off in a fictional listed company’s audit, weighing the errors against performance materiality and writing the conclusion."
+    },
+    {
+      "id": "ia-1",
+      "domain": "ia",
+      "number": 1,
+      "title": "Procure-to-pay testing at the plant",
+      "minutes": 70,
+      "order": 2,
+      "published": false,
+      "involved": "Matching purchase orders, goods receipts, invoices and payments at a fictional food company’s plant against its purchase policy, and logging each exception in the testing sheet."
+    },
+    {
+      "id": "ra-1",
+      "domain": "ra",
+      "number": 1,
+      "title": "SOX control test: new user access",
+      "minutes": 70,
+      "order": 3,
+      "published": false,
+      "involved": "Testing a new-user access control at a fictional US-listed group’s Indian captive: checking the user list for completeness, testing access tickets against joiners and concluding on the control."
+    },
+    {
+      "id": "fo-1",
+      "domain": "fo",
+      "number": 1,
+      "title": "Red flags in a payment ledger",
+      "minutes": 70,
+      "order": 4,
+      "published": false,
+      "involved": "Running red-flag tests on a fictional manufacturer’s payment ledger after a whistle-blower complaint: weekend entries, round sums, payments just under limits, duplicates and vendors linked to staff."
+    },
+    {
+      "id": "dt-1",
+      "domain": "dt",
+      "number": 1,
+      "title": "Computation of total income for a company",
+      "minutes": 70,
+      "order": 5,
+      "published": false,
+      "involved": "Preparing a fictional company’s computation of total income: disallowances, the choice of tax regime, tax credit tied to the statement and interest on any shortfall."
+    },
+    {
+      "id": "tp-1",
+      "domain": "tp",
+      "number": 1,
+      "title": "Comparables search and the arm’s-length range",
+      "minutes": 70,
+      "order": 6,
+      "published": false,
+      "involved": "Screening a database of companies with quantitative and functional filters, computing the profit indicator and testing a fictional captive’s margin against the arm’s-length range."
+    },
+    {
+      "id": "mt-1",
+      "domain": "mt",
+      "number": 1,
+      "title": "Demerger or slump sale: the one-page note",
+      "minutes": 70,
+      "order": 7,
+      "published": false,
+      "involved": "Comparing a demerger with a slump sale for a fictional promoter group on tax for both sides, losses, stamp duty and GST, and completing the one-page note with a recommendation."
+    },
+    {
+      "id": "gst-1",
+      "domain": "gst",
+      "number": 1,
+      "title": "Input credit: books against 2B",
+      "minutes": 70,
+      "order": 8,
+      "published": false,
+      "involved": "Matching a fictional manufacturer’s purchase register to its auto-drafted credit statement for one month, classifying the differences, identifying blocked credit and arriving at the eligible credit."
+    },
+    {
+      "id": "fr-1",
+      "domain": "fr",
+      "number": 1,
+      "title": "Month-end close",
+      "minutes": 70,
+      "order": 9,
+      "published": false,
+      "involved": "Closing a fictional consumer brand’s month: the bank reconciliation, accruals and prepaid expenses, the fixed-asset roll-forward, the close checklist and the flux comments."
+    },
+    {
+      "id": "fpa-1",
+      "domain": "fpa",
+      "number": 1,
+      "title": "Monthly MIS and the variance bridge",
+      "minutes": 70,
+      "order": 10,
+      "published": false,
+      "involved": "Preparing a fictional company’s monthly MIS: mapping ledgers, budget against actual, splitting the margin variance into price, volume and mix, and drafting the note to the CFO."
+    },
+    {
+      "id": "cr-1",
+      "domain": "cr",
+      "number": 1,
+      "title": "Credit appraisal: renewing a working-capital limit",
+      "minutes": 70,
+      "order": 11,
+      "published": false,
+      "involved": "Appraising a fictional borrower’s request to renew its working-capital limit: spreading three years of financials, computing the lending ratios and assessing the permissible limit."
+    },
+    {
+      "id": "fdd-1",
+      "domain": "fdd",
+      "number": 1,
+      "title": "Quality of earnings",
+      "minutes": 70,
+      "order": 12,
+      "published": false,
+      "involved": "Building the quality-of-earnings schedule for a fictional deal target, from reported to adjusted EBITDA, with every adjustment referenced to the data room."
+    },
+    {
+      "id": "val-1",
+      "domain": "val",
+      "number": 1,
+      "title": "DCF of an unlisted company",
+      "minutes": 70,
+      "order": 13,
+      "published": false,
+      "involved": "Valuing a fictional unlisted company by discounted cash flow: free cash flow, cost of capital, terminal value, the bridge to equity value per share and a sensitivity table."
+    },
+    {
+      "id": "ib-1",
+      "domain": "ib",
+      "number": 1,
+      "title": "Company profile and trading comps",
+      "minutes": 70,
+      "order": 14,
+      "published": false,
+      "involved": "Preparing a one-page profile of a fictional sell-side client, spreading its listed peers and building the trading-comparables table."
+    },
+    {
+      "id": "er-1",
+      "domain": "er",
+      "number": 1,
+      "title": "Quarterly result update",
+      "minutes": 70,
+      "order": 15,
+      "published": false,
+      "involved": "Updating a fictional listed company’s quarterly numbers against last year, last quarter and the estimate, and drafting a short result note with its takeaways and a risk."
+    },
+    {
+      "id": "fa-1",
+      "domain": "fa",
+      "number": 1,
+      "title": "Daily NAV for an open-ended fund",
+      "minutes": 70,
+      "order": 16,
+      "published": false,
+      "involved": "Striking a fictional open-ended fund’s daily NAV: booking trades, reconciling cash and positions, accruing fees and explaining the movement against the benchmark."
+    },
+    {
+      "id": "mc-1",
+      "domain": "mc",
+      "number": 1,
+      "title": "Why did the margin fall: issue tree and one slide",
+      "minutes": 70,
+      "order": 17,
+      "published": false,
+      "involved": "Finding why a fictional food company’s margin fell: an issue tree, a market sized two ways and one slide with a headline built from the data pack."
+    },
+    {
+      "id": "erp-1",
+      "domain": "erp",
+      "number": 1,
+      "title": "Procure-to-pay fit-gap for a finance system",
+      "minutes": 70,
+      "order": 18,
+      "published": false,
+      "involved": "Preparing a procure-to-pay fit-gap for a fictional company’s new finance system: marking each requirement fit, gap or change, drafting test scripts and the cut-over checks."
+    },
+    {
+      "id": "sa-2",
+      "domain": "sa",
+      "number": 2,
+      "title": "Receivables, confirmations, expected credit loss and the report",
+      "minutes": 105,
+      "order": 19,
+      "published": false,
+      "involved": "Testing receivables in the same audit: rolling the ageing to the trial balance, running confirmations and alternative procedures, recomputing expected credit loss and drafting the reporting points."
+    },
+    {
+      "id": "ia-2",
+      "domain": "ia",
+      "number": 2,
+      "title": "Analytics, the risk and control matrix and three observations",
+      "minutes": 105,
+      "order": 20,
+      "published": false,
+      "involved": "Running analytics on a full vendor master and payment file, building the risk and control matrix and drafting three observations, each with its cause, its effect on the business and a rating."
+    },
+    {
+      "id": "ra-2",
+      "domain": "ra",
+      "number": 2,
+      "title": "ITGC review and grading the deficiencies",
+      "minutes": 105,
+      "order": 21,
+      "published": false,
+      "involved": "Reviewing general IT controls (leavers, conflicting duties, changes and a service provider’s assurance report), grading each deficiency and drafting the management-letter point."
+    },
+    {
+      "id": "dt-2",
+      "domain": "dt",
+      "number": 2,
+      "title": "Tax audit schedules, TDS reconciliation and a notice reply",
+      "minutes": 105,
+      "order": 22,
+      "published": false,
+      "involved": "Preparing the data behind tax audit clauses, reconciling TDS returns to expense ledgers and drafting a reply to an adjustment notice with its annexure."
+    },
+    {
+      "id": "gst-2",
+      "domain": "gst",
+      "number": 2,
+      "title": "The month’s return and a reply to an intimation",
+      "minutes": 105,
+      "order": 23,
+      "published": false,
+      "involved": "Working a full month into the return (outward supplies, reverse charge, reversals and set-off) and drafting a point-wise reply to an intimation of a credit difference."
+    },
+    {
+      "id": "fr-2",
+      "domain": "fr",
+      "number": 2,
+      "title": "Year-end Ind AS schedules and the auditor’s queries",
+      "minutes": 105,
+      "order": 24,
+      "published": false,
+      "involved": "Preparing a fictional listed company’s year-end Ind AS schedules for two leases, deferred tax and ageing, and answering the auditor’s queries on the draft."
+    },
+    {
+      "id": "fpa-2",
+      "domain": "fpa",
+      "number": 2,
+      "title": "Rolling forecast, 13-week cash and a capex request",
+      "minutes": 105,
+      "order": 25,
+      "published": false,
+      "involved": "Building a driver-based rolling forecast and a 13-week cash view, and evaluating a capital spending request with NPV, IRR, payback and sensitivity after a late change in volumes."
+    },
+    {
+      "id": "cr-2",
+      "domain": "cr",
+      "number": 2,
+      "title": "Drawing power, account conduct and the recommendation",
+      "minutes": 105,
+      "order": 26,
+      "published": false,
+      "involved": "Computing drawing power from stock statements, classifying the account on its conduct and drafting the risks, mitigants, covenants and recommendation."
+    },
+    {
+      "id": "fdd-2",
+      "domain": "fdd",
+      "number": 2,
+      "title": "Net debt, the working-capital peg and the findings page",
+      "minutes": 105,
+      "order": 27,
+      "published": false,
+      "involved": "Working net debt, debt-like items and the working-capital peg for a fictional deal target, cross-checking revenue to tax filings and drafting the findings and the request list."
+    },
+    {
+      "id": "val-2",
+      "domain": "val",
+      "number": 2,
+      "title": "A valuation for a share issue to a non-resident",
+      "minutes": 105,
+      "order": 28,
+      "published": false,
+      "involved": "Valuing shares a fictional unlisted company issues to a non-resident investor: a cross-check with multiples, the discounts that apply and the summary against the pricing rules."
+    }
+  ]
+}
