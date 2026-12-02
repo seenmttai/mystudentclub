@@ -1,6 +1,6 @@
 /**
  * MSC CA Fresher Program: Company Interview Intelligence (/msc-ca-fresher-program/company-interview-intelligence/).
- * Searchable intelligence cards for 90+ major CA fresher recruiters across all 10 employer tiers:
+ * Searchable intelligence cards for 100 major CA fresher recruiters across all 10 employer tiers:
  * campus vs off-campus CTC bands, round timeline, filters observed, top 5 interview focus areas,
  * Padam's insider tip, side-by-side 2-company comparison, shortlist bookmarking, and My Interview Debrief drawer.
  *
@@ -384,12 +384,13 @@
         function render() {
             if (!data) return;
             const state = adapter.get();
+            const totalCount = Array.isArray(data.companies) ? data.companies.length : (data.count || 0);
             const filtered = filterCompanies(data.companies, ui, state.bookmarks);
             const cmpCount = (state.compare || []).length;
             const byKey = {};
             data.companies.forEach(c => { byKey[c.key] = c; });
 
-            const tierOpts = ['<option value="all">All 10 Employer Tiers (' + data.count + ')</option>']
+            const tierOpts = ['<option value="all">All 10 Employer Tiers (' + totalCount + ')</option>']
                 .concat(data.tiers.map(t => '<option value="' + esc(t.id) + '"' + (ui.tier === t.id ? ' selected' : '') + '>' + esc(t.label) + '</option>')).join('');
             const domOpts = ['<option value="all">All 18 CA Fresher Domains</option>']
                 .concat(data.domains.map(d => '<option value="' + esc(d.id) + '"' + (ui.domain === d.id ? ' selected' : '') + '>' + esc(d.name) + '</option>')).join('');
@@ -426,11 +427,11 @@
                     '<button type="button" class="ci-chip" id="ci-reset-filters">Reset</button>' +
                     '</div></div>' +
                     compareStrip +
-                    '<div class="ci-count-bar"><span>Showing <b>' + filtered.length + '</b> of ' + data.count + ' major CA fresher recruiters</span>' +
+                    '<div class="ci-count-bar"><span>Showing <b>' + filtered.length + '</b> of ' + totalCount + ' major CA fresher recruiters</span>' +
                     '<span>CTC figures follow 25th–75th percentile bands, campus &amp; off-campus separate</span></div>' +
                     (filtered.length
                         ? '<div class="ci-grid">' + filtered.map(c => companyCardHtml(c, state)).join('') + '</div>'
-                        : '<div class="ci-empty">No companies match those filters. Tap <b>Reset</b> to view all ' + data.count + ' recruiters.</div>');
+                        : '<div class="ci-empty">No companies match those filters. Tap <b>Reset</b> to view all ' + totalCount + ' recruiters.</div>');
             }
 
             mount.innerHTML =
@@ -448,7 +449,7 @@
                 '</div>' +
 
                 '<div class="ci-tabs" role="tablist">' +
-                '<button type="button" class="ci-tab' + (ui.tab === 'browse' ? ' is-active' : '') + '" data-tab="browse">Recruiter Cards (' + data.count + ')</button>' +
+                '<button type="button" class="ci-tab' + (ui.tab === 'browse' ? ' is-active' : '') + '" data-tab="browse">Recruiter Cards (' + totalCount + ')</button>' +
                 '<button type="button" class="ci-tab' + (ui.tab === 'compare' ? ' is-active' : '') + '" data-tab="compare">Compare 2 Companies (' + cmpCount + '/2)</button>' +
                 '<button type="button" class="ci-tab' + (ui.tab === 'debriefs' ? ' is-active' : '') + '" data-tab="debriefs">My Debriefs (' + (state.debriefs || []).length + ')</button>' +
                 '</div>' +

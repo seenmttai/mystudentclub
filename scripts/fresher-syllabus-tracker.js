@@ -17,6 +17,7 @@
     const TOOL = 'syllabus-tracker';
     const DATA_URL = '/msc-ca-fresher-program/interview-syllabus-tracker/syllabus.json';
     const XLSX_URL = '/msc-ca-fresher-program/interview-syllabus-tracker/interview-syllabus-tracker.xlsx';
+    const PDF_URL = '/msc-ca-fresher-program/interview-syllabus-tracker/interview-syllabus-tracker.pdf';
     const FALLBACK_KEY = 'msc.fresher.syllabus-tracker.fallback';
 
     const esc = v => String(v == null ? '' : v)
@@ -361,6 +362,7 @@
                 '<div class="syl-hero-actions">' +
                 '<button type="button" class="syl-btn-sm is-teal" id="syl-export-csv">Export Progress (CSV)</button>' +
                 '<a class="syl-btn-sm" href="' + XLSX_URL + '" download="interview-syllabus-tracker.xlsx">Download Excel Sheet (.xlsx)</a>' +
+                '<a class="syl-btn-sm" href="' + PDF_URL + '" download="msc-interview-syllabus-tracker.pdf">Download Printable PDF (24p)</a>' +
                 '<button type="button" class="syl-btn-sm" id="syl-print">Print Summary</button>' +
                 '</div>' +
                 '</div>' +

@@ -1,6 +1,6 @@
 {
   "title": "AI Prompt Pack for Your Job Hunt & First Job",
-  "subtitle": "36 battle-tested, fill-in-the-bracket prompts for newly qualified CAs — from one-page CV rewrites to Excel, SAP, and First-90-Days memos.",
+  "subtitle": "56 fill-in-the-bracket prompts and ready-to-paste automation recipes for newly qualified CAs — from one-page CV rewrites and interview drills to Google Apps Script, Excel/Word VBA macros, NotebookLM playbooks, and CFO board decks.",
   "neverPaste": [
     "Real client names, PANs, GSTINs, CINs, UDINs, or bank account numbers.",
     "Unpublished financial statements, client trial balances, ledger dumps, or audit workpapers.",
@@ -49,6 +49,30 @@
       "name": "First-90-Days Audit, Tax & FP&A Memos",
       "short": "First-90-Days Memos",
       "desc": "Audit observations, Income-tax Act 2025 notes, CFO variance summaries, and client queries."
+    },
+    {
+      "id": "apps-script",
+      "name": "Google Apps Script Automations",
+      "short": "Apps Script",
+      "desc": "No-code Gmail, Sheets, and Calendar scripts for cold outreach, 4-day follow-ups, job digests, and interview tracking."
+    },
+    {
+      "id": "vba-macros",
+      "name": "Excel & MS Word VBA Macros",
+      "short": "Excel & Word VBA",
+      "desc": "Header-only, privacy-safe VBA macros for Trial Balance checks, MIS consolidation, BRS, GSTR-2B reco, audit sampling, and Word memos."
+    },
+    {
+      "id": "notebooklm",
+      "name": "Google NotebookLM Playbook",
+      "short": "NotebookLM",
+      "desc": "Source-locked workflows for annual reports, Q4 concalls, Ind AS/Tax amendments, and 30-minute peer comparisons."
+    },
+    {
+      "id": "decks-agents",
+      "name": "Executive Decks & Agentic Research",
+      "short": "Decks & Agents",
+      "desc": "CFO board outlines, 1-page credit/IB teasers, 5-step company research chains, voice debriefs, and code-repair meta-prompts."
     }
   ],
   "prompts": [
@@ -824,6 +848,579 @@
         "Meeting Topic",
         "Date",
         "Paste Rough Notes With Roles Instead Of Real Names/Confidential Figures"
+      ]
+    },
+    {
+      "id": "P37",
+      "category": "apps-script",
+      "badge": "Apps Script Recipe",
+      "title": "Build an automated HR cold-email sender with daily cap & tracker",
+      "when": "When you have 40+ shortlisted HR/partner emails in a Google Sheet and want crisp personalised mails sent safely without hitting Gmail limits.",
+      "badPrompt": "Write a Google Apps Script to send bulk emails from Google Sheets.",
+      "whyBetter": "Builds the full Sheet schema, locks India GMT+5:30 time, adds a Draft dry-run mode, enforces a daily quota cap, and logs Gmail Thread IDs for automatic follow-ups.",
+      "prompt": "Act as a senior Google Apps Script engineer building a safe, beginner-friendly job-hunt outreach tracker in Google Sheets for a newly qualified CA targeting [Target Domain] roles in [City].\n\nOutput three things in order:\n1. Exact Google Sheet tab name ('Outreach_Tracker') and column layout from Column A to Column K: Row ID, Contact Name, Company Name, Email, Target Role, Custom Hook, Resume Drive Link, Status (dropdown: Draft, Ready, Sent, Replied, Stopped), Daily Batch Date, Sent Timestamp, Gmail Thread ID, Notes.\n2. Complete Google Apps Script code with:\n   - A setupTracker() function that creates headers, dropdown validations, and a custom 'MSC Outreach' menu with two actions: 'Create Drafts (Dry Run)' and 'Send Ready Rows'.\n   - A hard daily sending cap of [Daily Email Cap e.g. 25] emails per day using ScriptProperties so Gmail daily limits are never breached.\n   - Clean plain-text email generation using Contact Name, Company Name, Custom Hook, and my signature ([Your Full Name], CA Fresher, [Attempt], mobile 98XXXXXXXX).\n   - Error logging into the Notes column (never crash the whole batch if one email address is malformed) and storing the Gmail Thread ID on every sent row.\n   - Explicit Asia/Kolkata (GMT+5:30) timestamp formatting.\n3. A 5-step setup checklist (File -> Settings -> India timezone, Extensions -> Apps Script, save, authorise, test with 1 row to my own address first).",
+      "padamTip": "Always run 'Create Drafts (Dry Run)' on 2 test rows first and inspect your Gmail Drafts folder before switching to live sending. Keep daily volume under 25–30 personalised mails.",
+      "setupSteps": [
+        "Open a blank Google Sheet -> File -> Settings -> Set Locale to India and Time zone to (GMT+05:30) Kolkata.",
+        "Open Extensions -> Apps Script, paste the generated code, press Save, and run setupTracker() once.",
+        "Click Review Permissions -> Advanced -> Allow on your own Google account, then test 1 row in Draft mode first."
+      ],
+      "tags": [
+        "apps script",
+        "cold email",
+        "google sheets",
+        "gmail",
+        "automation",
+        "quota"
+      ],
+      "variables": [
+        "Target Domain",
+        "City",
+        "Daily Email Cap e.g. 25",
+        "Your Full Name",
+        "Attempt"
+      ]
+    },
+    {
+      "id": "P38",
+      "category": "apps-script",
+      "badge": "Apps Script Recipe",
+      "title": "Auto-check Gmail threads and send polite 4-day follow-ups",
+      "when": "So you never miss a 4-working-day follow-up — and never embarrass yourself by following up after an HR already replied.",
+      "badPrompt": "Write an Apps Script to send follow-up emails every 4 days.",
+      "whyBetter": "Inspects the live Gmail thread by Thread ID, detects any reply from an external sender to auto-stop reminders, replies inside the same thread, and caps follow-ups at two.",
+      "prompt": "Act as a senior Google Apps Script developer. Extend my Google Sheet ('Outreach_Tracker') with an automatic reply-checker and same-thread follow-up engine.\n\nColumns already present: Contact Name, Company Name, Email, Target Role, Status, Sent Timestamp, Gmail Thread ID, Follow-Up Count, Last Follow-Up Date, Notes.\n\nWrite complete, well-commented Apps Script code for a function checkRepliesAndFollowUp() that:\n1. Scans every row where Status is 'Sent' and Gmail Thread ID is present.\n2. Fetches the thread using GmailApp.getThreadById and inspects all messages in the thread.\n3. If ANY message sender is not my own email address, immediately updates Status to 'Replied', logs the reply date in Notes, and skips sending any follow-up.\n4. If no external reply exists, checks whether at least [Follow-Up Gap e.g. 4 working days] have elapsed since the last sent message AND Follow-Up Count is below [Max Follow-Ups e.g. 2].\n5. Replies inside the SAME Gmail thread (thread.reply) with a crisp 45-word polite nudge tailored to Follow-Up 1 or Follow-Up 2, increments Follow-Up Count, and respects a daily cap of 20 follow-ups.\n6. Give exact clicks to attach a Time-Driven Trigger running every weekday morning between 9 AM and 10 AM IST.",
+      "padamTip": "Same-thread replies work far better than fresh subject lines because the hiring manager immediately sees your original CV and context above the nudge.",
+      "setupSteps": [
+        "Paste the code into the same Apps Script project as your Outreach Tracker.",
+        "Run checkRepliesAndFollowUp() once manually on a test thread sent to yourself to confirm reply detection flips Status to Replied.",
+        "In Apps Script -> Triggers (clock icon) -> Add Trigger -> Time-driven -> Day timer -> 9am to 10am."
+      ],
+      "tags": [
+        "apps script",
+        "follow-up",
+        "gmail threads",
+        "reply check",
+        "outreach"
+      ],
+      "variables": [
+        "Follow-Up Gap e.g. 4 working days",
+        "Max Follow-Ups e.g. 2"
+      ]
+    },
+    {
+      "id": "P39",
+      "category": "apps-script",
+      "badge": "Apps Script Recipe",
+      "title": "Interview prep Google Calendar event + reminder builder",
+      "when": "When campus PPTs, aptitude tests, mock interviews, and HR calls pile up across one week and you cannot afford a missed slot.",
+      "badPrompt": "Write a script to add Google Sheet rows to Google Calendar.",
+      "whyBetter": "Fixes the classic UTC-vs-IST timezone shift bug, adds Google Meet links only when toggled Yes, sets dual prep reminders, and flips Status to Scheduled automatically.",
+      "prompt": "Act as a Google Apps Script automation specialist. Build a clean Google Sheet + Apps Script system that turns my interview and campus schedule rows into Google Calendar events automatically.\n\nSheet tab name: 'Interview_Calendar'. Columns A to K:\nDate (DD-MMM-YYYY), Start Time (HH:MM 24h), End Time (HH:MM 24h), Company Name, Round / Event Type (PPT / Written Test / Technical / HR / Mock), Prep Checklist Notes, Guest Emails (optional comma-separated), Add Google Meet (Yes/No), Reminder 1 Mins (e.g. [First Reminder Minutes e.g. 1440]), Reminder 2 Mins (e.g. [Second Reminder Minutes e.g. 60]), Status (Pending / Ready / Scheduled).\n\nScript rules:\n- Trigger when Status changes to 'Ready' (via an installable onEdit trigger, plus a manual 'Sync Ready Rows' menu item).\n- Explicitly construct Date objects using Session.getScriptTimeZone() locked to 'Asia/Kolkata' so events NEVER shift by 5.5 hours to UTC.\n- If Add Google Meet is 'Yes', use the Advanced Google Calendar API (Calendar.Events.insert with conferenceDataVersion: 1) and write the generated Meet link back into Notes; if 'No', create a standard event without a Meet link.\n- Attach both a pop-up and an email reminder using the row's reminder minutes, then flip Status to 'Scheduled'.\n- Include exact step-by-step instructions to enable the Calendar Advanced Service in Apps Script Services (+ button).",
+      "padamTip": "Always turn OFF Google Calendar's global 'Automatically add Google Meet video conferences' setting if you only want Meet links on mock calls and not on in-person hotel interviews.",
+      "setupSteps": [
+        "In Apps Script left sidebar, click Services (+) -> select Google Calendar API -> Add.",
+        "Open Project Settings (gear icon) and confirm appsscript.json timeZone is Asia/Kolkata.",
+        "Add an installable On Edit trigger pointing to handleScheduleEdit, then test 1 row set to Ready."
+      ],
+      "tags": [
+        "apps script",
+        "google calendar",
+        "interviews",
+        "reminders",
+        "ist timezone"
+      ],
+      "variables": [
+        "First Reminder Minutes e.g. 1440",
+        "Second Reminder Minutes e.g. 60"
+      ]
+    },
+    {
+      "id": "P40",
+      "category": "apps-script",
+      "badge": "Apps Script Recipe",
+      "title": "Automated Gmail job-alert digest parser into Google Sheets",
+      "when": "When daily Naukri, LinkedIn, and portal alert emails clutter your inbox and you want one clean deduplicated shortlist sheet every morning.",
+      "badPrompt": "Scrape job alerts from Gmail into a spreadsheet.",
+      "whyBetter": "Parses only matching alert emails from the last 24 hours, filters by your target domain and city, deduplicates by link/subject, and labels processed mails cleanly.",
+      "prompt": "Act as a Google Apps Script engineer. Write a clean script that parses my incoming CA fresher job-alert emails from Gmail into a Google Sheet ('Job_Alerts_Digest') every morning.\n\nInputs:\n- Gmail search query: [Gmail Alert Filter e.g. is:unread (from:naukri.com OR from:jobalerts-noreply@linkedin.com OR subject:\"CA Fresher\")]\n- Priority keywords to score higher: [Target Domain], [City], [Extra Keywords e.g. Newly Qualified, 0-2 years, Big 4, Ind AS]\n\nRequirements:\n1. Search matching Gmail threads from the last 2 days (max 30 threads per run to stay well inside Apps Script execution limits).\n2. Parse email subject, sender portal, received date, plain-text body snippet, and extract clean https apply links (ignoring unsubscribe, tracking pixel, and privacy links).\n3. Score each row as 'High Match' if both a domain keyword and preferred city appear, otherwise 'Check'.\n4. Deduplicate against existing URLs or Subject+Date rows already in 'Job_Alerts_Digest' so no duplicate rows are appended.\n5. Apply a Gmail label 'JobDigest_Logged' to processed threads so the next daily run skips them.\n6. Include setup steps for an 8:00 AM IST daily time-driven trigger.",
+      "padamTip": "Pair this with a 15-minute morning routine: open 'Job_Alerts_Digest' at 8:30 AM, filter for 'High Match', and apply to the top 5 fresh postings before noon.",
+      "setupSteps": [
+        "Create a Google Sheet with tab name Job_Alerts_Digest and paste the code into Extensions -> Apps Script.",
+        "Run parseDailyJobAlerts() once manually to grant Gmail + Sheets permission and create the JobDigest_Logged label.",
+        "Set a Daily Time-Driven trigger between 7am and 8am IST."
+      ],
+      "tags": [
+        "apps script",
+        "job alerts",
+        "gmail",
+        "naukri",
+        "linkedin",
+        "parser"
+      ],
+      "variables": [
+        "Gmail Alert Filter e.g. is:unread (from:naukri.com OR from:jobalerts-noreply@linkedin.com OR subject:\"CA Fresher\")",
+        "Target Domain",
+        "City",
+        "Extra Keywords e.g. Newly Qualified, 0-2 years, Big 4, Ind AS"
+      ]
+    },
+    {
+      "id": "P41",
+      "category": "apps-script",
+      "badge": "Apps Script Recipe",
+      "title": "Application reply, assessment & rejection auto-logger",
+      "when": "When you have 80+ active applications and want Gmail updates automatically matched to your master tracker so no test link expires unnoticed.",
+      "badPrompt": "Track my job application replies automatically in Sheets.",
+      "whyBetter": "Matches incoming recruiter replies by company name or saved Thread ID, classifies Interview vs Assessment vs Rejection using transparent rules, and flags urgent deadlines.",
+      "prompt": "Act as a Google Apps Script developer. Write a script that monitors my Gmail inbox for recruiter updates and syncs them into my 'Applications' Google Sheet automatically.\n\nSheet columns (A to J): Company Name, Company Domain (e.g. ey.com), Role, Applied Date, Current Stage, Gmail Thread ID, Last Mail Date, Auto-Detected Status, Action Snippet, Urgent Flag.\n\nBuild syncApplicationStatuses() to:\n1. Scan Gmail messages received in the last [Lookback Days e.g. 3] days (excluding Promotions and Social tabs).\n2. Match each message to a tracker row either by matching Gmail Thread ID OR by matching the sender domain / Company Name in the subject.\n3. Classify the reply using clear case-insensitive keyword buckets:\n   - 'Assessment / Test Link' (words like hackerrank, shl, mercer, mettl, versant, psychometric, online assessment, test link)\n   - 'Interview Invite' (interview, panel, slot, calendly, teams invite, zoom, shortlisted for round)\n   - 'Offer / Document Check' (offer letter, background verification, compensation, joining)\n   - 'Closed' (unfortunately, not moving forward, position filled, regret to inform)\n4. Update Last Mail Date, Auto-Detected Status, and paste the first 180 characters of the email into Action Snippet (never overwriting a manually marked 'Offer Accepted' stage).\n5. Set Urgent Flag to 'ACTION TODAY' and highlight the row light green whenever 'Interview Invite' or 'Assessment / Test Link' is detected.\n6. Explain how to run this every 4 hours on a time-driven trigger.",
+      "padamTip": "Assessment links from campus and GCC recruiters often expire in 24 to 48 hours. Always check your Spam folder once daily alongside this tracker.",
+      "setupSteps": [
+        "Keep Company Domain filled in Column B (e.g. pwc.com, icicibank.com) for clean matching even when HR replies from a fresh portal thread.",
+        "Paste into Extensions -> Apps Script, run syncApplicationStatuses() once, and review the first 5 logged matches.",
+        "Attach a Time-driven trigger set to Every 4 hours."
+      ],
+      "tags": [
+        "apps script",
+        "application tracker",
+        "gmail",
+        "interviews",
+        "rejections"
+      ],
+      "variables": [
+        "Lookback Days e.g. 3"
+      ]
+    },
+    {
+      "id": "P42",
+      "category": "vba-macros",
+      "badge": "Excel VBA Recipe",
+      "title": "1-click Trial Balance formatter & check-sum validator macro",
+      "when": "When raw SAP, Tally, or Zoho Trial Balance exports arrive with text DR/CR columns, blank spacer rows, and broken formatting right before review.",
+      "badPrompt": "Write a VBA macro to format my Trial Balance in Excel.",
+      "whyBetter": "Works from Personal Macro Workbook on any file, never alters your raw source tab, cleans DR/CR signs, applies Indian number format, and adds a Row-1 Dr - Cr = 0 control banner.",
+      "prompt": "Act as a senior Chartered Accountant and Excel VBA developer. Write a production-safe, single-module Excel VBA macro (suitable for PERSONAL.XLSB so it works on any workbook) that formats and validates a raw Trial Balance export.\n\nMy raw export structure (headers only — no real client figures):\n- Sheet name or active sheet: ActiveSheet\n- Raw columns: [TB Raw Columns e.g. GL Code | Account Name | Group | Opening Balance | Debit | Credit | Closing Balance (with Dr/Cr suffix)]\n- Target display unit: [Display Unit e.g. Exact Rupees / ₹ Lakhs]\n\nMacro rules:\n1. Start with Option Explicit and clean error handling that ALWAYS restores ScreenUpdating, Calculation, and DisplayAlerts.\n2. NEVER edit the original sheet — duplicate it into a new sheet named 'TB_Clean' (prompting or replacing cleanly if 'TB_Clean' already exists).\n3. Trim spaces, remove completely blank rows, convert text numbers and 'Dr'/'Cr' suffixes into true signed numbers (Debit positive, Credit negative), and apply Indian number format (#,##,##0.00).\n4. Insert 2 summary rows at the top with dynamic SUM formulas showing Total Debits, Total Credits, Net Difference (Dr - Cr), and a bold status cell reading 'BALANCED (CHECK = 0)' in green if difference is within ₹0.01, else 'OUT OF BALANCE' in red.\n5. Freeze header row, apply clean navy header shading, bold subtotal rows, and AutoFit all columns with a small padding margin.\n6. Give 4 crisp steps to paste via Alt+F11 and test on a duplicate workbook copy.",
+      "padamTip": "Store reusable formatting macros in PERSONAL.XLSB so they are available across every audit file without saving client files as .xlsm.",
+      "setupSteps": [
+        "Make a backup copy of your test workbook first.",
+        "Press Alt + F11 -> Insert -> Module (inside PERSONAL.XLSB or your test .xlsm workbook) -> paste code.",
+        "Press Alt + F8 -> select FormatAndValidateTB -> Run, and check Row 1 'BALANCED' banner."
+      ],
+      "tags": [
+        "vba",
+        "excel",
+        "trial balance",
+        "audit",
+        "formatting",
+        "check sum"
+      ],
+      "variables": [
+        "TB Raw Columns e.g. GL Code | Account Name | Group | Opening Balance | Debit | Credit | Closing Balance (with Dr/Cr suffix)",
+        "Display Unit e.g. Exact Rupees / ₹ Lakhs"
+      ]
+    },
+    {
+      "id": "P43",
+      "category": "vba-macros",
+      "badge": "Excel VBA Recipe",
+      "title": "Multi-sheet / multi-file P&L & MIS consolidator macro",
+      "when": "Merging 10 to 30 branch, plant, or subsidiary MIS sheets where column positions vary slightly and manual copy-paste invites formula errors.",
+      "badPrompt": "Write VBA to combine multiple Excel files into one sheet.",
+      "whyBetter": "Maps columns by header name rather than fixed column letters, tags each row with its source file/tab, and creates a Control_Check sheet proving zero dropped rows or rupee differences.",
+      "prompt": "Act as a senior Excel VBA engineer for corporate FP&A and audit teams. Write a safe, commented Excel VBA macro to consolidate multiple [Report Type e.g. Branch P&L / Monthly MIS / Rent Schedule] files from one user-selected folder into a single master workbook.\n\nTarget standard columns I need in 'Consolidated_Data':\n[Standard Output Columns e.g. Source File | Sheet Name | Cost Centre | GL Code | Line Item | Month | Actuals | Budget | Variance]\n\nHeader mapping variations to handle: [Known Header Variants e.g. 'GL' or 'Account Code' -> GL Code; 'Act' or 'Actual ₹' -> Actuals].\n\nRequirements:\n1. Use Option Explicit, Application.FileDialog(msoFileDialogFolderPicker) so no file path is hardcoded, and open each source file ReadOnly:=True.\n2. Match columns dynamically by trimmed, case-insensitive header name (so files with shifted column order still merge accurately) and log any unmapped header into a 'Control_Check' tab.\n3. Append every non-blank data row into 'Consolidated_Data' with Source File and Sheet Name populated.\n4. Build a 'Control_Check' summary tab listing every file processed: Source Row Count, Consolidated Row Count, Source Total Amount, Consolidated Total Amount, and Variance (must equal 0).\n5. Always close every opened source workbook without saving and restore Excel settings on exit or error.",
+      "padamTip": "Always keep the Control_Check sheet in your final workpaper — when a Manager asks 'Did all 18 plants roll up cleanly?', that single reconciliation table answers it in 5 seconds.",
+      "setupSteps": [
+        "Put 3 sample files (with dummy figures) into a fresh test folder first.",
+        "Save a blank workbook as Consolidator.xlsm (F12), press Alt + F11 -> Insert -> Module -> paste code.",
+        "Run ConsolidateFolderMIS, pick your test folder, and verify every row in Control_Check shows 0 variance."
+      ],
+      "tags": [
+        "vba",
+        "excel",
+        "consolidation",
+        "mis",
+        "fp&a",
+        "multi-file"
+      ],
+      "variables": [
+        "Report Type e.g. Branch P&L / Monthly MIS / Rent Schedule",
+        "Standard Output Columns e.g. Source File | Sheet Name | Cost Centre | GL Code | Line Item | Month | Actuals | Budget | Variance",
+        "Known Header Variants e.g. 'GL' or 'Account Code' -> GL Code; 'Act' or 'Actual ₹' -> Actuals"
+      ]
+    },
+    {
+      "id": "P44",
+      "category": "vba-macros",
+      "badge": "Excel VBA Recipe",
+      "title": "Privacy-safe Bank vs Books reconciliation matcher macro",
+      "when": "Reconciling hundreds of monthly bank entries against your ERP Bank Book without uploading a single rupee of real bank data to AI.",
+      "badPrompt": "Reconcile this bank statement with my books in VBA.",
+      "whyBetter": "Uses the header-only privacy method (zero client data pasted), runs a 3-pass matching engine with configurable date and rounding tolerance, and generates a clean BRS proof tab.",
+      "prompt": "Act as a senior audit automation VBA specialist. Write a complete Excel VBA macro to reconcile two sheets inside my workbook ('Bank_Statement' and 'Bank_Book') using ONLY the column headers below (no real data is being shared).\n\nHeaders in 'Bank_Statement': [Bank Statement Headers e.g. Value Date | Description | Ref / UTR / Cheque No | Withdrawal | Deposit | Balance]\nHeaders in 'Bank_Book': [Bank Book Headers e.g. Voucher Date | Particulars | Ref / Cheque No | Debit | Credit | Voucher No]\n\nBuild two clean procedures:\n1. SetupBRSSettings() — creates a 'Settings' sheet with editable parameters: Date Tolerance Days (default [Date Window Days e.g. 5]) and Rounding Tolerance ₹ (default [Rounding Tolerance ₹ e.g. 10]).\n2. RunBankReco() — runs a strict 1-to-1 matching engine (never double-matching the same row twice!) in 3 passes:\n   - Pass 1 (Exact): Normalised Ref/UTR/Cheque No + Exact Net Amount (Bank Deposit matches Book Debit; Bank Withdrawal matches Book Credit).\n   - Pass 2 (Date Window): Exact Net Amount + Date difference within Settings Date Tolerance.\n   - Pass 3 (Near Amount): Matching Ref/Date within Settings Rounding Tolerance.\n3. Output 'Reco_Result' colour-coded into 4 clear buckets: Matched (Green), Timing / Tolerance Match (Amber), In Books Not in Bank (Blue), In Bank Not in Books (Red), plus a top BRS Proof Box (Balance as per Books + Unpresented Cheques - Uncredited Deposits = Balance as per Bank, Check = 0).\n4. Include Option Explicit, Dictionary/Array speed optimisation for 10,000+ rows, and safe error cleanup.",
+      "padamTip": "Never upload real bank statements into any public chatbot. Paste only headers and 2 invented sample rows — the VBA macro then runs 100% offline inside your own Excel.",
+      "setupSteps": [
+        "Rename your two data tabs to Bank_Statement and Bank_Book inside a duplicate .xlsm copy.",
+        "Paste the macro in Alt + F11 -> Insert -> Module, run SetupBRSSettings once, and check your tolerance cells.",
+        "Run RunBankReco and verify the BRS Proof Box at the top of Reco_Result ties to zero."
+      ],
+      "tags": [
+        "vba",
+        "brs",
+        "bank reconciliation",
+        "excel",
+        "audit",
+        "privacy"
+      ],
+      "variables": [
+        "Bank Statement Headers e.g. Value Date | Description | Ref / UTR / Cheque No | Withdrawal | Deposit | Balance",
+        "Bank Book Headers e.g. Voucher Date | Particulars | Ref / Cheque No | Debit | Credit | Voucher No",
+        "Date Window Days e.g. 5",
+        "Rounding Tolerance ₹ e.g. 10"
+      ]
+    },
+    {
+      "id": "P45",
+      "category": "vba-macros",
+      "badge": "Excel VBA Recipe",
+      "title": "GSTR-2B vs Purchase Register ITC mismatch highlighter",
+      "when": "Before filing monthly GSTR-3B — spot every invoice missing in GSTR-2B, tax head mismatch, or value variance in seconds instead of fighting messy VLOOKUPs.",
+      "badPrompt": "Write VBA to match GSTR-2B and Purchase Register.",
+      "whyBetter": "Normalises invoice numbers (strips hyphens, slashes, prefixes, leading zeros), checks IGST/CGST/SGST within rupee rounding tolerance, and produces an actionable ITC claim summary.",
+      "prompt": "Act as an Indian GST & Excel VBA automation specialist. Write an offline Excel VBA macro to reconcile two tabs — 'GSTR_2B' and 'Purchase_Register' — based strictly on the column structure below (headers only).\n\n'GSTR_2B' headers: [GSTR-2B Headers e.g. Supplier GSTIN | Trade Name | Invoice No | Invoice Date | Taxable Value | IGST | CGST | SGST]\n'Purchase_Register' headers: [Purchase Register Headers e.g. Vendor GSTIN | Vendor Name | Bill No | Bill Date | Taxable Amt | IGST | CGST | SGST | Voucher No]\nRounding tolerance: ₹[Tax Rounding Tolerance e.g. 5]\n\nMacro logic required:\n1. Helper function NormaliseInv(strVal) that uppercases and strips spaces, hyphens, forward/back slashes, and leading zeros so 'INV/26-27/0042' matches 'INV262742'.\n2. Build matching key = Trim(UCase(GSTIN)) & '|' & NormaliseInv(InvoiceNo) using Scripting.Dictionary (fast for 25,000+ rows).\n3. Compare each invoice across both sheets and assign one clean status:\n   - 'Exact Match' (Total Tax and Taxable diff <= tolerance)\n   - 'Value / Tax Mismatch' (same GSTIN + Invoice No, diff > tolerance — show exact ₹ variance per tax head)\n   - 'In Books Only — Hold ITC' (present in Purchase Register, missing in GSTR-2B)\n   - 'In GSTR-2B Only — Verify Recording' (present in 2B, missing in Books)\n4. Create two output tabs: 'GST_Reco_Detail' (colour-coded row by row with variance columns) and 'ITC_Summary' (pivot-style summary table of Eligible ITC, Mismatched ITC, and Held ITC by status, reconciling cleanly to both source totals).",
+      "padamTip": "Run a second quick check on 'In Books Only' and 'In 2B Only' sorted by GSTIN + Taxable Value — that catches vendors who typed a totally different invoice number format.",
+      "setupSteps": [
+        "Place your anonymised or offline local exports on tabs named GSTR_2B and Purchase_Register in an .xlsm workbook.",
+        "Press Alt + F11 -> Insert -> Module -> paste code -> Run ReconcileGSTR2B.",
+        "Review ITC_Summary first and confirm Source Totals equal Reconciled Totals (Diff = 0)."
+      ],
+      "tags": [
+        "vba",
+        "gstr-2b",
+        "gst",
+        "itc",
+        "reconciliation",
+        "excel"
+      ],
+      "variables": [
+        "GSTR-2B Headers e.g. Supplier GSTIN | Trade Name | Invoice No | Invoice Date | Taxable Value | IGST | CGST | SGST",
+        "Purchase Register Headers e.g. Vendor GSTIN | Vendor Name | Bill No | Bill Date | Taxable Amt | IGST | CGST | SGST | Voucher No",
+        "Tax Rounding Tolerance e.g. 5"
+      ]
+    },
+    {
+      "id": "P46",
+      "category": "vba-macros",
+      "badge": "Excel VBA Recipe",
+      "title": "Audit sampling, duplicate invoice & Benford flagger macro",
+      "when": "Starting substantive testing or journal-entry testing on a large ledger dump — automatically surface high-risk exceptions and pull a documented sample.",
+      "badPrompt": "Write a VBA macro for audit sampling in Excel.",
+      "whyBetter": "Combines four real statutory/internal audit checks (duplicate bills, weekend postings, round-sum outliers, Benford first-digit check) plus a reproducible stratified sample sheet.",
+      "prompt": "Act as a Big 4 statutory audit analytics specialist and Excel VBA developer. Write a clean, single-module Excel VBA macro to run automated exception testing and stratified sampling on a ledger tab named 'Voucher_Dump' (headers only provided).\n\n'Voucher_Dump' headers: [Ledger Headers e.g. Voucher No | Posting Date | Vendor / Party | Invoice No | Account Head | Narration | Amount | User ID]\nParameters:\n- Performance Materiality / 100% test threshold: ₹[Materiality Threshold e.g. 5,00,000]\n- Random sample count for items below threshold: [Random Sample Size e.g. 30]\n\nOutput two clean tabs without altering 'Voucher_Dump':\n1. 'Audit_Red_Flags' listing every flagged voucher with a 'Flag Reason' column covering:\n   - Exact duplicate (same Party + Invoice No, OR same Party + Amount + Posting Date)\n   - Weekend posting (Saturday or Sunday Posting Date)\n   - Round-sum entry (exact multiple of ₹10,000 above ₹50,000)\n   - Blank narration or high-risk keyword in narration ('adjustment', 'reversal', 'manual', 'cash', 'write off')\n2. 'Sampling_And_Benford' containing:\n   - First-digit Benford's Law table (Digits 1–9: Observed Count, Observed %, Expected Benford %, Variance %, Flag if variance > 5%).\n   - Stratified Sample Table: 100% of items >= materiality threshold + deterministic/documented random sample of [Random Sample Size e.g. 30] remaining items, with blank audit workpaper columns ('Document Verified?', 'Exception?', 'Remarks').",
+      "padamTip": "Mentioning a Benford + duplicate + stratified sampling VBA workpaper during Statutory or Internal Audit interviews immediately signals practical audit maturity.",
+      "setupSteps": [
+        "Duplicate your test ledger into an .xlsm workbook and name the source tab Voucher_Dump.",
+        "Press Alt + F11 -> Insert -> Module -> paste code -> Run RunAuditAnalytics.",
+        "Check Audit_Red_Flags and Sampling_And_Benford; never rely on red flags blindly without vouching underlying invoices."
+      ],
+      "tags": [
+        "vba",
+        "audit sampling",
+        "benford",
+        "duplicates",
+        "statutory audit",
+        "internal audit"
+      ],
+      "variables": [
+        "Ledger Headers e.g. Voucher No | Posting Date | Vendor / Party | Invoice No | Account Head | Narration | Amount | User ID",
+        "Materiality Threshold e.g. 5,00,000",
+        "Random Sample Size e.g. 30"
+      ]
+    },
+    {
+      "id": "P47",
+      "category": "vba-macros",
+      "badge": "Word VBA Recipe",
+      "title": "MS Word engagement letter / audit memo auto-formatter & TOC builder",
+      "when": "Formatting messy 15-page audit reports, tax memos, or repetitive engagement letters in MS Word where fonts, margins, tables, and headings never match.",
+      "badPrompt": "Write a Word macro to format my audit report.",
+      "whyBetter": "Gives explicit heading-detection rules (since macros have no brain), cleanly formats every table and footer, updates the Table of Contents, and optionally fills engagement letter fields into Word + PDF.",
+      "prompt": "Act as an MS Word VBA automation specialist for CA firms and corporate finance teams. Write a clean, commented Word VBA module (ready to import via Alt+F11 or store in Normal.dotm) for [Word Task Mode e.g. One-Click Audit Memo Formatter & TOC Builder / Engagement Letter Generator to Word + PDF].\n\nHouse style rules to enforce across the active document:\n- Body font: [Body Font & Size e.g. Calibri 11pt], dark slate text, 1.15 line spacing, 6pt space after paragraphs, justified alignment.\n- Page setup: A4, margins [Margins e.g. 1 inch all sides], clean footer with Document Title on left and 'Page X of Y' on right.\n- Heading detection rule (important — a macro cannot guess headings): treat any short paragraph under 12 words that is Bold with no ending full stop as Heading 2, and ALL-CAPS section titles as Heading 1, styled in Navy (#06152F).\n- Tables: auto-fit to window width, shade top header row Navy with bold white text, set Repeat Header Row across page breaks, apply thin light-grey grid borders.\n- Refresh all fields and update any Table of Contents automatically.\n- If generating a letter from a template in the same folder: prompt via clean InputBox steps (Client Label, Engagement Scope, Period, Fee Band), replace double-brace tags cleanly, and export both .docx and .pdf into the same folder without overwriting the master template.\n\nInclude 4 clear steps to turn on the Developer tab, paste/run the macro, and pin it to Word's Quick Access Toolbar.",
+      "padamTip": "Save formatting macros in Word's Normal template so one toolbar button cleans every memo you open; save client-letter generators inside a dedicated .docm template folder.",
+      "setupSteps": [
+        "In MS Word: File -> Options -> Customize Ribbon -> tick Developer.",
+        "Press Alt + F11 -> expand Normal (for universal formatter) or ThisDocument -> Insert -> Module -> paste code.",
+        "Pin the macro to Word's Quick Access Toolbar (File -> Options -> Quick Access Toolbar -> Macros) for 1-click formatting."
+      ],
+      "tags": [
+        "word vba",
+        "macro",
+        "engagement letter",
+        "audit memo",
+        "formatting",
+        "toc"
+      ],
+      "variables": [
+        "Word Task Mode e.g. One-Click Audit Memo Formatter & TOC Builder / Engagement Letter Generator to Word + PDF",
+        "Body Font & Size e.g. Calibri 11pt",
+        "Margins e.g. 1 inch all sides"
+      ]
+    },
+    {
+      "id": "P48",
+      "category": "notebooklm",
+      "badge": "NotebookLM Workflow",
+      "title": "Annual Report + Q4 earnings call -> 10-minute audio interview briefing",
+      "when": "The night before an interview at a listed company when you have 350 pages of Annual Report + Q4 concall PDFs and only 30 minutes to prepare.",
+      "badPrompt": "Summarise this company's annual report for my interview.",
+      "whyBetter": "Stays 100% locked inside uploaded official filings with zero web hallucination, creates a focused 10-minute Audio Overview for commute revision, plus a cited finance brief.",
+      "prompt": "STEP 1 — Upload these 3 official files into a fresh Google NotebookLM notebook for [Company Name]:\n(a) Latest Annual Report PDF, (b) Latest Q4 / recent Quarterly Earnings Call transcript PDF, (c) Latest Investor Presentation PDF.\n\nSTEP 2 — Paste this into Studio -> Audio Overview -> Customize:\n\"Create a tight 10-minute briefing for a newly qualified Chartered Accountant interviewing tomorrow for a [Target Domain] role at [Company Name]. Focus strictly on: (1) how the business makes money across segments, (2) revenue, EBITDA margin, and cash-flow shifts in the latest year, (3) working capital, debt, and capex priorities discussed on the Q4 earnings call, (4) key audit matters or financial risks highlighted in the filings, and (5) 4 crisp talking points the candidate can mention to sound like an insider. Skip generic cheerleading; cite exact figures.\"\n\nSTEP 3 — Paste this into NotebookLM Chat (save output to Notes):\n\"Using ONLY my uploaded sources, give me a 1-page interview cheat sheet for [Company Name] with exact citations covering: Revenue & Segment Mix, 3-Year Margin Trend, Operating Cash Flow vs PAT check, Top 3 Management Priorities from the Q4 call, and 2 sharp accounting/tax watch-items relevant to [Target Domain].\"",
+      "padamTip": "Use NotebookLM's Interactive Audio mode while commuting — you can tap Join and ask follow-up questions aloud like 'Wait, why did receivables spike in Q4?' and it answers directly from the filing.",
+      "setupSteps": [
+        "Download the company's Annual Report + Q4 Concall + Investor Deck from NSE/BSE or Investor Relations.",
+        "Open notebooklm.google.com -> Create New Notebook -> upload those 3 PDFs (never upload confidential client files).",
+        "Generate the customised Audio Overview first, then run the Step 3 chat prompt while audio renders."
+      ],
+      "tags": [
+        "notebooklm",
+        "annual report",
+        "earnings call",
+        "audio briefing",
+        "interview prep"
+      ],
+      "variables": [
+        "Company Name",
+        "Target Domain"
+      ]
+    },
+    {
+      "id": "P49",
+      "category": "notebooklm",
+      "badge": "NotebookLM Workflow",
+      "title": "Cross-reference Ind AS / Tax / GST amendments against your articleship sectors",
+      "when": "Revising recent statutory changes without risking chatbot hallucinations on section numbers or effective dates.",
+      "badPrompt": "Tell me latest GST and Ind AS amendments for CA interviews.",
+      "whyBetter": "Grounds every single answer strictly in official ICAI/CBIC/bare-Act PDFs you upload, then maps each amendment directly to your own articleship industries for interview answers.",
+      "prompt": "STEP 1 — Upload into a fresh NotebookLM notebook:\n(a) Official ICAI RTP / Ind AS amendment summary or Income-tax Act, 2025 / Finance Act / CBIC GST circular PDFs for [Law Or Standard Area e.g. Ind AS 115 & 116 / Income-tax Act 2025 / GST ITC & RCM], AND\n(b) One pasted text note describing your anonymised articleship sectors: [Articleship Sectors e.g. auto-ancillary manufacturing, mid-size NBFC, B2B SaaS] (zero real client names).\n\nSTEP 2 — Paste this prompt into NotebookLM Chat:\n\"Using ONLY the uploaded official documents and my sector note, build a clean Markdown table mapping the top 8 amendments or technical rules relevant to a [Target Domain] interview.\n\nColumns:\n1. Topic & Exact Section / Ind AS Paragraph (cite exact source page)\n2. What Changed (plain English, max 25 words)\n3. Direct Practical Impact on [Articleship Sectors e.g. auto-ancillary manufacturing, mid-size NBFC, B2B SaaS]\n4. One tough interview question a Partner or Manager will ask\n5. A crisp 35-second spoken answer cue.\n\nIf a topic is not covered in my uploaded documents, state 'Not in uploaded sources' instead of guessing.\"",
+      "padamTip": "This is the single cleanest way to study technical updates: click any inline citation number in NotebookLM to jump straight to the exact bare-Act or ICAI paragraph.",
+      "setupSteps": [
+        "Download official ICAI RTP / Finance Act / CBIC circular PDFs so your notebook uses authoritative primary text.",
+        "Add a short copied-text source listing your 2–3 anonymised articleship industries.",
+        "Run the chat prompt and also click Studio -> Quiz (Hard) for a 10-question rapid self-test."
+      ],
+      "tags": [
+        "notebooklm",
+        "ind as",
+        "income tax 2025",
+        "gst",
+        "amendments",
+        "technical"
+      ],
+      "variables": [
+        "Law Or Standard Area e.g. Ind AS 115 & 116 / Income-tax Act 2025 / GST ITC & RCM",
+        "Articleship Sectors e.g. auto-ancillary manufacturing, mid-size NBFC, B2B SaaS",
+        "Target Domain"
+      ]
+    },
+    {
+      "id": "P50",
+      "category": "notebooklm",
+      "badge": "NotebookLM Workflow",
+      "title": "Generate 20 CFO-level questions from MD&A, CARO & financial footnotes",
+      "when": "Preparing for a Corporate Finance, FP&A, Controllership, Credit, or Big 4 audit interview where generic questions won't cut it.",
+      "badPrompt": "Give me interview questions on this annual report.",
+      "whyBetter": "Drills into footnotes most freshers skip — Key Audit Matters, CARO clauses, related-party notes, contingent liabilities, and cash-flow quality — with cited model answers.",
+      "prompt": "STEP 1 — Upload the latest Annual Report PDF of [Company Name] into Google NotebookLM.\n\nSTEP 2 — Paste this prompt into NotebookLM Chat:\n\"Act as a CFO and Audit Partner interviewing a newly qualified CA for a [Target Domain] role at [Company Name]. Using ONLY the uploaded Annual Report, generate 20 sharp, filing-specific questions grouped into 4 sets of 5:\n- Set 1: MD&A & Business Economics (segment margins, pricing power, capacity utilisation, demand risks)\n- Set 2: Financial Footnotes & Accounting Judgements (Ind AS 115/116/109 disclosures, deferred tax, intangible/goodwill assumptions, standalone vs consolidated gaps)\n- Set 3: Governance, CARO & Red-Flag Checks (Key Audit Matters, CARO reporting points, contingent liabilities, related-party transactions, auditor remuneration/tenure)\n- Set 4: Cash Flow & Working Capital Quality (CFO vs EBITDA conversion, receivable ageing, inventory build-up, debt maturity).\n\nFor each of the 20 questions, provide a crisp 2-line answer cue with exact numbers and citation links from the report.\nFinally, write 3 intelligent, non-obvious questions I can ask the panel at the end of my interview based strictly on this filing.\"",
+      "padamTip": "Asking ONE filing-specific question at the end of an interview — like 'I saw working-capital days tightened by 9 days in FY26; is that mainly vendor-term renegotiation or inventory automation?' — puts you in the top 5% of freshers.",
+      "setupSteps": [
+        "Upload the full Annual Report PDF (including Auditor's Report and Notes to Accounts, not just highlights).",
+        "Run the prompt in NotebookLM Chat and click 'Save to note' so you can export or print your 20-question sheet.",
+        "Pick 5 strongest insights and practise speaking each in 45 seconds aloud."
+      ],
+      "tags": [
+        "notebooklm",
+        "cfo questions",
+        "md&a",
+        "caro",
+        "footnotes",
+        "annual report"
+      ],
+      "variables": [
+        "Company Name",
+        "Target Domain"
+      ]
+    },
+    {
+      "id": "P51",
+      "category": "notebooklm",
+      "badge": "NotebookLM Workflow",
+      "title": "Rapid 30-minute competitor financial comparison",
+      "when": "Preparing for FP&A, Equity Research, IB, Valuation, Banking Credit, or Management Consulting interviews where panels ask 'How does our company stack up against peers?'",
+      "badPrompt": "Compare Company A and Company B financials.",
+      "whyBetter": "Forces apples-to-apples ratio extraction across uploaded peer filings with strict citations and highlights commercial reasons behind margin or working-capital gaps.",
+      "prompt": "STEP 1 — Upload the latest Annual Reports or Q4 Investor Decks of [Company Name] and [2 Competitor Names] into a single NotebookLM notebook.\n\nSTEP 2 — Paste this prompt into NotebookLM Chat:\n\"Using ONLY the uploaded filings, build a side-by-side financial and operational comparison of [Company Name] versus [2 Competitor Names] for a CA fresher preparing for a [Target Domain] interview.\n\nOutput:\n1. Clean Comparison Table with exact figures and inline citations for the latest financial year:\n   - Revenue & YoY Growth %\n   - Gross Margin %, EBITDA Margin %, PAT Margin %\n   - Operating Cash Flow / EBITDA %\n   - Working Capital Indicators (Debtor Days / Inventory Days / Payable Days where disclosed)\n   - Net Debt / Equity & Finance Cost coverage\n   - Stated Capex / Expansion Plan\n2. Three sharp bullets explaining WHERE [Company Name] beats peers operationally.\n3. Three honest bullets explaining WHERE peers beat [Company Name] (and what a finance team should watch).\n4. One 60-second spoken executive summary I can use if asked: 'How do you see [Company Name] positioned in its industry today?'\"",
+      "padamTip": "If one peer uses a slightly different metric definition (e.g., Adjusted EBITDA vs Reported EBITDA), note that difference explicitly — finance panels love candidates who spot definition mismatches.",
+      "setupSteps": [
+        "Upload 3 PDFs (target company + 2 listed peers) into one NotebookLM notebook.",
+        "Verify every number in the table by clicking its citation bubble before quoting it in an interview.",
+        "Optional: click Studio -> Data Table to export the comparison cleanly into Google Sheets."
+      ],
+      "tags": [
+        "notebooklm",
+        "competitor analysis",
+        "peer comparison",
+        "ratios",
+        "ib",
+        "fp&a"
+      ],
+      "variables": [
+        "Company Name",
+        "2 Competitor Names",
+        "Target Domain"
+      ]
+    },
+    {
+      "id": "P52",
+      "category": "decks-agents",
+      "badge": "Deck Workflow",
+      "title": "Turn raw Excel MIS variance tables into a 6-slide CFO board deck outline",
+      "when": "Building a monthly management review deck in your first 90 days or presenting a case-study slide pack during an FP&A / corporate interview.",
+      "badPrompt": "Create a PowerPoint presentation from this P&L data.",
+      "whyBetter": "Replaces lazy topic titles ('Revenue') with executive action titles, limits density to 3 bullets per slide, picks exact chart types, and keeps unpublished company data anonymised.",
+      "prompt": "Act as a VP of FP&A preparing a tight 6-slide CFO monthly review deck for [Business Unit / Period e.g. West Region — Q3 FY27].\n\nIndexed / scaled variance summary (no confidential unpublished actuals):\n[Indexed Variance Summary] (e.g. Revenue Index 106 vs 100 Budget: Vol +9%, Price -3%; Gross Margin 34.2%, -120 bps; Logistics +8% YoY; EBITDA Index 103; DSO 54 days vs 48 target)\n\nOutput a slide-by-slide blueprint ready to paste into PowerPoint or Gamma:\n- Slide 1: Executive Headline & Scorecard (1 decisive takeaway title + 4 KPI callout tiles)\n- Slide 2: Revenue Bridge (Budget -> Volume -> Price -> Mix -> Actual; specify Waterfall chart)\n- Slide 3: Margin & Cost Drivers (separate recurring inflation from one-time items)\n- Slide 4: Working Capital & Cash Conversion (DSO/DIO/DPO movement + cash impact)\n- Slide 5: Top 3 Risks & Sensitivities for Next Quarter\n- Slide 6: 30-Day Management Action Plan (Action | Owner Role | ₹ Impact Band | Due Date)\n\nStrict rules for EVERY slide:\n- Action title under 14 words stating the conclusion (NOT generic labels like 'Financial Overview').\n- Maximum 3 short bullets (under 15 words each) + 1 recommended chart/visual + 2-sentence speaker script.\n- Include a clean visual instruction block at the end (colour palette: MSC Navy #06152F + Slate + single highlight accent; zero cluttered clip art).",
+      "padamTip": "Feed this outline into Gamma or PowerPoint Designer to build a crisp draft in 3 minutes, then manually replace indexed figures with real numbers inside your offline work file.",
+      "setupSteps": [
+        "Convert raw company numbers to indexed figures (Base = 100) or % variances before pasting into any public AI tool.",
+        "Copy the generated 6-slide outline into PowerPoint or Gamma (Paste in Text -> Preserve Outline).",
+        "Audit every chart axis, unit label, and action title before sharing with your Manager."
+      ],
+      "tags": [
+        "presentation",
+        "cfo deck",
+        "gamma",
+        "powerpoint",
+        "mis",
+        "fp&a"
+      ],
+      "variables": [
+        "Business Unit / Period e.g. West Region — Q3 FY27",
+        "Indexed Variance Summary"
+      ]
+    },
+    {
+      "id": "P53",
+      "category": "decks-agents",
+      "badge": "Deck Workflow",
+      "title": "Build a 1-page investment / credit teaser slide",
+      "when": "Solving a Banking Credit, Valuation, Equity Research, or IB case assignment — or attaching a 1-page proof-of-work sample to a cold email.",
+      "badPrompt": "Write an investment memo on this company.",
+      "whyBetter": "Forces tight 1-page visual hierarchy (thesis on top, 3-year financial grid, key credit/valuation multiples, downside risks, and crisp verdict) that senior bankers scan in 45 seconds.",
+      "prompt": "Act as an Associate in [Track e.g. Corporate Banking Credit / Investment Banking / Equity Research / Valuation]. Turn the public facts below on [Company Name] into a crisp 1-page executive teaser layout (single 16:9 slide or 1-page A4 memo).\n\nPublic facts & 3-year figures I gathered:\n[Paste Key Public Financials, Sector, Debt, Margins & Recent News]\n\nStructure the 1-page teaser into exactly 5 tight zones:\n1. Top Banner Headline: 1-line investment or credit thesis (under 18 words) + clear verdict tag ([Verdict Options e.g. SANCTION / WATCH / DECLINE or BUY / HOLD / AVOID]).\n2. Business & Moat Snapshot (3 bullets max: core revenue streams, customer concentration, competitive edge).\n3. 3-Year Financial Snapshot Table (Revenue, EBITDA, EBITDA %, PAT, Net Debt, CFO, plus 2 track-specific ratios such as DSCR & TOL/TNW for Credit or RoCE & EV/EBITDA for Valuation/IB).\n4. Key Growth & Upside Triggers (3 crisp bullets).\n5. Top 3 Downside Risks & Mitigants (Risk -> Concrete Mitigant / Covenant).\n\nKeep total prose under 260 words so the page breathes visually with clean whitespace. Mark any figure that needs direct confirmation with [VERIFY].",
+      "padamTip": "Attaching a clean 1-page credit or valuation teaser on a listed sector peer to a boutique IB or bank hiring-manager email shows real skill far louder than writing 'passionate about finance'.",
+      "setupSteps": [
+        "Pull 3-year numbers from Screener.in or the company's published Annual Report.",
+        "Generate the 5-zone copy, verify every ratio yourself in Excel, and lay it out on one clean 16:9 slide.",
+        "Export as a crisp 1-page PDF (<1 MB) when sharing with hiring managers."
+      ],
+      "tags": [
+        "teaser",
+        "credit memo",
+        "investment banking",
+        "valuation",
+        "equity research",
+        "1-pager"
+      ],
+      "variables": [
+        "Track e.g. Corporate Banking Credit / Investment Banking / Equity Research / Valuation",
+        "Company Name",
+        "Paste Key Public Financials, Sector, Debt, Margins & Recent News",
+        "Verdict Options e.g. SANCTION / WATCH / DECLINE or BUY / HOLD / AVOID"
+      ]
+    },
+    {
+      "id": "P54",
+      "category": "decks-agents",
+      "badge": "Agentic Chain",
+      "title": "5-step deep-research prompt chain for pre-interview company dossiers",
+      "when": "When you get shortlisted for a priority company and want a disciplined, step-by-step company dossier without getting drowned in 40 browser tabs.",
+      "badPrompt": "Research this company for my upcoming interview.",
+      "whyBetter": "Uses staged Build -> Lock -> Decide -> Act research chaining with verification checkpoints so every finding connects directly to your target domain and interview questions.",
+      "prompt": "Run a disciplined 5-step pre-interview research dossier on [Company Name] for a newly qualified CA interviewing for [Target Role] in [Target Domain] ([City]).\n\nExecute Step 1 first and wait for me to say 'Next' (or execute all 5 cleanly in clearly labelled blocks if I run this in Deep Research mode):\n- Step 1 (Business & Revenue Engine): Core products/segments, India vs global mix, customer type (B2B/B2C), and how cash flows through the business.\n- Step 2 (3-Year Financial & Cash-Flow Pulse): Revenue trend, margin trajectory, working-capital cycle, debt-to-equity load, and recent quarterly highlight — flag any metric needing confirmation with [VERIFY].\n- Step 3 (Governance, Auditor & News): Current statutory auditor, any recent auditor rotation / M&A / capex / regulatory news from the last 12 months.\n- Step 4 (Domain-Specific Interview Angles): Top 5 technical topics a [Target Domain] panel at [Company Name] is most likely to probe (linking Ind AS, Tax/GST, FP&A, or Credit specifics to their business model).\n- Step 5 (One-Page Interview Card): Compress Steps 1–4 into a 200-word rapid revision card + 2 tailored answers ('Why [Company Name]?' and 'One smart question to ask the panel').",
+      "padamTip": "At the end of your research chat, run one line of reverse prompting: 'Turn the best structure we just created into a reusable 10-line master prompt I can reuse for my next 5 interviews.'",
+      "setupSteps": [
+        "Turn on Web Search or Deep Research mode in your AI tool before pasting this prompt.",
+        "Cross-check every [VERIFY] financial figure on Screener.in or NSE/BSE in 2 minutes.",
+        "Copy Step 5 (One-Page Interview Card) into your notebook or Google Calendar event notes."
+      ],
+      "tags": [
+        "deep research",
+        "prompt chain",
+        "company dossier",
+        "agentic",
+        "interview prep"
+      ],
+      "variables": [
+        "Company Name",
+        "Target Role",
+        "Target Domain",
+        "City"
+      ]
+    },
+    {
+      "id": "P55",
+      "category": "decks-agents",
+      "badge": "Voice Workflow",
+      "title": "Voice-to-structured-notes workflow for post-interview debriefs",
+      "when": "Right after walking out of an interview room or finishing a Zoom call — dictate raw 3-minute voice notes before you forget the exact questions asked.",
+      "badPrompt": "Clean up my interview notes.",
+      "whyBetter": "Extracts exact questions asked, pinpoints technical gaps to fix tonight before Round 2, drafts a non-generic thank-you hook, and builds your personal interview question bank.",
+      "prompt": "I just finished [Interview Round e.g. Technical Round 1 / Partner Round / HR Round] at [Company Name] for a [Target Domain] role. Below is my raw voice-dictated brain dump recorded right after the call.\n\nTurn this messy transcript into a crisp Post-Interview Debrief Sheet under 5 headings:\n1. Exact Questions Asked (grouped into Technical, Articleship/CV, and Behavioural — preserve exact wording where mentioned).\n2. What Landed Well (moments where the panel looked engaged or nodded).\n3. Gaps & Weak Answers to Fix Tonight (for each shaky answer, give me a crisp 40-second stronger model answer I can rehearse before the next round).\n4. Round-2 Preparation Priorities (top 3 topics to revise in the next 48 hours based on the panel's cues).\n5. Thank-You Mail Hook (2 sharp, non-generic sentences referencing one specific discussion point from the round — under 50 words).\n\nRaw voice transcript (no confidential client info): [Paste Raw Voice-to-Text Debrief]",
+      "padamTip": "Students who log every interview within 15 minutes usually double their conversion rate by interview #4 because the same 15 technical questions keep coming back across companies.",
+      "setupSteps": [
+        "Right after your interview, open your phone voice recorder or dictation tool and speak freely for 2–3 minutes.",
+        "Paste the raw text into this prompt (remove any private names/numbers if needed).",
+        "Save the 'Exact Questions Asked' section into your Interview Syllabus Tracker for rapid revision."
+      ],
+      "tags": [
+        "voice notes",
+        "interview debrief",
+        "round 2",
+        "reflection",
+        "thank you mail"
+      ],
+      "variables": [
+        "Interview Round e.g. Technical Round 1 / Partner Round / HR Round",
+        "Company Name",
+        "Target Domain",
+        "Paste Raw Voice-to-Text Debrief"
+      ]
+    },
+    {
+      "id": "P56",
+      "category": "decks-agents",
+      "badge": "Meta-Prompt",
+      "title": "Prompt-debugging & code-repair meta-prompt for clean finance outputs",
+      "when": "When an Apps Script throws an error, a VBA macro breaks on a row, or an AI prompt keeps giving vague corporate fluff instead of usable CA work.",
+      "badPrompt": "Fix this error in my code.",
+      "whyBetter": "Forces root-cause diagnosis before editing, forbids silent feature deletion, outputs full drop-in corrected code or upgraded Act-Goal-Input-Rules-Output prompt, and adds a 2-minute verification check.",
+      "prompt": "Act as a senior developer and prompt-engineering reviewer helping a Chartered Accountant fix a broken [Asset Type e.g. Google Apps Script / Excel VBA Macro / Word VBA / Finance AI Prompt].\n\nOriginal goal: [What It Must Do]\nWhat went wrong (exact error message, line number, or weak output): [Paste Exact Error Message Or Problem]\nCurrent code or prompt (anonymised — zero real client data): [Paste Current Code Or Prompt]\n\nFollow these strict rules:\n1. Root Cause First: Explain in 2 plain-English sentences WHY it failed (no jargon).\n2. Zero Feature Loss: Fix the bug WITHOUT deleting or simplifying any existing working features, triggers, validations, or error handlers.\n3. Full Drop-In Replacement: Output the COMPLETE corrected code or upgraded prompt (using Act -> Goal -> Input -> Rules -> Output) so I can copy-paste cleanly instead of hunting for snippets.\n4. Verification Check: Give me a 2-minute, 3-step test plan to confirm the fix works on dummy data.\n5. Reverse-Prompt Upgrade: If the issue came from a vague prompt, write one clean reusable master prompt I can save for future runs.",
+      "padamTip": "Never just paste 'it did not work'. Always include the exact error text (or attach a screenshot of the error popup) plus what you expected to happen — that cuts debugging time from 45 minutes to 2 minutes.",
+      "setupSteps": [
+        "Copy the exact red error message (e.g. 'TypeError: Cannot read properties...' or 'Run-time error 1004') — never include confidential client numbers.",
+        "Paste the error + full current code into this meta-prompt.",
+        "Replace the entire old script/module with the complete fixed output and re-run on dummy test data."
+      ],
+      "tags": [
+        "debugging",
+        "meta-prompt",
+        "reverse prompting",
+        "vba fix",
+        "apps script fix"
+      ],
+      "variables": [
+        "Asset Type e.g. Google Apps Script / Excel VBA Macro / Word VBA / Finance AI Prompt",
+        "What It Must Do",
+        "Paste Exact Error Message Or Problem",
+        "Paste Current Code Or Prompt"
       ]
     }
   ]

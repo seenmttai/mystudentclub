@@ -327,7 +327,125 @@ document.addEventListener('DOMContentLoaded', () => {
         return null;
     };
 
+    // --- Fresher Study Cockpit helpers (strictly scoped to msc-ca-freshers-program) ---
+    const isFresherCockpit = () => state.courseSlug === 'msc-ca-freshers-program';
+
+    const FRESHER_DOMAINS = [
+        ['', 'All 18 Domains'],
+        ['sa', 'Statutory Audit'],
+        ['ia', 'Internal Audit'],
+        ['ra', 'Risk Advisory & IT Audit'],
+        ['fo', 'Forensic'],
+        ['dt', 'Direct Tax'],
+        ['tp', 'Transfer Pricing'],
+        ['mt', 'M&A & International Tax'],
+        ['gst', 'GST & Indirect Tax'],
+        ['fr', 'Reporting & Controllership'],
+        ['fpa', 'FP&A & Business Finance'],
+        ['cr', 'Banking, Credit & Treasury'],
+        ['fdd', 'Financial Due Diligence'],
+        ['val', 'Valuation'],
+        ['ib', 'Investment Banking'],
+        ['er', 'Equity Research'],
+        ['fa', 'Fund Accounting'],
+        ['mc', 'Management Consulting'],
+        ['erp', 'SAP & ERP Consulting']
+    ];
+
+    const loadJsonStore = (key, fallback) => {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        } catch (e) { return fallback; }
+    };
+
+    const saveJsonStore = (key, val) => {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { }
+    };
+
+    const fresherCockpitState = {
+        done: loadJsonStore('msc_fresher_res_done_v1', {}),
+        stars: loadJsonStore('msc_fresher_res_star_v1', {}),
+        stage: (function () { try { return localStorage.getItem('msc_fresher_stage_v1') || 'all'; } catch (e) { return 'all'; } })(),
+        domain: (function () { try { return localStorage.getItem('msc_fresher_domain_v1') || ''; } catch (e) { return ''; } })(),
+        filter: 'all',
+        scope: 'day'
+    };
+
+    const resKey = (dayNum, title) => `d${dayNum}::${String(title || '').trim().toLowerCase()}`;
+
+    const isResDone = (dayNum, title) => Boolean(fresherCockpitState.done[resKey(dayNum, title)]);
+    const isResStarred = (dayNum, title) => Boolean(fresherCockpitState.stars[resKey(dayNum, title)]);
+
+    const toggleResDone = (dayNum, title) => {
+        const k = resKey(dayNum, title);
+        if (fresherCockpitState.done[k]) delete fresherCockpitState.done[k];
+        else fresherCockpitState.done[k] = true;
+        saveJsonStore('msc_fresher_res_done_v1', fresherCockpitState.done);
+        updateCourseProgress();
+        renderCourseModules();
+        renderTabsAndContent();
+    };
+
+    const toggleResStar = (dayNum, title) => {
+        const k = resKey(dayNum, title);
+        if (fresherCockpitState.stars[k]) delete fresherCockpitState.stars[k];
+        else fresherCockpitState.stars[k] = true;
+        saveJsonStore('msc_fresher_res_star_v1', fresherCockpitState.stars);
+        renderTabsAndContent();
+    };
+
+    const getResourceKind = (resource) => {
+        if (!resource) return 'tool';
+        if (resource.type === 'xlsx' || isExcelViewerResource(resource)) return 'xlsx';
+        if (resource.type === 'pdf') return 'pdf';
+        return 'tool';
+    };
+
+    const resourceMatchesDomain = (resource, domainCode) => {
+        if (!domainCode || !resource) return false;
+        if (Array.isArray(resource.domains) && resource.domains.includes(domainCode)) return true;
+        return false;
+    };
+
+    const resourceMatchesStage = (resource, stage) => {
+        if (!stage || stage === 'all' || !resource) return false;
+        return Array.isArray(resource.stage) && resource.stage.includes(stage);
+    };
+
+    const escapeHtml = (str) => String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
     const updateCourseProgress = () => {
+        if (isFresherCockpit()) {
+            let totalRes = 0;
+            let doneRes = 0;
+            state.courseSections.forEach(section => {
+                section.videos.forEach(video => {
+                    (video.resources || []).forEach(r => {
+                        totalRes++;
+                        if (isResDone(section.day_number, r.title)) doneRes++;
+                    });
+                });
+            });
+            const progress = totalRes > 0 ? Math.round((doneRes / totalRes) * 100) : 0;
+            state.course.progress = progress;
+            const label = totalRes > 0 ? `${doneRes}/${totalRes} Done (${progress}%)` : '0% Complete';
+            DOMElements.courseProgressMeta.textContent = label;
+            DOMElements.sidebarProgressText.textContent = label;
+            DOMElements.sidebarProgressBar.style.width = `${progress}%`;
+            const sidebarCertContainer = document.getElementById('sidebar-certificate-container');
+            const certBtn = document.getElementById('download-certificate-btn');
+            if (sidebarCertContainer && certBtn) {
+                sidebarCertContainer.style.display = 'block';
+                certBtn.classList.remove('locked');
+                certBtn.disabled = false;
+                certBtn.innerHTML = '<i class="fas fa-certificate"></i> <span>Download Certificate</span>';
+                const lockMsg = sidebarCertContainer.querySelector('.cert-lock-msg');
+                if (lockMsg) lockMsg.style.display = 'none';
+            }
+            return;
+        }
         let totalCount = 0;
         let completedCount = 0;
         state.courseSections.forEach(section => {
@@ -618,10 +736,15 @@ document.addEventListener('DOMContentLoaded', () => {
         let matchedModules = 0;
 
         state.courseSections.forEach((day, dayIndex) => {
-            const isDayCompleted = day.videos.every(v => v.completed);
+            const dayResourceCount = day.videos.reduce((s, v) => s + (Array.isArray(v.resources) ? v.resources.length : 0), 0);
+            const dayDoneCount = isFresherCockpit()
+                ? day.videos.reduce((s, v) => s + (Array.isArray(v.resources) ? v.resources.filter(r => isResDone(day.day_number, r.title)).length : 0), 0)
+                : 0;
+            const isDayCompleted = isFresherCockpit()
+                ? (dayResourceCount > 0 && dayDoneCount === dayResourceCount)
+                : day.videos.every(v => v.completed);
             const isDaySelected = day.videos.some(v => v.id === state.currentVideoId);
             const dayMatches = query && String(day.title || '').toLowerCase().includes(query);
-            const dayResourceCount = day.videos.reduce((s, v) => s + (Array.isArray(v.resources) ? v.resources.length : 0), 0);
 
             let sessionsHTML = '';
             let dayHasMatch = dayMatches;
@@ -635,7 +758,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     const filtered = query && !dayMatches
                         ? video.resources.filter(r =>
                             String(r.title || '').toLowerCase().includes(query) ||
-                            String(r.group || '').toLowerCase().includes(query))
+                            String(r.group || '').toLowerCase().includes(query) ||
+                            String(r.meta || '').toLowerCase().includes(query))
                         : video.resources;
                     if (filtered.length > 0) {
                         dayHasMatch = true;
@@ -656,9 +780,11 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                             groups[groupName].forEach(resource => {
                                 const safeResourceStr = encodeURIComponent(JSON.stringify(resource));
+                                const doneCls = isFresherCockpit() && isResDone(day.day_number, resource.title) ? ' is-done' : '';
+                                const iconCls = doneCls ? 'fas fa-check-circle' : getResourceIcon(resource.type);
                                 resourcesHTML += `
-                                    <div class="resource-item-sidebar" data-resource="${safeResourceStr}">
-                                        <span class="resource-icon-sidebar"><i class="${getResourceIcon(resource.type)}"></i></span>
+                                    <div class="resource-item-sidebar${doneCls}" data-resource="${safeResourceStr}">
+                                        <span class="resource-icon-sidebar"><i class="${iconCls}"></i></span>
                                         <span class="resource-title-sidebar">${resource.title}</span>
                                     </div>`;
                             });
@@ -686,9 +812,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const isExpanded = query ? true : day.expanded;
             const infoLabel = (query && !dayMatches && dayMatchCount > 0)
                 ? `${dayMatchCount} ${dayMatchCount === 1 ? 'Match' : 'Matches'}`
-                : (isCompactResourceCourse() && day.videos.length === 1 && dayResourceCount > 0
-                    ? `${dayResourceCount} ${dayResourceCount === 1 ? 'Item' : 'Items'}`
-                    : `${day.videos.length} Session${day.videos.length !== 1 ? 's' : ''}`);
+                : (isFresherCockpit() && dayDoneCount > 0
+                    ? `${dayDoneCount}/${dayResourceCount} Done`
+                    : (isCompactResourceCourse() && day.videos.length === 1 && dayResourceCount > 0
+                        ? `${dayResourceCount} ${dayResourceCount === 1 ? 'Item' : 'Items'}`
+                        : `${day.videos.length} Session${day.videos.length !== 1 ? 's' : ''}`));
 
             const moduleDiv = document.createElement('div');
             moduleDiv.className = 'course-module';
@@ -1758,6 +1886,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const resourceSession = isCompactResourceCourse() && currentVideo?.resources?.length &&
             !currentVideo.hlsPath && !currentVideo.fileName;
+        if (isFresherCockpit()) {
+            fresherCockpitState.filter = 'all';
+            fresherCockpitState.scope = 'day';
+        }
         setActiveTab(resourceSession ? 'resources' : 'overview');
         renderTabsAndContent();
 
@@ -1794,10 +1926,251 @@ document.addEventListener('DOMContentLoaded', () => {
             DOMElements.courseTabsContainer.appendChild(btn);
         });
 
-        DOMElements.tabContents.overview.innerHTML = currentVideo.description ? `<h3>Summary</h3><p>${currentVideo.description.replace(/\n/g, '<br>')}</p>` : '<p>No description available for this session.</p>';
+        DOMElements.tabContents.overview.innerHTML = currentVideo.description
+            ? `<h3>Day Summary</h3><p>${currentVideo.description.replace(/\n/g, '<br>')}</p>${isFresherCockpit() ? '<p style="margin-top:1rem;"><button type="button" class="fresher-next-btn" id="overview-go-resources-btn"><i class="fas fa-folder-open"></i> Open Day Resources</button></p>' : ''}`
+            : '<p>No description available for this session.</p>';
+        const goResBtn = document.getElementById('overview-go-resources-btn');
+        if (goResBtn) goResBtn.addEventListener('click', () => setActiveTab('resources'));
 
         DOMElements.tabContents.resources.innerHTML = '';
         if (currentVideo.resources && currentVideo.resources.length > 0) {
+            if (isFresherCockpit()) {
+                const currentDayObj = state.courseSections.find(s => s.videos.some(v => v.id === currentVideo.id));
+                const currentDayNum = currentDayObj ? currentDayObj.day_number : 0;
+                const currentDayTitle = currentDayObj ? currentDayObj.title : currentVideo.title;
+
+                const dayResList = currentVideo.resources.map(r => ({ resource: r, dayNum: currentDayNum, dayTitle: currentDayTitle, videoId: currentVideo.id }));
+                const allResList = [];
+                state.courseSections.forEach(sec => {
+                    sec.videos.forEach(v => {
+                        (v.resources || []).forEach(r => {
+                            allResList.push({ resource: r, dayNum: sec.day_number, dayTitle: sec.title, videoId: v.id });
+                        });
+                    });
+                });
+
+                const dayDone = dayResList.filter(x => isResDone(x.dayNum, x.resource.title)).length;
+                const dayPct = dayResList.length > 0 ? Math.round((dayDone / dayResList.length) * 100) : 0;
+                const dayPdfCount = dayResList.filter(x => getResourceKind(x.resource) === 'pdf').length;
+                const dayToolCount = dayResList.filter(x => getResourceKind(x.resource) === 'tool').length;
+                const dayXlsxCount = dayResList.filter(x => getResourceKind(x.resource) === 'xlsx').length;
+                const totalSaved = allResList.filter(x => isResStarred(x.dayNum, x.resource.title)).length;
+
+                const nextUnfinished = dayResList.find(x => !isResDone(x.dayNum, x.resource.title))
+                    || allResList.find(x => !isResDone(x.dayNum, x.resource.title))
+                    || null;
+
+                const useAllScope = fresherCockpitState.scope === 'all' && fresherCockpitState.filter !== 'all';
+                const pool = useAllScope ? allResList : dayResList;
+                const activeFilter = fresherCockpitState.filter;
+                const activeStage = fresherCockpitState.stage;
+                const activeDomain = fresherCockpitState.domain;
+
+                const filteredEntries = pool.filter(entry => {
+                    const kind = getResourceKind(entry.resource);
+                    if (activeFilter === 'tool') return kind === 'tool';
+                    if (activeFilter === 'pdf') return kind === 'pdf';
+                    if (activeFilter === 'xlsx') return kind === 'xlsx';
+                    if (activeFilter === 'remaining') return !isResDone(entry.dayNum, entry.resource.title);
+                    if (activeFilter === 'saved') return isResStarred(entry.dayNum, entry.resource.title);
+                    return true;
+                });
+
+                const statPills = [];
+                if (dayPdfCount) statPills.push(`<span class="fresher-stat-pill"><i class="fas fa-book-open"></i> ${dayPdfCount} ${dayPdfCount === 1 ? 'Guide' : 'Guides'}</span>`);
+                if (dayToolCount) statPills.push(`<span class="fresher-stat-pill"><i class="fas fa-bolt"></i> ${dayToolCount} ${dayToolCount === 1 ? 'Tool' : 'Tools'}</span>`);
+                if (dayXlsxCount) statPills.push(`<span class="fresher-stat-pill"><i class="fas fa-table"></i> ${dayXlsxCount} ${dayXlsxCount === 1 ? 'Sheet' : 'Sheets'}</span>`);
+
+                const domainOpts = FRESHER_DOMAINS.map(([code, label]) =>
+                    `<option value="${code}"${activeDomain === code ? ' selected' : ''}>${escapeHtml(label)}</option>`
+                ).join('');
+
+                let cockpitHTML = `
+                    <div class="fresher-day-banner" id="fresher-day-banner">
+                        <div class="fresher-day-banner-top">
+                            <div class="fresher-day-title-row">
+                                <span class="fresher-day-kicker">${escapeHtml(currentDayTitle)}</span>
+                                ${currentVideo.description ? `<p class="fresher-day-goal">${escapeHtml(currentVideo.description)}</p>` : ''}
+                            </div>
+                            ${nextUnfinished ? `<button type="button" class="fresher-next-btn" id="fresher-next-up-btn" data-next-day="${nextUnfinished.dayNum}" data-next-video="${nextUnfinished.videoId}" data-next-title="${escapeHtml(nextUnfinished.resource.title)}"><i class="fas fa-arrow-right"></i> <span>Next: ${escapeHtml(nextUnfinished.resource.title.length > 34 ? nextUnfinished.resource.title.slice(0, 33) + '…' : nextUnfinished.resource.title)}</span></button>` : `<span class="fresher-stat-pill" style="background:#dcfce7;border-color:#86efac;color:#166534;"><i class="fas fa-check-circle"></i> All ${allResList.length} done</span>`}
+                        </div>
+                        <div class="fresher-day-stats">
+                            ${statPills.join('')}
+                            <span class="fresher-stat-pill"><i class="fas fa-check-circle" style="color:#16a34a;"></i> ${dayDone}/${dayResList.length} Done (${dayPct}%)</span>
+                            <div class="fresher-day-mini-bar" aria-hidden="true"><div class="fresher-day-mini-fill" style="width:${dayPct}%"></div></div>
+                        </div>
+                    </div>
+                    <div class="fresher-cockpit-bar" id="fresher-cockpit-bar">
+                        <div class="fresher-personalise-row">
+                            <span class="fresher-ctrl-label">Your Stage</span>
+                            <div class="fresher-stage-group" role="group" aria-label="Stage filter">
+                                <button type="button" class="fresher-stage-btn${activeStage === 'all' ? ' active' : ''}" data-stage="all">All</button>
+                                <button type="button" class="fresher-stage-btn${activeStage === 'pre-result' ? ' active' : ''}" data-stage="pre-result">Pre-Result</button>
+                                <button type="button" class="fresher-stage-btn${activeStage === 'qualified' ? ' active' : ''}" data-stage="qualified">Qualified CA</button>
+                            </div>
+                            <span class="fresher-ctrl-label" style="margin-left:0.3rem;">Target Domain</span>
+                            <select id="fresher-domain-select" class="fresher-domain-select" aria-label="Target domain">${domainOpts}</select>
+                            <a class="fresher-doubt-pill" href="/msc-ca-fresher-program/placement-doubt-solver/" target="_blank" rel="noopener"><i class="fas fa-comments"></i> <span>Ask Doubt Solver</span></a>
+                        </div>
+                        <div class="fresher-filter-row" role="group" aria-label="Resource filters">
+                            <button type="button" class="fresher-chip${activeFilter === 'all' ? ' active' : ''}" data-filter="all">All (${dayResList.length})</button>
+                            <button type="button" class="fresher-chip${activeFilter === 'tool' ? ' active' : ''}" data-filter="tool"><i class="fas fa-bolt"></i> Tools</button>
+                            <button type="button" class="fresher-chip${activeFilter === 'pdf' ? ' active' : ''}" data-filter="pdf"><i class="fas fa-file-pdf"></i> Guides</button>
+                            <button type="button" class="fresher-chip${activeFilter === 'xlsx' ? ' active' : ''}" data-filter="xlsx"><i class="fas fa-file-excel"></i> Excel</button>
+                            <button type="button" class="fresher-chip${activeFilter === 'remaining' ? ' active' : ''}" data-filter="remaining"><i class="far fa-circle"></i> Remaining</button>
+                            <button type="button" class="fresher-chip${activeFilter === 'saved' ? ' active' : ''}" data-filter="saved"><i class="fas fa-star"></i> Saved (${totalSaved})</button>
+                            ${activeFilter !== 'all' ? `<button type="button" class="fresher-chip is-scope${useAllScope ? ' active' : ''}" id="fresher-scope-toggle">${useAllScope ? 'Showing All 10 Days' : 'Search All 10 Days'}</button>` : ''}
+                        </div>
+                    </div>`;
+
+                const groups = {};
+                filteredEntries.forEach(entry => {
+                    const groupKey = useAllScope
+                        ? `Day ${entry.dayNum} · ${entry.resource.group || 'Resources'}`
+                        : (entry.resource.group || 'General Resources');
+                    if (!groups[groupKey]) groups[groupKey] = [];
+                    groups[groupKey].push(entry);
+                });
+
+                let resourcesHTML = cockpitHTML;
+                if (filteredEntries.length === 0) {
+                    const emptyMsg = activeFilter === 'saved'
+                        ? 'No saved resources yet. Tap the star button on any guide, sheet or tool to pin it here.'
+                        : (activeFilter === 'remaining'
+                            ? 'Everything in this view is marked done.'
+                            : 'No items of this type in this Day. Tap "Search All 10 Days" to view across the full programme.');
+                    resourcesHTML += `<div class="empty-content" style="padding:1.5rem 1rem;"><i class="fas fa-filter"></i><p>${emptyMsg}</p></div>`;
+                } else {
+                    for (const groupName in groups) {
+                        resourcesHTML += `<div class="resource-group"><h4 class="resource-group-title">${escapeHtml(groupName)}</h4><ul class="resource-list">`;
+                        groups[groupName].forEach(({ resource, dayNum }) => {
+                            const viewLabel = getResourceViewLabel(resource);
+                            const downloadLabel = getResourceDownloadLabel(resource);
+                            const safeResourceStr = encodeURIComponent(JSON.stringify(resource));
+                            const hasViewTarget = Boolean(resource.url) || resource.type === 'external_link' || isExcelViewerResource(resource) ||
+                                Boolean(resource.view_storage_path && resource.view_storage_path !== 'None' && String(resource.view_storage_path).trim() !== '');
+                            const hasDownload = Boolean(resource.download_storage_path && resource.download_storage_path !== 'None' && String(resource.download_storage_path).trim() !== '');
+                            const done = isResDone(dayNum, resource.title);
+                            const starred = isResStarred(dayNum, resource.title);
+                            const domainHit = resourceMatchesDomain(resource, activeDomain);
+                            const stageHit = resourceMatchesStage(resource, activeStage);
+                            const itemCls = [
+                                'resource-item',
+                                done ? 'is-done' : '',
+                                domainHit ? 'is-domain-match' : '',
+                                stageHit ? 'is-stage-match' : ''
+                            ].filter(Boolean).join(' ');
+
+                            const badges = [];
+                            if (domainHit) badges.push('<span class="res-badge is-domain"><i class="fas fa-bullseye"></i> Your Domain</span>');
+                            if (stageHit) badges.push(`<span class="res-badge is-stage">${activeStage === 'pre-result' ? 'Pre-Result Priority' : 'Post-Result Priority'}</span>`);
+                            if (resource.meta) badges.push(`<span class="res-badge is-meta">${escapeHtml(resource.meta)}</span>`);
+                            if (useAllScope) badges.push(`<span class="res-badge is-day">Day ${dayNum}</span>`);
+
+                            resourcesHTML += `
+                                <li class="${itemCls}">
+                                    <button type="button" class="res-done-btn${done ? ' is-done' : ''}" data-day="${dayNum}" data-title="${escapeHtml(resource.title)}" aria-label="${done ? 'Mark undone' : 'Mark done'}" title="${done ? 'Marked done' : 'Mark done'}"><i class="fas fa-check"></i></button>
+                                    <span class="resource-icon"><i class="${getResourceIcon(resource.type)}"></i></span>
+                                    <div class="resource-meta">
+                                        <span class="resource-title">${escapeHtml(resource.title)}</span>
+                                        ${badges.length ? `<div class="res-badges">${badges.join('')}</div>` : ''}
+                                    </div>
+                                    <div class="resource-actions">
+                                        <button type="button" class="res-star-btn${starred ? ' is-starred' : ''}" data-day="${dayNum}" data-title="${escapeHtml(resource.title)}" aria-label="${starred ? 'Remove bookmark' : 'Save bookmark'}" title="${starred ? 'Saved' : 'Save for quick access'}"><i class="${starred ? 'fas' : 'far'} fa-star"></i></button>
+                                        ${hasViewTarget ? `<button class="resource-btn resource-btn-view" data-resource="${safeResourceStr}"><i class="fas fa-eye"></i> ${viewLabel}</button>` : ''}
+                                        ${hasDownload ? `<button class="resource-btn resource-btn-download" data-resource="${safeResourceStr}"><i class="fas fa-download"></i> ${downloadLabel}</button>` : ''}
+                                    </div>
+                                </li>`;
+                        });
+                        resourcesHTML += `</ul></div>`;
+                    }
+                }
+
+                DOMElements.tabContents.resources.innerHTML = resourcesHTML;
+
+                const nextBtn = document.getElementById('fresher-next-up-btn');
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', async () => {
+                        const targetVid = parseInt(nextBtn.dataset.nextVideo);
+                        const targetTitle = nextBtn.dataset.nextTitle;
+                        if (fresherCockpitState.filter !== 'all') {
+                            fresherCockpitState.filter = 'all';
+                            fresherCockpitState.scope = 'day';
+                        }
+                        if (!isNaN(targetVid) && targetVid !== state.currentVideoId) {
+                            await selectVideo(targetVid);
+                        } else {
+                            renderTabsAndContent();
+                        }
+                        setActiveTab('resources');
+                        highlightResourceRow(targetTitle);
+                    });
+                }
+
+                DOMElements.tabContents.resources.querySelectorAll('.fresher-stage-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        fresherCockpitState.stage = btn.dataset.stage || 'all';
+                        try { localStorage.setItem('msc_fresher_stage_v1', fresherCockpitState.stage); } catch (e) { }
+                        renderTabsAndContent();
+                    });
+                });
+
+                const domSel = document.getElementById('fresher-domain-select');
+                if (domSel) {
+                    domSel.addEventListener('change', () => {
+                        fresherCockpitState.domain = domSel.value || '';
+                        try { localStorage.setItem('msc_fresher_domain_v1', fresherCockpitState.domain); } catch (e) { }
+                        renderTabsAndContent();
+                    });
+                }
+
+                DOMElements.tabContents.resources.querySelectorAll('.fresher-chip[data-filter]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const nextF = btn.dataset.filter || 'all';
+                        fresherCockpitState.filter = nextF;
+                        if (nextF === 'all') fresherCockpitState.scope = 'day';
+                        else if (nextF === 'saved') fresherCockpitState.scope = 'all';
+                        renderTabsAndContent();
+                    });
+                });
+
+                const scopeBtn = document.getElementById('fresher-scope-toggle');
+                if (scopeBtn) {
+                    scopeBtn.addEventListener('click', () => {
+                        fresherCockpitState.scope = fresherCockpitState.scope === 'all' ? 'day' : 'all';
+                        renderTabsAndContent();
+                    });
+                }
+
+                DOMElements.tabContents.resources.querySelectorAll('.res-done-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleResDone(parseInt(btn.dataset.day), btn.dataset.title);
+                    });
+                });
+
+                DOMElements.tabContents.resources.querySelectorAll('.res-star-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleResStar(parseInt(btn.dataset.day), btn.dataset.title);
+                    });
+                });
+
+                DOMElements.tabContents.resources.querySelectorAll('.resource-btn-view').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const resource = getResourceFromElement(btn);
+                        if (resource) handleResourceClick(resource);
+                    });
+                });
+                DOMElements.tabContents.resources.querySelectorAll('.resource-btn-download').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const resource = getResourceFromElement(btn);
+                        if (resource) downloadResource(resource);
+                    });
+                });
+                return;
+            }
             const groups = {};
             currentVideo.resources.forEach(res => {
                 const groupKey = res.group || 'General Resources';

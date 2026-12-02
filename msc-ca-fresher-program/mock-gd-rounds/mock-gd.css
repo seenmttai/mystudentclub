@@ -1,4 +1,4 @@
-/* MSC CA Fresher Program · 5.8 Mock GD Rounds · Day 5 ochre accent */
+/* MSC CA Fresher Program · 5.8 Mock GD Rounds & Extempore · Day 5 ochre accent */
 :root {
   --gd-accent: #C98A04;
   --gd-accent-ink: #8A5C00;
@@ -31,17 +31,18 @@
 }
 
 /* ---------- Tabs ---------- */
-.gd-tabs { display: flex; gap: 8px; margin: 14px 0 18px; overflow-x: auto; padding-bottom: 2px; }
+.gd-tabs { display: flex; gap: 8px; margin: 14px 0 18px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
 .gd-tab {
   min-height: 42px;
-  padding: 8px 16px;
+  padding: 8px 15px;
   border-radius: 999px;
   border: 1.5px solid var(--ap-border-dark);
   background: #fff;
   color: var(--ap-navy);
-  font: 700 14px var(--ap-sans);
+  font: 700 13.5px var(--ap-sans);
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .gd-tab.is-on { background: var(--ap-navy); border-color: var(--ap-navy); color: #fff; }
 
@@ -60,12 +61,13 @@
   font: 600 14px/1.2 var(--ap-sans);
   cursor: pointer;
 }
-.gd-btn:hover { background: #0f254f; }
+.gd-btn:hover:not(:disabled) { background: #0f254f; }
 .gd-btn.is-primary { background: var(--gd-blue); }
-.gd-btn.is-primary:hover { background: #0046cc; }
+.gd-btn.is-primary:hover:not(:disabled) { background: #0046cc; }
 .gd-btn.is-ok { background: var(--gd-ok); }
+.gd-btn.is-danger { background: var(--gd-no); }
 .gd-btn.is-ghost { background: #fff; color: var(--ap-navy); border-color: var(--ap-border-dark); }
-.gd-btn.is-ghost:hover { background: var(--ap-hover); }
+.gd-btn.is-ghost:hover:not(:disabled) { background: var(--ap-hover); }
 .gd-btn.is-sm { min-height: 38px; padding: 7px 12px; font-size: 13px; }
 .gd-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -82,6 +84,7 @@
 }
 .gd-pill.is-done { background: var(--gd-ok-soft); color: var(--gd-ok); }
 .gd-pill.is-case { background: #EEF2FF; color: #3730A3; }
+.gd-pill.is-rec { background: var(--gd-no-soft); color: var(--gd-no); }
 .gd-meta { font-size: 12.5px; color: var(--ap-muted); font-weight: 600; }
 
 /* ---------- Live Room Layout ---------- */
@@ -99,6 +102,7 @@
   box-shadow: 0 0 0 4px #FBBF24, 0 12px 28px rgba(201, 138, 4, 0.35);
 }
 .gd-stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 16px; }
+.gd-stepper.is-two { grid-template-columns: repeat(2, 1fr); }
 .gd-step {
   padding: 8px 6px;
   border-radius: 10px;
@@ -132,6 +136,47 @@
   font-size: 13px;
   font-weight: 700;
 }
+.gd-rec-banner {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(200, 58, 58, 0.25);
+  border: 1px solid #FCA5A5;
+  color: #FEE2E2;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gd-rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #EF4444;
+  flex-shrink: 0;
+  animation: gd-pulse 1.1s infinite ease-in-out;
+}
+@keyframes gd-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+.gd-mic-fallback {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #E2E8F0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.gd-playback-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.gd-playback-box audio { width: 100%; height: 38px; margin-top: 8px; }
+
 .gd-timer-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .gd-timer-controls .gd-btn.is-ghost { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.24); }
 .gd-timer-controls .gd-btn.is-ghost:hover { background: rgba(255, 255, 255, 0.2); }
@@ -171,6 +216,59 @@
   color: #fff;
   font: 700 14px var(--ap-sans);
 }
+
+/* Case Mini-Brief Box */
+.gd-case-brief {
+  margin: 0 0 14px;
+  padding: 14px 15px;
+  border-radius: 12px;
+  background: #F5F7FF;
+  border: 1px solid #C7D2FE;
+  border-left: 4px solid #3730A3;
+}
+.gd-case-brief-h {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.gd-case-brief-h strong {
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #3730A3;
+}
+.gd-case-brief ul { margin: 0; padding-left: 18px; font-size: 13.8px; line-height: 1.55; color: var(--ap-ink); }
+.gd-case-brief li { margin-bottom: 5px; }
+
+/* PREP / PEEL Cue Card */
+.gd-prep-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
+.gd-prep-row {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  background: #FAFBFD;
+  border: 1px solid var(--ap-border);
+  align-items: start;
+}
+.gd-prep-row .gd-prep-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--ap-navy);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+}
+.gd-prep-row .gd-prep-badge.is-gold { background: var(--gd-accent); color: #fff; }
+.gd-prep-row > div b { display: block; font-size: 12.5px; color: var(--gd-accent-ink); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 2px; }
+.gd-prep-row > div span { font-size: 13.8px; color: var(--ap-ink); line-height: 1.5; }
 
 /* Topic & Hidden Prep Sheet */
 .gd-topic-title { margin: 8px 0 6px; font-size: 21px; font-weight: 800; color: var(--ap-navy); line-height: 1.3; }
@@ -255,6 +353,8 @@
   cursor: pointer;
 }
 .gd-chip.is-on { background: var(--ap-navy); border-color: var(--ap-navy); color: #fff; }
+.gd-chip.is-case-chip { border-color: #6366F1; color: #3730A3; }
+.gd-chip.is-case-chip.is-on { background: #3730A3; border-color: #3730A3; color: #fff; }
 
 .gd-topics-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .gd-tcard {
@@ -268,6 +368,7 @@
   flex-direction: column;
   gap: 8px;
 }
+.gd-tcard.is-case-card { border-left-color: #3730A3; }
 .gd-tcard h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--ap-navy); line-height: 1.35; }
 .gd-tcard p { margin: 0; font-size: 13.5px; color: var(--ap-muted); line-height: 1.45; }
 

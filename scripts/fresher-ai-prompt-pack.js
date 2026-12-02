@@ -1,7 +1,7 @@
 /**
  * MSC CA Fresher Program: AI Prompt Pack (/msc-ca-fresher-program/ai-prompt-pack/).
- * 36 fill-in-the-bracket prompts across 7 categories with live variable filling,
- * global profile autofill, 1-click Copy with toast, Good vs Bad Prompt toggle,
+ * 56 fill-in-the-bracket prompts and automation recipes across 11 categories with live variable filling,
+ * global profile autofill, 1-click Copy with toast, Good vs Bad Prompt toggle, setup steps,
  * and "Never Paste This" privacy & employer AI-policy banner.
  *
  * Browser: window.MSCFresherAIPromptPack.start(). Node tests: require('./scripts/fresher-ai-prompt-pack.js').
@@ -94,7 +94,7 @@
                 return false;
             }
             if (q) {
-                const hay = [p.id, p.title, p.when, p.prompt, p.padamTip, (p.tags || []).join(' ')].join(' ').toLowerCase();
+                const hay = [p.id, p.title, p.when, p.prompt, p.padamTip, p.badge || '', (p.setupSteps || []).join(' '), (p.tags || []).join(' ')].join(' ').toLowerCase();
                 if (!hay.includes(q)) return false;
             }
             return true;
@@ -185,9 +185,15 @@
             }).join('') + '</div>' : '') +
             '</div>' : '';
 
+        const setupHtml = (p.setupSteps && p.setupSteps.length) ? '<details class="aip-setup">' +
+            '<summary>Quick setup steps (' + p.setupSteps.length + ' steps)</summary>' +
+            '<ol>' + p.setupSteps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol></details>' : '';
+
         return '<article class="ap-card aip-card" data-card-id="' + esc(p.id) + '">' +
             '<div class="aip-card-head">' +
-            '<div><div class="aip-card-meta"><span class="aip-id">' + esc(p.id) + '</span><span class="aip-cat-tag">' + esc((catMap[p.category] && catMap[p.category].short) || p.category) + '</span></div>' +
+            '<div><div class="aip-card-meta"><span class="aip-id">' + esc(p.id) + '</span>' +
+            (p.badge ? '<span class="aip-badge">' + esc(p.badge) + '</span>' : '') +
+            '<span class="aip-cat-tag">' + esc((catMap[p.category] && catMap[p.category].short) || p.category) + '</span></div>' +
             '<h2 class="aip-title">' + esc(p.title) + '</h2>' +
             '<p class="aip-when">' + esc(p.when) + '</p></div>' +
             '<button type="button" class="aip-star' + (isSaved ? ' is-saved' : '') + '" data-star="' + esc(p.id) + '" aria-label="' + (isSaved ? 'Remove bookmark' : 'Bookmark prompt') + '" title="' + (isSaved ? 'Saved' : 'Save prompt') + '">' + (isSaved ? '★' : '☆') + '</button>' +
@@ -195,6 +201,7 @@
             gvbHtml +
             varsGrid +
             '<div class="aip-prompt-box" data-preview="' + esc(p.id) + '">' + renderPromptHtml(p.prompt, cardVals, state.profile) + '</div>' +
+            setupHtml +
             '<div class="aip-tip"><b>Check before using:</b> ' + esc(p.padamTip) + '</div>' +
             '<div class="aip-card-actions">' +
             '<button type="button" class="aip-copy-btn" data-copy="' + esc(p.id) + '">Copy prompt</button>' +
@@ -226,8 +233,14 @@
             (state.safetyCollapsed ? '' : '<ul class="aip-safety-list">' + (data.neverPaste || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>') +
             '</section>';
 
+        const totalCount = data.prompts.length;
+        const activeCat = catMap[state.category];
+        const catBanner = activeCat && activeCat.desc
+            ? '<div class="aip-cat-banner"><b>' + esc(activeCat.name) + ':</b> ' + esc(activeCat.desc) + '</div>'
+            : '';
+
         const profileStrip = '<details class="ap-card aip-profile">' +
-            '<summary>Quick-fill your profile once (auto-fills [Target Domain], [City], [Company Name], [Attempt] across all 36 prompts)</summary>' +
+            '<summary>Quick-fill your profile once (auto-fills [Target Domain], [City], [Company Name], [Attempt] across all ' + totalCount + ' prompts &amp; recipes)</summary>' +
             '<div class="aip-profile-grid">' +
             '<label>Target Domain<input type="text" data-profile="domain" placeholder="e.g. Statutory Audit / FP&A" value="' + esc(state.profile.domain) + '"></label>' +
             '<label>Preferred City<input type="text" data-profile="city" placeholder="e.g. Mumbai / Bengaluru" value="' + esc(state.profile.city) + '"></label>' +
@@ -241,23 +254,23 @@
 
         const controls = '<div class="aip-controls">' +
             '<div class="aip-search-row">' +
-            '<input id="aip-search" class="aip-search" type="search" placeholder="Search prompts (e.g. XLOOKUP, cold email, Ind AS, SAP, referral)…" value="' + esc(state.query) + '" aria-label="Search prompts">' +
+            '<input id="aip-search" class="aip-search" type="search" placeholder="Search ' + totalCount + ' prompts &amp; recipes (e.g. Apps Script, VBA, NotebookLM, GSTR-2B, cold email, SAP)…" value="' + esc(state.query) + '" aria-label="Search prompts">' +
             '<button type="button" class="aip-gvb-global' + (state.showAllGvb ? ' is-on' : '') + '" data-action="toggle-all-gvb">' + (state.showAllGvb ? 'Showing Good vs Bad ✓' : 'Show All Good vs Bad') + '</button>' +
             '</div>' +
             '<div class="aip-cats" role="tablist" aria-label="Prompt categories">' + catButtons + '</div></div>';
 
         const listHtml = filtered.length
-            ? '<div class="aip-list">' + filtered.map(p => renderCard(p, catMap)).join('') + '</div>'
+            ? catBanner + '<div class="aip-list">' + filtered.map(p => renderCard(p, catMap)).join('') + '</div>'
             : '<div class="ap-card aip-empty"><p>No prompts match your filter. Try clearing the search box or switching back to All.</p>' +
-              '<button type="button" class="aip-btn-ghost" data-action="reset-filter">Show all 36 prompts</button></div>';
+              '<button type="button" class="aip-btn-ghost" data-action="reset-filter">Show all ' + totalCount + ' prompts</button></div>';
 
         app.innerHTML =
             '<section class="ap-hero aip-hero">' +
             '<div><p class="aip-day">Day 9 · AI at Work &amp; Job Hunt</p>' +
             '<h1 class="ap-title">AI <span class="ap-mark">Prompt Pack</span></h1>' +
-            '<p class="aip-lede">36 battle-tested, fill-in-the-bracket prompts built for Indian CA freshers — fill your details inline and copy in one tap.</p></div>' +
+            '<p class="aip-lede">' + totalCount + ' battle-tested, fill-in-the-bracket prompts &amp; automation recipes built for Indian CA freshers — fill your details inline and copy in one tap.</p></div>' +
             '<div class="aip-hero-actions">' +
-            '<a class="ap-btn" href="' + PDF_URL + '" download="msc-ai-prompt-pack.pdf">Download PDF (36 prompts)</a>' +
+            '<a class="ap-btn" href="' + PDF_URL + '" download="msc-ai-prompt-pack.pdf">Download PDF Pack</a>' +
             '</div></section>' +
             safetyBanner +
             profileStrip +

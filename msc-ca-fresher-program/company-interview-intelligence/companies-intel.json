@@ -1,6 +1,6 @@
 {
   "title": "Company Interview Intelligence",
-  "subtitle": "Round structures, shortlisting filters, realistic CTC bands, and interview focus areas for 80+ major CA fresher recruiters.",
+  "subtitle": "Round structures, shortlisting filters, realistic CTC bands, and interview focus areas for 104 major CA fresher recruiters.",
   "ca_resource_url": "https://www.mystudentclub.com/ca-resource",
   "ca_resource_title": "Want actual round-by-round questions asked at these companies?",
   "ca_resource_body": "Open MSC's CA Resource library for real company-specific interview questions shared by newly qualified CAs.",
@@ -120,7 +120,7 @@
       "name": "SAP and ERP Consulting"
     }
   ],
-  "count": 91,
+  "count": 104,
   "companies": [
     {
       "key": "ey-india",
@@ -184,25 +184,25 @@
       "has_gd": false,
       "rounds": [
         "Online Technical / English Test (select drives)",
-        "Technical Round 1 (Manager)",
-        "Technical & Fit Round 2 (Senior Manager / Director)",
+        "Technical Round 1 (Manager — CV & Funnelling-In/Out Technical Grill)",
+        "Technical Debate & Fit Round 2 (Senior Manager / Director)",
         "Partner / HR Discussion"
       ],
-      "who_interviews": "Assistant Manager or Manager in Round 1, Senior Manager or Partner in Final Round",
-      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks across rounds",
+      "who_interviews": "Service-line Managers & Senior Managers in Round 1, Directors / Associate Directors & Partners in Round 2 (career tax/audit specialists who test bare law)",
+      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks across technical rounds (respect 6-month cooling-off window)",
       "filters": {
         "attempts": "Observed attempt caps in recent posts: up to 2–6 attempts (varies by desk and campus vs off-campus).",
-        "articleship": "Strong articleship exposure in the matching service line beats firm brand alone",
-        "industrial_training": "Not mandatory; Big 4 / mid-size firm articleship is the most common entry route"
+        "articleship": "Keep 60–65% of your CV on real work experience; lack of M&A or litigation articleship is not fatal if you master statutory procedure and bare law",
+        "industrial_training": "Not mandatory; real articleship assignments across compliance, litigation, and advisory carry the room"
       },
       "focus_questions": [
-        "Walk me through Ind AS 115 revenue cut-off testing on your biggest articleship client.",
-        "How do you test completeness of trade payables and search for unrecorded liabilities?",
-        "Explain Sec 37(g) of the 2025 Act (old 43B(h)) MSME disallowance and Form 3CD reporting.",
-        "Walk through Ind AS 116 day-1 and year-1 lease accounting entries and EBITDA impact.",
-        "What CARO 2020 clauses gave you the toughest client pushback during articleship?"
+        "Walk through an articleship tax or audit assignment where you went beyond software into bare law — then defend it under fact twists (e.g., Sec 86 / old 54F with foreign shares, short-term gain, or multiple houses).",
+        "Compare tax and regulatory consequences of Slump Sale, Amalgamation, Demerger, and unlisted-share transfer (including FEMA, NCLT, and ROC steps in M&A Tax).",
+        "Walk through a reassessment and appeals chain (Sec 280/281 / old 148A/148, Sec 357 CIT(A)): can an Assessing Officer appeal their own order, and how do clubbing and Sec 428(c) (old 271B) fees operate?",
+        "Walk me through Ind AS 115 revenue cut-off testing and Ind AS 116 day-1 and year-1 lease entries on your biggest articleship client.",
+        "What changed in Form 26 (old 3CD) reporting, Sec 37(g) (old 43B(h)) MSME disallowance, and MAT at 14% under Sec 206 of the Income-tax Act, 2025?"
       ],
-      "padam_tip": "EY panels dig straight into the exact Ind AS standards and tax clauses written on your CV — never put a standard you cannot pass a journal entry for.",
+      "padam_tip": "EY panels dig straight into the exact Ind AS standards, CARO clauses, and tax sections on your CV — never claim a standard or tax case you cannot defend from bare law. For Tax, ask which silo you are interviewing for (CIT, Expat, M&A, FS Tax, or TP), keep 60–65% of your CV on real work experience, prepare 8–10 articleship assignments across compliance, litigation, and advisory, and read the full judgment on recent tax rulings plus Income-tax Act, 2025 reporting changes (Form 26, Form 48, Forms 145/146).",
       "careers_url": "https://www.ey.com/en_in/careers",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -267,26 +267,25 @@
       "has_test": true,
       "has_gd": false,
       "rounds": [
-        "Online Technical / English Test (select drives)",
-        "Technical Round 1 (Manager)",
-        "Technical & Fit Round 2 (Senior Manager / Director)",
-        "Partner / HR Discussion"
+        "HR Screening / Online Technical & Communication Test (select drives)",
+        "Technical Round 1 (Manager / Senior Manager — 25–30 min Audit, Ind AS & CV)",
+        "Scenario-Based Partner Round 2 (when 2 rounds are held)"
       ],
-      "who_interviews": "Assistant Manager or Manager in Round 1, Senior Manager or Partner in Final Round",
-      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks across rounds",
+      "who_interviews": "Managers / Senior Managers (5–6+ yrs exp) in Round 1 (25–30 min); Partners in scenario-based Round 2",
+      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks (strict 6-month cooling-off — an off-campus Deloitte interview within 6 months blocks ICAI Campus!)",
       "filters": {
         "attempts": "Observed attempt caps in recent posts: up to 2–4 attempts (varies by desk and campus vs off-campus).",
-        "articleship": "Strong articleship exposure in the matching service line beats firm brand alone",
-        "industrial_training": "Not mandatory; Big 4 / mid-size firm articleship is the most common entry route"
+        "articleship": "Mid-size and small-firm CAs (even tax-audit or bank-audit backgrounds) are accepted when audit methodology and Ind AS theory are crisp; write 'Prepared materiality working reviewed by manager'",
+        "industrial_training": "Not mandatory; Big 4 or mid-size firm articleship is the standard entry route"
       },
       "focus_questions": [
-        "Explain the difference between Qualified Opinion, Adverse Opinion, and Emphasis of Matter.",
-        "Walk me through your audit approach for inventory when physical count happened after 31 March.",
-        "How does GST Rule 42 common ITC reversal work when a client has exempt and taxable turnover?",
-        "Explain Quality of Earnings adjustments you would flag in a family-owned business.",
-        "How do you test IT General Controls and Segregation of Duties during an ICFR review?"
+        "Walk through the stage-wise audit flow from acceptance to reporting, highlighting real risk assessment beyond checklists (CEO/CFO meetings, entity-level controls, whistleblower reports, fraud brainstorming).",
+        "Explain Overall Materiality, Performance Materiality, and Clearly Trivial Threshold — which benchmark fits a loss-making startup, a charity, or a REIT (NDCF), and how do you handle a misstatement between CTT and PM under SA 450?",
+        "Distinguish Design & Implementation (D&I) from Operating Effectiveness (OE) in control testing, IFC applicability under Sec 143(3)(i) with private-company exemptions, and how you audit a client's RCM.",
+        "Under Ind AS 109 and Ind AS 116, explain the SPPI test, non-recycling of FVOCI equity, ECL on receivables, and Day-1 security-deposit discounting into ROU asset.",
+        "Walk through CARO 2020 Clause 7 statutory-dues reporting, Sec 185/188 related-party checks, and MAT at 14% under Sec 206 of the Income-tax Act, 2025."
       ],
-      "padam_tip": "Deloitte India tests structured communication plus real technical depth — expect a Versant/spoken English check alongside Ind AS and CARO drills.",
+      "padam_tip": "Watch the strict 6-month cooling-off rule: an off-campus Deloitte interview within 6 months can block you from sitting ICAI Campus. On CV, write 'Prepared materiality working reviewed by manager' rather than claiming you set materiality yourself, plant 1–2 Ind AS you own cold in your intro, and prepare structured Big 4 methodology (CEO/CFO risk meetings, whistleblower review, D&I vs OE control precision, and SA 450 misstatement evaluation).",
       "careers_url": "https://www.deloitte.com/in/en/careers.html",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -352,25 +351,25 @@
       "has_gd": false,
       "rounds": [
         "Online Technical / English Test (select drives)",
-        "Technical Round 1 (Manager)",
+        "Technical Round 1 (Manager — 80% CV-Driven Technical & Case Drill)",
         "Technical & Fit Round 2 (Senior Manager / Director)",
-        "Partner / HR Discussion"
+        "Partner / HR Discussion & Workday BGV"
       ],
-      "who_interviews": "Assistant Manager or Manager in Round 1, Senior Manager or Partner in Final Round",
-      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks across rounds",
+      "who_interviews": "Managers, Senior Managers, Directors, and Partners from Corporate/International Tax, M&A Tax, TP, GST, Litigation (TAPIT), or Audit",
+      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks + Workday BGV (strict 6-month cooling-off; wait 2 weeks before one polite follow-up)",
       "filters": {
         "attempts": "Observed attempt caps in recent posts: up to 4–4 attempts (varies by desk and campus vs off-campus).",
-        "articleship": "Strong articleship exposure in the matching service line beats firm brand alone",
-        "industrial_training": "Not mandatory; Big 4 / mid-size firm articleship is the most common entry route"
+        "articleship": "80% of questions come straight from your CV — put your target domain first, drop 'single-handedly' unless you owned every step, and note even zero-tax-articleship CAs convert when bare-Act prep is sharp",
+        "industrial_training": "Not mandatory; off-campus referrals via Assistant Managers & Managers convert far better than cold messages to Partners"
       },
       "focus_questions": [
-        "Pick one client from your CV and walk me through the end-to-end audit risk assessment.",
-        "How do you compute Deferred Tax under Ind AS 12 when depreciation rates differ in books and tax?",
-        "Compare Merger, Demerger, and Slump Sale from a corporate tax and stamp duty view.",
-        "Walk through Procure-to-Pay (P2P) internal audit red flags and how you draft a 5-C observation.",
-        "What changed in the Income-tax Act, 2025 that affects daily tax compliance from 1 April 2026?"
+        "A client receives dividend from a foreign subsidiary with withholding deducted: do you claim Foreign Tax Credit under Sec 159/90 (DTAA) or Sec 160/91 (unilateral), and what Form 67 / Rule 128 checks apply?",
+        "How do Ind AS 116 lease entries adjust in corporate tax computation (ROU depreciation and lease interest disallowed vs actual rent allowed u/s 37), and how do ICDS VII and Sec 2(24)(xviii) treat an Ind AS 20 deferred government subsidy?",
+        "A client capitalised ₹10,000 of borrowing interest until an asset was put to use and the AO disallowed depreciation — which statutory proviso and ICDS IX rule defend your claim?",
+        "Distinguish Sec 142(1), Sec 143(2)/(3), and Sec 280/281 (old 147/148A) reassessment — what does 'information which suggests' include (such as audit objections), and what are the exact TDS Forms 138/140 (old 24Q/26Q) deposit and filing dates?",
+        "Pick one audit or tax client from your CV and walk through the risk assessment, deferred tax under Ind AS 12, and five headline shifts in the Income-tax Act, 2025 (effective 1 April 2026)."
       ],
-      "padam_tip": "PwC interviews feel conversational, yet the Manager quietly tests whether you actually did the audit/tax work yourself or just watched seniors.",
+      "padam_tip": "PwC interviews feel conversational, yet 80% of questions attack exact wording on your CV — never write 'single-handedly' if a senior reviewed it, put your target domain first on CV (or expect an instant redirect to Audit/GST), and respect the 6-month cooling-off window. Off-campus, message Assistant Managers and Managers (who hire for their own teams and earn referral incentives), wait two full weeks before one polite follow-up, and revise exact 1961-to-2025 tax sections cold.",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -435,26 +434,26 @@
       "has_test": true,
       "has_gd": false,
       "rounds": [
-        "Online Technical / English Test (select drives)",
-        "Technical Round 1 (Manager)",
-        "Technical & Fit Round 2 (Senior Manager / Director)",
+        "Online Technical / Aptitude Test (select drives)",
+        "Technical Round 1 (Manager — Stat Audit Ind AS / Risk P2P & Observation Drill)",
+        "Technical & Case Round 2 (Senior Manager / Director)",
         "Partner / HR Discussion"
       ],
-      "who_interviews": "Assistant Manager or Manager in Round 1, Senior Manager or Partner in Final Round",
-      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks across rounds",
+      "who_interviews": "BSR Audit Managers/Partners or KPMG Risk Advisory / Forensic Managers, Senior Managers, Directors, and Partners",
+      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks via referrals or recruiters (separate legal entity from KGS — no cross cooling-off)",
       "filters": {
         "attempts": "Observed attempt caps in recent posts: up to 3–6 attempts (varies by desk and campus vs off-campus).",
-        "articleship": "Strong articleship exposure in the matching service line beats firm brand alone",
-        "industrial_training": "Not mandatory; Big 4 / mid-size firm articleship is the most common entry route"
+        "articleship": "Always read the actual portal JD text rather than generic 'Associate/Executive' titles; IA/Risk boutique or mid-size audit articles convert cleanly when observations are quantified in 6 steps",
+        "industrial_training": "Not mandatory; only list TOD/TOE, RBIA, or SOX if you genuinely performed them"
       },
       "focus_questions": [
-        "Pass journal entries for an office lease under Ind AS 116 and show Year-1 P&L and cash flow impact.",
-        "How do you audit Expected Credit Loss (ECL) provisioning on trade receivables under Ind AS 109?",
-        "Explain GSTR-2B vs books reconciliation under the new Invoice Management System (IMS).",
-        "Walk through the key items inside a Net Debt and NWC Peg schedule in FDD.",
-        "Explain SA 320 materiality benchmarks and what you do when uncorrected misstatements cross performance materiality."
+        "Walk through 2–3 key audit observations with rupee quantum, root cause, management pushback, and preventive vs detective controls (e.g., related-party vendor markup collusion or personal expenses booked in entity books).",
+        "Forensic case: a 10,000-employee consulting firm working remotely has a suspected ghost employee with manager collusion — how do you shrink the population (system login/email activity logs, PF/UAN, duplicate bank accounts/PANs) to catch them?",
+        "List the 7-step Procure-to-Pay (P2P) process starting from Vendor Onboarding and identify top control failures (collusion, single-source excuse, duplicate PO/invoice, L1 quality failure) plus the data analytics test for each.",
+        "Pass Ind AS 116 day-1 and year-1 lease entries (including P&L and cash-flow split) and explain how you audit Expected Credit Loss (ECL) provisioning on receivables under Ind AS 109.",
+        "Explain SA 320 materiality benchmarks, TOD vs TOE testing (only claim if genuinely executed), and GSTR-2B vs books reconciliation under IMS."
       ],
-      "padam_tip": "BSR/KPMG panels love asking practical journal entries and Ind AS 109/115/116 caselets — keep your pencil moving and state assumptions out loud.",
+      "padam_tip": "Always read the actual portal JD text at ICAI Campus instead of relying on generic 'Associate' or 'Executive' titles, which can map to Stat Audit even when you targeted Risk. For BSR Stat Audit, keep a pen moving on Ind AS 116/109/115 entries; for KPMG Risk Advisory / Internal Audit / Forensic, narrate every articleship observation in 6 steps (industry, process, quantified rupee impact & root cause, management pushback, preventive/detective controls, closure) and start P2P at Vendor Onboarding.",
       "careers_url": "https://kpmg.com/in/en/careers.html",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -530,7 +529,7 @@
         "How do you handle tight US busy-season deadlines across time zones without dropping quality?",
         "Explain assertions tested for cash, receivables, and unrecorded liabilities."
       ],
-      "padam_tip": "USI cares deeply about crisp English articulation, US GAAP vs IFRS/Ind AS awareness, and clean fundamentals — small-firm CAs convert here every week.",
+      "padam_tip": "USI cares deeply about crisp English articulation, US GAAP vs IFRS/Ind AS awareness, and clean fundamentals — small-firm CAs convert here every week. For Versant tests, always use a formal wired headset with a boom mic on a laptop (never mobile or basic earphones).",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -642,11 +641,10 @@
         }
       ],
       "cities": [
-        "Bengaluru",
         "Kolkata",
         "Hyderabad",
-        "Mumbai",
-        "Chennai"
+        "Bengaluru",
+        "Delhi NCR"
       ],
       "campus_recruiter": true,
       "ctc_campus": {
@@ -663,28 +661,28 @@
         "high": 9.9,
         "fixed_pct": 96
       },
-      "has_test": true,
+      "has_test": false,
       "has_gd": false,
       "rounds": [
-        "Online Technical & Communication Test",
-        "Technical Round (Audit / Controls / Accounting)",
-        "Manager + HR Closing Round"
+        "Campus 1-Page Word CV with Photo Submission (via campus email ID)",
+        "Single Combined Technical & CV Interview (2 Panellists, 20–25 min — NO Versant/GD on campus)",
+        "Off-Campus Only: HR Pre-Screen + Technical / Partner Round"
       ],
-      "who_interviews": "Senior Associate or Manager in Technical Round, HR Partner for final sign-off",
-      "response_cycle": "Campus: same day · Off-campus: 1 to 2 weeks (batch hiring drives)",
+      "who_interviews": "Two Assurance panellists taking turns in a single 20–25 min campus round (one tests audit basics, one drills CV lines); HR + Technical/Partner off-campus",
+      "response_cycle": "Campus: same day (submit 1-page Word CV with photo via campus email) · Off-campus: 1 to 2 weeks (strict 6-month cooling-off; separate employer from PwC India)",
       "filters": {
-        "attempts": "More flexible on attempts (often up to 3–5 attempts) if spoken English and accounting basics are sharp",
-        "articleship": "Mid-size and small CA firm articles get hired in large numbers every cycle",
-        "industrial_training": "Not required"
+        "attempts": "Flexible across 1–4+ attempts when spoken English, audit assertions, and Ind AS fundamentals are clean",
+        "articleship": "Lead your 1-page CV with Statutory Audit; forensic/IA/short-audit articles convert cleanly if they defend their CV and answer assertion-first",
+        "industrial_training": "Not required; basic Excel (VLOOKUP/SUMIF) is enough (firm trains on Aura & DataSnipper)"
       },
       "focus_questions": [
-        "Walk through how you reconcile a sub-ledger to the general ledger and resolve aged open items.",
-        "What are the four pillars of IT General Controls (ITGC) and why does Access Management matter?",
-        "Explain deferred tax assets vs liabilities with two simple timing-difference examples.",
-        "What is a SOC 1 Type 2 report and how does an audit team rely on it?",
-        "Explain impairment testing under Ind AS 36 / IAS 36 vs US GAAP."
+        "How will you audit Purchases and Trade Receivables? Classify P&L (5) vs Balance Sheet (4) assertions first, walk through 3-way match (PO/GRN/invoice — never apply GRN to debtors!) and SA 505 external confirmations.",
+        "Explain Overall Materiality, Performance Materiality (typically 50–75% of Overall Materiality), and Clearly Trivial Threshold, plus how you pick benchmarks across operating companies vs AWM funds.",
+        "Walk through year-end cut-off testing (5–6 days pre/post year-end invoices and journal entries) and distinguish SA 700 unmodified opinions from SA 705 modified opinions (qualified, adverse, or unable-to-opine).",
+        "Explain Ind AS 115, Ind AS 116 (single lessee ROU model vs lessor classification), Ind AS 109 ECL (not a mechanical 90-day rule), and Ind AS 36 impairment.",
+        "Defend every compliance metric written on your CV — e.g., IFC testing steps performed, or exact PF (12% + 12%) and ESIC (0.75% employee + 3.25% employer) rates if payroll is listed."
       ],
-      "padam_tip": "PwC AC values calm, clear English and structured walkthroughs of your articleship — prepare one clean story showing ownership on a messy spreadsheet.",
+      "padam_tip": "PwC AC (legally PwC SDC Kolkata) is completely separate from PwC India and hires fresh CAs as Associate 2 primarily into end-to-end US/UK/Canada Assurance (Planning, Execution, Completion across AWM/BCM sectors; FDD rarely hires on campus). Put Statutory Audit at the top of your 1-page Word CV, answer every 'How will you audit X?' by classifying Balance Sheet (4) vs P&L (5) assertions first, respect the strict 6-month cooling-off window, and never cheat on onboarding e-learns (immediate termination risk). Expect strict 2 days/week hybrid (no bunching) and Jan–Mar busy-season Saturdays with comp-off.",
       "careers_url": "https://jobs-ta.pwc.com/global/en/ACs-in-India-Career-Site",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -740,25 +738,25 @@
       "has_test": true,
       "has_gd": false,
       "rounds": [
-        "Online Aptitude & Accounting Test",
-        "Technical Round 1 (Manager)",
-        "Director / HR Fit Round"
+        "Pre-Placement Talk & Online Aptitude / Versant Screening Test",
+        "Technical & CV Round 1 (Manager — 30–35 min)",
+        "Director / Partner Final Round (role & fit sign-off)"
       ],
-      "who_interviews": "Senior Associate or Manager in Technical Round, HR Partner for final sign-off",
-      "response_cycle": "Campus: same day · Off-campus: 1 to 2 weeks (batch hiring drives)",
+      "who_interviews": "Manager (often your future reporting manager) in Round 1 (30–35 min); Director or Partner in Round 2",
+      "response_cycle": "Campus: same day · Off-campus referrals: fast (next-day to 1 week); strict 6-month KGS cooling-off (separate entity from KPMG India — zero cross block)",
       "filters": {
-        "attempts": "Observed attempt caps in recent posts: up to 3–4 attempts (varies by desk and campus vs off-campus).",
-        "articleship": "Mid-size and small CA firm articles get hired in large numbers every cycle",
-        "industrial_training": "Not required"
+        "attempts": "Multiple attempts are not a hard knockout if conceptual Ind AS depth and composure are strong (observed caps up to 3–4 attempts in select posts)",
+        "articleship": "Mass hiring goes into Global Audit (heavy investment/hedge-fund audits); tax/mid-size articles convert if they prepare practical Ind AS 115/116/109/12 cases",
+        "industrial_training": "Not required; base city is locked for 18 months before IJP relocation"
       },
       "focus_questions": [
-        "Explain IFRS 15 / ASC 606 five-step model and contract asset vs trade receivable.",
-        "How do you test bank reconciliations and stale cheques during year-end audit?",
-        "Walk through a Quality of Earnings adjustment for a one-time insurance payout.",
-        "What is the difference between Operating Lease and Finance Lease under US GAAP (ASC 842)?",
-        "Tell me about a time you spotted an error in a senior's working paper and handled it."
+        "State the exact title of Ind AS 115 and walk through a ₹400 Cr 4-storey real-estate contract where 2 storeys are complete: how do you separate Contract Liability (customer advance) from Contract Asset / receivable and over-time revenue?",
+        "Under Ind AS 109 for investment/hedge-fund audits, distinguish long call, short call (obligation to sell), long put, and short put (obligation to buy) — how do you account for and audit an option expiring unexercised?",
+        "Walk through Ind AS 116 single lessee model (ROU asset and lease liability discounted at implicit rate or IBR; depreciation + interest in P&L) and exact audit procedures to verify a client's lease schedule.",
+        "Walk through an end-to-end Order-to-Cash (O2C) and Procure-to-Pay (P2P) cycle: business flow, accounting entries, audit procedures, and assurance obtained.",
+        "How do you compute deferred tax under Ind AS 12, and how do you defend your journal entry calmly when a Manager pushes back with 'Are you sure?'?"
       ],
-      "padam_tip": "KGS hires heavily across Audit, Global Tax, and Deals Support — know your three-statement links, IFRS/US GAAP basics, and Excel lookup/pivot logic.",
+      "padam_tip": "KGS is a separate legal entity from KPMG India (no cross cooling-off, though KGS enforces a strict 6-month portal cooling-off that alternate emails cannot bypass — verified at BGV). Mass hiring goes into Global Audit (heavy investment/hedge-fund engagements; base city locked for 18 months before IJP). Keep your intro to 60–70 seconds with your final sentence planting a strong topic, prepare practical numerical cases on Ind AS 115, 116, 109 (options/derivatives), and 12, and stay calm when panels test confidence with 'Are you sure?'.",
       "careers_url": "https://kpmg.com/in/en/services/kpmg-global-services/campus-recruitment-at-kpmg-global-services-kgs.html",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -813,29 +811,29 @@
         "high": 12.5,
         "fixed_pct": 100
       },
-      "has_test": true,
+      "has_test": false,
       "has_gd": false,
       "rounds": [
-        "Online Finance & Logic Test (campus/off-campus)",
-        "Technical Round 1 (Associate — Accounting & Markets)",
-        "Technical Round 2 (VP — Product Control / Controllers / Valuation)",
-        "ED / Managing Director Fit Round"
+        "HR Pre-Screen (off-campus) or Pre-Placement Talk (ICAI Campus — no online test in typical fresher drives)",
+        "Technical & CV Rounds 1–2 (Associates / VPs — 30–45 min off-campus Super Day; 10–20 min on campus + Round 2 Guesstimates)",
+        "Behavioural & Ethics Stress Round 3 (Senior VP — 80–90% situational)",
+        "Final Managing Director Round (self-driven 5–8 min articleship narrative; campus can stretch to 3–7 rounds same day)"
       ],
-      "who_interviews": "Associates and Vice Presidents from Product Control, Controllers, Risk, or IB Support desks",
-      "response_cycle": "Campus: same day to 48 hours · Off-campus: 2 to 4 weeks",
+      "who_interviews": "Off-campus Super Day: Associates/VPs (Rounds 1–2), Senior VP (Round 3), Managing Director (Round 4) · Campus: Controllers / AWM Managers & VPs (3–7 short rounds)",
+      "response_cycle": "Campus: verbal selection same evening (~5–6 PM), offer letter in ~1 week · Off-campus: Super Day in 1 day, result in 1–2 weeks, joining in 1.5–2 months",
       "filters": {
-        "attempts": "First or second attempt strongly preferred at campus; off-campus checks strong Excel & finance depth",
-        "articleship": "Big 4, next-tier, or Industrial Training in banking/markets gives a clear edge",
-        "industrial_training": "Strong plus for Goldman Sachs, JP Morgan, Morgan Stanley, Barclays, and UBS desks"
+        "attempts": "Up to 2–3 attempts (hard cap, non-negotiable even with referral; 1st/2nd attempt preferred)",
+        "articleship": "Mid-size and Big 4 firms both convert across audit, IA, risk, or tax — get an employee referral BEFORE applying on the portal, attach a cover letter, and bold quantified figures on CV",
+        "industrial_training": "Helpful edge alongside CFA progress or Power BI/Tableau/Alteryx skills, though not mandatory"
       },
       "focus_questions": [
-        "Why do you want to join us?",
-        "Walk me through your CV.",
-        "Explain daily P&L attribution (clean vs dirty P&L) and Independent Price Verification (IPV).",
-        "Walk through Fair Value Hierarchy Level 1, Level 2, and Level 3 under IFRS 13 / Ind AS 113.",
-        "How does a 50 bps interest-rate hike affect a bond's clean price, duration, and MTM P&L?"
+        "Which is your favourite Ind AS? (e.g., Ind AS 16 PPE disclosures → instant pivot into CARO 2020 changes vs CARO 2016, Ind AS 115 5-step model, Ind AS 116 identified asset / lessor vs lessee split, and Ind AS 109 / 12 DTA-DTL).",
+        "Excel rating check: how do you stop Excel from stripping leading zeros (e.g., 000567 → custom format 000000 or =TEXT), or build formula controls on a Trial Balance? Plus futures vs forwards and daily P&L attribution (clean vs dirty P&L, IPV).",
+        "Campus Round 2 Guesstimate: estimate the number of street lights in Hyderabad (or Bengaluru residents earning under ₹50,000/month) — ask only material scoping questions and drive your own top-down assumptions cleanly.",
+        "Audit & 1-line CV drill: how do you uncover fictitious/ghost employees beyond attendance sheets (biometrics/access logs, duplicate bank accounts, PAN/TDS mismatches, floor count) — plus RCM on GST or disallowances on any 1-line CV tax mention?",
+        "Integrity stress test & GS homework: 'Would you lie for your firm in a tight spot?' (hold firm on ethics when pushed on 'elasticity'), and walk through Goldman Sachs's latest quarterly revenue, net earnings, and 3 reporting segments."
       ],
-      "padam_tip": "Goldman Bengaluru/Hyderabad hires CAs mostly into Controllers, Product Control, and Credit Risk — nail Ind AS 109, bond pricing, derivatives basics, and clean P&L attribution.",
+      "padam_tip": "Goldman Bengaluru/Hyderabad hires CAs into Controllers Analyst (Product Control, Legal Entity Control, Regulatory Reporting, Fund Controllers, Investment Accounting) and Asset & Wealth Management (5 days WFO; flat Analyst–Associate–VP–MD ladder). Always get an employee referral BEFORE applying on the portal, keep a cover letter ready, pick ONE 'favourite Ind AS' with CARO linkages cold, rate your Excel honestly (5–6 gets leading-zero format checks; 8–9 gets a live Trial Balance formula case), check GS's latest quarterly earnings release the night before, and prepare a self-sustained 5–8 minute narrative for the MD round plus 2–3 guesstimates on campus.",
       "careers_url": "https://www.goldmansachs.com/careers/",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -965,15 +963,16 @@
       "has_test": true,
       "has_gd": false,
       "rounds": [
+        "Direct Portal Shortlist (CV + Tailored Cover Letter)",
         "Technical Round 1 (Manager — Financial Instruments & Reporting)",
         "Technical Round 2 (VP — Product Control / Fund / Legal Entity Control)",
-        "Executive Director & HR Round"
+        "In-Person Executive Director & HR Round"
       ],
       "who_interviews": "Associates and Vice Presidents from Product Control, Controllers, Risk, or IB Support desks",
       "response_cycle": "Campus: same day to 48 hours · Off-campus: 2 to 4 weeks",
       "filters": {
         "attempts": "First or second attempt strongly preferred at campus; off-campus checks strong Excel & finance depth",
-        "articleship": "Big 4, next-tier, or Industrial Training in banking/markets gives a clear edge",
+        "articleship": "Big 4, next-tier, or banking/markets exposure; clear preference for Mumbai/Bengaluru candidates ready for in-person rounds — apply fast on the official portal with a sharp cover letter",
         "industrial_training": "Strong plus for Goldman Sachs, JP Morgan, Morgan Stanley, Barclays, and UBS desks"
       },
       "focus_questions": [
@@ -983,7 +982,7 @@
         "What is the difference between Amortised Cost, FVOCI, and FVTPL under Ind AS 109?",
         "Explain Call vs Put option payoffs and what Delta and Gamma measure conceptually."
       ],
-      "padam_tip": "Morgan Stanley Mumbai/Bengaluru drills hard on financial instruments, accruals, IFRS/US GAAP reporting, and bond/derivative intuition — zero hand-waving.",
+      "padam_tip": "Morgan Stanley relies heavily on direct portal/LinkedIn applications (referrals rarely bypass screening) and prefers Mumbai/Bengaluru candidates ready for in-person rounds — apply promptly with a sharp CV + cover letter and drill Ind AS 109, accruals, IFRS/US GAAP reporting, and bond/derivative math cold.",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -1117,7 +1116,7 @@
       "has_test": true,
       "has_gd": false,
       "rounds": [
-        "Online Aptitude / Finance Assessment",
+        "Online Behavioural & Consistency Assessment (Elimination Gate)",
         "Technical Round 1 (Associate / VP)",
         "Technical & Case Round 2 (VP / ED)",
         "HR & Culture Fit"
@@ -1126,7 +1125,7 @@
       "response_cycle": "Campus: same day to 48 hours · Off-campus: 2 to 4 weeks",
       "filters": {
         "attempts": "First or second attempt strongly preferred at campus; off-campus checks strong Excel & finance depth",
-        "articleship": "Big 4, next-tier, or Industrial Training in banking/markets gives a clear edge",
+        "articleship": "Big 4, next-tier, or banking articleship; internal team referrals with an active seat convert far better than generic portal referrals",
         "industrial_training": "Strong plus for Goldman Sachs, JP Morgan, Morgan Stanley, Barclays, and UBS desks"
       },
       "focus_questions": [
@@ -1136,7 +1135,7 @@
         "Explain NIM, CASA ratio, GNPA vs NNPA, and Provision Coverage Ratio (PCR).",
         "How do you handle multi-currency consolidation and FX gain/loss under Ind AS 21?"
       ],
-      "padam_tip": "HSBC hires CAs across Corporate Banking Credit, Finance Operations, and Global Finance Centre — tailor your prep cleanly between Credit (CAM/DSCR) vs Controllers (IFRS/close).",
+      "padam_tip": "HSBC's post-application online test is a behavioural consistency trap that rephrases statements to catch contradictions — stay consistent and prioritise collaborative leadership, then tailor technical prep cleanly between Corporate Credit (CAM/DSCR) and Global Finance (IFRS/close).",
       "careers_url": "https://www.hsbc.com/careers",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -1201,7 +1200,7 @@
       "response_cycle": "Campus: same day to 48 hours · Off-campus: 2 to 4 weeks",
       "filters": {
         "attempts": "First or second attempt strongly preferred at campus; off-campus checks strong Excel & finance depth",
-        "articleship": "Big 4, next-tier, or Industrial Training in banking/markets gives a clear edge",
+        "articleship": "Big 4, next-tier, or Industrial Training in banking/financial reporting; city-matched applications and direct outreach to desk CAs uncover unadvertised team vacancies",
         "industrial_training": "Strong plus for Goldman Sachs, JP Morgan, Morgan Stanley, Barclays, and UBS desks"
       },
       "focus_questions": [
@@ -1211,7 +1210,7 @@
         "Explain derivatives (Swaps, Forwards, Options) and how banks hedge interest rate risk.",
         "What are the key differences between Indian GAAP / Ind AS and US GAAP for revenue and leases?"
       ],
-      "padam_tip": "Citi India & Citi Service Centres probe strong control mindset, financial reporting accuracy, and clean Excel modelling — highlight reconciliations and audit discipline.",
+      "padam_tip": "Citi India & Citi Service Centres run selective fresher headcount — pair strong control mindset, GL reconciliations, and IFRS/US GAAP accuracy with city-targeted outreach to desk CAs rather than relying only on generic portal referrals.",
       "careers_url": "https://jobs.citi.com/",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -1275,7 +1274,7 @@
       "response_cycle": "Campus: same day to 48 hours · Off-campus: 2 to 4 weeks",
       "filters": {
         "attempts": "First or second attempt strongly preferred at campus; off-campus checks strong Excel & finance depth",
-        "articleship": "Big 4, next-tier, or Industrial Training in banking/markets gives a clear edge",
+        "articleship": "Big 4, next-tier, or banking articleship; Mumbai/Pune local readiness and direct outreach to desk CAs/managers move faster during peak Jan–May hiring cycles",
         "industrial_training": "Strong plus for Goldman Sachs, JP Morgan, Morgan Stanley, Barclays, and UBS desks"
       },
       "focus_questions": [
@@ -1285,7 +1284,7 @@
         "How does securitisation or repo borrowing sit on a bank's Balance Sheet?",
         "Explain Fair Value Hedge vs Cash Flow Hedge accounting entries conceptually."
       ],
-      "padam_tip": "Deutsche Bank Pune/Jaipur/Mumbai hires heavily for Finance, Product Control, and Regulatory Reporting — revise IFRS 9, derivatives, and Balance Sheet substantiation.",
+      "padam_tip": "Deutsche Bank Pune/Mumbai/Jaipur hires heaviest during Jan–May cycles for Finance, Product Control, and Regulatory Reporting — state city readiness clearly, connect directly with desk CAs/managers, and revise IFRS 9, derivatives, and Balance Sheet substantiation.",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -1339,16 +1338,16 @@
       "has_test": true,
       "has_gd": false,
       "rounds": [
-        "Online Aptitude / Finance Assessment",
-        "Technical Round 1 (Associate / VP)",
-        "Technical & Case Round 2 (VP / ED)",
-        "HR & Culture Fit"
+        "Direct Portal Screen (Each Vacancy Screened Independently)",
+        "Online Finance / Aptitude Assessment (Book Earliest Interview Slot)",
+        "Technical Round 1 (Associate / VP — Accounting & Markets Mini-Case)",
+        "VP / ED & HR Fit Round"
       ],
       "who_interviews": "Associates and Vice Presidents from Product Control, Controllers, Risk, or IB Support desks",
       "response_cycle": "Campus: same day to 48 hours · Off-campus: 2 to 4 weeks",
       "filters": {
         "attempts": "First or second attempt strongly preferred at campus; off-campus checks strong Excel & finance depth",
-        "articleship": "Big 4, next-tier, or Industrial Training in banking/markets gives a clear edge",
+        "articleship": "Values broad end-to-end accounting, controls, and tax exposure (CV keywords like IFC, ITR, GSTR clear initial screens well) alongside strong capital-markets fundamentals; Pune/Mumbai/Hyderabad readiness helps",
         "industrial_training": "Strong plus for Goldman Sachs, JP Morgan, Morgan Stanley, Barclays, and UBS desks"
       },
       "focus_questions": [
@@ -1358,7 +1357,7 @@
         "Walk through Valuation Adjustments (CVA, DVA, FVA) or Fair Value Level 3 basics.",
         "Pass entries for a bond bought at a discount under Effective Interest Rate (EIR) method."
       ],
-      "padam_tip": "UBS Pune/Mumbai asks razor-sharp accounting & capital markets questions — expect a real P&L or journal entry mini-case on the spot.",
+      "padam_tip": "UBS screens each portal opening independently and schedules rolling — surface broad end-to-end accounting keywords (IFC, ITR, GSTR) on your CV, book the earliest slot right after clearing the test, and expect an on-the-spot P&L or journal-entry mini-case.",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -1412,16 +1411,16 @@
       "has_test": true,
       "has_gd": false,
       "rounds": [
+        "Timed AI Video Screening (3 Prompts: Articleship, Motivation & Accounting Case)",
         "Online Quantitative, Logic & Accounting Test",
-        "Technical Round 1 (Deep Accounting & Fund Math)",
-        "Technical Round 2 (Case, Tax/Fund Structuring & Puzzles)",
-        "Senior Leadership & HR Round"
+        "Technical Rounds 1–3 (Deep Accounting, Ind AS 2/115 & Fund Math)",
+        "Final Leadership / Hyderabad Panel Rounds (4–7 Total Rounds)"
       ],
       "who_interviews": "Associates and Vice Presidents from Product Control, Controllers, Risk, or IB Support desks",
-      "response_cycle": "Campus: same day to 48 hours · Off-campus: 2 to 4 weeks",
+      "response_cycle": "Off-campus: 3 to 4 weeks across 4–7 rounds (often expedited if you hold a competing offer deadline)",
       "filters": {
         "attempts": "First or second attempt strongly preferred at campus; off-campus checks strong Excel & finance depth",
-        "articleship": "Big 4, next-tier, or Industrial Training in banking/markets gives a clear edge",
+        "articleship": "Strict preference for Top-10 articleship firms (Big 4, BDO, GT, RSM, Mazars, Lodha, Haribhakti, SSKM, SNB); firm pedigree is typically the first screening gate",
         "industrial_training": "Strong plus for Goldman Sachs, JP Morgan, Morgan Stanley, Barclays, and UBS desks"
       },
       "focus_questions": [
@@ -1431,8 +1430,155 @@
         "Solve a quick probability / mental-math finance puzzle aloud without losing structure.",
         "Explain the exact 3-statement effect of issuing convertible debt and later converting it."
       ],
-      "padam_tip": "D. E. Shaw is famously rigorous on logical thinking and exact accounting precision — never guess; derive the math cleanly step by step.",
+      "padam_tip": "D. E. Shaw screens strictly on Top-10 articleship pedigree and runs a 4–7 round funnel starting with a timed 90-second AI video case (often Ind AS 2 / revenue) — sound natural, derive math cleanly step by step, and keep backup offers active until the official offer letter lands.",
       "careers_url": "https://www.deshawindia.com/careers",
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
+      "key": "nomura",
+      "name": "Nomura",
+      "tier": "global-bank",
+      "tier_label": "Global Investment & Commercial Banks",
+      "domains": [
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "fa",
+          "name": "Fund Accounting"
+        },
+        {
+          "id": "cr",
+          "name": "Banking, Credit and Treasury"
+        },
+        {
+          "id": "fpa",
+          "name": "FP&A and Business Finance"
+        },
+        {
+          "id": "val",
+          "name": "Valuation"
+        },
+        {
+          "id": "ib",
+          "name": "Investment Banking"
+        }
+      ],
+      "cities": [
+        "Mumbai"
+      ],
+      "campus_recruiter": true,
+      "ctc_campus": {
+        "text": "₹16 to ₹22 lakh",
+        "basis": "Employer-tier band",
+        "low": 16.0,
+        "high": 22.0,
+        "fixed_pct": null
+      },
+      "ctc_offcampus": {
+        "text": "₹10.5 to ₹12.5 lakh",
+        "basis": "Employer-tier band",
+        "low": 10.5,
+        "high": 12.5,
+        "fixed_pct": 100
+      },
+      "has_test": true,
+      "has_gd": false,
+      "rounds": [
+        "Online Accounting, Derivatives & Logic Assessment",
+        "Technical Round 1 (Associate / VP — Product Control, Valuation Control & IFRS)",
+        "Technical Round 2 (VP / Executive Director — P&L Attribution, IPV & Desk Case)",
+        "ED / HR Fit & Powai GCC Role Alignment"
+      ],
+      "who_interviews": "Associates, Vice Presidents, and Executive Directors from Nomura Powai Product Control, Valuation Control, Risk, or Financial Reporting desks",
+      "response_cycle": "Campus: same day to 48 hours · Off-campus: 2 to 4 weeks",
+      "filters": {
+        "attempts": "First-attempt CAs strongly preferred (observed in campus and off-campus drives); sharp derivatives and IFRS depth is tested rigorously",
+        "articleship": "Big 4, next-tier, or banking/markets articleship; financial-services audit and IFRS/Ind AS 109 exposure stand out",
+        "industrial_training": "Strong edge for Product Control, Valuation Control, and IB Support seats at Nomura Powai"
+      },
+      "focus_questions": [
+        "Walk through daily P&L Explain: how do you separate New Trade P&L, Market Move (Greeks) P&L, Carry, and Unexplained P&L?",
+        "Explain Independent Price Verification (IPV) and Prudent Valuation Adjustments (PVA / Fair Value Reserves) for Level 2 and Level 3 instruments.",
+        "Pass journal entries for an Interest Rate Swap (fixed-to-floating) and explain Fair Value vs Cash Flow Hedge under IFRS 9 / Ind AS 109.",
+        "How do Bond Clean Price, Dirty Price, Modified Duration, and DV01 interact when yields jump 25 bps?",
+        "Explain Balance Sheet substantiation and how Product Control reconciles Front-Office trading books to the General Ledger."
+      ],
+      "padam_tip": "Nomura's Mumbai (Powai) GCC is a powerhouse for Product Control, Valuation Control, Financial Reporting, Risk, and IB Support — drill IFRS 9, daily P&L Explain, IPV, bond math, and option Greeks until you can walk through them cleanly without notes.",
+      "careers_url": null,
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
+      "key": "blackrock",
+      "name": "BlackRock",
+      "tier": "global-bank",
+      "tier_label": "Global Investment & Commercial Banks",
+      "domains": [
+        {
+          "id": "fa",
+          "name": "Fund Accounting"
+        },
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "fpa",
+          "name": "FP&A and Business Finance"
+        },
+        {
+          "id": "cr",
+          "name": "Banking, Credit and Treasury"
+        },
+        {
+          "id": "ra",
+          "name": "Risk Advisory and IT Audit"
+        }
+      ],
+      "cities": [
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "campus_recruiter": false,
+      "ctc_campus": {
+        "text": "₹16 to ₹22 lakh",
+        "basis": "Employer-tier band",
+        "low": 16.0,
+        "high": 22.0,
+        "fixed_pct": null
+      },
+      "ctc_offcampus": {
+        "text": "₹10.5 to ₹12.5 lakh",
+        "basis": "Employer-tier band",
+        "low": 10.5,
+        "high": 12.5,
+        "fixed_pct": 100
+      },
+      "has_test": true,
+      "has_gd": false,
+      "rounds": [
+        "Online Numerical, Markets & HireVue / Case Assessment",
+        "Technical Round 1 (Associate / VP — Fund Operations, Fixed Income & Reporting)",
+        "Technical Round 2 (VP / Director — Aladdin Workflows, Risk & Corporate Finance)",
+        "Director & Culture Fit Round (One BlackRock Principles)"
+      ],
+      "who_interviews": "Associates, Vice Presidents, and Directors from Financial Operations, Fund Accounting, Aladdin Client/Data, Risk, and Corporate Finance teams",
+      "response_cycle": "Off-campus: 2 to 4 weeks across structured assessment and panel rounds",
+      "filters": {
+        "attempts": "1–2 attempts preferred; strong analytical communication, Excel/data curiosity, and capital-markets fundamentals matter heavily",
+        "articleship": "Big 4, next-tier, or financial-services / asset-management articleship; process automation and reconciliation hygiene stories stand out",
+        "industrial_training": "Strong plus for BlackRock Gurugram and Mumbai finance, fund operations, and risk analyst desks"
+      },
+      "focus_questions": [
+        "Walk through the end-to-end trade lifecycle in an asset manager (execution, confirmation, settlement, custodian recon, daily NAV).",
+        "Explain how an ETF creates and redeems units via Authorised Participants vs how an open-ended Mutual Fund prices daily NAV.",
+        "What are Duration, Convexity, Credit Spread, and Tracking Error in a fixed-income or index portfolio?",
+        "How do you reconcile cash, corporate actions, and security positions across Aladdin, custodians, and fund administrators?",
+        "Walk through IFRS / US GAAP financial reporting controls for management-fee revenue, accruals, and multi-entity consolidation."
+      ],
+      "padam_tip": "BlackRock Gurugram and Mumbai love CAs who bridge clean accounting with investment operations, ETFs/fixed income, and Aladdin data workflows — show genuine curiosity about reconciliation controls, automation, and global markets.",
+      "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
     {
@@ -1613,7 +1759,7 @@
         "Delhi NCR",
         "Mumbai"
       ],
-      "campus_recruiter": true,
+      "campus_recruiter": false,
       "ctc_campus": {
         "text": "₹16 to ₹22 lakh",
         "basis": "Employer-tier band",
@@ -1631,26 +1777,26 @@
       "has_test": true,
       "has_gd": false,
       "rounds": [
-        "Online Aptitude / Finance Assessment",
-        "Technical Round 1 (Associate / VP)",
-        "Technical & Case Round 2 (VP / ED)",
-        "HR & Culture Fit"
+        "Referral / Portal Shortlist (bulk Senior Associate batches — exact team allocated after interview)",
+        "Round 1: Technical, CV & Live Journal Entry / Excel VLOOKUP (60–90 min, 2 VP/Director panellists — in-person for NCR, virtual outstation)",
+        "Round 2: Camera-Proctored Online Psychometric Test (~90 sec/Q across LR, Situational & Awareness + 2 practice tests)",
+        "Round 3: HR Offer & Joining Discussion (2–3 weeks end to end)"
       ],
-      "who_interviews": "Associates and Vice Presidents from Product Control, Controllers, Risk, or IB Support desks",
-      "response_cycle": "Campus: same day to 48 hours · Off-campus: 2 to 4 weeks",
+      "who_interviews": "Two VP / Director panellists (with HR observing) in Round 1 Technical (60–90 min); Gurugram TA lead in Round 3 HR",
+      "response_cycle": "Off-campus bulk fresher drives: 2 to 3 weeks total (Technical → ~1 week → 3-day Psychometric window → ~1 week → HR offer)",
       "filters": {
-        "attempts": "First or second attempt strongly preferred at campus; off-campus checks strong Excel & finance depth",
-        "articleship": "Big 4, next-tier, or Industrial Training in banking/markets gives a clear edge",
-        "industrial_training": "Strong plus for Goldman Sachs, JP Morgan, Morgan Stanley, Barclays, and UBS desks"
+        "attempts": "Recent bulk fresher drives favoured up to 2 attempts (though multi-attempt CAs have cleared in later cycles — always state attempts truthfully for BGV)",
+        "articleship": "Mid-size firms and non-banking domains (transfer pricing, audit, tax) convert regularly; get referred BEFORE portal application because the first referral locks your ATS profile",
+        "industrial_training": "Helpful, not mandatory (CFA/modelling are not deciders — Ind AS, 3-min CV depth, and live Excel VLOOKUP win)"
       },
       "focus_questions": [
-        "Explain a Private Equity / Infrastructure fund distribution waterfall (preferred return, catch-up, carry).",
-        "Walk through project finance DSCR, Debt Sizing, and Cash Sweep basics.",
-        "Explain Ind AS 110 consolidation vs Investment Entity fair-value exemption.",
-        "How do you compute IRR vs MOIC / TVPI for a closed-ended fund?",
-        "Walk through a deferred tax impact on fair-value uplift of an acquired infrastructure asset."
+        "Ind AS 103 live paper task: write the business-combination acquisition journal entry and goodwill calculation, plus Ind AS 116 ROU/lease liability impact across P&L, Balance Sheet, and Cash Flow.",
+        "Walk through Ind AS 109 asset classification (Amortised Cost, FVOCI, FVTPL), Expected Credit Loss (ECL), Ind AS 115 five-step model, Ind AS 36 CGU impairment, and Ind AS 110 consolidation.",
+        "Explain derivatives conceptually (Call vs Put ITM/OTM payoffs, spot vs forwards, Forward Rate Agreements) and how derivatives and FX hedges flow through P&L — plus Basel III basics (CET1, RWA, LCR, NSFR) for Capital/Liquidity desks.",
+        "Live laptop Excel check: execute a VLOOKUP / XLOOKUP and Pivot Table on an unfamiliar spreadsheet without hesitation, and walk through stress-liquidity management if a business faces sudden cash outflow.",
+        "Name Macquarie's four operating groups (BFS, MAM, CGM, Macquarie Capital), what FMG reports to APRA, Macquarie Group Foundation highlights, and defend any line on your CV — including hobbies — for 3 straight minutes."
       ],
-      "padam_tip": "Macquarie Gurugram/Mumbai has strong global finance, infrastructure fund accounting, and tax roles — know infrastructure asset valuation, IFRS, and fund waterfalls.",
+      "padam_tip": "Macquarie Gurugram hires CA freshers in bulk Senior Associate batches across Financial Control, Product Control, Capital/Regulatory Reporting (reporting to APRA under FMG), Liquidity Reporting, and CGM Finance (3 days/week hybrid, 5–6 PM finish, 2-week Dec shutdown, 18-month internal mobility). Get an employee referral BEFORE applying on the portal because the first referral locks your ATS profile. Master Ind AS 116, 109, 103, 115, 36, 110, basic derivatives/FRAs, live VLOOKUP/XLOOKUP, 3 minutes of genuine depth on EVERY CV line (including hobbies!), and Macquarie's 4 groups (BFS = Banking & Financial Services, MAM, CGM, Macquarie Capital) plus Macquarie Group Foundation.",
       "careers_url": "https://www.macquarie.com/in/en/careers.html",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -1782,25 +1928,25 @@
       "has_test": true,
       "has_gd": true,
       "rounds": [
-        "Psychometric / Aptitude Assessment",
-        "Group Discussion (Current Affairs / Economy)",
-        "Panel Interview (Credit, Banking Ratios & HR Fit)"
+        "Psychometric / Aptitude Assessment & GD (select drives)",
+        "Personal Interview (Wholesale/Corporate Banking RM, Credit, or Finance — crisp common-sense & banking fundamentals)",
+        "HR, Grade (DM2/DM1) & Location Sign-Off"
       ],
-      "who_interviews": "Regional Credit Head, Zonal Manager, or Finance Lead + HR Panel",
-      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks",
+      "who_interviews": "Wholesale/Corporate Banking Vertical Heads, Credit/Business Managers, and HR (high-volume campus panels)",
+      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks (campus rejects can re-apply via ICICI careers portal)",
       "filters": {
-        "attempts": "Open across 1 to 4+ attempts (ICICI, HDFC, Axis, Kotak hire broad batches across centres)",
-        "articleship": "Audit, credit, or corporate accounting articleship from any tier firm works well",
-        "industrial_training": "Helpful for corporate banking/treasury; not required for credit underwriting"
+        "attempts": "Open across all attempts with attempt-banded campus CTC (Ranker / First Attempt / Multiple Attempts hired in volume)",
+        "articleship": "90–95% of campus CA hires have zero banking articleship — communication clarity, common sense, and comfort with client-facing Corporate RM work win",
+        "industrial_training": "Not required; state your preferred location and division explicitly during the interview to avoid random posting"
       },
       "focus_questions": [
-        "Are you open to relocation?",
-        "Why credit, when your profile is core CA work?",
-        "Explain Tandon Committee Method II MPBF and how Drawing Power is computed from stock statements.",
-        "Walk through SMA-0, SMA-1, SMA-2, and the 90-day NPA clock with RBI provisioning rates.",
-        "How do you calculate DSCR and what if a borrower's DSCR is 0.95x despite healthy net profit?"
+        "Explain NIM vs CASA (why NIM stays 3.5–4.5% despite ~7% FD cost) and RBI policy transmission (Repo, SDF, CRR, SLR — trace how a 50 bps repo hike cools inflation).",
+        "Compute Drawing Power when CC limit is ₹100 Cr, Stock ₹100 Cr, Debtors ₹100 Cr, Creditors ₹50 Cr, margin 25% — and walk through Tandon Method II MPBF and Cash Credit vs OD vs Term Loan.",
+        "A promoter offers ₹200 Cr collateral and 15% interest for a ₹100 Cr loan — why do you still insist on loan purpose, TEV report, Sanction Letter end-use clause, and CA End-Use Certificate?",
+        "Walk through the end-to-end corporate loan lifecycle (RM Proposal Note → Credit CMA & underwriting → Ops Sanction Letter & charge creation), Fund vs Non-Fund limits (EPC, PCFC, LC, BG), and Multiple vs Consortium banking.",
+        "State formulas and comfort zones for the 4 core credit ratios (Total Debt/EBITDA, Debt/ATNW, Debt/NCA, DSCR) plus SMA-0 (1–30d), SMA-1 (31–60d), SMA-2 (61–90d), and 90-day NPA norms."
       ],
-      "padam_tip": "ICICI Bank is one of the largest CA Campus & off-campus hirers — nail Working Capital MPBF, Drawing Power, DSCR, SMA/NPA buckets, and be clear on location flexibility.",
+      "padam_tip": "ICICI Bank hires huge CA campus batches primarily as Corporate/Wholesale Banking Relationship Managers (front-end profit centre dealing with Promoters/CFOs across Mid Corporate ₹250–750 Cr, Large Corporate ₹750 Cr+, CRFG, and BBG) with attempt-banded campus pay, 2nd & 4th Saturdays off, staff FD (+1%) & loan perks, and OJP internal transfers after 2 years (unblockable by your manager). Always state your preferred city and division explicitly in the interview or risk random posting, read ICICI's latest BSE/NSE investor presentation (NIM, CASA, GNPA, PAT), and anchor every credit answer on 'return OF capital beats return ON capital'.",
       "careers_url": "https://careers.icici.bank.in/CareerApplicant/Career/Home/",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -1916,7 +2062,8 @@
         "Kolkata",
         "Chennai",
         "Hyderabad",
-        "Pune"
+        "Pune",
+        "Ahmedabad"
       ],
       "campus_recruiter": true,
       "ctc_campus": {
@@ -1933,29 +2080,28 @@
         "high": 12.6,
         "fixed_pct": 92
       },
-      "has_test": true,
-      "has_gd": true,
+      "has_test": false,
+      "has_gd": false,
       "rounds": [
-        "Psychometric / Aptitude Test (campus)",
-        "Group Discussion (12–15 min)",
-        "Technical & Credit Round (Credit / Business Manager)",
-        "HR & Location Sign-off"
+        "ICAI Campus Shortlist (5 tracks: Risk Credit, Risk Treasury, Compliance Advisory, Compliance Testing, F&A + Credit Analyst)",
+        "Single High-Elimination Panel Interview (2–3 Panellists — sustained 'tell me in more detail' technical & CAM grilling; no GD on campus)",
+        "HR Offer & City Negotiation (negotiate posting with HR at offer stage, not panel)"
       ],
-      "who_interviews": "Regional Credit Head, Zonal Manager, or Finance Lead + HR Panel",
-      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks",
+      "who_interviews": "2–3 Bank Functional / Business Managers & HR sitting together in a single high-elimination campus panel",
+      "response_cycle": "Campus: same day (longer interview duration signals stronger odds; ~6 months confirmation post-joining; 18-month IJP lock)",
       "filters": {
-        "attempts": "Open across 1 to 4+ attempts (ICICI, HDFC, Axis, Kotak hire broad batches across centres)",
-        "articleship": "Audit, credit, or corporate accounting articleship from any tier firm works well",
-        "industrial_training": "Helpful for corporate banking/treasury; not required for credit underwriting"
+        "attempts": "Flexible — multi-attempt non-rankers routinely clear when communication, bank-statement/CAM grip, and composure beat first-attempt peers",
+        "articleship": "Place any bank statutory/concurrent audit or finance exposure upfront in TMAY; strong extracurriculars or LinkedIn spikes are often opened live by the panel",
+        "industrial_training": "Helpful for Risk Treasury (alongside CFA, which triggers deeper VaR/ALM grilling); not required for Risk Credit or F&A"
       },
       "focus_questions": [
-        "Walk through the 5 C's of Credit and which one matters most for an MSME promoter.",
-        "Explain the difference between Fund-Based and Non-Fund-Based credit limits and LC devolvement.",
-        "How does RBI's current repo rate and liquidity stance affect bank NIMs and credit growth?",
-        "Compute Drawing Power when Stock is ₹12 Cr, Creditors ₹3 Cr, Debtors <90 days ₹6 Cr, margin 25%.",
-        "Explain bank provisioning for Substandard, Doubtful-1/2/3, and Loss assets."
+        "Reviewing a business borrower's current-account statement, what red flags do you check first (Average Banking Balance on EMI dates, banking turnover ≥65% of sales, ABB/EMI ratio, >25% ABB dip)?",
+        "CAM deviation case: a ₹50 L unsecured SBB loan triggers 3 flags — recent unsecured loans in 3 months, 50% ABB drop, and 4 bureau enquiries in 45 days. What concrete mitigants (work orders, GSTR-3B trend, CMR rank, clean repayment track) justify sanction?",
+        "Walk through a full business-loan CAM: GSTR-3B vs ITR sales triangulation, Commercial & Individual CIBIL DPD, FI/reference checks, FOIR, DSCR, TOL/ATNW, Quick Ratio ((CA - Inventory - Prepaid)/CL), and working-capital days.",
+        "Explain the 5 Cs of Credit, SMA-0/1/2 vs 90-day NPA, LC vs Bank Guarantee, and how Axis's 5 functions connect (Risk Credit policy → Compliance Advisory/Testing → Credit CAM → F&A reporting).",
+        "For Risk Treasury (mid-office): explain Value at Risk (VaR), stress testing, sensitivity analysis, HTM/AFS/FVTPL investment classification, duration, ALM, and LCR/NSFR."
       ],
-      "padam_tip": "Axis Bank hires strongly across Credit Underwriting, Corporate Banking RM, and Finance — balance ratio mastery with commercial awareness of Indian sectors.",
+      "padam_tip": "Axis Bank campus panels eliminate sharply (~50 candidates for 5–10 seats) — staying longer in the room is a strong sign, whereas going silent or saying 'I forgot Ind AS since exams' ends the interview immediately. Decode the headline CTC (fixed pay + ₹1 L 1-year joining bonus + ~₹1–2 L staff-loan interest benefit; NO bond despite trick questions), keep location negotiation strictly for HR at offer stage (18-month IJP lock after joining), know RBI's mandatory 15-day block leave control, and bring sharp bank-statement/CAM underwriting + VaR/ALM (for Treasury) plus clean LinkedIn/extracurricular spikes.",
       "careers_url": "https://www.axis.bank.in/careers",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -2327,7 +2473,7 @@
     },
     {
       "key": "anand-rathi",
-      "name": "Anand Rathi Group",
+      "name": "Anand Rathi Financial Services (Anand Rathi Group)",
       "tier": "bank-nbfc",
       "tier_label": "Indian Banks, NBFCs & Ratings",
       "domains": [
@@ -2348,8 +2494,8 @@
           "name": "Financial Reporting and Controllership"
         },
         {
-          "id": "dt",
-          "name": "Direct Tax"
+          "id": "ia",
+          "name": "Internal Audit"
         },
         {
           "id": "fa",
@@ -2379,30 +2525,102 @@
         "high": 12.6,
         "fixed_pct": 92
       },
-      "has_test": false,
-      "has_gd": true,
+      "has_test": true,
+      "has_gd": false,
       "rounds": [
-        "Psychometric / Aptitude Test (campus)",
-        "Group Discussion (12–15 min)",
-        "Technical & Credit Round (Credit / Business Manager)",
-        "HR & Location Sign-off"
+        "Online Logical Reasoning Aptitude Test (email link — first elimination gate)",
+        "Interview Rounds 1–3/4: HR, Unit Head & Product Team (no GD)"
       ],
-      "who_interviews": "Regional Credit Head, Zonal Manager, or Finance Lead + HR Panel",
-      "response_cycle": "Campus: same day · Off-campus: 1 to 3 weeks",
+      "who_interviews": "HR, City Unit Heads (2 per major city), and Product Team specialists across 3–4 rounds",
+      "response_cycle": "Campus: aptitude test link emailed a few days before interviews, followed by 3–4 rounds · Off-campus: 1 to 3 weeks",
       "filters": {
-        "attempts": "Open across 1 to 4+ attempts (ICICI, HDFC, Axis, Kotak hire broad batches across centres)",
-        "articleship": "Audit, credit, or corporate accounting articleship from any tier firm works well",
-        "industrial_training": "Helpful for corporate banking/treasury; not required for credit underwriting"
+        "attempts": "ICAI Campus JD specifies CA Final attempts ≤ 3 and graduation completed (carry PAN & Aadhaar photocopies)",
+        "articleship": "Audit, tax, or NBFC/broking articleship all convert; for Private Wealth AM, capital-markets awareness and client communication outweigh CFA/CFP",
+        "industrial_training": "Helpful for NBFC Derivatives Analyst (F&O, structured products, large Excel datasets); not required for F&A or Internal Audit"
       },
       "focus_questions": [
-        "Pitch one listed Indian stock in 3 minutes: thesis, valuation multiple, and key downside risk.",
-        "Explain the difference between Mutual Funds, PMS, and Category II / III AIFs.",
-        "How do you value an NBFC vs an FMCG company (P/B vs P/E & EV/EBITDA)?",
-        "Explain tax treatment of LTCG/STCG on listed equity, debt mutual funds, and unlisted shares.",
-        "Walk through a wealth client's asset allocation across equity, debt, and structured products."
+        "Explain IRR/XIRR vs CAGR without formulas, compute portfolio Alpha and Beta impact on a ±10% Nifty move, and define Sharpe Ratio in plain business English.",
+        "Compare SEBI Mutual Fund equity categories (≥80% large-cap threshold, Flexi Cap vs Multi Cap rules), why MF taxation beats PMS churn taxation, and how Market-Linked Debentures (MLDs) are taxed as STCG at slab rates u/s 50AA.",
+        "Defend a specific Mutual Fund you track against its top category peer on 1Y/3Y/5Y returns, AUM drag, and expense ratio — and explain why an HNI pays for Regular advisory over Direct apps.",
+        "Walk through current Indian equity & macro drivers: RBI repo & 4% ± 2% inflation band, Nifty 50 semi-annual rebalancing, HDFC Bank's post-merger loan-yield drag, and Anand Rathi Wealth's listed-entity numbers.",
+        "For NBFC IA / Broking Ops / Derivatives tracks: explain MLD daily hedging & volatility/rate Greeks, contract notes & margin/exchange reconciliations, KYC/CKYC/AML, and RBI IRAC / SMA-NPA / MTM monitoring on pledged shares."
       ],
-      "padam_tip": "Anand Rathi hires CA freshers across Wealth, IB, Institutional Equities, and NBFC Credit — show genuine interest in Indian capital markets and pitch one clean stock.",
+      "padam_tip": "Anand Rathi hires Mumbai campus MTs across 5 distinct tracks — Private Wealth Account Manager (client-facing path to RM in 3–5 yrs; skip if you dislike sales!), NBFC Derivatives Analyst (MLD hedging), NBFC F&A, NBFC Internal Audit, and F&A & Broking Operations (no bond; 1st/3rd/5th Saturdays working). Decode the ₹11.14 L campus CTC: ₹9.04 L is fixed and ₹2.10 L is Year-1 one-time variable (₹60k at 6 months + ₹1.5 L at 12 months), with Year-2+ variable 0–50% until RM AUM scaling. Read Anand Rathi Wealth's latest investor presentation (listed Dec 2021, AUM, attrition) and know its PWM model sells MFs (≥₹3,000–4,000 Cr AUM filter) and MLDs — not PMS or AIF.",
       "careers_url": "https://www.rathi.com/current-openings",
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
+      "key": "aditya-birla-capital",
+      "name": "Aditya Birla Capital",
+      "tier": "bank-nbfc",
+      "tier_label": "Indian Banks, NBFCs & Ratings",
+      "domains": [
+        {
+          "id": "fpa",
+          "name": "FP&A and Business Finance"
+        },
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "cr",
+          "name": "Banking, Credit and Treasury"
+        },
+        {
+          "id": "ia",
+          "name": "Internal Audit"
+        },
+        {
+          "id": "ra",
+          "name": "Risk Advisory and IT Audit"
+        }
+      ],
+      "cities": [
+        "Mumbai",
+        "Thane",
+        "Bengaluru",
+        "Delhi NCR",
+        "Pune"
+      ],
+      "campus_recruiter": true,
+      "ctc_campus": {
+        "text": "₹9.9 to ₹10.5 lakh",
+        "basis": "Employer-tier band",
+        "low": 9.9,
+        "high": 10.5,
+        "fixed_pct": 85
+      },
+      "ctc_offcampus": {
+        "text": "₹9.3 to ₹11.5 lakh",
+        "basis": "Employer-tier band",
+        "low": 9.3,
+        "high": 11.5,
+        "fixed_pct": 87
+      },
+      "has_test": false,
+      "has_gd": false,
+      "rounds": [
+        "ICAI Campus Shortlist — Finance Management Trainee (FMT, 1st Attempt)",
+        "Single Combined HR + Technical Panel Interview (10–15 min — no GD, no test)",
+        "Cohort Selection & Subsidiary/Role Allotment (disclosed ~2 weeks pre-joining; Oct/Nov batches)"
+      ],
+      "who_interviews": "1 HR representative + 1 Business / Technical interviewer together on a single 10–15 minute campus panel",
+      "response_cycle": "ICAI Campus ONLY for FMT cohort: ~20–25 days process; joining in Oct/Nov batches with exact subsidiary & role disclosed ~2 weeks prior",
+      "filters": {
+        "attempts": "FMT Campus JD specifically targets First-Attempt CAs (open irrespective of rank)",
+        "articleship": "All firm tiers treated equally once shortlisted; bold forecasting/planning/audit metrics on 1-line Action-Context-Output bullets and add basic SAP awareness",
+        "industrial_training": "Not required; deep command of one planted articleship area + Ind AS 115/116 + ABG Integrity-first values wins"
+      },
+      "focus_questions": [
+        "Walk through one specific articleship area you planted in your intro (e.g., loans, fixed assets, or revenue audit) — and explain how you would extend it into depreciation/cash-flow forecasting or capital budgeting.",
+        "Case: an entertainment/service client keeps books on cash basis while GST operates on accrual basis — how do you reconcile revenue, blocked credits, and GSTR-9C without errors?",
+        "Compare Income-tax Act, 2025 / new-regime individual & HUF slabs vs old regime clearly (state options first, exact slabs, deciding deduction threshold, and latest Budget update) plus QRMP (≤₹5 Cr, recipient IFF) and GST registration limits.",
+        "Explain Ind AS 115 (revenue), Ind AS 116 (leases), NPV vs IRR, and how CFO-office FP&A (board decks, P&L/BS/CF forecasting, driver variance) differs from Accounts/book-close.",
+        "Give a real example of resolving a technical disagreement with a senior by checking the bare Act, and explain how you handle tight post-quarter-end FP&A/Risk deadlines using functional Excel and PPT."
+      ],
+      "padam_tip": "Aditya Birla Capital's FMT programme is strictly ICAI Campus-only (~35–40 FMTs, tracked by a dedicated FMT HR coordinator for 2–3 cross-functional moves across Health Insurance, Life Insurance, AMC, Housing Finance, and Lending/ABCL over 5 years — no bond, ~₹12 L+ fixed + joining bonus). Do NOT negotiate Mumbai office hubs (Lower Parel, Thane, Goregaon) in the interview; plant one deliberate hook in your intro (such as Ind AS 115 or loan/cash audit) so the 10–15 minute panel dives into your strongest ground, add basic SAP and 3-statement forecasting to your prep, and demonstrate ABG's Integrity-first values.",
+      "careers_url": "https://www.adityabirlacapital.com/careers",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
     {
@@ -2656,7 +2874,8 @@
         "Mumbai",
         "Delhi NCR",
         "Hyderabad",
-        "Chennai"
+        "Guntur",
+        "Bhadrachalam"
       ],
       "campus_recruiter": true,
       "ctc_campus": {
@@ -2673,29 +2892,29 @@
         "high": 12.1,
         "fixed_pct": 95
       },
-      "has_test": true,
+      "has_test": false,
       "has_gd": true,
       "rounds": [
-        "Online Aptitude & Technical Screening",
-        "Group Discussion / Case Discussion",
-        "Technical + Business Finance Panel (Division Controllers)",
-        "Senior Leadership & HR Panel"
+        "Pre-Interview Application Form (essays on 5-yr goals, value-add & 'Questions for Interviewer' — heavily scored!)",
+        "Group Discussion (5 min prep, cuts 40–60% of shortlisted pool)",
+        "Single 40–50 Min 7-Block Panel Interview (2 Senior Leaders, 25–30 yrs tenure — stress-interruption style)",
+        "Rapid Offer Call (~30 min post-PI into Corporate Pool or Business Pool)"
       ],
-      "who_interviews": "Finance Managers, Plant/Business Controllers, and VP Finance / HR Lead",
-      "response_cycle": "Campus: same day · Off-campus: 2 to 4 weeks",
+      "who_interviews": "Two Senior ITC Business / Finance Leaders with 25–30 years' internal tenure (structured 7-block grilling with stress interruptions)",
+      "response_cycle": "Campus: offer call within ~30 minutes of PI (strong pressure for quick acceptance — morning slots help); posting & exact division disclosed near joining",
       "filters": {
-        "attempts": "FMCG & flagship MT programmes prefer 1st attempt (or rank); general controllership/plant roles accept 2–3 attempts",
-        "articleship": "Statutory audit of manufacturing/FMCG clients or Industrial Training stands out",
-        "industrial_training": "Big advantage for Management Trainee (Finance) and Business Finance seats"
+        "attempts": "Shortlists 1st-attempt both groups together (Corporate Pool) and 1st-attempt group-by-group (Business Pool; strong PI can still earn Corporate Pool)",
+        "articleship": "Once shortlisted, firm tier and rank stop mattering — non-Big 4 articles convert Corporate Pool cleanly with 3 quantified observations (never name real clients!)",
+        "industrial_training": "ITC industrial trainees get internal feedback post-PI but are interviewed strictly as freshers; PAN-India mobility (incl. Guntur/Bhadrachalam) is mandatory"
       },
       "focus_questions": [
-        "What did you do in your articleship?",
-        "Questions on your work experience, in detail.",
-        "Walk through ITC's segment economics (FMCG, Agri, Paperboards, Cigarettes) and ROCE drivers.",
-        "How do you build a monthly gross-margin variance bridge (Price, Volume, Mix, Commodity)?",
-        "Explain standard costing variances (Material Price vs Usage, Overhead Absorption)."
+        "Ind AS 115 Bill-and-Hold case: a customer agrees to be invoiced while stock stays at your warehouse due to legal stock-holding caps — walk through Ind AS 115 B79–B82 criteria to argue for revenue recognition, plus Ind AS 2 raw-material replacement cost and abnormal loss.",
+        "Capital budgeting conflict: a ₹100 Cr factory shows +₹10 lakh NPV and 1–2% IRR — recommend or reject, explain WACC & terminal value logic, and defend dividend payout vs earnings retention around ex-dividend dates.",
+        "Explain the Feb 2026 excise-duty shift on cigarettes (RSP valuation, non-creditable excise cascading alongside GST), Sept 2025 GST rate rationalisation, and Related Party differences between Ind AS 24 and Companies Act.",
+        "Walk through ITC's 4 reporting segments (Cigarettes, FMCG–Others, Agri, Paperboards), latest Q1/FY revenue, PAT, EPS, dividend, ITC MAARS / FPO farmer network, acquisitions (Yoga Bar), and Sustainability Report highlights.",
+        "Handle stress pushback cleanly: 'Top 3 things you would change at ITC?', 'Which new industry should ITC enter (state its market size!)?', and 'Are you ready for Guntur or Bhadrachalam tomorrow?'"
       ],
-      "padam_tip": "ITC is an iconic ICAI Campus recruiter — expect intense grilling on business economics, plant/costing fundamentals, Ind AS, GST, and your articleship depth.",
+      "padam_tip": "ITC hires Level 5 Finance Managers into two pools (80:20 fixed/variable; no bond): Corporate Pool (~₹23–24 L, usually 1st-attempt both groups together) and Business Pool (~₹16–17 L, Paperboards/ITC Infotech; ITC Hotels demerged Jan 2025). Refusing PAN-India mobility (including Guntur/Bhadrachalam) ends the interview immediately. Keep TMAY under 120 seconds (include 2 sentences on family background and 3 quantified articleship observations without naming real clients!), stick to the exact question you wrote in the pre-PI form (never ask 'What will be my role?'), and know India's exact USD/INR GDP, FMCG market size, and ITC's 4 reporting segments cold.",
       "careers_url": "https://itcportal.com/careers.html",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -2731,12 +2950,12 @@
         }
       ],
       "cities": [
-        "Mumbai",
         "Navi Mumbai",
+        "Mumbai",
         "Jamnagar",
-        "Delhi NCR",
-        "Bengaluru",
-        "Hyderabad"
+        "Hazira",
+        "Vadodara",
+        "Bengaluru"
       ],
       "campus_recruiter": true,
       "ctc_campus": {
@@ -2754,28 +2973,27 @@
         "fixed_pct": 92
       },
       "has_test": true,
-      "has_gd": true,
+      "has_gd": false,
       "rounds": [
-        "Online Aptitude / Finance Test",
-        "Group Discussion or Business Case",
-        "Technical Finance Round (Finance Controller / GM)",
-        "Leadership / CFO-Office & HR Round"
+        "Online Assessment / Psychometric Test (day prior: Quant, English, Audit & Tax — result same evening)",
+        "Single Combined HR + Technical Dept Head Interview (20–25 min face-to-face on campus; 2–3 rounds off-campus)",
+        "Selection Mail → Offer Letter (1–1.5 months) → 15-Day Induction (Day 10–11 random dept & location allocation)"
       ],
-      "who_interviews": "Finance Managers, Plant/Business Controllers, and VP Finance / HR Lead",
-      "response_cycle": "Campus: same day · Off-campus: 2 to 4 weeks",
+      "who_interviews": "1 HR + 1 Technical Department Head in the same 20–25 min campus panel (department head varies by availability — FP&A, Tax, Consolidation, or Audit)",
+      "response_cycle": "Campus: test morning → shortlist same evening → PI next day → offer letter in 1 to 1.5 months → 15-day induction (Day 10–11 random dept & site allocation)",
       "filters": {
-        "attempts": "FMCG & flagship MT programmes prefer 1st attempt (or rank); general controllership/plant roles accept 2–3 attempts",
-        "articleship": "Statutory audit of manufacturing/FMCG clients or Industrial Training stands out",
-        "industrial_training": "Big advantage for Management Trainee (Finance) and Business Finance seats"
+        "attempts": "Rank holders enter the 18-month CA Cadre track; 1st and 2nd attempt CAs convert mass Manager – FC&A batches (100+ hires per cycle)",
+        "articleship": "All firm sizes convert; honesty (panels verify hobbies/channels live), multi-year tenure intent, and real Python/VBA/SAP automation exposure stand out",
+        "industrial_training": "Helpful, not mandatory; never reject Internal Audit (40–50% of campus hires start in IA)"
       },
       "focus_questions": [
-        "How do you handle pressure or stress?",
-        "What do you know about Reliance Industries Limited (RIL)?",
-        "Walk through capex evaluation using NPV, IRR, Payback, and Sensitivity Analysis.",
-        "Explain GST Input Service Distributor (ISD) rules mandatory from April 2025 across multiple state GSTINs.",
-        "How do you account for retail store leases under Ind AS 116 and handle rent escalations?"
+        "Ind AS 2 + Ind AS 21 case: inventory cost is in INR and USD NRV is measured when March spot spiked to ₹96–97 vs ₹86–88 average — which rate applies, and why does the write-down hit P&L (non-monetary item), never OCI?",
+        "Macro & O2C case: Jamnagar runs 1.4 mbpd at Nelson Complexity 21.1 across 200+ crude grades — why did O2C refining margins surge when crude spiked (product NSR crack spreads), and how do O2C, Jio, and Retail split revenue vs EBITDA?",
+        "Define DSCR (CFADS / [Principal + Interest], NOT EBIT/Interest) and answer the trick follow-up: 'How does DSCR apply in Internal Audit, and how can Internal Audit grow top-line revenue?'",
+        "Walk through Process Validation pre-AP GST/ITC checks (plus VAT on non-GST HSD/MS/ATF), Ind AS 115/116/109 practical cases, Revenue vs Capex budgeting, and SAP T-codes (FAGLL03, FB03) if listed on CV.",
+        "AI & Department Trap: 'How would you use Python/VBA/AI in finance without breaching data privacy?' and 'We only have Internal Audit open, not FP&A — why should we still hire you?'"
       ],
-      "padam_tip": "Reliance hires across O2C, Retail, Jio, and Corporate Finance — sharpen Ind AS 115/116, GST cross-charge/ISD, capex NPV/IRR, and large-scale ERP close concepts.",
+      "padam_tip": "Reliance hires massive campus batches (100+ CAs as Manager – FC&A plus an 18-month CA Cadre track for rank holders; 1-month notice in first 3 months). Expect random post-induction allotment — 40–50% of every campus batch goes into Internal Audit alongside Navi Mumbai RCP HO and Jamnagar/Hazira/Vadodara sites (FP&A, Process Validation, R&M FC&A, Treasury, Consolidation, DT/IDT, Jio SAP, Retail, New Energy). NEVER say 'I will take an IJP to FP&A' or refuse IA, never bluff (panels verify hobbies/YouTube channels live!), signal multi-year tenure intent, and never suggest uploading Reliance files to public AI.",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -2888,7 +3106,7 @@
         "Mumbai",
         "Chennai",
         "Vadodara",
-        "Delhi NCR",
+        "Surat",
         "Bengaluru",
         "Hyderabad"
       ],
@@ -2908,34 +3126,32 @@
         "fixed_pct": 92
       },
       "has_test": true,
-      "has_gd": true,
+      "has_gd": false,
       "rounds": [
-        "Online Aptitude / Finance Test",
-        "Group Discussion or Business Case",
-        "Technical Finance Round (Finance Controller / GM)",
-        "Leadership / CFO-Office & HR Round"
+        "Online Aptitude & English Assessment (30 English + 30 Analytical Qs — timed elimination gate; no GD)",
+        "Single Crisp 10–15 Min Personal Interview (Cross-Business Finance / Audit Managers — selection call often within 10 min on campus)"
       ],
-      "who_interviews": "Finance Managers, Plant/Business Controllers, and VP Finance / HR Lead",
-      "response_cycle": "Campus: same day · Off-campus: 2 to 4 weeks",
+      "who_interviews": "Cross-business L&T Finance and Corporate Audit Services (CAS) Managers / Leaders across Independent Companies (ICs)",
+      "response_cycle": "Campus: ultra-fast selection call (~10 minutes after the 10–15 min PI) · Off-campus: longer technical rounds over 2 to 3 weeks",
       "filters": {
-        "attempts": "FMCG & flagship MT programmes prefer 1st attempt (or rank); general controllership/plant roles accept 2–3 attempts",
-        "articleship": "Statutory audit of manufacturing/FMCG clients or Industrial Training stands out",
-        "industrial_training": "Big advantage for Management Trainee (Finance) and Business Finance seats"
+        "attempts": "Mass campus recruiter welcoming 1–3+ attempts once the timed 60-question English + Analytical test (~60–70% pass) is cleared",
+        "articleship": "Articleship domain heavily drives role allotment (IA articles map to CAS, Stat Audit articles map cleanly to F&A); mid-size firms welcomed",
+        "industrial_training": "Not required; link Dip IFRS / CIA / CISA / CMA explicitly to L&T (note 3-year bond only if claiming L&T course reimbursement)"
       },
       "focus_questions": [
-        "Explain Percentage of Completion Method (POCM) under Ind AS 115 for long-term EPC contracts.",
-        "How do you account for unbilled revenue (contract asset), customer advances, and retention money?",
-        "Explain GST on works contracts, blocked credit under Sec 17(5), and TDS under GST.",
-        "What are Performance Bank Guarantees (PBG) and Advance Payment Guarantees in infra projects?",
-        "How do you handle liquidated damages and onerous contract provisions under Ind AS 37?"
+        "Walk through Ind AS 115 over-time revenue recognition for L&T EPC contracts (all 3 criteria including enforceable right to payment), cost-based input method via Job Cost Report / ECTC, and the exact Unbilled Revenue entry (Contract Asset Dr / Revenue Cr).",
+        "Explain Ind AS 116 (identified asset, single lessee model vs lessor split), Ind AS 109/16/40 journal entries, and Recyclable vs Non-Recyclable OCI items (revaluation surplus, DB remeasurements, FVOCI equity vs cash flow hedges).",
+        "Tax amendment check: under the Income-tax Act, 2025, which section now governs Salary TDS (Sec 392 vs old 192), and what major works-contract GST / Sec 17(5) blocked credit checks apply on infra projects?",
+        "Walk through L&T's end-to-end Internal Audit flow (starting with sending the Initial Data Requirement before walkthroughs), build a Risk Control Matrix (RCM), name 5 major Procure-to-Pay (P2P) risks, and contrast ToD vs ToE.",
+        "Name L&T's 7 business verticals, current CMD/CFO, latest FY/Q1 Order Inflows, Revenue, PAT YoY % growth, major expense head, and highest-margin vs low-margin segments."
       ],
-      "padam_tip": "L&T is EPC & infrastructure driven — Ind AS 115 over-time revenue (POCM), retention money, works contract GST, and bank guarantees are recurring interview staples!",
+      "padam_tip": "L&T campus hiring feeds 3 core Executive tracks: Corporate/IC Financial Reporting & F&A, site-based Project Finance (Job Cost Report, Indirect Cost, ECTC), and Corporate Audit Services (CAS Internal Audit rotating across projects/ICFR OE every ~15 days; no joining bond, though claiming CIA/CISA/Dip IFRS fee reimbursement carries a 3-year bond). State your preferred role clearly while keeping location broad by region, keep TMAY strictly 1.5–2 minutes, know L&T's 7 business verticals (B&F builds as contractor vs L&T Realty develops; Energy builds plants, doesn't sell oil) + YoY order-inflow/revenue/PAT growth, and revise renumbered Income-tax Act, 2025 sections cold.",
       "careers_url": "https://www.larsentoubro.com/corporate/careers",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
     {
       "key": "hindalco",
-      "name": "Aditya Birla Group (Hindalco / UltraTech / AB Capital)",
+      "name": "Hindalco Industries (Aditya Birla Group)",
       "tier": "corporate",
       "tier_label": "Top Corporates & FMCGs",
       "domains": [
@@ -2962,11 +3178,12 @@
       ],
       "cities": [
         "Mumbai",
-        "Delhi NCR",
-        "Bengaluru",
-        "Kolkata",
         "Renukoot",
-        "Pune"
+        "Dahej",
+        "Sambalpur",
+        "Mahan",
+        "Kolkata",
+        "Ahmedabad"
       ],
       "campus_recruiter": true,
       "ctc_campus": {
@@ -2983,29 +3200,28 @@
         "high": 12.1,
         "fixed_pct": 95
       },
-      "has_test": true,
+      "has_test": false,
       "has_gd": true,
       "rounds": [
-        "Online Aptitude / Finance Test",
-        "Group Discussion or Business Case",
-        "Technical Finance Round (Finance Controller / GM)",
-        "Leadership / CFO-Office & HR Round"
+        "Same-Day Physical Group Discussion (12–14 candidates, 5 min prep + 20–25 min discussion — 40–50% pass; no aptitude test)",
+        "Rapid 15-Min Personal Interview (Serving CAs: Plant Finance Heads & Corporate Finance)",
+        "Same-Day Offer Call (30–60 min post-PI → 1-Year Young Finance Professional Trainee programme)"
       ],
-      "who_interviews": "Finance Managers, Plant/Business Controllers, and VP Finance / HR Lead",
-      "response_cycle": "Campus: same day · Off-campus: 2 to 4 weeks",
+      "who_interviews": "Serving Chartered Accountants inside Hindalco: Plant Finance Heads, Senior Managers, and a Corporate Finance representative",
+      "response_cycle": "Campus: same-day physical GD + 15-min PI → offer confirmed within 30 to 60 minutes (followed by 1-year pan-India plant & Mumbai HQ training)",
       "filters": {
-        "attempts": "FMCG & flagship MT programmes prefer 1st attempt (or rank); general controllership/plant roles accept 2–3 attempts",
-        "articleship": "Statutory audit of manufacturing/FMCG clients or Industrial Training stands out",
-        "industrial_training": "Big advantage for Management Trainee (Finance) and Business Finance seats"
+        "attempts": "Attempts are not counted; JD specifies 60% marks in academics and mandatory PAN-India plant mobility (carry original mark sheets + 4 copies)",
+        "articleship": "Mid-size firm, PSU internal audit (mining/manufacturing), listed-entity statutory audit, and tax exposure convert strongly with 3–4 real findings per area",
+        "industrial_training": "Helpful (e.g., bank credit/capex), not required; vocal clarity and confidence in the rapid 15-minute physical PI decide selection"
       },
       "focus_questions": [
-        "How do commodity prices (LME aluminium / coal) and forex hedging protect EBITDA margins?",
-        "Walk through a plant month-end close and inventory valuation under Ind AS 2 at 60% capacity.",
-        "Explain Capital Work in Progress (CWIP) capitalisation criteria and Schedule III CWIP ageing.",
-        "How do you evaluate a brownfield debottlenecking capex vs greenfield expansion?",
-        "Walk through Internal Audit of raw-material procurement and scrap disposal at a manufacturing plant."
+        "Explain Hindalco's business model (4 segments: Novelis, Copper, Aluminium Upstream vs Downstream), LME metal pricing, why upstream ingots/billets carry different margins from downstream sheets/auto parts, and current MD/CFO + FY revenue/EBITDA.",
+        "Walk through Ind AS 16 component accounting (catching erroneous capitalisation of refundable TCS on machinery), Ind AS 116 leases, Ind AS 37 provisions/contingencies, and Ind AS 115 five-step model.",
+        "In Plant Finance & Treasury, explain capex NPV/IRR evaluation, Budget vs Actual controllable OPEX variance, monthly fund forecasting (≤5% deviation), FX hedging of a 6-month foreign vendor payable, and Excel VLOOKUP/SUMIF/Power Query.",
+        "Walk through GST blocked credits, GSTR-2B reconciliation/reversal interest rules, and TDS on contractors, professionals, and foreign vendors under Sec 393 of the Income-tax Act, 2025.",
+        "Defend 3–4 concrete audit findings from your CV (e.g., BRS entry missing vs amount mismatch, scrap gate-weight theft, MSME overdue ageing) plus manufacturing GD themes (cost control, aluminium vs steel, supply-chain bottlenecks, sustainability vs profit)."
       ],
-      "padam_tip": "Aditya Birla Group hires aggressively for Plant Finance, Corporate Controllership, and Business Finance — prepare commodity hedging, costing, and Ind AS 16/36.",
+      "padam_tip": "Hindalco hires Young Finance Professional Trainees with NO bond (1-month notice in training, 3 months post-AM confirmation) across a 1-year pan-India plant & Mumbai HQ rotation leading to manufacturing plants (Renukoot mother plant, Dahej copper plant, Muri, Mahan, Aditya/Sambalpur — furnished township hostels provided). Carry original mark sheets + 4 copies (JD checks 60% academics & PAN-India mobility; attempts not counted), speak boldly in the rapid 15-minute physical PI, prepare 3–4 concrete audit findings per CV area, frame SOPs strictly as As-Is → To-Be → Impact, and nail upstream vs downstream aluminium, LME pricing, and Novelis.",
       "careers_url": "https://www.hindalco.com/work-with-us/life-at-hindalco#contactus",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -3756,6 +3972,155 @@
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
     {
+      "key": "mahindra-mahindra",
+      "name": "Mahindra & Mahindra",
+      "tier": "corporate",
+      "tier_label": "Top Corporates & FMCGs",
+      "domains": [
+        {
+          "id": "fpa",
+          "name": "FP&A and Business Finance"
+        },
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "ia",
+          "name": "Internal Audit"
+        },
+        {
+          "id": "dt",
+          "name": "Direct Tax"
+        },
+        {
+          "id": "gst",
+          "name": "GST and Indirect Tax"
+        }
+      ],
+      "cities": [
+        "Mumbai",
+        "Pune",
+        "Chennai",
+        "Hyderabad",
+        "Bengaluru",
+        "Pan-India"
+      ],
+      "campus_recruiter": true,
+      "ctc_campus": {
+        "text": "₹11.9 to ₹15.1 lakh",
+        "basis": "Employer-tier band",
+        "low": 11.9,
+        "high": 15.1,
+        "fixed_pct": 90
+      },
+      "ctc_offcampus": {
+        "text": "₹9.1 to ₹12.1 lakh",
+        "basis": "Employer-tier band",
+        "low": 9.1,
+        "high": 12.1,
+        "fixed_pct": 95
+      },
+      "has_test": true,
+      "has_gd": true,
+      "rounds": [
+        "Online Aptitude, Accounting & Psychometric Test",
+        "Group Discussion or Automotive / Farm Business Case",
+        "Technical Finance Round (Business Controller / GM Finance)",
+        "Senior Leadership (Group Finance / CFO Office) & HR Round"
+      ],
+      "who_interviews": "Business Finance Controllers, Plant Finance Heads, Internal Audit Leads, and Group Finance Leadership",
+      "response_cycle": "Campus: same day to 48 hours · Off-campus: 2 to 4 weeks",
+      "filters": {
+        "attempts": "1st attempt preferred for Mahindra Management Trainee (Finance) and Group Finance tracks; 2–3 attempts accepted for plant controllership and internal audit",
+        "articleship": "Statutory or internal audit of manufacturing, automotive, or listed industrial companies stands out strongly",
+        "industrial_training": "Big advantage for Group Finance, Auto/Farm FP&A, and Management Trainee rotations"
+      },
+      "focus_questions": [
+        "Walk through a manufacturing P&L variance bridge: Volume, Mix, Selling Price, Raw Material (steel/commodity), and Fixed Overhead absorption.",
+        "How do you evaluate a ₹500 Cr EV/SUV plant capex proposal (NPV, IRR, Payback, ROCE, and Ind AS 16/23 capitalisation)?",
+        "Explain Ind AS 115 dealer incentives, extended warranties, and volume rebates in automotive revenue accounting.",
+        "Walk through GST Input Tax Credit (ITC) risks, job-work compliance, and vendor reconciliations in a multi-plant auto supply chain.",
+        "What Procure-to-Pay (P2P) and inventory-control red flags would you test first in a plant Internal Audit?"
+      ],
+      "padam_tip": "Mahindra & Mahindra tests grounded industrial finance — know Auto vs Farm Equipment margin drivers, dealer-incentive revenue cut-off, EV capex ROCE, and plant working-capital cycles (inventory days + vendor payables).",
+      "careers_url": null,
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
+      "key": "wipro-enterprises",
+      "name": "Wipro Enterprises (GFL Finance Leadership)",
+      "tier": "corporate",
+      "tier_label": "Top Corporates & FMCGs",
+      "domains": [
+        {
+          "id": "fpa",
+          "name": "FP&A and Business Finance"
+        },
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "ia",
+          "name": "Internal Audit"
+        },
+        {
+          "id": "dt",
+          "name": "Direct Tax"
+        },
+        {
+          "id": "gst",
+          "name": "GST and Indirect Tax"
+        }
+      ],
+      "cities": [
+        "Bengaluru",
+        "Pan-India"
+      ],
+      "campus_recruiter": false,
+      "ctc_campus": {
+        "text": "₹11.9 to ₹15.1 lakh",
+        "basis": "Employer-tier band",
+        "low": 11.9,
+        "high": 15.1,
+        "fixed_pct": 90
+      },
+      "ctc_offcampus": {
+        "text": "₹9.1 to ₹12.1 lakh",
+        "basis": "Employer-tier band",
+        "low": 9.1,
+        "high": 12.1,
+        "fixed_pct": 95
+      },
+      "has_test": true,
+      "has_gd": true,
+      "rounds": [
+        "Pre-Campus CV Shortlist (off-campus; separate company from Wipro Limited IT)",
+        "Online Case-MCQ Test (2 hrs packed with 3-hr volume; negative marking; Quant/LR + ALL CA Final subjects — biggest filter!)",
+        "Occasional Unannounced GD/Extempore → Interview 1 (GFL Seniors — Technical & Current Affairs)",
+        "Online Psychometric (non-elimination) → Interview 2 (Division Heads — Annual Report & Brands Grill)",
+        "HR Round (Intent + Bengaluru Check) → 1-on-1 CFO Final Round (Newspaper & Joining Intent Filter)"
+      ],
+      "who_interviews": "PI 1: Senior GFL alumni/managers · PI 2: Division Heads · HR Round · Final Round: CFO (1-on-1 intent filter)",
+      "response_cycle": "Pre-campus / off-campus ONLY: CV shortlist in 5–6 days → test result in 4–5 days → all 7 online rounds finish in <15 days before ICAI Campus closes",
+      "filters": {
+        "attempts": "Brochure typically caps at max 3 attempts and strong CA Final % (e.g., >55%) for the 8–10 seat GFL cohort",
+        "articleship": "Mid-size and small-firm articleship CAs convert regularly — surviving the 2-hr negative-marking case-MCQ test is the primary gate",
+        "industrial_training": "Not required; genuine joining intent and full Bengaluru relocation readiness decide HR and CFO sign-off"
+      },
+      "focus_questions": [
+        "Differentiate Wipro Enterprises from Wipro Limited accurately (founded 1945 at Amalner, demerged 2013), list its Consumer Care and Infrastructure Engineering brands/divisions, and quote key revenue, margin, and leadership facts.",
+        "Test-style consolidation case: Wipro Enterprises acquires a consumer brand — pass the acquisition/consolidation adjustment entries under Ind AS 103 and Ind AS 110.",
+        "Equity valuation & AFM drill (heavy weight in the 2-hr test): walk through DCF valuation, forex hedging, derivatives (futures/options), and portfolio theory basics under tight time pressure.",
+        "How would you audit cash, manufacturing purchases, and a specific Balance Sheet liability — plus latest Union Budget direct-tax changes and GST ITC/return amendments?",
+        "CFO & HR intent round: 'Tell me one compelling economic story from today's newspaper and its impact on FMCG/manufacturing', and 'Are you genuinely ready to relocate to Bengaluru permanently?'"
+      ],
+      "padam_tip": "NEVER confuse Wipro Enterprises (FMCG Consumer Care: Santoor, Yardley, Giffy, Maxkleen, Unza + Lighting/Furniture + Infrastructure Engineering: Hydraulics, Aerospace, 3D Printing, Water — demerged in 2013; Dalda was HUL, never Wipro!) with Wipro Limited IT — they hire completely separately. GFL takes only 8–10 CAs into a ~10–11 month rotational MT programme (Internal Audit, Tax, Analytics + potential Singapore/overseas project; NO bond; 10–15 days guest house + flight; mandatory Bengaluru base; finishes all online rounds in <15 days pre-campus). Skip blind guessing on the negative-marking test, know every division/brand/CEO/CFO cold, and never sound like GFL is your campus backup during the HR and CFO rounds.",
+      "careers_url": null,
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
       "key": "infosys",
       "name": "Infosys",
       "tier": "it-gcc",
@@ -3806,29 +4171,29 @@
         "high": 11.0,
         "fixed_pct": 91
       },
-      "has_test": true,
+      "has_test": false,
       "has_gd": false,
       "rounds": [
-        "Online Finance / Excel / Logical Test",
-        "Technical Round 1 (Functional / Finance Manager)",
-        "Managerial & Behavioural Round",
-        "HR Offer Discussion"
+        "Campus or Referral Shortlist (NO aptitude test, NO live Excel test, NO GD)",
+        "Technical Round (CA panellist for Finance/Analyst; IT/MBA lead for SAP/Oracle Consultant)",
+        "Managerial Round (Team Lead / Senior Manager / AVP — practical case scenarios & CV depth)",
+        "HR Round (Culture Fit, 5-Yr Goal, Location & Role Disclosure — exact track often revealed here!)"
       ],
-      "who_interviews": "Finance Leads, ERP Practice Managers, or Business Finance Senior Managers",
-      "response_cycle": "Campus: 1 to 3 days · Off-campus: 1 to 3 weeks",
+      "who_interviews": "Technical: CA (Finance/Analyst) or IT/MBA Lead (Consultant) → Managerial: Team Lead / Senior Manager / AVP → HR Recruiter",
+      "response_cycle": "Campus: rapid portal acceptance window (exact Finance vs Consultant track often revealed in HR round) · Off-campus/referral: slower (~3–4 weeks across rounds)",
       "filters": {
-        "attempts": "Observed attempt caps in recent posts: up to 2–2 attempts (varies by desk and campus vs off-campus).",
-        "articleship": "Clean accounting fundamentals, Excel fluency, and process mindset matter most",
-        "industrial_training": "Strong plus for Amazon, Flipkart, Meesho, and Navi business finance tracks"
+        "attempts": "Observed attempt caps up to 2 attempts in several campus/off-campus posts (varies by track and referral)",
+        "articleship": "Big 4 and mid-size firm articles both convert; list Excel, SAP, Oracle, and Power BI as 'Working knowledge' rather than 'Proficient'",
+        "industrial_training": "Not required; ERP Consultants receive 1–3 months paid SAP/Oracle training with mandatory assessments post-joining"
       },
       "focus_questions": [
-        "Explain the difference between Time & Material (T&M) and Fixed-Price IT contract revenue under Ind AS 115.",
-        "Walk through SAP FICO P2P and O2C integration entries (MIGO, MIRO, PGI, Billing).",
-        "How do utilisation rate, onshore-offshore mix, and USD/INR movement drive IT operating margins?",
-        "Explain unbilled revenue vs unearned revenue on an IT services balance sheet.",
-        "Why ERP / Finance Consulting as a newly qualified CA?"
+        "Walk through actual Month-End / Period-End GL Closing procedures (trial balance upload, accruals, provisions, depreciation, reclassifications, locking the GL to block back-posting, and MoM/QoQ variance storytelling — NOT tax filing dates!).",
+        "An asset purchased for ₹10 lakh was expensed to P&L — trace the exact P&L, Balance Sheet, tax, and internal-control design impact, plus Ind AS 16 recognition criteria and Ind AS 37 provision vs contingent liability.",
+        "Walk through IFRS 15 / Ind AS 115 five-step model on multi-year IT MSAs (unbilled vs unearned revenue), Ind AS 116 leases, P2P/O2C/R2R process cycles, and Receivables/Payables assertions with Schedule III ageing buckets.",
+        "Tell me something NOT on your CV (deliver a sharp 60–90 sec intro plus a friendly closing hook), and defend why a 3-year statutory audit article wants an industry finance or ERP track.",
+        "Compare Infosys's latest quarterly results and auditor's report against TCS, Wipro, and Accenture, discuss current Union Budget / Income-tax Act, 2025 updates, and answer 'Why should we NOT hire you?' cleanly."
       ],
-      "padam_tip": "Infosys hires CAs in two big tracks: Corporate Finance/FP&A and SAP/Oracle ERP Consulting — know which track you applied to before walking in!",
+      "padam_tip": "Infosys hires CAs at Job Level 4A across 3 tracks — In-House Finance (10 Bengaluru teams: Business Finance/FP&A, Corporate Tax, Subsidiary Finance, Revenue Assurance RAG, M&A, CAG, Treasury, TAG Consolidation, Intl Tax, IA/SOX), ERP Consultant (SAP/Oracle with 1–3 months paid training & exams), and Analyst. Note two realities: 4A→4B promotion (~2–2.5 yrs) brings zero pay hike (first major jump is Associate Manager at ~3.5–4 yrs), and quarter-ends stretch 12–15 hours (3 days/week hybrid). Keep every answer within 60–90 seconds, list Excel/SAP as 'Working knowledge' (not 'Proficient'), keep your 5-year goal strictly inside Infosys, and stay calm if admitting 'I don't recall'.",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -4086,10 +4451,10 @@
         }
       ],
       "cities": [
-        "Mumbai",
-        "Pune",
         "Bengaluru",
+        "Mumbai",
         "Hyderabad",
+        "Pune",
         "Delhi NCR",
         "Chennai",
         "Kolkata"
@@ -4112,32 +4477,31 @@
       "has_test": true,
       "has_gd": false,
       "rounds": [
-        "Online Finance / Excel / Logical Test",
-        "Technical Round 1 (Functional / Finance Manager)",
-        "Managerial & Behavioural Round",
-        "HR Offer Discussion"
+        "Aptitude & Psychometric Test (select campus & off-campus drives — verify invite email)",
+        "Campus: Single Combined Technical + HR Interview (30–40 min) · Off-Campus: 2 Technical Rounds + HR Round",
+        "Pre-Offer Background Verification (takes 10–15 days before formal offer letter release)"
       ],
-      "who_interviews": "Finance Leads, ERP Practice Managers, or Business Finance Senior Managers",
-      "response_cycle": "Campus: 1 to 3 days · Off-campus: 1 to 3 weeks",
+      "who_interviews": "R2R / Finance Delivery Managers and HR (single 30–40 min combined round on campus; 2 Technical + 1 HR off-campus)",
+      "response_cycle": "Slow post-interview cycle: 10 to 15 days before offer release because Capgemini completes Background Verification FIRST",
       "filters": {
-        "attempts": "Generally flexible (1–4 attempts) for R2R, FP&A, and SAP FICO roles; strict for top product-tech business finance",
-        "articleship": "Clean accounting fundamentals, Excel fluency, and process mindset matter most",
-        "industrial_training": "Strong plus for Amazon, Flipkart, Meesho, and Navi business finance tracks"
+        "attempts": "Flexible across 1–4+ attempts when core R2R accounting, English fluency, and UK/US shift readiness are strong",
+        "articleship": "Audit articles with zero SAP or R2R background convert routinely; highlight SAP S/4HANA awareness and real Excel/AI automation projects",
+        "industrial_training": "Not required; update Naukri & LinkedIn daily and message team managers (not flooded HRs) for off-campus calls"
       },
       "focus_questions": [
-        "Walk through an ERP P2P cycle and what happens if invoice price exceeds PO price.",
-        "Explain Cost Centre vs Profit Centre vs Internal Order in Controlling.",
-        "How do you reconcile intercompany balances across entities using different currencies?",
-        "Explain Ind AS 115 five-step revenue model with a simple software-plus-support example.",
-        "What does a Functional Consultant actually do on a project compared to a developer?"
+        "What is a prepaid expense vs an accrued expense? State the Balance Sheet classification, Day-1 entry, and monthly period-end amortisation entry in one complete answer without waiting for prompts.",
+        "State the two fixed-asset recognition criteria under Ind AS 16 / AS 10, explain IFRS 15 / 16 vs Ind AS differences and basic US GAAP awareness, and walk through P2P and O2C journal flows.",
+        "What is SAP S/4HANA and how are FI Transaction Codes used in month-end R2R (FB50, FB60, FB70, F-53, F-28, FBL1N/3N/5N, FS10N, AS01, AFAB, OB52)?",
+        "A client hands you a journal entry as proof of dividend payment in a reconciliation — why do you reject it, and what 5 audit evidences (Board/AGM resolution, minutes, bank debit, Sec 123/124/127 5-day separate account & 30-day payout, TDS) do you check?",
+        "Walk through Excel functions you actually use (SUMIF, VLOOKUP, HLOOKUP, SUMPRODUCT), a concrete finance process-automation project you built, and why Capgemini fits your shift and role flexibility."
       ],
-      "padam_tip": "Capgemini hires CAs for SAP/Oracle Finance Consulting and Finance Shared Services — show clear business-to-ERP translation skills and clean accounting entries.",
+      "padam_tip": "Capgemini's 'Financial Consultant (SAP S/4HANA)' campus hire is predominantly global outsourced R2R / Accounting split by Balance Sheet heads (fixed assets, leases, cash, accruals, royalties — NO audit, minimal FP&A; grades B1/B2; 1–1.5 yr before team switch; strict 3 days/week hybrid, zero fresher WFH; UK/US shifts 2–11 PM or 3:30 PM–12:30 AM in Bengaluru, 11 AM–8 PM in Mumbai). Ask all doubts during HR's incoming call (callbacks rarely connect), answer Prepaids/Accruals in one complete chain (definition + BS line + Day-1 entry + monthly amortisation), know core SAP FI T-codes, and showcase a genuine Excel/AI automation project rather than 'ChatGPT email rewriting'.",
       "careers_url": "https://www.capgemini.com/in-en/careers/",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
     {
       "key": "wipro",
-      "name": "Wipro",
+      "name": "Wipro Limited (Finance Cohorts & ERP)",
       "tier": "it-gcc",
       "tier_label": "IT, GCC, BPO & New-Age Tech",
       "domains": [
@@ -4187,28 +4551,28 @@
         "fixed_pct": 92
       },
       "has_test": true,
-      "has_gd": false,
+      "has_gd": true,
       "rounds": [
-        "Online Finance / Excel / Logical Test",
-        "Technical Round 1 (Functional / Finance Manager)",
-        "Managerial & Behavioural Round",
-        "HR Offer Discussion"
+        "Wipro 1-Page Format CV + Online Aptitude/Finance Test (30 Qs in 40–50 min when held — recent campus drives also run direct F2F)",
+        "Extempore Round (high-volume drives: 10-person group, 1 min alphabetical + 1 min reverse order, NO timer warnings, over-running penalised)",
+        "Technical Round 1 (Senior Manager — 25–30 min CV, Ind AS & 2–3 min mini-case)",
+        "Technical Round 2 (CFO Direct Report — 25–30 min domain SME) + HR Round (Mandatory Bengaluru Check)"
       ],
-      "who_interviews": "Finance Leads, ERP Practice Managers, or Business Finance Senior Managers",
-      "response_cycle": "Campus: 1 to 3 days · Off-campus: 1 to 3 weeks",
+      "who_interviews": "Technical Round 1: Senior Manager (10–12 yrs exp) · Technical Round 2: CFO Direct Report / Domain SME (17–20 yrs exp) · HR Round (campus panels may have 2–3 panellists)",
+      "response_cycle": "Pre-campus: Round 1 → Round 2 in 2 days → HR → offer before ICAI Campus starts (joining ~1st week of March) · Campus: rapid portal consent",
       "filters": {
-        "attempts": "Generally flexible (1–4 attempts) for R2R, FP&A, and SAP FICO roles; strict for top product-tech business finance",
-        "articleship": "Clean accounting fundamentals, Excel fluency, and process mindset matter most",
-        "industrial_training": "Strong plus for Amazon, Flipkart, Meesho, and Navi business finance tracks"
+        "attempts": "Flexible across 1–3+ attempts; rank holders receive a ₹50,000 one-time bonus (prior Wipro articleship gets zero extra preference)",
+        "articleship": "All firm tiers and domains treated equally; submit a balanced 1-page Wipro-format CV (never claim Treasury audit for basic cash count)",
+        "industrial_training": "Not required; mandatory Day-1 Bengaluru relocation is non-negotiable"
       },
       "focus_questions": [
-        "Explain how a 1% rupee depreciation affects an Indian IT exporter's revenue and hedged cash flows.",
-        "Walk through fixed asset accounting and component depreciation under Ind AS 16.",
-        "Explain SAP FICO General Ledger, Document Splitting, and Automatic Payment Program (F110).",
-        "How do you forecast quarterly cash flows and manage DSO in IT services?",
-        "Explain Sec 393 (old 194J/194C/195) TDS checks on vendor and overseas software payments."
+        "Ind AS 115 IT contract case: Wipro signs a $10M lump-sum contract on 27 July for 1-year SAP build (starts 29 Aug) + 2-year maintenance (or laptop + 2-yr extended warranty) — allocate via SSP, recognise build via POC input on allocated revenue, and amortise AMC straight-line.",
+        "Deal-selection case: choose between a $100M and $150M multi-year outsourcing deal with estimated profits — compare NPV, IRR, Payback Period, and qualitative country/repatriation risk, plus standard costing material/labour variances.",
+        "Extempore real case (1 min + 1 min reverse): 'Books close on the 7th, Board meeting on the 10th, Foreign Subsidiaries Board on the 15th — plan Controllership' (anchor on Subsequent Events, cut-off, intercompany, FX translation) or 'Deliver a 1-min Board diplomacy / CFO liquidation speech'.",
+        "Pass journal entries for Provision for Bad Debts (explain why it creates a DTA), PPE capitalisation vs expense under Ind AS 16, Ind AS 2 inventory (lower of cost & NRV), and Ind AS 116 / 109 / 103 / 102 basics.",
+        "Walk through Wipro Limited's latest FY/Q revenue (USD & INR), operating margin, Effective Tax Rate (ETR), IT margin levers (utilisation, offshore mix, USD/INR), and how you structure an honest 1-page Wipro CV."
       ],
-      "padam_tip": "Wipro Finance & ERP teams test practical accounting entries, IT margin drivers (utilisation/attrition/FX), and clear communication.",
+      "padam_tip": "Wipro Limited (IT Services — separate legal company from Wipro Enterprises GFL!) hires 40–50 CAs into Finance Cohorts as Senior Executive (2 roles in 2 years with random 1st role across Deal Pricing/Unit BFM, Controllership, FP&A, back-office Treasury, or IA; 4 team case studies before a jury rank your 2nd-role preference; ₹2 L Year-2 deferred bonus rolls into Year-3 CTC + ₹50k one-time ranker bonus; mandatory Bengaluru Day-1 base, 3 days/week hybrid). Never claim 'Audit of Treasury' when you only did cash verification, accept corrections calmly without arguing, never greet or reference peers in Extempore, and know CEO Srini Pallia, CFO Aparna Iyer, and Wipro's revenue/margin vs Infosys/HCL/Accenture.",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -4294,16 +4658,16 @@
       "tier_label": "IT, GCC, BPO & New-Age Tech",
       "domains": [
         {
-          "id": "erp",
-          "name": "SAP and ERP Consulting"
+          "id": "fpa",
+          "name": "FP&A and Business Finance"
         },
         {
           "id": "fr",
           "name": "Financial Reporting and Controllership"
         },
         {
-          "id": "fpa",
-          "name": "FP&A and Business Finance"
+          "id": "erp",
+          "name": "SAP and ERP Consulting"
         }
       ],
       "cities": [
@@ -4315,48 +4679,48 @@
       ],
       "campus_recruiter": true,
       "ctc_campus": {
-        "text": "₹9 to ₹11 lakh",
+        "text": "₹10 to ₹11.5 lakh",
         "basis": "Employer-tier band",
-        "low": 9.0,
-        "high": 11.0,
-        "fixed_pct": 90
+        "low": 10.0,
+        "high": 11.5,
+        "fixed_pct": 80
       },
       "ctc_offcampus": {
-        "text": "₹9.5 to ₹11 lakh",
+        "text": "₹8 to ₹10 lakh",
         "basis": "Employer-tier band",
-        "low": 9.5,
-        "high": 11.0,
-        "fixed_pct": 91
+        "low": 8.0,
+        "high": 10.0,
+        "fixed_pct": 90
       },
       "has_test": true,
       "has_gd": false,
       "rounds": [
-        "Online Finance / Excel / Logical Test",
-        "Technical Round 1 (Functional / Finance Manager)",
-        "Managerial & Behavioural Round",
-        "HR Offer Discussion"
+        "Pre-Interview Orientation (explains Finance Academy tracks, 12–10 PM hours & offer rules)",
+        "Round 1: Written Technical Exam (heavy on SFM & Accounts; light Tax & Quant)",
+        "Round 2: Technical Panel (2 Finance Directors, ~30 min — Ind AS 115 + 3-level CV drill)",
+        "Round 3: Final VP Finance Round (Personality, Culture Fit & Academic/CV Stress Probe — no GD)"
       ],
-      "who_interviews": "Finance Leads, ERP Practice Managers, or Business Finance Senior Managers",
-      "response_cycle": "Campus: 1 to 3 days · Off-campus: 1 to 3 weeks",
+      "who_interviews": "Round 2: Two experienced CA Finance Directors (15–20 yrs exp, ~30 min) · Round 3: VP Finance (culture fit & CV/marks stress check)",
+      "response_cycle": "ICAI Campus Finance Academy: Orientation → Written Technical Exam → Director & VP rounds on campus schedule",
       "filters": {
-        "attempts": "Generally flexible (1–4 attempts) for R2R, FP&A, and SAP FICO roles; strict for top product-tech business finance",
-        "articleship": "Clean accounting fundamentals, Excel fluency, and process mindset matter most",
-        "industrial_training": "Strong plus for Amazon, Flipkart, Meesho, and Navi business finance tracks"
+        "attempts": "Flexible across 1–3 attempts; even average school/college marks pass if you handle the VP's pushback with composure",
+        "articleship": "Audit and tax freshers with zero IT FP&A background make up most of the 10–15 joiner batch; 3-level CV defence and Ind AS 115 mastery win",
+        "industrial_training": "Not required; Advanced Excel (SUMIF/Pivots/Lookups) and basic Power BI/Tableau stand out strongly"
       },
       "focus_questions": [
-        "Walk through SAP FICO enterprise structure and how FI integrates with MM and SD.",
-        "What is a Fit-Gap workshop and what goes inside a Functional Specification (FS)?",
-        "Explain Asset Accounting (FI-AA) depreciation areas for Companies Act vs Income-tax Act.",
-        "How do you handle cutover Trial Balance migration from a legacy ERP into SAP?",
-        "Explain GST and Extended Withholding Tax (TDS) configuration logic in SAP."
+        "Walk through the Ind AS 115 five-step model and distinguish Time & Material (right-to-invoice), Fixed-Price IT builds (over-time cost-to-cost input progress), and Milestone billing (billing trigger vs revenue recognition), plus Unbilled vs Unearned Revenue.",
+        "Account Controller margin case: an IT account's actual margin lags forecast by 300 bps — how do you diagnose resource-grade pyramid mix, under-billing, bench/SG&A, and push delivery leads to optimise grade mix?",
+        "Compare NPV vs IRR (when they conflict and why), Payback Period, Profitability Index, ROCE/ROE, and standard costing price/mix/volume variances.",
+        "Walk through one articleship audit/accounting line three levels deep (exact steps executed, quantified finding, and client management's reaction) plus a crisp Ind AS 116 overview.",
+        "Handle the VP stress probe ('Your school/college marks were average — how did you clear CA?') and explain why a CA adds unique value in IT FP&A over pure MBAs, plus NTT DATA's parent structure and employee-cost % of revenue."
       ],
-      "padam_tip": "NTT DATA is a recurring ICAI Campus hirer for SAP FICO / S/4HANA Finance Consulting — nail SAP FICO basics and show enthusiasm for client-facing implementations.",
+      "padam_tip": "NTT DATA hires ~10–15 CAs/MBAs into its 1-year Finance Academy in Bengaluru as Financial Analysis Specialist (hybrid 2–3 days/week, 12 PM–10 PM UK/US-aligned hours, 10–12 hr mid-month forecast & Sep–Oct budget peaks). Don't panic at the title 'Account Controller' — at NTT it means Business Finance (~60% forecasting/variance/margin partnering + 40% accruals/revenue across 5–8 IT client accounts), alongside Core FP&A and Practice Controller. Revise Ind AS 115 IT contract revenue FIRST, prepare 3-level proof on every CV line, know parent NTT Japan + 2016 Dell Services acquisition (Tata DOCOMO was NTT's Indian telecom JV, NOT Uninor!), and stay composed if the VP probes school/college marks.",
       "careers_url": "https://careers-inc.nttdata.com/",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
     {
       "key": "wns",
-      "name": "WNS",
+      "name": "WNS Global Services (Part of Capgemini)",
       "tier": "it-gcc",
       "tier_label": "IT, GCC, BPO & New-Age Tech",
       "domains": [
@@ -4384,9 +4748,9 @@
       "cities": [
         "Mumbai",
         "Pune",
+        "Chennai",
         "Delhi NCR",
         "Bengaluru",
-        "Chennai",
         "Indore"
       ],
       "campus_recruiter": true,
@@ -4404,29 +4768,29 @@
         "high": 11.0,
         "fixed_pct": 91
       },
-      "has_test": true,
+      "has_test": false,
       "has_gd": false,
       "rounds": [
-        "Online Finance / Excel / Logical Test",
-        "Technical Round 1 (Functional / Finance Manager)",
-        "Managerial & Behavioural Round",
-        "HR Offer Discussion"
+        "Campus: 1–2 Rounds (no written test or GD; possible short live Excel task for FP&A/R2R) · Off-Campus: up to 3 Rounds",
+        "Round 1: Technical, Excel & ERP Round (Group Manager / Senior Group Manager)",
+        "Round 2: Principal Ops Head Round (Stability, Client Escalations & BPM Fit)",
+        "Round 3 (Borderline ~10%): Vertical SPOC + HR Confirmation (10–15 min)"
       ],
-      "who_interviews": "Finance Leads, ERP Practice Managers, or Business Finance Senior Managers",
-      "response_cycle": "Campus: 1 to 3 days · Off-campus: 1 to 3 weeks",
+      "who_interviews": "Round 1: Group Manager / Senior Group Manager (immediate senior) · Round 2: Principal Ops Head · Round 3 (borderline ~10%): Vertical SPOC + HR",
+      "response_cycle": "Campus: immediate same-day select/reject (beware offer-hold risk on unsigned 'New Logo' client seats!) · Off-campus: 1 to 2 weeks",
       "filters": {
-        "attempts": "Generally flexible (1–4 attempts) for R2R, FP&A, and SAP FICO roles; strict for top product-tech business finance",
-        "articleship": "Clean accounting fundamentals, Excel fluency, and process mindset matter most",
-        "industrial_training": "Strong plus for Amazon, Flipkart, Meesho, and Navi business finance tracks"
+        "attempts": "Multi-attempt friendly — does not filter out multiple attempts when Excel, communication, and shift flexibility are sharp",
+        "articleship": "Any firm tier converts; never list SAP/Oracle/Finacle unless truly used (triggers instant T-code checks)",
+        "industrial_training": "Helpful for internal Business Finance / Pricing seats in Mumbai (Vikhroli); not required for Pune/Chennai billable R2R"
       },
       "focus_questions": [
-        "Walk through a monthly MIS pack and how you highlight key drivers for a CFO.",
-        "Explain cash conversion cycle (DIO + DSO - DPO) and how to shorten it.",
-        "Walk through Balance Sheet reconciliations and materiality thresholds for open breaks.",
-        "How do you value a company using EV/EBITDA vs P/E multiples?",
-        "Explain accruals vs provisions vs contingent liabilities under Ind AS 37."
+        "Explain the strategic rationale of Capgemini's acquisition of WNS (announced July 2025), and clarify what 'revenue less repair payments' actually represents (pass-through auto-repair payouts in insurance claims — NOT SLA penalties!).",
+        "Build a Constant Currency FX bridge (e.g., €100k monthly billing as EUR/USD moves 1.10 → 1.05) and define core BPM KPIs: Revenue/Cost/Margin per FTE, Billability %, Utilisation %, Bench, Onsite-Offshore mix, and Pass-through dilution.",
+        "Walk through WNS's Management P&L ladder (Service + Pass-through Revenue → Direct Dedicated Cost → Gross Contribution → Direct Allocated Cost → ~38% Account Margin → SG&A → EBIT) and FTE vs Fixed-Price vs UTP pricing models.",
+        "Under Ind AS 115 for BPM contracts, explain Percentage of Completion and Transition Accounting (deferring 2–3 month KT/SOP set-up costs over contract life — key IA risk!), O2C cash application, and Fixed Asset Register (FAR) auditing.",
+        "Live Excel & closing checklist: demonstrate SUMIF, XLOOKUP / INDEX-MATCH, INDIRECT, Pivot Tables, and DATEDIF — and list the 5 mandatory questions to ask the WNS panel (Billable vs Support, Existing vs New Logo, ERP, client size, Capgemini impact)."
       ],
-      "padam_tip": "WNS hires fresh CAs across Finance & Accounting, FP&A, and Research/Analytics — prepare strong Excel skills, P&L variance analysis, and domain basics.",
+      "padam_tip": "WNS (acquired by Capgemini in 2025 — a top interview topic!) hires CAs as Assistant Manager across two completely distinct buckets: Billable Client-Facing (Pune/Chennai; US/UK shifts 4 PM–1 AM / 5:30 PM–3 AM; R2R, GL, Fixed Assets, rare Client FP&A) and Support/Enabling (Mumbai Vikhroli; 11 AM–8 PM; internal BF/FP&A, Pricing, US GAAP GL, IA). Decode the ₹10 L offer (~₹8 L fixed + 20% variable paid 20% Nov / 80% Mar, avg ~65% payout, forfeited if resigning before 31 March; ₹40–50k relocation negotiable). ALWAYS ask at the end whether the role is Billable vs Support and Existing Client vs New Logo (New Logo offers risk holds!) — skipping questions causes rejections.",
       "careers_url": "https://www.wns.com/about-us/careers",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -4490,8 +4854,8 @@
       "who_interviews": "Finance Leads, ERP Practice Managers, or Business Finance Senior Managers",
       "response_cycle": "Campus: 1 to 3 days · Off-campus: 1 to 3 weeks",
       "filters": {
-        "attempts": "Generally flexible (1–4 attempts) for R2R, FP&A, and SAP FICO roles; strict for top product-tech business finance",
-        "articleship": "Clean accounting fundamentals, Excel fluency, and process mindset matter most",
+        "attempts": "Division-dependent: some recruiting desks favour Big 4 + 1–2 attempts, while many hiring managers across Hyderabad/Bengaluru screen strictly on Excel, unit economics, and Leadership Principles",
+        "articleship": "Big 4 helps with HR-led screening, but mid-size/small-firm CAs break in by reaching division hiring managers directly with sharp accounting, Excel, and quantified business-impact bullets",
         "industrial_training": "Strong plus for Amazon, Flipkart, Meesho, and Navi business finance tracks"
       },
       "focus_questions": [
@@ -4501,7 +4865,7 @@
         "Ind AS 115 Principal vs Agent: why does a marketplace book commission net while retail books gross?",
         "Tell me about a time you dove deep into messy data and uncovered a root cause everyone missed."
       ],
-      "padam_tip": "Amazon interviews are 50% Financial/Business Case (unit economics, Ind AS, Excel) and 50% Leadership Principles — prepare 8 quantified STAR stories mapped to Dive Deep, Ownership, and Bias for Action.",
+      "padam_tip": "Amazon hiring is split across divisions — some HRs screen for Big 4, while many Hyderabad/Bengaluru Finance Managers hire strictly on Excel case speed, unit economics, and 8 quantified STAR stories mapped to Dive Deep, Ownership, and Bias for Action (direct manager outreach and internal forwards beat generic portal referrals).",
       "careers_url": "https://www.amazon.jobs/en/",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -4651,6 +5015,153 @@
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
     {
+      "key": "swiggy",
+      "name": "Swiggy",
+      "tier": "it-gcc",
+      "tier_label": "IT, GCC, BPO & New-Age Tech",
+      "domains": [
+        {
+          "id": "fpa",
+          "name": "FP&A and Business Finance"
+        },
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "ia",
+          "name": "Internal Audit"
+        },
+        {
+          "id": "gst",
+          "name": "GST and Indirect Tax"
+        },
+        {
+          "id": "dt",
+          "name": "Direct Tax"
+        }
+      ],
+      "cities": [
+        "Bengaluru",
+        "Mumbai",
+        "Delhi NCR",
+        "Hyderabad"
+      ],
+      "campus_recruiter": true,
+      "ctc_campus": {
+        "text": "₹12.2 to ₹21 lakh",
+        "basis": "Employer-tier band",
+        "low": 12.2,
+        "high": 21.0,
+        "fixed_pct": null
+      },
+      "ctc_offcampus": {
+        "text": "₹8.1 to ₹12 lakh",
+        "basis": "Employer-tier band",
+        "low": 8.1,
+        "high": 12.0,
+        "fixed_pct": 86
+      },
+      "has_test": true,
+      "has_gd": false,
+      "rounds": [
+        "Excel / Unit Economics & Financial Case Assignment",
+        "Technical Round 1 (Finance Manager — Marketplace Revenue, Ind AS 115 & Controls)",
+        "Business Finance & Case Round 2 (Senior Manager / Director)",
+        "Finance Leadership & HR Culture Fit"
+      ],
+      "who_interviews": "Business Finance Leads, Revenue Controllers, and Senior Finance Managers across Food Delivery and Instamart",
+      "response_cycle": "Campus: 1 to 3 days · Off-campus: 1 to 3 weeks",
+      "filters": {
+        "attempts": "1–2 attempts preferred for Bengaluru Business Finance & Instamart FP&A; controllership and internal audit weigh hands-on execution heavily",
+        "articleship": "Big 4, listed-company audit, or consumer-tech / retail exposure plus strong Excel modelling speed",
+        "industrial_training": "Strong advantage for Business Finance and Commercial FP&A tracks"
+      },
+      "focus_questions": [
+        "Build the order-level unit economics (GOV, AOV, take rate, delivery cost, dark-store burn, CM1/CM2/CM3) for Food Delivery vs Instamart.",
+        "Under Ind AS 115, when does a delivery platform recognise revenue net (agent) vs gross (principal), and how are customer discounts and Swiggy One fees accounted for?",
+        "Explain GST Section 9(5) e-commerce operator liability for restaurant services and TCS under Section 52.",
+        "How do you reconcile daily payment-gateway settlements, COD cash collections, restaurant payouts, and delivery-partner ledgers at scale?",
+        "Instamart dark-store shrinkage and expiry losses jumped 80 bps this quarter — design the root-cause internal audit and control fix."
+      ],
+      "padam_tip": "Swiggy Bengaluru moves fast and tests live commercial thinking — nail Food Delivery vs Instamart unit economics, Ind AS 115 Principal vs Agent, GST Sec 9(5), and automated three-way payout reconciliations.",
+      "careers_url": null,
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
+      "key": "zomato",
+      "name": "Zomato (Eternal)",
+      "tier": "it-gcc",
+      "tier_label": "IT, GCC, BPO & New-Age Tech",
+      "domains": [
+        {
+          "id": "fpa",
+          "name": "FP&A and Business Finance"
+        },
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "dt",
+          "name": "Direct Tax"
+        },
+        {
+          "id": "gst",
+          "name": "GST and Indirect Tax"
+        },
+        {
+          "id": "ia",
+          "name": "Internal Audit"
+        }
+      ],
+      "cities": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru"
+      ],
+      "campus_recruiter": true,
+      "ctc_campus": {
+        "text": "₹12.2 to ₹21 lakh",
+        "basis": "Employer-tier band",
+        "low": 12.2,
+        "high": 21.0,
+        "fixed_pct": null
+      },
+      "ctc_offcampus": {
+        "text": "₹8.1 to ₹12 lakh",
+        "basis": "Employer-tier band",
+        "low": 8.1,
+        "high": 12.0,
+        "fixed_pct": 86
+      },
+      "has_test": true,
+      "has_gd": false,
+      "rounds": [
+        "Case Study / Excel Unit-Economics & Accounting Screen",
+        "Technical Round 1 (Finance Lead — Commercial Finance / Controllership / Tax)",
+        "Problem-Solving Round 2 (Business Head / Senior Finance Manager — Blinkit / Hyperpure / Food)",
+        "Leadership & Ownership Fit Round"
+      ],
+      "who_interviews": "Business Finance Managers, Financial Controllers, and Tax/Commercial Leads across Food Delivery, Blinkit, Hyperpure, and District",
+      "response_cycle": "Campus: 1 to 3 days · Off-campus: 1 to 3 weeks",
+      "filters": {
+        "attempts": "1–2 attempts preferred for Gurugram commercial finance & strategy seats; controllership and tax roles value sharp statutory and Ind AS execution",
+        "articleship": "Strong accounting fundamentals, fast Excel casework, and comfort with fast-moving multi-vertical P&Ls",
+        "industrial_training": "Clear edge for Blinkit, Hyperpure, and Business Finance analyst roles"
+      },
+      "focus_questions": [
+        "Compare the P&L and working-capital mechanics of Food Delivery (asset-light marketplace), Blinkit (quick-commerce dark stores), and Hyperpure (B2B inventory supply).",
+        "Walk through Ind AS 115 accounting for platform fees, Gold subscriptions, ad revenue, and co-funded restaurant discounts.",
+        "Explain Ind AS 116 lease accounting for hundreds of Blinkit dark stores and Hyperpure warehouses — how does it reshape EBITDA vs cash flow?",
+        "Explain GST Sec 9(5) liability on food delivery, delivery-fee GST issues, and ITC eligibility across B2B vs marketplace verticals.",
+        "A new Blinkit dark store hits 900 orders/day at ₹620 AOV — calculate contribution breakeven and list the top 3 levers to turn store-EBITDA positive."
+      ],
+      "padam_tip": "Zomato (Eternal) Gurugram interviews reward ownership and crisp numbers — read Eternal's latest quarterly shareholder letter before your interview and know Blinkit dark-store payback, Hyperpure working capital, and Ind AS 115/116 cold.",
+      "careers_url": "https://www.zomato.com/career",
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
       "key": "mckinsey",
       "name": "McKinsey & Company",
       "tier": "mc",
@@ -4758,6 +5269,7 @@
       "has_test": true,
       "has_gd": false,
       "rounds": [
+        "Formal Vacancy Window CV Screen (BCG Prescribed Format)",
         "Online Case / Chatbot Assessment",
         "Round 1: 2 Interactive Cases (Principals / Project Leaders)",
         "Final Round: 2 Partner Case Interviews"
@@ -4765,18 +5277,18 @@
       "who_interviews": "Consultants, Engagement Managers, and Partners",
       "response_cycle": "1 to 3 weeks across structured case rounds",
       "filters": {
-        "attempts": "MBB almost always screens for CA Rank (AIR) + top academics; Big 4 / A&M / Accenture S&C accept strong first-attempt profiles",
-        "articleship": "Big 4, Industrial Training, or clear leadership spikes on CV",
+        "attempts": "Screens strictly on the 3-spike filter: (1) CA Rank / top academics, (2) Big 4 or M&A/Deals work-ex, (3) standout leadership/extracurriculars — 2–3 spikes drive shortlist odds",
+        "articleship": "Big 4, M&A/Deals exposure, or Industrial Training paired with a verifiable academic or leadership spike; apply through formal vacancy windows in BCG's prescribed CV format",
         "industrial_training": "Very strong differentiator for strategy and transformation desks"
       },
       "focus_questions": [
-        "Which languages are you learning, and why?",
-        "An entry-level case in the first round; three to four rounds in one day.",
         "An Indian mid-size NBFC's GNPA doubled in 12 months — isolate the cause and propose a turnaround.",
         "Estimate annual domestic airport lounge visits across India.",
-        "A B2B SaaS company's Net Revenue Retention fell from 112% to 91% — what would you check first?"
+        "A B2B SaaS company's Net Revenue Retention fell from 112% to 91% — what would you check first?",
+        "How would you evaluate a ₹1,200 Cr acquisition of a D2C personal-care brand?",
+        "What is a trend in Indian financial services you believe is under-appreciated today?"
       ],
-      "padam_tip": "BCG loves creative, hypothesis-driven problem solving and sharp business intuition — think aloud cleanly and tie every chart insight back to the client's core question.",
+      "padam_tip": "BCG screens strictly on the 3-spike filter (CA Rank/top academics, Big 4/M&A work-ex, standout extracurriculars) and formal vacancy applications rather than casual referrals — think aloud with hypothesis-driven structure and keep parallel backup targets active.",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -4869,6 +5381,10 @@
         {
           "id": "fr",
           "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "dt",
+          "name": "Direct Tax"
         }
       ],
       "cities": [
@@ -4893,28 +5409,29 @@
         "high": 10.0,
         "fixed_pct": 90
       },
-      "has_test": true,
+      "has_test": false,
       "has_gd": false,
       "rounds": [
-        "Online Cognitive / Case Screening",
-        "Case + CFO Advisory Technical Round",
-        "Managing Director / Partner Fit Round"
+        "ICAI Campus Shortlist (Ranker OR First Attempt in BOTH groups at BOTH CA Final & Inter; Adult PAN mandatory)",
+        "Round 1: Technical + Stress Round (Manager / Senior Manager — 65–70% decided in first 2 min; NO GD)",
+        "Round 2: Consulting Case / Written Articleship Case & MD Fit (Director / Managing Director — strictly English)",
+        "HR Document Verification & Campus Portal Offer Sign-Off"
       ],
-      "who_interviews": "Consultants, Engagement Managers, and Partners",
-      "response_cycle": "1 to 3 weeks across structured case rounds",
+      "who_interviews": "Round 1: Manager / Senior Manager (often from rapidly growing Tax/Finance Transformation teams — 65–70% decided in first 2 min) · Round 2: Director / Managing Director",
+      "response_cycle": "Strictly ICAI Campus ONLY for MCA role: same-day campus selection and portal offer acceptance",
       "filters": {
-        "attempts": "MBB almost always screens for CA Rank (AIR) + top academics; Big 4 / A&M / Accenture S&C accept strong first-attempt profiles",
-        "articleship": "Big 4, Industrial Training, or clear leadership spikes on CV",
-        "industrial_training": "Very strong differentiator for strategy and transformation desks"
+        "attempts": "Hard academic gate: CA Rank holder OR First Attempt in BOTH groups at BOTH CA Final and Intermediate (PE-II) + valid Adult PAN",
+        "articleship": "3 years articleship in a reputed Big 4 or mid-size firm (non-ranker 1st attempters with strong articleship or IT do convert); GenAI projects stand out strongly",
+        "industrial_training": "Helpful differentiator alongside structured consulting case prep and crisp English-only executive presence"
       },
       "focus_questions": [
-        "A ₹5,000 Cr manufacturing group takes 18 days to close monthly books — how do you cut it to 5 days?",
-        "Walk through a working capital release case for a cash-strapped retail chain.",
-        "Estimate the number of electric two-wheelers sold annually in Bengaluru.",
-        "How do you structure a Shared Services / GCC business case (cost savings vs transition risk)?",
-        "Explain how CFOs balance margin expansion with digital/ERP capex."
+        "Finance Transformation Case (5 steps aloud!): a mid-market manufacturer's month-end close takes 12 days — diagnose upstream bottlenecks (stores/physical inventory, payables, tax, sales), QUANTIFY business impact BEFORE pitching solutions, set a 4-day target, and propose ERP/BlackLine/Vertex/GenAI fixes + ROI.",
+        "Stress traps actually used: 'What does Ind AS 141 cover?' (fake standard — politely flag that Ind AS 41 is Agriculture!), 'Are there 700 or 800 auditing standards — pick ONE!', and exact sequential steps of Procure-to-Pay.",
+        "Core accounting & audit precision: Audit Risk (= IR × CR × DR, product not sum), Verification (BS existence/ownership/valuation) vs Vouching, Ind AS 115/116/36 & IFRS carve-outs, and Tax Audit Sec 63 / TDS Sec 393 under the Income-tax Act, 2025.",
+        "Round 2 Written Articleship Case & Follow-Up: write down your toughest client problem, mistakes made, and stakeholder conflict — then defend why consulting (not IB/M&A!) fits you and how you resolved an Ind AS disagreement with evidence.",
+        "Show GenAI finance use-cases beyond email drafting, walk through a P&L-to-Cash-Flow bridge and VLOOKUP, and keep your professional-only TMAY razor-sharp (first 2 minutes carry ~70% of Round 1)."
       ],
-      "padam_tip": "Accenture S&C is one of the strongest realistic consulting doors for CA freshers — focus on CFO Advisory, Finance Transformation, profitability cases, and ERP/shared-service value.",
+      "padam_tip": "Accenture S&C Management Consulting Analyst (MCA) hires strictly via ICAI Campus into 100% client-facing CFO & Enterprise Value, Tax (fast-growing), and Treasury teams with a 6-month rotational programme, 1 day/week office, and ~₹24.07 L headline CTC (₹17 L fixed + ₹3.57 L team-linked variable + ₹3.5 L joining bonus with a 12-month PRE-TAX clawback). Carry a valid Adult PAN (showing last name & father's name), NEVER call Accenture a 'tech company', pause 1–2 seconds before answering without fillers ('obviously', 'uh'), never slip into Hindi, stay alert for deliberate fake-standard traps ('Ind AS 141'), and clarify temporary project travel vs permanent relocation cleanly.",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -5643,9 +6160,7 @@
         }
       ],
       "cities": [
-        "Mumbai",
-        "Pune",
-        "Ahmedabad"
+        "Mumbai"
       ],
       "campus_recruiter": true,
       "ctc_campus": {
@@ -5665,25 +6180,25 @@
       "has_test": false,
       "has_gd": false,
       "rounds": [
-        "HR Screening Call",
-        "Technical Round 1 (Assistant Manager / Manager)",
-        "Director / Partner Final Round"
+        "Round 1: HR Face-to-Face Screening (state exact team preference — Stat Audit vs IA vs FDD; no test or GD)",
+        "Round 2: Audit Manager Technical & CV Round (~30 min)",
+        "Round 3: Partner Technical & Managerial Case Round (same-day campus or Andheri office — partner hires directly for own team)"
       ],
-      "who_interviews": "Managers and Engagement Partners from the exact service line",
-      "response_cycle": "Fast cycle: 3 to 10 days from first interview to offer",
+      "who_interviews": "HR (screens 4–5 candidates) → Audit Manager (~30 min technical) → Hiring Partner (selects 1–2 directly into their own team)",
+      "response_cycle": "Ultra-fast turnaround: campus or Andheri-office Partner round → offer within 24 hours (e.g., Thu interview → Fri offer → Mon joining)",
       "filters": {
-        "attempts": "Practical and merit-driven — 1 to 5 attempts welcomed when technical fundamentals are solid",
-        "articleship": "Mid-size and small-firm CAs with hands-on client work convert very well here",
-        "industrial_training": "Not required"
+        "attempts": "Merit-driven and flexible across attempts; strongly welcoming to outstation tier-2 newly qualified CAs ready for Mumbai relocation",
+        "articleship": "Mid-size, tax-only, or bank-audit articles convert well if they nail core non-FS audit, Tally + ODBC, Real-Estate POCM/RERA, and Form 26 clauses",
+        "industrial_training": "Not required; state your exact team choice (Stat Audit vs IA vs FDD) in Round 1 HR because post-selection switches aren't allowed"
       },
       "focus_questions": [
-        "Walk through corporate tax computation from Book Profit to Total Income and MAT at 14%.",
-        "Explain how to draft a factual reply to a GST ASMT-10 discrepancy intimation.",
-        "Walk through Ind AS 115 principal vs agent criteria with a clear example.",
-        "Explain TDS rates and thresholds under Sec 393 (old 194C, 194J, 194I, 194Q).",
-        "How do you verify fixed asset additions, CWIP, and depreciation during statutory audit?"
+        "Partner Case Study: you are appointed Manager on a first-time audit of a ₹100 Cr chemical manufacturer with 3 warehouses (1 is the plant) — cover BOTH technical points (SA 510 opening balances, predecessor communication, 3-site stock count, materiality) AND managerial planning (team size & timeline).",
+        "Do you have hands-on exposure to Tally + ODBC (pulling trial balances directly into Excel), and pass full Fixed Deposit + accrued-interest journal entries including next-year reversal and AIS/TDS tie-out?",
+        "Walk through Real-Estate POCM thresholds (25% cost incurred, 25% saleable area sold, 10% consideration realised), RERA compliance (70% separate bank account, CA certificates, annual RERA audit), and Ind AS 115 / 109 / 16 basics.",
+        "Explain key Tax Audit clauses under Form 26 (Sec 63 of 2025 Act; old Form 3CD Clauses 18 depreciation, 22 MSME delayed interest for Micro & Small only, 23 related parties, 34 TDS, 44 GST break-up) plus two CARO 2020 clauses.",
+        "What are NFRA's recurring statutory-audit inspection findings, plus Joint Auditors (SA 299), Audit Evidence (SA 500), and Limited Review essentials?"
       ],
-      "padam_tip": "Bhuta Shah & Co hires steadily via ICAI Campus and off-campus in Mumbai/West — sharpen corporate tax, Ind AS, GST notices, and practical client advisory.",
+      "padam_tip": "Bhuta Shah & Co LLP is Mumbai-only (Andheri for Stat Audit/IA/Corp Finance, Nariman Point for Tax, Thane for Concurrent Audit; ~₹10 L fixed + ₹1 L performance bonus; weekends mostly off, peak weekdays 12–15 hrs) and welcomes outstation tier-2 freshers into high-ownership reviewer roles. State your exact team preference in Round 1 HR because you cannot switch after a partner selects you (internal transfers to FDD/Corp Finance/Forensic open later). Prepare Tally + ODBC-to-Excel trial balance extraction, Real-Estate POCM & RERA, Form 26 (old 3CD) clauses, NFRA findings, and pick Ind AS 16 over Ind AS 38 if given an open choice.",
       "careers_url": "https://bhutashah.com/jobs/",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -5714,10 +6229,9 @@
         "Mumbai",
         "Delhi NCR",
         "Bengaluru",
-        "Hyderabad",
-        "Pune"
+        "Hyderabad"
       ],
-      "campus_recruiter": true,
+      "campus_recruiter": false,
       "ctc_campus": {
         "text": "₹10.2 to ₹16 lakh",
         "basis": "Employer-tier band",
@@ -5735,25 +6249,26 @@
       "has_test": true,
       "has_gd": false,
       "rounds": [
-        "Excel / Valuation Modelling Test",
-        "Technical Round 1 (Associate / VP — Valuation or Forensic)",
-        "Managing Director Deep-Dive & Fit"
+        "Round 1: Live Screen-Shared Excel DCF Modelling Test (60–90 min on Kroll skeleton — NO own template, NO macros; biggest elimination gate!)",
+        "Round 2: Written Aptitude, Technical & Essay Test → Round 3: Office VP (2-min ratio/FS cases) → Round 4: HR",
+        "Round 5: India Global Head Stress Round (intense pushback & articleship grill)",
+        "Round 6: Assigned Geography VP (NY/Chicago/Frankfurt — hardest technical + Class 12 accounting basics) → Round 7: Director / MD Fit"
       ],
-      "who_interviews": "AVPs, Directors, and Practice Heads who work directly on live deals or funds",
-      "response_cycle": "1 to 2 weeks; Excel test usually decides shortlist quickly",
+      "who_interviews": "Live Modelling Proctor → Office VP → HR → India-based Global Head → Assigned Geography VP (US/Europe) → Director / Managing Director",
+      "response_cycle": "Off-campus: 2–3 days between rounds, 15–20 days (up to 1 month max) across 7–9 rounds (re-apply via referral if cold portal is silent 2–3 weeks)",
       "filters": {
-        "attempts": "1–2 attempts preferred for front-end IB/valuation; fund admin & research KPOs evaluate technical skill first",
-        "articleship": "Valuation, FDD, Stat Audit, or CFA progress / live modelling projects stand out",
-        "industrial_training": "Helpful for deals/valuation; not required for fund accounting"
+        "attempts": "Zero hard attempt or career-gap barrier — 4-attempt CAs with 1.5-year gaps have converted Valuation on pure DCF and accounting sharpness",
+        "articleship": "Valuation/FDD articleship helps, though statutory audit and tax litigation articles convert Valuation regularly; bank forensic reports give a strong edge for Forensics",
+        "industrial_training": "Not required; CFA Level 1/2 helps open valuation interviews alongside timed DCF practice without macros"
       },
       "focus_questions": [
-        "Walk through a DCF end-to-end: FCFF formula, WACC via CAPM, Hamada beta re-levering, and Terminal Value.",
-        "Explain Purchase Price Allocation (Ind AS 103): MEEM, Relief from Royalty, and Goodwill check.",
-        "How do you value ESOPs under Black-Scholes and explain how volatility shifts option value?",
-        "In a forensic ledger review, what 5 automated tests catch ghost vendors or kickbacks?",
-        "Explain Discount for Lack of Marketability (DLOM) and Control Premium."
+        "Live 60–90 min screen-shared DCF case: starting from Kroll's cash-flow skeleton, compute FCFF (exact inclusions/exclusions), mid-year vs end-of-year PV factors, WACC (CAPM risk-free rate & Hamada beta relevering), and Terminal Value.",
+        "Office VP 2-minute case: given two companies' P&L and Balance Sheet side by side, pick the 3 decisive ratios that prove Company A is stronger than Company B and defend your logic under pushback.",
+        "Explain Purchase Price Allocation (ASC 805 / IFRS 3 / Ind AS 103), Goodwill Impairment testing (ASC 350 / IAS 36 / Ind AS 36), and intangible valuation via Relief-from-Royalty and MEEM.",
+        "Walk through Portfolio Valuation mechanics: pre-money vs post-money start-up funding rounds, SPV & hedge-fund Level 3 holdings, and derivatives pricing under ASC 820 / IFRS 13.",
+        "Survive Geography VP and Global Head drills: answer fundamental Class 12 accounting entries cleanly without bluffing, defend every articleship working paper under criticism, and write a crisp essay under time limits."
       ],
-      "padam_tip": "Kroll is the global gold standard in Valuation and Forensic Investigations — master DCF/WACC/PPA (Ind AS 103) for Valuation, or Benford/ledger red flags for Forensic.",
+      "padam_tip": "Expect 7–9 rounds over 15–20 days at Kroll Valuation (Analyst Level 2 across Business Valuation & Portfolio Valuation; 2 days/week hybrid Mon & Wed; geography-aligned shifts; annual 2–3 month overseas secondment; zero attempt/gap cap — 4-attempt CAs with career gaps convert!). Employee referrals beat cold portal applications heavily (if silent 2–3 weeks, re-apply via referral). Practise building a clean DCF under a 75-minute timer without macros, revise Class 12 accounting basics cold, and keep geography standards sharp: US teams use US GAAP (ASC 820 Fair Value, ASC 805 PPA, ASC 350 Goodwill), while Europe/India follow IFRS 13 / IFRS 3 / IAS 36.",
       "careers_url": "https://careers.kroll.com/en",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -5906,7 +6421,7 @@
     },
     {
       "key": "apex-group",
-      "name": "Apex Group",
+      "name": "Apex Group (Apex Fund Services)",
       "tier": "boutique",
       "tier_label": "Boutique Deals, Valuation & Fund Admin",
       "domains": [
@@ -5925,9 +6440,10 @@
       ],
       "cities": [
         "Pune",
-        "Mumbai",
         "Bengaluru",
+        "Mumbai",
         "Hyderabad",
+        "Chennai",
         "GIFT City"
       ],
       "campus_recruiter": true,
@@ -5945,29 +6461,28 @@
         "high": 11.3,
         "fixed_pct": 91
       },
-      "has_test": true,
+      "has_test": false,
       "has_gd": false,
       "rounds": [
-        "Excel / Financial Modelling / Valuation Case Test",
-        "Technical Round 1 (Associate / AVP)",
-        "VP / Director Deep-Dive Round",
-        "Founder / Partner Fit"
+        "HR Pre-Screening Call (background & availability)",
+        "Technical Round 1 (Core Accounting, Heavy AFM & Fund Accounting — Technical Round 2 added if borderline)",
+        "Occasional Group Discussion (only in high-volume drives) → Offer Letter"
       ],
-      "who_interviews": "AVPs, Directors, and Practice Heads who work directly on live deals or funds",
-      "response_cycle": "1 to 2 weeks; Excel test usually decides shortlist quickly",
+      "who_interviews": "HR Recruiter (screening) + Fund Accounting Managers / AVPs / VPs (mix of CAs and experienced fund accountants)",
+      "response_cycle": "Campus: same day · Off-campus: 1 to 2 weeks (15 days IT onboarding + rapid 2-day live-fund shadowing; 2 reviewers sign off every NAV)",
       "filters": {
-        "attempts": "1–2 attempts preferred for front-end IB/valuation; fund admin & research KPOs evaluate technical skill first",
-        "articleship": "Valuation, FDD, Stat Audit, or CFA progress / live modelling projects stand out",
-        "industrial_training": "Helpful for deals/valuation; not required for fund accounting"
+        "attempts": "Multi-attempt friendly — hires CAs across attempts for sitting capacity, accounting grip, and accuracy under 2-day month-end NAV deadlines",
+        "articleship": "Zero prior fund-accounting or capital-markets articleship required — pure accounting fundamentals + AFM derivatives/FX/bonds convert cleanly",
+        "industrial_training": "Not required; 100% WFO (5 days/week) and client-country shift readiness (e.g., 12–9 PM) are essential"
       },
       "focus_questions": [
-        "Compute NAV per unit given portfolio market value, cash, accrued management fee, and redemptions.",
-        "Explain Capital Call, Commitment, Unfunded Commitment, and Distribution notices in Private Equity.",
-        "Walk through a Private Equity waterfall: Return of Capital, Hurdle Rate, Catch-up, and 80/20 Carry.",
-        "Explain Management Fee vs Performance Fee with High Water Mark.",
-        "How do you perform a 3-way reconciliation across Fund Admin, Prime Broker, and Custodian?"
+        "Differentiate Hedge Funds, Private Equity, and Mutual Funds — and explain the Fund vs AMC boundary (why Management, Admin, Custody, Audit, and Incentive fees are FUND expenses, with zero PPE depreciation on fund books).",
+        "Walk through the 6-step Fund Accounting lifecycle (Trade Booking → GL Posting → Cash Recon → Position Recon → Bloomberg/GP Pricing → NAV), Trade Date vs Settlement Date (T+2), and the exact NAV-per-unit formula.",
+        "Explain 2-and-20 fee structure, Hurdle Rate, High Watermark (highest prior NAV/unit on which performance fee was charged), Master-Feeder structures, and European (whole-fund) vs American (deal-by-deal) PE waterfalls.",
+        "Trial Balance & VP puzzles: can Management Fee Prepaid and Payable coexist in a weekly TB, and when can a corporate action or derivative (bonus/split, forward/swap at inception) be booked at zero cost per the PPM?",
+        "AFM technical drill (heavy on campus): explain forwards, futures, Call/Put options, swaps (IRS/Currency/TRS) vs FX forward points, bond duration & convexity, and dividend growth / multi-currency FX entries."
       ],
-      "padam_tip": "Apex Group is one of the world's largest fund administrators with booming Pune/Mumbai/GIFT City hubs — master NAV math, capital calls, PE waterfalls, and investor reporting.",
+      "padam_tip": "Unlike siloed rivals (Citco/State Street/BNY), Apex Fund Services hires CAs as Associate 2 for END-TO-END Fund Accounting across Private Equity (Investran) and Hedge Funds (Paxus + Bloomberg) — owning Trade Booking, GL, Cash/Position Recon, Pricing, and NAV across 10+ funds (100% WFO 5 days/week, client-country shifts like 12–9 PM with shift allowance, 10–12 hr 2-day month-end NAV deadlines, 100% fixed ~₹11 L campus pay, 6m probation with 1m/3m notice; hikes are slow, making it a strong 1–1.5 yr launchpad). Zero prior fund experience needed — nail the Fund vs AMC boundary (Management/Admin/Custody fees are FUND EXPENSES, never income!) and AFM derivatives/FX/bonds.",
       "careers_url": "https://www.apexgroup.com/careers/",
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -6248,6 +6763,70 @@
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
     {
+      "key": "whiteoak-capital",
+      "name": "WhiteOak Capital",
+      "tier": "boutique",
+      "tier_label": "Boutique Deals, Valuation & Fund Admin",
+      "domains": [
+        {
+          "id": "er",
+          "name": "Equity Research"
+        },
+        {
+          "id": "val",
+          "name": "Valuation"
+        },
+        {
+          "id": "fa",
+          "name": "Fund Accounting"
+        }
+      ],
+      "cities": [
+        "Mumbai",
+        "Bengaluru"
+      ],
+      "campus_recruiter": false,
+      "ctc_campus": {
+        "text": "₹10.2 to ₹16 lakh",
+        "basis": "Employer-tier band",
+        "low": 10.2,
+        "high": 16.0,
+        "fixed_pct": null
+      },
+      "ctc_offcampus": {
+        "text": "₹8 to ₹11.8 lakh",
+        "basis": "Employer-tier band",
+        "low": 8.0,
+        "high": 11.8,
+        "fixed_pct": 92
+      },
+      "has_test": true,
+      "has_gd": false,
+      "rounds": [
+        "Pre-Screening 6-File Submission Pack (numbered PDFs: 5-yr Hist + 5-yr Projected Model, Best Listed Idea Thesis, ~5 Next-Best Ideas, CV & Cover Letter — cuts ~95%+!)",
+        "Virtual Round 1: Technical, Valuation & Stock-Pitch Grill (2 panellists — advance interviewer names shared!)",
+        "Round 2: Sector Analyst Pitch & Counter-Objection Grill",
+        "Extended Multi-Round Funnel (Portfolio Managers / Director Macro & Fit Rounds)"
+      ],
+      "who_interviews": "Sector Coverage Investment Analysts (names shared in advance — research their coverage!), Research Directors, and Portfolio Managers",
+      "response_cycle": "Off-campus post-result brochure (~2–3 weeks post-result to submit 6-file pack; cuts ~95%+ at pre-screen) → multi-round funnel over 2 to 4 weeks",
+      "filters": {
+        "attempts": "Brochure lists Rank / CFA L2 as preferences, NOT hard cutoffs — multi-attempt CAs (even 5 attempts) have cleared pre-screen on original thesis & model quality",
+        "articleship": "Any articleship domain (even 100% direct-tax litigation!) can clear when your 6-file pack proves genuine forensic accounting intuition and differentiated mid-cap ideas",
+        "industrial_training": "Helpful in Equity Research/AMC/IB, though independent live stock pitches + clean Excel models (SUMIFS/XLOOKUP/OFFSET/EOMONTH) carry the decisive weight"
+      },
+      "focus_questions": [
+        "Walk through your DCF model & OpCoFinCo framework: defend every revenue, margin, working-capital, WACC, and Terminal Value assumption — and explain why you chose EV/EBITDA over EV/Sales or P/E.",
+        "Would you rather invest in an asset-light or capital-intensive business (align with WhiteOak's asset-light philosophy), and what forensic accounting red flags in an annual report kill a stock pitch immediately?",
+        "5 Next-Best Ideas drill: pick one of your 5 ideas (e.g., GMR Airports — landing/parking fees, passenger UDF, MRO, Aerocity real estate) and explain its exact unit revenue model under tough downside counter-objections.",
+        "Expect sudden mid-pitch CA technical jumps: defend Ind AS 115 revenue recognition, depreciation rules, GST provisions, or Income-tax capital-gains sections without losing composure.",
+        "Macro & management awareness: explain WhiteOak's investment philosophy, US Fed rate-cut transmission to Indian equities, and economic (not political) supply-chain impact of global conflicts."
+      ],
+      "padam_tip": "WhiteOak Capital is a buy-side Asset Management Company (AMC — founder Prashant Khemka, AMC CEO Aashish Somaiyaa; never confuse it with sell-side IB!). Rank and CFA L2 are preferences, NOT hard cutoffs — even multi-attempt tax-litigation articles clear if their 6-file submission pack stands out. Skip crowded picks (Suzlon, ITC, Reliance) for under-covered lower mid-caps, align with WhiteOak's asset-light OpCoFinCo philosophy, look up advance interviewer names on LinkedIn (expect brutal sector grilling!), master Excel (SUMIFS/IFS/XLOOKUP/OFFSET/EOMONTH — Python/Power BI not needed), never ship a model where Terminal Value is 90% of EV or working capital adds cash during 25% growth, and NEVER message listed-company staff to review your model (UPSI violation!).",
+      "careers_url": null,
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
       "key": "indian-oil",
       "name": "Indian Oil Corporation (IOCL)",
       "tier": "psu-dfi",
@@ -6283,6 +6862,7 @@
         "Mumbai",
         "Kolkata",
         "Chennai",
+        "Patna",
         "Pan-India"
       ],
       "campus_recruiter": true,
@@ -6303,25 +6883,26 @@
       "has_test": false,
       "has_gd": true,
       "rounds": [
-        "ICAI Campus Shortlist (Marks/Attempts)",
-        "Group Discussion / Group Task",
-        "PSU Technical + HR Panel Interview (5–6 Senior Officers)"
+        "ICAI Campus Shortlist (1st Attempt / Marks Cut-off — ICAI Campus ONLY; ~25–30 pan-India Grade A seats)",
+        "Virtual Document Verification + GD / Group Task (7–10 candidates, 2 tasks, cumulative scoring — summarise cleanly)",
+        "Premier-Day In-Person UPSC-Style Panel Interview (5 Senior Officers in a row, single chair, bags outside, 10–20 min)",
+        "Immediate Verbal Offer Outside Room (~5-min ICAI portal acceptance window → ~2-month wait for formal offer letter)"
       ],
-      "who_interviews": "Senior General Managers (Finance), Executive Directors, and HR Committee",
-      "response_cycle": "Campus: same day or within 48 hours · Direct recruitment: 4 to 8 weeks",
+      "who_interviews": "5-member UPSC-style panel of senior IOCL officers (20–25 yrs exp) sitting in a row; separate coordinator outside announces selection & posting",
+      "response_cycle": "ICAI Campus ONLY: immediate verbal offer outside room with ~5-minute ICAI portal acceptance window → ~2 months silent wait for formal offer letter → Dec induction",
       "filters": {
-        "attempts": "Strict marks & 1st-attempt (sometimes 2nd) shortlist criteria at ICAI Campus + age limit rules",
-        "articleship": "All firm tiers treated equally once ICAI marks cut-off is cleared",
-        "industrial_training": "Not required; strong Ind AS, GST, Direct Tax, and macro knowledge wins"
+        "attempts": "Predominantly 1st-attempt CAs and rankers clearing ICAI marks/age cut-offs (membership age 21+)",
+        "articleship": "Mid-size firm audit/tax/IA articles convert cleanly once shortlisted; PSU/listed-company audits and SAP exposure stand out",
+        "industrial_training": "Not required; mandatory pan-India transferability (3-year lock at first posting) and ₹3 L / 3-year notarised bond with guarantor"
       },
       "focus_questions": [
-        "Walk me through your CV.",
-        "How many brands does IOCL have?",
-        "Explain Gross Refining Margin (GRM) and why petroleum products sit outside GST (and ITC impact).",
-        "Walk through Ind AS 2 inventory valuation when crude oil prices drop sharply before 31 March.",
-        "Explain Ind AS 116 accounting for leased pipelines, retail outlets, and tankers."
+        "Which 5 petroleum products sit outside GST (crude oil, petrol/MS, HSD, ATF, natural gas — LPG IS under GST!), how do state VAT & Excise work, and explain Gross Refining Margin (GRM), Net Zero 2046, E20 ethanol blending, and Maharatna ₹5,000 Cr board powers.",
+        "CARO 2020 rapid-fire: explain Clause 3(i) PPE title deeds, Clause 3(xi) fraud including whistle-blower complaints, and Clause 3(xxi) consolidated financial statement qualifications.",
+        "Consolidation & Ind AS: how does IOCL consolidate a US subsidiary (Ind AS 16 revaluation vs US GAAP cost-only), plus Ind AS 106 (mineral exploration), Ind AS 115/116/24, and Ind AS 2 crude inventory NRV write-down?",
+        "Direct tax, AFM & Law: outline recent Income-tax Act, 2025 amendments, key TDS rates, NPV vs IRR, CSR applicability rules, and any NBFC/PSU audit issues written on your CV.",
+        "Open-ended panel & stress prompts: 'I am the provider, I am the consumer — explain', 'What if we assign you marketing instead of CA work?', and 'Will you accept pan-India posting and the ₹3 L / 3-year bond?'"
       ],
-      "padam_tip": "IOCL offers top PSU stability and strong Day-1 campus compensation — prepare Ind AS 115/116/2, GST on petroleum exclusions, Union Budget, and oil-refining economics (GRM).",
+      "padam_tip": "IOCL hires Grade A Probationary Finance/Accounts Officers strictly via ICAI Campus across Refinery (9 refineries), Pipelines, and Marketing (post-selection allotment; 3-yr min first posting before transfer window; ~₹15 L effective cash + ~₹3 L PRP + cafeteria/medical allowances; ₹3 lakh / 3-year notarised bond with guarantor). Every single word you speak triggers 3-level follow-ups — keep your intro tight, plant 2–3 defensible traits, answer in English, NEVER say 'nation building' for Why IOCL, NEVER negotiate location inside the room (only request politely to the coordinator outside), and NEVER claim LPG is outside GST!",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -6681,27 +7262,27 @@
         "fixed_pct": 90
       },
       "has_test": false,
-      "has_gd": true,
+      "has_gd": false,
       "rounds": [
-        "ICAI Campus Shortlist (Marks/Attempts Cut-off)",
-        "Group Discussion / Group Task",
-        "Technical + PSU Panel Interview (4–6 Officers)"
+        "ICAI Campus Shortlist + Bio-Data Submission (unit preferences & all marksheets)",
+        "Face-to-Face Panel Interview ONLY (15–20 min, 4–6 Panellists: 3 veteran technical executives + 1–2 HR; no GD unless >5:1 ratio)",
+        "Medical Exam, Background Check & Ministry of Defence Approval → Formal Offer (15–20 days)"
       ],
-      "who_interviews": "Senior General Managers (Finance), Executive Directors, and HR Committee",
-      "response_cycle": "Campus: same day or within 48 hours · Direct recruitment: 4 to 8 weeks",
+      "who_interviews": "4–6 Panellists: 3 veteran technical executives (30–40 yrs exp, sometimes an Audit GM) with written factual lists + 1–2 HR officers grading etiquette",
+      "response_cycle": "ICAI Campus: 15 to 20 days post-selection for formal offer letter (due to medical exam, BGV & Ministry of Defence approval)",
       "filters": {
-        "attempts": "Strict marks & 1st-attempt (sometimes 2nd) shortlist criteria at ICAI Campus + age limit rules",
-        "articleship": "All firm tiers treated equally once ICAI marks cut-off is cleared",
-        "industrial_training": "Not required; strong Ind AS, GST, Direct Tax, and macro knowledge wins"
+        "attempts": "ICAI Campus marks & 1st-attempt (select 2nd) shortlist criteria; submit Bio-Data with unit preferences and all marksheets ~1 week prior",
+        "articleship": "60–70% of selectees come from small/mid-size firms — SAP, IDEA/data analytics, and an honest 2–2.5 min TMAY steer F&A vs Audit allotment",
+        "industrial_training": "Not required; ₹2 lakh bond for 2 years starting AFTER 6-month probation (2.5-yr effective lock-in)"
       },
       "focus_questions": [
-        "Explain over-time vs point-in-time revenue recognition under Ind AS 115 for defence equipment orders.",
-        "Walk through job/batch costing, standard cost variances, and overhead absorption.",
-        "Explain Ind AS 20 accounting for government grants and R&D subsidies.",
-        "Walk through GST on defence supplies, advances, and liquidation damages.",
-        "Explain how order-book visibility translates into revenue and working-capital needs."
+        "Defence contract case (BEL SA 701 KAM #1 — Ind AS 115): on a ₹100 Cr system with 15% advance (no GST on goods advances → Contract Liability), 25% procurement billing, delivery, and 15% conditional on Harbour Acceptance Test (HAT), explain Contract Asset vs Trade Receivable.",
+        "SBU Transfer Pricing & Costing case: BEL's Antenna SBU supplies Radar SBU and both clash on internal price — resolve via dual-rate transfer pricing & SAP STPO consolidation elimination, plus overhead absorption, ZBB, and Cost Control vs Cost Reduction.",
+        "Walk through BEL's daily PSU compliances: Sec 393 (old 194Q >₹50 L vendor), MSME 45-day rule (Sec 37(g)/43B(h)), 180-day ITC reversal, Liquidated Damages, Ind AS 37 warranties, Exchange Rate Variation (ERV) on imports, LCs vs 5–10% warranty BGs, and CAG audit.",
+        "Accounting & Tax fundamentals: Golden Rules, EBITDA vs PAT evaluation, Schedule III Receivable & Payable ageing buckets, GST on completed residential flats (NIL vs under-construction), GSTR-9 due date (31 Dec), and Sec 269ST penalty u/s 271DA.",
+        "Quote BEL's latest Turnover, PAT, Order Book-to-Turnover ratio, debt-free status, Vision/Mission, Subsidiaries/JVs (BELOP, BEL-THALES, GE BE), Related Party approvals u/s 188/177, and Profitability Index (PV inflows / initial outlay)."
       ],
-      "padam_tip": "BEL is a prestigious Navratna defence PSU at ICAI Campus — focus on Ind AS 115 long-term defence contracts, costing, inventory, and clean financial reporting.",
+      "padam_tip": "BEL hires Grade E2 Probationary Accounts Officers via ICAI Campus into F&A and In-House Internal Audit across 9 manufacturing units (Bengaluru mother unit & Ghaziabad largest; E2 Basic ₹40k + IDA + HRA + 35% perks + ₹60k PRP + township/hospital/₹50 L GPAI; ₹2 lakh bond for 2 years AFTER 6-month probation = 2.5-yr lock-in!). Your 2–2.5 min TMAY directly steers your department (Budgeting vs Audit). Aim to nail 5 of 7 direct written panel questions without bluffing (guessing 28% GST on a completed flat = instant rejection!), read BEL's latest Q4 results + Integrated Annual Report (SA 701 KAM #1 on Ind AS 115, debt-free BS, ~6–7% R&D/IAUD, Nifty 50 entry, JVs), and never switch to Hindi uninvited.",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -6729,12 +7310,12 @@
         }
       ],
       "cities": [
-        "Lucknow",
-        "Mumbai",
         "Delhi NCR",
+        "Mumbai",
         "Bengaluru",
+        "Chennai",
         "Ahmedabad",
-        "Chennai"
+        "Lucknow"
       ],
       "campus_recruiter": true,
       "ctc_campus": {
@@ -6752,27 +7333,163 @@
         "fixed_pct": null
       },
       "has_test": true,
-      "has_gd": true,
+      "has_gd": false,
       "rounds": [
-        "ICAI Campus / Written Screening",
-        "Group Discussion (MSME & Economy)",
-        "Technical Credit & DFI Panel Interview"
+        "ICAI Campus Shortlist + Pre-Interview SIDBI PPT Reading (tested directly in PI!)",
+        "Mandatory Online Psychometric Test (1–5 situational scale — skipping drops your shortlist!)",
+        "Personal Interview (10–20 min, list-order — NO GD; state 5 city preferences!)"
       ],
-      "who_interviews": "Senior General Managers (Finance), Executive Directors, and HR Committee",
-      "response_cycle": "Campus: same day or within 48 hours · Direct recruitment: 4 to 8 weeks",
+      "who_interviews": "SIDBI Credit & Functional Officers probing SIDBI's PPT/website, MSME credit appraisal, lending cases, and every CV bullet",
+      "response_cycle": "ICAI Campus ONLY for CCA (3+2 yr contract): mandatory online psychometric test before list-order PI → campus portal offer",
       "filters": {
-        "attempts": "Strict marks & 1st-attempt (sometimes 2nd) shortlist criteria at ICAI Campus + age limit rules",
-        "articleship": "All firm tiers treated equally once ICAI marks cut-off is cleared",
-        "industrial_training": "Not required; strong Ind AS, GST, Direct Tax, and macro knowledge wins"
+        "attempts": "ICAI Campus shortlist + mandatory completion of the online psychometric test (failing to attempt drops shortlist immediately)",
+        "articleship": "Bank/concurrent/stock audit, DCF valuation, or GST/tax articles all convert — bridge every CV bullet directly to MSME credit appraisal",
+        "industrial_training": "Not required; pick your 5 location preferences carefully because city directly decides Venture Debt / FFS / Green Finance vs MSME Branch role"
       },
       "focus_questions": [
-        "State the revised MSME investment and turnover thresholds effective from 1 April 2025.",
-        "Explain how SIDBI supports MSMEs via direct lending, refinance to banks/NBFCs, and TReDS.",
-        "Walk through a term-loan Credit Appraisal: DSCR, FACR, Breakeven, and Debt/Equity.",
-        "Explain RBI SMA-0/1/2, 90-day NPA norms, and CGTMSE credit guarantee coverage.",
-        "How does Sec 37(g) / old 43B(h) protect MSME working capital cash flows?"
+        "State the revised MSME thresholds effective 1 April 2025 (Medium up to ₹500 Cr turnover / ₹125 Cr P&M), Udyam Registration, CGTMSE/CGSS guarantees, Priority Sector Lending, and how SIDBI differs from a commercial bank.",
+        "A business approaches SIDBI for a ₹10 Cr loan — walk through the 5-step appraisal and real DD checks (3–5 yr projections, CIBIL, CERSAI, KYC portal, co-lender/AIF/competitor calls, CIR from existing banks as a Condition Precedent).",
+        "Three credit cases: (a) Positive cash flow but net loss (general MSME requires profit; Venture Debt accepts losses if cash-profitable!), (b) Profitable with negative cash flow (diagnose receivables vs capex + CPs), (c) Sales rising while profits drop (name specific cost drivers!).",
+        "Define SIDBI's Debt-Equity Ratio (Long-Term Debt / Tangible Net Worth), DSCR, Cash Burn & Runway (for Venture Debt), Operating vs Cash Conversion Cycle, SMA-0/1/2 vs 90-day NPA (no SMA-3!), and Ind AS 109 ECL (PD × LGD × EAD).",
+        "CV-to-Credit bridge: how does your articleship Stock Audit support working-capital credit appraisal (primary security, pari-passu charge on current & fixed assets, slow-moving stock adjustments) alongside Ind AS 115/116 and DCF checks?"
       ],
-      "padam_tip": "SIDBI is a Development Financial Institution dedicated to MSMEs — know April 2025 MSME limits, TReDS, CGTMSE credit guarantees, MPBF, and DSCR cold!",
+      "padam_tip": "SIDBI hires Consultant Credit Analysts (CCA) via ICAI Campus on a 3-year contract extendable by 2 years (separate from permanent Grade A/B exams; 3-month notice, no bond; annual appraisal on 31 March pro-rated if ≥6m tenure). Your 5 location preferences dictate your vertical: Delhi/Mumbai/Chennai/Bengaluru = Venture Debt, Delhi = Fund of Funds (FFS) & Green Finance, Ahmedabad/others = MSME Branch Appraisal with factory visits. Never skip the mandatory psychometric test, read SIDBI's shared PPT + website 3 times (est. 2 Apr 1990, statutory public-sector AIFI, MUDRA subsidiary, policy-making role), and remember SIDBI's Debt-Equity formula uses Long-Term Debt ÷ Tangible Net Worth.",
+      "careers_url": null,
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
+      "key": "nabfid",
+      "name": "NaBFID (National Bank for Financing Infrastructure and Development)",
+      "tier": "psu-dfi",
+      "tier_label": "PSUs & Development Institutions",
+      "domains": [
+        {
+          "id": "cr",
+          "name": "Banking, Credit and Treasury"
+        },
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "ia",
+          "name": "Internal Audit"
+        },
+        {
+          "id": "fpa",
+          "name": "FP&A and Business Finance"
+        }
+      ],
+      "cities": [
+        "Mumbai"
+      ],
+      "campus_recruiter": true,
+      "ctc_campus": {
+        "text": "₹14 to ₹17.1 lakh",
+        "basis": "Employer-tier band",
+        "low": 14.0,
+        "high": 17.1,
+        "fixed_pct": 79
+      },
+      "ctc_offcampus": {
+        "text": "₹10 to ₹14 lakh",
+        "basis": "Employer-tier band",
+        "low": 10.0,
+        "high": 14.0,
+        "fixed_pct": 90
+      },
+      "has_test": false,
+      "has_gd": false,
+      "rounds": [
+        "ICAI Mumbai Campus Registration & Shortlist (5x–15x vacancies; strictly ICAI Mumbai Campus; Age 21–32 as on 30 June)",
+        "Single Crisp 10-Min Personal Interview ONLY (100 marks; 40% Gen / 35% reserved qualifying; NO test, NO GD)",
+        "Strict GoI-Format Document Verification (major elimination stage — exact central category certificates & originals!) → Same-Day Portal Offer"
+      ],
+      "who_interviews": "2–3 concurrent panels of ~40–45 yr Business & Project Finance Leaders (prospective VPs/managers) + external domain interviewers",
+      "response_cycle": "ICAI Mumbai Campus ONLY: 10-min PI → strict GoI-format Document Verification → same-day campus portal offer",
+      "filters": {
+        "attempts": "Qualified CA as on 30 June + strict Age 21–32 limit (category relaxations apply); 1st attempt and Big 4 add weight, though non-PF articles convert cleanly",
+        "articleship": "InVIT audit/structuring, Bank CSA/Statutory Audit, and energy/infra clients are massive spikes — never box yourself into Project Finance alone",
+        "industrial_training": "Helpful in banking/project finance, not mandatory (3–4 months onboarding training provided; DV eliminates candidates missing exact GoI category formats)"
+      },
+      "focus_questions": [
+        "In 60 seconds, distinguish a Development Financial Institution (AIFI like NaBFID) from a commercial bank: anchor on tenor mismatch (short CASA/FD funding vs 15–25 yr infra assets), concentration limits, construction risk, and the Harmonised Master List of 12 infra sectors.",
+        "Walk through NaBFID's 10-stage infra loan lifecycle (Origination → Term Sheet → Independent Engineer / TEV → Legal DD → Model Review → Credit Committee → Conditions Precedent → Disbursement & Monitoring).",
+        "Compute DSCR (CFADS / [Principal + Interest], typically ≥1.15x–1.30x), Debt Sizing (PV of CFADS / min DSCR) & Debt Sculpting, and recite the 6-step Cash-Flow Waterfall (Opex → Senior Debt → DSRA → Major Maintenance Reserve → Sub Debt → Equity).",
+        "Explain SPV ring-fencing, security package (escrow on toll collections, DSRA, sponsor completion guarantee till COD), HAM availability vs toll demand risk, solar curtailment risk, PLF, InVIT structuring, and Data Centre financing.",
+        "Credit judgement cases: 'A marquee sponsor brings a project with weak standalone DSCR — fund or reject?' (never substitute sponsor name for cash-flow viability) and 'Legal and Technical Consultants disagree — what does a BA do?' (document and escalate)."
+      ],
+      "padam_tip": "NaBFID (statutory AIFI under the NaBFID Act, 2021) hires Business Analysts strictly at ICAI Mumbai Campus on a 3-year contract extendable by 2 years (~₹16.67 L fixed + up to 20% variable; 6 streams: Lending & Project Finance, Risk, Accounts, Treasury, Compliance, Internal Audit — stream allotted post-joining; flat BA→VP hierarchy, 9:30 AM–7/8 PM). Lead your 5–6 line intro with your 'unfair advantage' (InVIT audit/structuring, Bank CSA, energy/infra clients, Big 4, 1st attempt), NEVER box yourself into Project Finance only (eliminates you if they see an Accounts/IA fit!), ask permission before guessing, and bring airtight GoI-format certificates to DV.",
+      "careers_url": null,
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
+      "key": "nse",
+      "name": "National Stock Exchange of India (NSE)",
+      "tier": "psu-dfi",
+      "tier_label": "PSUs & Development Institutions",
+      "domains": [
+        {
+          "id": "fpa",
+          "name": "FP&A and Business Finance"
+        },
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "ia",
+          "name": "Internal Audit"
+        },
+        {
+          "id": "ra",
+          "name": "Risk Advisory and IT Audit"
+        },
+        {
+          "id": "dt",
+          "name": "Direct Tax"
+        }
+      ],
+      "cities": [
+        "Mumbai"
+      ],
+      "campus_recruiter": true,
+      "ctc_campus": {
+        "text": "₹9.9 to ₹10.5 lakh",
+        "basis": "Employer-tier band",
+        "low": 9.9,
+        "high": 10.5,
+        "fixed_pct": 85
+      },
+      "ctc_offcampus": {
+        "text": "₹9.3 to ₹11.5 lakh",
+        "basis": "Employer-tier band",
+        "low": 9.3,
+        "high": 11.5,
+        "fixed_pct": 87
+      },
+      "has_test": true,
+      "has_gd": false,
+      "rounds": [
+        "ICAI Mumbai Campus Registration & 11-Profile Preference Ranking (Mumbai Campus ONLY; occasional walk-ins if seats remain)",
+        "Possible Short Written Screening Test (Aptitude + RBI/SEBI/FR basics — verify cycle invite)",
+        "Crisp 8–10+ Min Functional Head Interview (1–2 VPs / AVPs of allotted team — NO GD; strict live Excel/Power BI check if claimed)"
+      ],
+      "who_interviews": "1–2 Functional Heads (Department Head, VP, or AVP of your allotted team — e.g., Finance Controller, Business Finance AVP, or ERP VP)",
+      "response_cycle": "ICAI Mumbai Campus ONLY (occasional walk-ins if F&A seats remain): standard campus portal blocking; freshers paid slightly less off-campus",
+      "filters": {
+        "attempts": "2nd-attempt CAs and candidates with career gaps are shortlisted and selected — technical capability and NSE MII research outweigh attempt count",
+        "articleship": "Audit/tax articles convert F&A and regulatory tracks; never ignore your 2nd preference (Business Finance has ~2 seats vs ~10 in F&A)",
+        "industrial_training": "Corporate FP&A / capital-markets industrial training plus genuine Advanced Excel (Power Query) & Power BI dashboards are major differentiators for Business Finance"
+      },
+      "focus_questions": [
+        "What is Business Finance at NSE? (Frame strictly around cost control, SEBI-regulated pricing models like co-location rack pricing, budgeting, variance analysis, and margin protection — NEVER capital raising!)",
+        "Walk through NSE's latest quarterly Investor Presentation: Market Infrastructure Institution (MII) model, 22+ Cr investor accounts vs 11.6 Cr unique PANs, ~66–71% transaction-charge revenue (led by Index Options) vs ~6% co-location vs ~2% listing, and cash-rich investment income.",
+        "Explain co-location (low-latency member servers inside Exchange Plaza), why transaction revenues dipped post-SEBI late-2024 F&O weekly-expiry curbs, SEBI-mandated divestments (NSE IT, NSE Academy, NSDL stake), and new launches (Electricity Futures, Nifty WAVES).",
+        "Walk through role-specific technicals: Ind AS 115, Ind AS 116 (leases), Ind AS 109 (financial instruments), Ind AS 19 (employee benefits), and for regulatory profiles the Complaint → Inspection → Investigation → Enforcement chain with SEBI.",
+        "State NSE's MD & CEO (Ashishkumar Chauhan) and CFO, explain how you position NSE vs BSE/MCX ('frontline regulator focused on market integrity'), and demonstrate live Advanced Excel (Power Query) or Power BI only if truly known."
+      ],
+      "padam_tip": "NSE hires Management Trainees strictly via ICAI Mumbai Campus (BKC / Equinox offices; perks above CTC include up to 6 months Powai company housing [15 days free] and ₹40k handset) across Business Finance (~2 coveted pre-IPO seats, 10–11 hr days), F&A (~10 seats), Inspection/Investigation/Enforcement/Listing Compliance, ERP, and Tax (2nd-attempt CAs get hired!). FIVE instant traps to avoid: NEVER call NSE 'BFSI' (call it a Market Infrastructure Institution / MII), NEVER call transaction charges 'brokerage', NEVER say NSE does clearing/demat (that is NSE Clearing & NSDL), NEVER define Business Finance as 'raising capital' (NSE is cash-rich; IPO is pure OFS), and NEVER bluff Excel/Power BI!",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     },
@@ -6912,6 +7629,228 @@
         "What are the key financing risks in solar/wind renewable projects vs thermal plants?"
       ],
       "padam_tip": "PFC is a Maharatna infrastructure lender financing India's power & renewable grid — master infrastructure project finance, NBFC-IFC norms, and RBI IRAC/ECL.",
+      "careers_url": null,
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
+      "key": "sbi",
+      "name": "State Bank of India (SBI)",
+      "tier": "psu-dfi",
+      "tier_label": "PSUs & Development Institutions",
+      "domains": [
+        {
+          "id": "cr",
+          "name": "Banking, Credit and Treasury"
+        },
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "fpa",
+          "name": "FP&A and Business Finance"
+        },
+        {
+          "id": "ia",
+          "name": "Internal Audit"
+        }
+      ],
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Bengaluru",
+        "Hyderabad",
+        "Chennai",
+        "Kolkata",
+        "Pan-India"
+      ],
+      "campus_recruiter": false,
+      "ctc_campus": {
+        "text": "₹14 to ₹17.1 lakh",
+        "basis": "Employer-tier band",
+        "low": 14.0,
+        "high": 17.1,
+        "fixed_pct": 79
+      },
+      "ctc_offcampus": {
+        "text": "₹10 to ₹14 lakh",
+        "basis": "Employer-tier band",
+        "low": 10.0,
+        "high": 14.0,
+        "fixed_pct": 90
+      },
+      "has_test": true,
+      "has_gd": false,
+      "rounds": [
+        "SBI Specialist Cadre (SCO) Notification & Online Application / Shortlist",
+        "Online Professional Knowledge & Aptitude Test (role-dependent)",
+        "Technical Credit, Treasury & Banking Panel Interview (Senior DGM / GM Panel)",
+        "Document Verification, Medical & Circle Allocation"
+      ],
+      "who_interviews": "Deputy General Managers, General Managers (Corporate Credit / Treasury / Finance), and HR Panel",
+      "response_cycle": "Direct recruitment (SBI SCO): 6 to 12 weeks from notification to final merit list",
+      "filters": {
+        "attempts": "No CA attempt cap in SBI SCO notifications; eligibility centres on CA qualification, age limit, and role-specific credit/finance criteria in each notification",
+        "articleship": "Bank statutory/concurrent audit, corporate credit appraisal, and Balance Sheet analysis from any firm tier stand out",
+        "industrial_training": "Not required; strong command of RBI norms, CMA data, and corporate credit beats firm brand"
+      },
+      "focus_questions": [
+        "Walk through a Corporate Credit Appraisal Memo (CAM): CMA data, MPBF (Tandon Committee Method II), Current Ratio, TOL/TNW, and DSCR.",
+        "Explain RBI IRAC norms: SMA-0/1/2 classification, 90-day NPA trigger, Sub-standard/Doubtful/Loss provisioning, and restructuring rules.",
+        "How do you assess working-capital Drawing Power (DP) from monthly stock and debtors statements, and what diversion red flags do you watch?",
+        "Explain Basel III Capital Adequacy (CET1, Tier 1, CRAR), Risk-Weighted Assets (RWA), and LCR/NSFR liquidity ratios.",
+        "Walk through SBI Treasury operations: SLR/CRR maintenance, G-Sec HTM/AFS/FVTPL classification under RBI's revised investment norms, and FX hedging."
+      ],
+      "padam_tip": "SBI hires CAs primarily through Specialist Cadre Officer (SCO) drives for Credit Analyst (MMGS-II/III), Treasury, and Corporate Banking — track sbi.co.in/careers closely and master CMA analysis, MPBF, Drawing Power, RBI IRAC norms, and Basel III cold.",
+      "careers_url": null,
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
+      "key": "rbi",
+      "name": "Reserve Bank of India (RBI)",
+      "tier": "psu-dfi",
+      "tier_label": "PSUs & Development Institutions",
+      "domains": [
+        {
+          "id": "cr",
+          "name": "Banking, Credit and Treasury"
+        },
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "ra",
+          "name": "Risk Advisory and IT Audit"
+        },
+        {
+          "id": "ia",
+          "name": "Internal Audit"
+        }
+      ],
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Bengaluru",
+        "Chennai",
+        "Kolkata",
+        "Hyderabad",
+        "Pan-India"
+      ],
+      "campus_recruiter": false,
+      "ctc_campus": {
+        "text": "₹14 to ₹17.1 lakh",
+        "basis": "Employer-tier band",
+        "low": 14.0,
+        "high": 17.1,
+        "fixed_pct": 79
+      },
+      "ctc_offcampus": {
+        "text": "₹10 to ₹14 lakh",
+        "basis": "Employer-tier band",
+        "low": 10.0,
+        "high": 14.0,
+        "fixed_pct": 90
+      },
+      "has_test": true,
+      "has_gd": false,
+      "rounds": [
+        "RBI Grade B (General) Phase I Prelims or Specialist Manager (Finance & Accounts) Written Exam",
+        "Phase II Mains Exam (Economic & Social Issues, Finance & Management, Descriptive English)",
+        "RBI Central Selection Board Interview (Senior Executives & External Domain Experts)",
+        "Final Merit List (Phase II + Interview), Medical & Posting"
+      ],
+      "who_interviews": "RBI Executive Directors, Chief General Managers, and External Economists / Finance Experts on the Central Selection Board",
+      "response_cycle": "National recruitment cycle: 4 to 6 months from notification through Phase I, Phase II, and Interview",
+      "filters": {
+        "attempts": "Zero CA attempt barrier — purely merit-based through national RBI Grade B (DR-General) or Specialist Manager (Finance & Accounts) exams within prescribed age limits",
+        "articleship": "Bank statutory audit, NBFC supervision/compliance, Ind AS/IFRS, and macro-financial literacy give CAs a strong interview edge",
+        "industrial_training": "Not required; disciplined Phase I/II exam prep plus RBI Annual Report and Financial Stability Report reading wins"
+      },
+      "focus_questions": [
+        "Walk through the Monetary Policy transmission mechanism — how do Repo Rate, SDF, MSF, CRR, and OMO liquidity tools control CPI inflation?",
+        "Explain RBI's Scale-Based Regulation (SBR) for NBFCs (Base, Middle, Upper, Top layers) and key supervisory concerns in unsecured retail lending.",
+        "Compare RBI's Prudential Framework (IRAC) provisioning with Ind AS 109 Expected Credit Loss (ECL) for banks and NBFCs.",
+        "Explain India's Balance of Payments, Forex Reserves management, and how RBI manages excess rupee volatility without fixing a target band.",
+        "Walk through key highlights from the latest RBI Financial Stability Report (FSR): GNPA trends, credit-deposit ratio, and systemic risk indicators."
+      ],
+      "padam_tip": "CAs hold a genuine edge in RBI Grade B (Finance & Management paper) and RBI Specialist Manager (Finance & Accounts) drives — pair disciplined exam prep with close reading of RBI's latest Annual Report, Monetary Policy Statement, and Financial Stability Report.",
+      "careers_url": null,
+      "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
+    },
+    {
+      "key": "sebi",
+      "name": "SEBI (Securities and Exchange Board of India)",
+      "tier": "psu-dfi",
+      "tier_label": "PSUs & Development Institutions",
+      "domains": [
+        {
+          "id": "fr",
+          "name": "Financial Reporting and Controllership"
+        },
+        {
+          "id": "val",
+          "name": "Valuation"
+        },
+        {
+          "id": "cr",
+          "name": "Banking, Credit and Treasury"
+        },
+        {
+          "id": "fo",
+          "name": "Forensic"
+        },
+        {
+          "id": "ra",
+          "name": "Risk Advisory and IT Audit"
+        }
+      ],
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Bengaluru",
+        "Chennai",
+        "Kolkata",
+        "Ahmedabad"
+      ],
+      "campus_recruiter": false,
+      "ctc_campus": {
+        "text": "₹14 to ₹17.1 lakh",
+        "basis": "Employer-tier band",
+        "low": 14.0,
+        "high": 17.1,
+        "fixed_pct": 79
+      },
+      "ctc_offcampus": {
+        "text": "₹10 to ₹14 lakh",
+        "basis": "Employer-tier band",
+        "low": 10.0,
+        "high": 14.0,
+        "fixed_pct": 90
+      },
+      "has_test": true,
+      "has_gd": false,
+      "rounds": [
+        "SEBI Grade A Phase I Online Screening (General Awareness + Commerce, Accountancy, Management, Finance, Costing, Companies Act & Economics)",
+        "Phase II Exam (Descriptive English + Specialized Commerce/Finance/Costing/Companies Act Paper)",
+        "SEBI Interview Panel (Senior Officers & Capital Markets Experts — 15% weightage)",
+        "Final Merit List (85% Phase II + 15% Interview) & Mumbai HQ / Regional Posting"
+      ],
+      "who_interviews": "SEBI Executive Directors, Chief General Managers, and External Capital Markets / Governance Experts",
+      "response_cycle": "National recruitment cycle: 3 to 5 months from Grade A notification to final selection",
+      "filters": {
+        "attempts": "Zero CA attempt barrier — CA Final syllabus overlaps heavily with SEBI Grade A General & Research/Finance Paper 2 (Accountancy, Costing, Companies Act, Finance & Economics)",
+        "articleship": "Listed-company statutory audit, SEBI LODR/ICDR compliance, valuation, or forensic reviews translate directly into strong interview answers",
+        "industrial_training": "Not required; CAs who convert CA Final technicals into crisp MCQ and descriptive speed hold a major edge"
+      },
+      "focus_questions": [
+        "Explain SEBI LODR related-party transaction (RPT) materiality thresholds, Audit Committee approval rules, and quarterly disclosure norms.",
+        "Walk through SEBI ICDR IPO eligibility routes, Offer for Sale (OFS) vs Fresh Issue, and anchor investor lock-in norms.",
+        "Explain SEBI Prohibition of Insider Trading (PIT) regulations: UPSI definition, trading-window closure, and Structured Digital Database (SDD).",
+        "How do Mutual Funds, PMS, AIFs (Categories I/II/III), and REITs/InvITs differ in SEBI regulatory architecture and investor eligibility?",
+        "Explain T+1 / T+0 settlement cycles, ASBA/UPI blocking, and how market surveillance detects circular trading or pump-and-dump manipulation."
+      ],
+      "padam_tip": "SEBI Grade A (General & Research/Finance streams) is one of the highest-ROI regulatory exams for newly qualified CAs because Paper 2 overlaps 70%+ with CA syllabus — sharpen Companies Act, Costing, Financial Markets, and SEBI LODR/ICDR/PIT regulations, and keep descriptive English crisp.",
       "careers_url": null,
       "ca_resource_url": "https://www.mystudentclub.com/ca-resource"
     }

@@ -1,6 +1,6 @@
 {
   "title": "Mock GD Rounds",
-  "lede": "Your self-run and peer-group GD simulator: forty curated topics with hidden three-minute prep sheets, a live multi-stage GD timer with gentle two-minute chime, a six-parameter assessor scorecard, and a ready 45-minute Google Meet run-sheet.",
+  "lede": "Your self-run and peer-group GD & Extempore studio: 45 curated GD topics (including 10 CA Case-Based GDs with concrete ₹ mini-case briefs), a dedicated 30-topic Extempore Mode (1 min prep + 2 min speak with optional mic recording), a live multi-stage GD timer, 6-parameter scorecard, and a 45-minute peer run-sheet.",
   "categories": [
     {
       "id": "economy",
@@ -21,6 +21,11 @@
       "id": "case-abstract",
       "name": "Case-Based & Abstract GDs",
       "short": "Cases & Abstract"
+    },
+    {
+      "id": "case-gd",
+      "name": "Case-Based GD (CA Mini-Cases)",
+      "short": "Case-Based GD"
     }
   ],
   "topics": [
@@ -1063,6 +1068,176 @@
       ],
       "openingLine": "Disruption only equals progress when it improves sustainable unit economics and broad human welfare — UPI is real progress, whereas subsidy-fuelled cash burn that leaves everyone worse off is merely expensive noise.",
       "summaryTemplate": "We concluded disruption is a tool, not an automatic virtue: when paired with real productivity gains, sound governance, and fair transition support, it drives genuine progress; without unit-economic discipline, it merely destroys capital."
+    },
+    {
+      "id": "gd-41",
+      "category": "case-gd",
+      "kind": "Case GD",
+      "title": "Case: Audit Independence Conflict — ₹2.4 crore ERP Advisory Offer Mid-Audit",
+      "context": "A listed pharma client offers your mid-sized audit firm a lucrative ₹2.4 crore ERP implementation contract right as your statutory audit team flags a ₹14.5 crore revenue cut-off issue before results.",
+      "caseBrief": [
+        "Client: MedCore Pharma Ltd (listed, revenue ₹480 cr, PAT ₹46 cr); your firm earns ₹42 lakh annual statutory audit fee.",
+        "During March cut-off testing, your team flags ₹14.5 cr of consignment dispatches booked as final sales without buyer acceptance.",
+        "Two days later, the client CFO invites your firm’s consulting arm to bid exclusively for a ₹2.4 cr SAP S/4HANA finance rollout (5.7× the audit fee).",
+        "The CFO subtly remarks that \"a pragmatic view on the ₹14.5 cr timing difference will speed up the consulting mandate sign-off.\"",
+        "Section 144 of the Companies Act, 2013 bars statutory auditors from designing and implementing financial information systems for an audit client.",
+        "Dilemma: How should the engagement team and firm leadership respond right now without compromising statutory duty or mishandling client governance?"
+      ],
+      "dataPoints": [
+        "Section 144(h) of the Companies Act, 2013 explicitly prohibits a statutory auditor (and its network / associate firms) from providing \"design and implementation of any financial information system\" to an audit client.",
+        "₹14.5 cr revenue cut-off represents 3.0% of turnover and ~22% of pre-tax profit — unambiguously material under SA 320.",
+        "Under the ICAI Code of Ethics, a non-audit fee at 5.7× the ₹42 lakh audit fee creates severe self-interest, self-review, and intimidation threats."
+      ],
+      "forAngles": [
+        "Option A (Decline Advisory & Hold Audit Stance): Firmly decline the ₹2.4 cr ERP mandate citing Section 144 statutory prohibition and complete the ₹14.5 cr cut-off audit adjustment strictly under Ind AS 115.",
+        "Document the CFO’s conditional remark formally and brief the independent Audit Committee (not just executive management) under SA 260.",
+        "Expand year-end revenue cut-off sampling across all Q4 consignment distributors to check whether management override extends beyond ₹14.5 cr.",
+        "Explain clearly to junior and partner teams that losing a ₹2.4 cr fee hurts for one quarter, whereas a NFRA disciplinary order destroys the entire firm."
+      ],
+      "againstAngles": [
+        "Trap 1: Trying to route the ₹2.4 cr ERP contract through a sister LLP or network affiliate still breaches Section 144 Explanation (\"directly or indirectly\") and ICAI network independence rules.",
+        "Trap 2: Offering to \"defer ₹7 cr and keep ₹7.5 cr\" as a middle ground destroys independence and violates Ind AS 115 control-transfer criteria.",
+        "Trap 3: Resigning abruptly mid-audit without completing statutory reporting obligations under SEBI LODR (if within 45 days of quarter end) creates fresh regulatory fallout.",
+        "Trap 4: Confronting the CFO angrily over email instead of routing formal communication through the Engagement Partner and Audit Committee."
+      ],
+      "openingLine": "Section 144 settles the ₹2.4 crore ERP offer in ten seconds — designing a client’s financial information system is strictly prohibited for its statutory auditor, so our real discussion is how the Partner handles the ₹14.5 crore cut-off issue and escalates the CFO’s pressure to the Audit Committee.",
+      "summaryTemplate": "Our group drew a bright statutory line: decline the prohibited ₹2.4 crore ERP contract cleanly under Section 144, require full Ind AS 115 reversal on the material ₹14.5 crore consignment sales, widen Q4 cut-off testing, and brief the independent Audit Committee formally."
+    },
+    {
+      "id": "gd-42",
+      "category": "case-gd",
+      "kind": "Case GD",
+      "title": "Case: FMCG Margin vs Volume Dilemma — 14% Input Cost Shock on a ₹650 cr Brand",
+      "context": "Edible oil and laminated packaging inflation slashes gross margins by 750 bps at a ₹650 crore regional snack leader. The Executive Committee must choose between an MRP hike, grammage cut, or absorbing a ₹28 crore EBITDA hit.",
+      "caseBrief": [
+        "Company: CrispCraft Foods (FY26 revenue ₹650 cr, EBITDA ₹78 cr at 12% margin, #2 player with 19% share in West & Central India).",
+        "Edible oil and flexible packaging prices jumped 14% YoY, compressing gross margin from 34.0% down to 26.5% over two quarters.",
+        "62% of revenue comes from ₹10 and ₹20 rural/semi-urban \"magic price-point\" packs where local rivals have held MRPs flat so far.",
+        "Option 1: Hike MRP by 8% across all SKUs — protects ₹42 cr gross profit, yet market research predicts a 13% volume drop on ₹10/₹20 packs.",
+        "Option 2: Keep ₹10/₹20 price points intact by trimming pack weight 10% (\"grammage cut\") while raising MRP 7% on ₹100+ urban family packs.",
+        "Option 3: Absorb the full ₹28 cr EBITDA hit for two quarters to win shelf share while regional rivals bleed cash. Which plan wins?"
+      ],
+      "dataPoints": [
+        "Current gross profit fell by 750 bps on ₹650 cr = ~₹48.75 cr annualised raw-material hit against a ₹78 cr EBITDA base.",
+        "62% of sales (₹403 cr) sit in price-sensitive ₹10/₹20 packs; 38% (₹247 cr) sit in urban ₹100+ modern-trade / quick-commerce packs.",
+        "Cutting ₹10/₹20 pack weight by 10% saves ~₹26 cr COGS without breaking coin-denominated rural purchase habits."
+      ],
+      "forAngles": [
+        "Back Option 2 (Segmented Pricing Architecture): Protect sacred ₹10/₹20 price points via disciplined 8–10% grammage calibration while taking a clean 6–8% price hike on lower-elasticity urban ₹100+ packs.",
+        "Pair pricing with mix upgrades — push higher-margin roasted/baked SKUs (42% gross margin) on quick-commerce channels.",
+        "Lock 60-day forward supply contracts and trim ₹6–₹8 cr of unproductive trade schemes before touching brand ad-spend.",
+        "Preserve EBITDA above 9.5% so distributor working-capital lines and bank covenants stay healthy."
+      ],
+      "againstAngles": [
+        "Trap 1 (Flat 8% MRP hike on ₹10 packs → ₹11): Odd coin prices kill impulse rural kirana velocity overnight and hand 19% share straight to local competitors.",
+        "Trap 2 (Absorbing full ₹28 cr hit): Slashes EBITDA by 36% (from ₹78 cr to ₹50 cr), squeezing cash conversion if oil inflation stays sticky beyond two quarters.",
+        "Trap 3 (Excessive shrinkflation): Shrinking weight past 12–15% triggers visible consumer backlash (\"half-empty air packets\") and Legal Metrology compliance scrutiny.",
+        "Trap 4: Slashing brand advertising completely saves short-term P&L but weakens long-term pricing power."
+      ],
+      "openingLine": "Since 62% of CrispCraft’s ₹650 crore top line sits in price-sensitive ₹10 and ₹20 packs, a blanket MRP hike destroys impulse volume — a split strategy using mild grammage trim on ₹10/₹20 packs plus an urban MRP hike on ₹100+ packs protects both shelf share and cash margin.",
+      "summaryTemplate": "Our committee chose segmented revenue management over blunt across-the-board moves: hold ₹10/₹20 price points via modest grammage calibration, take selective 6–8% price hikes on urban family packs, prune weak distributor schemes, and review commodity hedges after 90 days."
+    },
+    {
+      "id": "gd-43",
+      "category": "case-gd",
+      "kind": "Case GD",
+      "title": "Case: NBFC Liquidity Crunch — ₹480 cr Maturities Due in 90 Days vs ₹190 cr Cash",
+      "context": "A profitable ₹3,200 crore AUM mid-sized NBFC faces a sudden commercial-paper rollover freeze after a peer NBFC downgrade. Treasury has 90 days to close a ₹290 crore liquidity gap without triggering a rating downgrade.",
+      "caseBrief": [
+        "Entity: Pragati FinServe NBFC (AUM ₹3,200 cr, Net Worth ₹540 cr, GNPA 2.9%, Credit Rating AA−; profitable at ₹74 cr PAT).",
+        "Maturity wall: ₹480 cr of Commercial Paper and NCDs mature over the next 90 days, while unencumbered cash + HQLA stands at only ₹190 cr.",
+        "Asset-Liability Mismatch (ALM): 38% of assets (₹1,216 cr) are 36-month Loans Against Property (LAP), while 28% of borrowings were short-term CPs.",
+        "After a rival NBFC suffered a rating downgrade last week, mutual funds paused CP rollovers and two public banks delayed a ₹250 cr term-loan renewal by 45 days.",
+        "Normal monthly loan collections bring in ₹145 cr/month, yet the sales team is pressing to disburse ₹110 cr/month so branch targets do not miss.",
+        "Dilemma: Should the Board execute a ₹350 cr Direct Assignment / securitisation at a 110 bps yield haircut, pause fresh disbursements, or raise emergency promoter equity?"
+      ],
+      "dataPoints": [
+        "90-day gross gap before collections: ₹480 cr outflows vs ₹190 cr cash = ₹290 cr shortfall.",
+        "Pausing/halving disbursements (cutting ₹110 cr/mo to ₹35 cr/mo) frees ₹225 cr over 90 days from ongoing ₹145 cr/mo collections.",
+        "Securitising ₹350 cr of seasoned LAP loans at a 110 bps annual haircut costs ~₹3.85 cr/yr pre-tax — tiny compared to a single default or rating drop to A− (which raises funding cost by 200+ bps on the whole ₹2,660 cr book)."
+      ],
+      "forAngles": [
+        "Priority 1 (Immediate Liquidity Fortress): Close a ₹250–₹300 cr Direct Assignment / securitisation deal with private banks immediately — paying a 110 bps spread haircut (~₹3 cr) is cheap insurance to protect AA− creditworthiness.",
+        "Priority 2 (Temporary Disbursement Brake): Cut fresh monthly disbursements by 60% for 60 days so ₹145 cr/month collections refill cash buffers immediately.",
+        "Priority 3 (Promoter Signal): Secure a ₹60–₹75 cr promoter subordinated debt / equity commitment letter to reassure rating agencies and bank credit committees.",
+        "Structural Fix: Cap short-term CP dependence below 10% of liabilities and match 36-month LAP assets with 3-to-5-year bank term loans and NCDs."
+      ],
+      "againstAngles": [
+        "Trap 1 (Chasing disbursement growth during a liquidity squeeze): Continuing ₹110 cr/month lending while ₹480 cr matures risks a technical default despite a healthy ₹540 cr net worth.",
+        "Trap 2 (Refusing the 110 bps securitisation haircut to protect quarterly NIM): Protecting 0.2% NIM while risking a full credit-rating downgrade costs 10× more in permanent funding spreads.",
+        "Trap 3 (Hiding the ALM crunch from rating agencies and bankers): Proactive lender disclosure with a funded 90-day cash plan preserves confidence far better than radio silence.",
+        "Trap 4: Over-relying solely on delayed PSU bank renewals without locking binding securitisation cash first."
+      ],
+      "openingLine": "Pragati FinServe is solvent with ₹540 crore net worth and 2.9% GNPA, yet solvency never pays a maturing CP — so liquidity comes before NIM today: tap ₹250–₹300 crore via seasoned LAP securitisation, temporarily halve disbursements to retain collections, and bring a promoter commitment letter to lenders.",
+      "summaryTemplate": "Our ALCO prioritised survival and rating protection over one quarter’s margin: execute immediate ₹250–₹300 crore portfolio securitisation despite the 110 bps haircut, throttle fresh disbursements for 60 days to harvest ₹145 crore monthly collections, secure promoter backing, and permanently cap CP funding."
+    },
+    {
+      "id": "gd-44",
+      "category": "case-gd",
+      "kind": "Case GD",
+      "title": "Case: M&A Cultural Clash — Key Engineers Quit After a ₹310 cr EV Startup Acquisition",
+      "context": "A ₹1,100 crore legacy auto-parts group acquires an EV electronics startup for ₹310 crore (carrying ₹180 cr goodwill). Four months post-close, rigid corporate controls trigger 32% senior engineering attrition, putting ₹85 cr of FY27 orders and goodwill at risk.",
+      "caseBrief": [
+        "Acquirer: BharatForge-style legacy family group, Navkar Auto (₹1,100 cr revenue, 28-year history, strict 9-to-6 biometric attendance, 4-tier SAP PO approvals).",
+        "Target: VoltPulse Controls (Bengaluru EV battery-controller startup, ₹220 cr revenue, acquired 4 months ago for ₹310 cr cash, creating ₹180 cr goodwill on balance sheet).",
+        "Post-merger, corporate HQ immediately enforced uniform biometric attendance, travel caps, and 10-day procurement approvals on VoltPulse’s 28 core R&D engineers.",
+        "Nine of the 28 senior engineers resigned within 120 days; the founder (on a 2-year ₹35 cr earn-out) threatens to walk away if HQ keeps overriding engineering hires.",
+        "Two OEM customers have placed ₹85 cr of FY27 EV controller orders on hold citing delivery risk — triggering a potential ₹90 cr Ind AS 36 goodwill impairment review.",
+        "Dilemma: How should the CFO and Integration Steering Committee stop attrition while keeping real financial controls intact?"
+      ],
+      "dataPoints": [
+        "Purchase consideration ₹310 cr includes ₹180 cr goodwill (58% of deal value) — the real asset bought was VoltPulse’s 28 engineers and IP, not plant machinery.",
+        "Losing ₹85 cr of FY27 EV orders cuts projected cash flows sharply, forcing an immediate Ind AS 36 impairment test that could wipe ~₹90 cr off consolidated PAT.",
+        "9 of 28 core engineers (32% attrition in 4 months) signals an acute integration crisis requiring intervention within 14 days, not next quarter."
+      ],
+      "forAngles": [
+        "Separate \"Hard Financial Controls\" from \"Lifestyle Bureaucracy\": Keep strict bank-payment, revenue, and audit controls intact, while immediately reversing biometric punch-in and minor R&D lab procurement bottlenecks (give fast ₹5 lakh lab-purchase cards).",
+        "Ring-fence VoltPulse as an autonomous Business Unit reporting directly to the MD/CFO for 24 months rather than forcing legacy factory HR policies onto Bengaluru R&D.",
+        "Deploy a targeted ₹8–₹10 cr retention / ESOP pool for the remaining 19 key engineers tied to the ₹85 cr OEM delivery milestones — far cheaper than a ₹90 cr goodwill write-down!",
+        "Co-chair a joint customer-assurance visit with the VoltPulse founder and OEM buyers within 7 days to release the ₹85 cr order book."
+      ],
+      "againstAngles": [
+        "Trap 1 (Insisting on \"One Company, One Rulebook\" on Day 1): Enforcing legacy plant discipline onto an IP-led startup destroys the exact ₹180 cr goodwill you just paid cash for.",
+        "Trap 2 (Dropping ALL financial & compliance controls to appease the founder): Cash governance, GST/TDS compliance, and IP ownership must stay airtight.",
+        "Trap 3 (Blaming the founder and triggering a legal earn-out dispute): Litigation freezes OEM confidence immediately and triggers mass exit of the remaining 19 engineers.",
+        "Trap 4: Ignoring Ind AS 36 early-warning indicators until statutory auditors force an unexpected year-end impairment charge."
+      ],
+      "openingLine": "Fifty-eight percent of Navkar’s ₹310 crore acquisition price sits in goodwill — meaning the engineers ARE the asset — so spending ₹8 to ₹10 crore on retention and ring-fencing R&D agility while keeping core cash controls strict prevents a ₹90 crore goodwill impairment.",
+      "summaryTemplate": "Our integration committee separated non-negotiable financial controls from counterproductive factory bureaucracy: grant VoltPulse 24-month operating autonomy on R&D culture and small lab spends, lock in the remaining 19 engineers with milestone retention grants, and visit both OEMs jointly with the founder to save the ₹85 crore order pipeline."
+    },
+    {
+      "id": "gd-45",
+      "category": "case-gd",
+      "kind": "Case GD",
+      "title": "Case: ERP Rollout Resistance — Go Live on April 1 or Pay ₹1.4 cr/Month Delay?",
+      "context": "Thirty days before an April 1 SAP S/4HANA cutover across 5 textile plants, 3 plant finance heads still keep shadow Tally books and 28% of vendor masters carry duplicate GSTINs. Delaying costs ₹1.4 cr/month in consultants; rushing risks GST ITC and close failure.",
+      "caseBrief": [
+        "Company: Deccan Looms Ltd (₹900 cr multi-plant textile exporter across 5 factories, 140 finance & warehouse staff).",
+        "Project: ₹18 cr SAP S/4HANA implementation scheduled for a \"Big Bang\" go-live on 1 April across all 5 plants.",
+        "With 30 days left, internal audit testing reveals 3 of 5 plant finance heads still run parallel Tally ledgers out of fear of audit errors.",
+        "Data migration audit shows 28% of vendor masters contain duplicate codes or wrong GSTINs, risking ₹45 cr of annual GST Input Tax Credit and e-invoice rejections.",
+        "Extending the external ERP consultant contract costs ₹1.4 cr per month; the CEO promised the Board an April 1 digital milestone.",
+        "Dilemma: Force the April 1 all-5-plant cutover, delay everything by 60 days (₹2.8 cr extra cost), or run a phased go-live?"
+      ],
+      "dataPoints": [
+        "28% dirty vendor GSTINs across ₹900 cr operations jeopardise ₹45 cr annual GST ITC and automated e-way bill / e-invoicing dispatches.",
+        "Cost of a disciplined 30–60 day clean-up (₹1.4–₹2.8 cr) is tiny compared to halted export shipments, blocked GST credits, and a qualified statutory audit under Rule 11(g) Audit Trail.",
+        "2 of the 5 plants already passed User Acceptance Testing (UAT); 3 plants lag in master-data hygiene and hands-on training."
+      ],
+      "forAngles": [
+        "Back a Controlled Phased Go-Live (Wave Approach): Take the 2 ready plants live on April 1 (keeping momentum and Board credibility) while holding the 3 lagging plants for a strict 45-day data-cleansing & training sprint.",
+        "Freeze new Tally entries on live plants and deploy a 10-day dedicated vendor-master GSTIN cleansing war room (matching against GST portal APIs) before migrating open balances.",
+        "Pair every hesitant plant finance head with a \"floor super-user\" for 30 days and align plant KPIs to SAP adoption rather than punishing honest error flags.",
+        "Renegotiate consultant extension fees to a milestone-capped ₹0.8–₹1.0 cr fixed fee rather than open-ended monthly billing."
+      ],
+      "againstAngles": [
+        "Trap 1 (Forcing Big-Bang April 1 cutover with 28% broken GSTINs): Triggers blocked e-invoices at factory gates, ₹45 cr ITC reconciliation chaos, and frustrated teams reverting permanently to spreadsheets.",
+        "Trap 2 (Indefinite blanket postponement across all 5 plants): Kills executive urgency, burns ₹1.4 cr/month with zero live proof, and encourages passive resistance to drag on.",
+        "Trap 3 (Blaming plant finance heads publicly as \"anti-tech\"): Resistance usually reflects fear of missing statutory GST/TDS dates during close — solve training and parallel-check anxiety instead.",
+        "Trap 4: Skipping formal cutover sign-off on opening Trial Balance tie-outs (creates months of unreconciled legacy suspense balances)."
+      ],
+      "openingLine": "Going live across all five plants with 28% broken vendor GSTINs would stall factory e-invoicing and put ₹45 crore of GST credit at risk just to save ₹1.4 crore in fees — a phased cutover launching the two ready plants on April 1 while running a 45-day cleansing sprint on the remaining three protects both cash and momentum.",
+      "summaryTemplate": "The steering committee rejected both reckless Big-Bang launch and full freeze: go live on April 1 in the two UAT-ready plants, run a 45-day GSTIN cleansing and hands-on training sprint for the other three plants, cap consultant extension fees on deliverables, and shut down shadow Tally ledgers plant by plant after clean reconciliation."
     }
   ],
   "scorecardParams": [
@@ -1145,5 +1320,561 @@
       "Never say 'I totally disagree with you' — use 'Building on [Name]'s point, let's also look at the cash-flow angle…'."
     ],
     "inviteTemplate": "Hey batchmates! Running a sharp 45-min Peer Mock GD tonight at [TIME] on Google Meet (2 timed rounds × 15 min + 6-parameter scorecard debrief). Looking for 6–7 CA freshers (cameras on, zero chaos). Reply 'IN' and I'll drop the Meet link 10 mins before!"
-  }
+  },
+  "extemporeCategories": [
+    {
+      "id": "ext-economy",
+      "name": "Economy, Finance & Tax",
+      "short": "Economy & Tax"
+    },
+    {
+      "id": "ext-abstract",
+      "name": "Abstract & Workplace",
+      "short": "Abstract & Work"
+    },
+    {
+      "id": "ext-personal",
+      "name": "Personal & Values",
+      "short": "Personal & Values"
+    }
+  ],
+  "extemporeTopics": [
+    {
+      "id": "ext-01",
+      "category": "ext-economy",
+      "title": "Is UPI India’s strongest economic export?",
+      "promptHint": "Campus finance panels love testing whether you see UPI as digital public infrastructure rather than just a payment app.",
+      "prepCue": {
+        "point": "UPI is India’s cleanest economic export because it proves low-cost, interoperable public rails can formalise an entire economy.",
+        "reason": "Unlike closed card networks that charge 1.5–2.5% merchant fees, UPI runs near-zero friction and creates verifiable digital cash-flow trails for MSME credit.",
+        "example": "Over 24,000 crore annual transactions domestically, plus cross-border links with Singapore, UAE, France, and Sri Lanka for travellers and remittances.",
+        "close": "When paired with sustainable merchant-tier revenue for payment operators, UPI becomes India’s blueprint for global fintech leadership."
+      },
+      "angles": [
+        "Formalisation engine: turns cash kirana flows into auditable bank history for working-capital loans.",
+        "Global diplomacy & remittances: faster, cheaper cross-border settlements for the Indian diaspora.",
+        "Balanced trade-off: zero-MDR policy drives adoption, yet banks and apps still need viable economics to fund cyber-security."
+      ]
+    },
+    {
+      "id": "ext-02",
+      "category": "ext-economy",
+      "title": "Income-tax Act, 2025: real relief or transition friction?",
+      "promptHint": "Speak like a sharp newly qualified CA — appreciate the drafting cleanup while staying realistic about compliance reality.",
+      "prepCue": {
+        "point": "The Income-tax Act, 2025 is a meaningful drafting upgrade for taxpayers, though practitioners will live through two to three years of dual-law transition.",
+        "reason": "Replacing Previous Year and Assessment Year with one Tax Year and folding scattered TDS rules into tabular sections removes decades of unnecessary confusion.",
+        "example": "Salaried individuals up to ₹12.75 lakh gross enjoy clean default-regime relief, while practitioners still argue prior-year appeals under the 1961 Act.",
+        "close": "True simplification will be measured not by fewer pages alone, but by faster faceless appeal disposal and lower litigation."
+      },
+      "angles": [
+        "Clarity win: single \"Tax Year\" concept ends India’s oldest compliance confusion.",
+        "Short-term friction: ERPs, templates, and tax teams must cross-map old and new sections for legacy assessments.",
+        "Long-term test: judicial stability and prompt refund/appeal clearance matter most to taxpayers."
+      ]
+    },
+    {
+      "id": "ext-03",
+      "category": "ext-economy",
+      "title": "How GST 2.0 changes compliance for Indian MSMEs",
+      "promptHint": "Connect India’s 5% and 18% main-slab rationalisation directly to working capital and classification disputes.",
+      "prepCue": {
+        "point": "Collapsing GST’s 12% and 28% slabs into 5% and 18% main rates lifts a huge classification headache off Indian MSMEs.",
+        "reason": "Fewer rate tiers mean lower inverted-duty refund pile-ups and far fewer disputes over whether an item sits at 12% or 18%.",
+        "example": "Gross GST collections crossed ₹2.31 lakh crore in October 2026 even after rate rationalisation, proving simpler slabs protect revenue.",
+        "close": "The next big lift for MSMEs is smoother supplier ITC matching so small vendors do not lose working capital over counterparty delays."
+      },
+      "angles": [
+        "Litigation drop: clearer two-tier rate grid trims product-classification notices.",
+        "Cash-flow reality: GSTR-2B matching still squeezes SMEs when large or small suppliers file late.",
+        "Unfinished reform: bringing fuel and power into GST would cut cascading logistics costs further."
+      ]
+    },
+    {
+      "id": "ext-04",
+      "category": "ext-economy",
+      "title": "Can public capex alone sustain India’s 7%+ growth?",
+      "promptHint": "Frame the hand-off from government infrastructure spending to private corporate investment.",
+      "prepCue": {
+        "point": "Public capex built India’s post-2021 runway, yet sustaining 7%+ growth now requires private corporate investment to take the baton.",
+        "reason": "Government borrowing has fiscal limits — with ₹32 of every ₹100 borrowed, roads and rail must crowd in private factories rather than carry demand forever.",
+        "example": "Budget 2026-27 allocates ₹12.22 lakh crore for capex while tightening the fiscal deficit to 4.3% of GDP.",
+        "close": "Public highways create the stage; private capacity expansion and urban consumption keep the growth cycle compounding."
+      },
+      "angles": [
+        "Multiplier strength: logistics and rail capex lower freight cost for Indian manufacturing.",
+        "Fiscal ceiling: steady deficit discipline keeps bond yields calm and avoids crowding out private borrowers.",
+        "Private trigger: capacity utilisation and broad household demand decide when private CFOs approve new plants."
+      ]
+    },
+    {
+      "id": "ext-05",
+      "category": "ext-economy",
+      "title": "India’s SIP boom: mature wealth creation or hidden market risk?",
+      "promptHint": "Show balanced financial maturity — celebrate financialisation while flagging valuation and downturn discipline.",
+      "prepCue": {
+        "point": "India’s mutual fund SIP boom is a historic upgrade for household wealth, provided retail investors stay disciplined through a real bear market.",
+        "reason": "With bank deposits barely matching 6% retail inflation post-tax, systematic equity investing gives young earners a transparent compounding engine.",
+        "example": "Mutual fund AUM crossed ₹83 lakh crore across nearly 29 crore folios, cushioning Indian equities whenever foreign funds sell.",
+        "close": "Sustaining this miracle depends on asset allocation and patience — not chasing hot small-cap tips on social media."
+      },
+      "angles": [
+        "Market shock-absorber: steady domestic SIPs reduce dependence on volatile foreign portfolio inflows.",
+        "Untested cohort: millions of post-2020 investors have not yet endured a 25–30% multi-quarter drawdown.",
+        "Banking ripple: household shift from FDs to funds pushes bank credit-deposit ratios near 82%."
+      ]
+    },
+    {
+      "id": "ext-06",
+      "category": "ext-economy",
+      "title": "Why Indian banks are fighting so hard for deposits today",
+      "promptHint": "Great banking/treasury extempore — tie Credit-Deposit ratios cleanly to household saving shifts.",
+      "prepCue": {
+        "point": "Indian banks are racing for deposits because loan demand is outpacing traditional savings growth.",
+        "reason": "Young households are channelling surplus money into SIPs, equities, and real assets instead of leaving cash in 3% savings accounts.",
+        "example": "With bank credit expanding near 19% and Credit-Deposit ratios hovering around 82%, RBI has urged banks to fund growth with sticky retail deposits.",
+        "close": "Winning the deposit race now demands sharper digital service and fair pricing — not just opening more physical branches."
+      },
+      "angles": [
+        "Asset-liability balance: fast loan growth without matching sticky deposits squeezes Liquidity Coverage Ratios.",
+        "Margin squeeze: paying more for term deposits compresses Net Interest Margins unless asset quality stays spotless.",
+        "Digital edge: payroll accounts, merchant QR flows, and wealth cross-sell attract low-cost CASA."
+      ]
+    },
+    {
+      "id": "ext-07",
+      "category": "ext-economy",
+      "title": "Global Capability Centres (GCCs): India’s quiet white-collar boom",
+      "promptHint": "Connect India’s 1,700+ GCCs directly to high-value CA careers beyond back-office bookkeeping.",
+      "prepCue": {
+        "point": "Global Capability Centres have evolved from low-cost back offices into core global finance, tax, and analytics hubs for Fortune 500 firms.",
+        "reason": "Multinationals now run global FP&A, IFRS consolidation, SOX risk, and transfer pricing out of Bengaluru, Hyderabad, Pune, and Gurugram.",
+        "example": "India’s services exports crossed $40 billion a month, propelled heavily by GCC finance and technology talent.",
+        "close": "For CA freshers, GCCs offer structured global exposure and healthy work-life rhythms — provided you pair accounting depth with data tools."
+      },
+      "angles": [
+        "Value climb: shifted from invoice processing to global controllership, ESG reporting, and treasury analytics.",
+        "Tier-2 expansion: centres growing rapidly beyond metros into Jaipur, Coimbatore, Kochi, and Ahmedabad.",
+        "Skill bar: IFRS/US GAAP fluency, stakeholder communication across time zones, and ERP automation win offers."
+      ]
+    },
+    {
+      "id": "ext-08",
+      "category": "ext-economy",
+      "title": "Corporate governance lessons from recent startup blow-ups",
+      "promptHint": "Speak as a Chartered Accountant who values unit economics and internal controls over vanity valuations.",
+      "prepCue": {
+        "point": "Recent startup governance blow-ups prove that hyper-growth without basic internal controls always ends in capital destruction.",
+        "reason": "When cheap funding rewards top-line GMV over audited cash flows, related-party leaks and weak board oversight go unchecked until liquidity dries up.",
+        "example": "High-profile Indian edtech and fintech restatements forced investors to demand independent CFOs, timely statutory audits, and clean cash-flow bridges.",
+        "close": "Strong governance is not bureaucracy that slows founders down — it is the seatbelt that lets good companies scale safely to IPO."
+      },
+      "angles": [
+        "Cash vs GMV: positive contribution margin and audited collections beat headline valuation press releases.",
+        "Independent boards & CFOs: finance leaders need real veto power on related-party deals and revenue cut-off.",
+        "CA opportunity: early-stage venture investors now hire CAs much earlier to set ERP and MIS guardrails."
+      ]
+    },
+    {
+      "id": "ext-09",
+      "category": "ext-economy",
+      "title": "Should ESG and BRSR reporting matter to a newly qualified CA?",
+      "promptHint": "Show practical commercial awareness of SEBI’s BRSR Core assurance rules without sounding buzzwordy.",
+      "prepCue": {
+        "point": "ESG reporting is no longer soft PR — under SEBI’s BRSR Core assurance rules, sustainability data now demands audit-grade verification.",
+        "reason": "Global buyers, export tariffs like Europe’s carbon border rules, and institutional lenders tie financing terms directly to verified emissions and governance disclosures.",
+        "example": "Top listed Indian companies already face reasonable assurance on BRSR Core metrics, pulling Big 4 assurance teams and corporate controllers straight into non-financial data trails.",
+        "close": "CAs who treat carbon, water, and supply-chain metrics with the same reconciliation rigour as trial balances will own a fast-growing niche."
+      },
+      "angles": [
+        "Audit-trail parallel: verifying Scope 1/2 energy bills uses the exact sampling and control discipline CAs already know.",
+        "Export competitiveness: Indian steel, textile, and chemical exporters need verified carbon numbers to win European contracts.",
+        "Anti-greenwashing: sceptical assurance stops vague marketing claims from misleading lenders and investors."
+      ]
+    },
+    {
+      "id": "ext-10",
+      "category": "ext-economy",
+      "title": "Inflation vs growth: the toughest call on RBI’s table",
+      "promptHint": "Deliver a crisp 2-minute macro take combining Repo, CPI/WPI, and real-economy impact.",
+      "prepCue": {
+        "point": "When retail inflation crosses 6% while growth still needs private investment, protecting price stability must come slightly ahead of rushing rate cuts.",
+        "reason": "Unchecked inflation acts as a silent regressive tax on middle-class households and erodes rupee credibility far faster than a 25 bps rate pause slows factories.",
+        "example": "With Policy Repo at 5.50%, CPI near 6.09%, and wholesale fuel prices elevated, cutting rates prematurely risks reigniting input-cost inflation.",
+        "close": "Credible, data-dependent patience from the central bank gives businesses predictable financing conditions over the full cycle."
+      },
+      "angles": [
+        "Household reality: food and fuel inflation hit daily budgets immediately, hurting broad consumption.",
+        "Transmission lag: monetary changes take 2–3 quarters to filter through bank lending rates.",
+        "Policy teamwork: monetary stability works best alongside supply-side logistics and storage upgrades."
+      ]
+    },
+    {
+      "id": "ext-11",
+      "category": "ext-abstract",
+      "title": "Zero is the most powerful number",
+      "promptHint": "Turn a classic abstract topic into a memorable CA-flavoured 2-minute talk!",
+      "prepCue": {
+        "point": "Zero looks like nothing, yet it is the foundation of modern scale, financial discipline, and risk control.",
+        "reason": "Add one zero to the right of a figure and an enterprise grows tenfold; miss a single zero in an Excel sheet and a ₹10 crore variance becomes ₹1 crore.",
+        "example": "In accounting, a zero reconciliation variance proves ledger integrity; in banking and aviation, zero-tolerance compliance separates trusted institutions from headlines.",
+        "close": "Whether it means starting from zero ego as a fresher or aiming for zero avoidable errors on a client deck, respecting zero sharpens everything you build."
+      },
+      "angles": [
+        "Precision lens: one misplaced zero in units (lakhs vs crores) wrecks boardroom credibility instantly.",
+        "Reset lens: zero-based budgeting challenges lazy legacy spending instead of inflating last year’s budget blindly.",
+        "Humility lens: starting Day 1 with \"zero ego\" lets freshers absorb feedback twice as fast."
+      ]
+    },
+    {
+      "id": "ext-12",
+      "category": "ext-abstract",
+      "title": "Data without judgement is dangerous",
+      "promptHint": "Show panels you are an analytical thinker, not a spreadsheet robot.",
+      "prepCue": {
+        "point": "Raw data tells you what happened, never why it happened or what action makes commercial sense.",
+        "reason": "Spreadsheets and dashboards look authoritative even when underlying definitions, cut-offs, or denominators are flawed.",
+        "example": "A branch P&L can look loss-making purely because fixed Head Office costs were allocated blindly — shutting it on raw net profit alone would actually reduce company cash flow.",
+        "close": "Tools can aggregate a million rows in two seconds, yet human commercial judgement decides which ten rows actually change the business."
+      },
+      "angles": [
+        "Garbage-in trap: clean charts built on broken ERP master data mislead executives faster than no data at all.",
+        "Context matters: a 20% jump in inventory could signal dying stock or smart pre-festive raw-material hedging.",
+        "Human edge: AI summarises numbers; a strong CA asks the uncomfortable question behind the numbers."
+      ]
+    },
+    {
+      "id": "ext-13",
+      "category": "ext-abstract",
+      "title": "Is perfection the enemy of done?",
+      "promptHint": "Balance CA accuracy instincts with real-world corporate velocity.",
+      "prepCue": {
+        "point": "Perfection becomes an enemy only when you spend three hours polishing immaterial details instead of shipping a decision-ready answer on time.",
+        "reason": "Business decisions split cleanly into two buckets: reversible drafts where speed wins, and irreversible filings where accuracy is non-negotiable.",
+        "example": "Sending a 98%-accurate flash MIS on Day 2 lets a CFO adjust pricing this week; holding a statutory GST return or audit sign-off for zero-defect verification protects legal standing.",
+        "close": "Smart professionals reserve perfectionism for high-stakes controls and apply sharp 80/20 pragmatism everywhere else."
+      },
+      "angles": [
+        "Materiality filter: reconcile ₹5 crore variances first; never delay a meeting over a ₹400 rounding slip.",
+        "Early feedback loop: showing a clean draft at 60% completion avoids building the wrong format for five hours.",
+        "Zero-compromise zone: tax filings, outbound payments, and audit sign-offs always deserve full checklist discipline."
+      ]
+    },
+    {
+      "id": "ext-14",
+      "category": "ext-abstract",
+      "title": "Small leaks sink big ships",
+      "promptHint": "Connect a vivid metaphor directly to working capital, controls, and daily work habits.",
+      "prepCue": {
+        "point": "Large organisations rarely collapse from one sudden catastrophe — they bleed quietly from small ignored leaks until cash or trust runs dry.",
+        "reason": "Tiny recurring lapses feel too minor to escalate on Monday, yet compounded over twelve months they become massive balance-sheet holes.",
+        "example": "A 2% unmonitored freight overbilling across ₹200 crore logistics spend drains ₹4 crore straight off PBT; similarly, skipping one monthly bank reconciliation hides fraud for quarters.",
+        "close": "Fixing small control cracks early — in ledgers and in personal work habits — is the cheapest insurance in business."
+      },
+      "angles": [
+        "Financial leak: uncollected 90+ day receivables, unused software licences, and unclaimed GST credits quietly erode ROE.",
+        "Control leak: sharing logins \"just once\" or copying last year’s workpaper invites systemic failure.",
+        "Career leak: sloppy email grammar, missed 5-minute follow-ups, and late attendance chip away at manager trust."
+      ]
+    },
+    {
+      "id": "ext-15",
+      "category": "ext-abstract",
+      "title": "Red tape vs necessary controls: where do we draw the line?",
+      "promptHint": "Great internal-audit and controllership extempore showing pragmatic governance sense.",
+      "prepCue": {
+        "point": "Good internal controls protect cash and speed up clean transactions; red tape merely adds signatures without reducing real risk.",
+        "reason": "Controls fail when approval rules stay identical for a ₹5,000 stationery bill and a ₹5 crore vendor contract, forcing staff to invent risky workarounds.",
+        "example": "Moving routine low-value POs to automated 3-way ERP matching frees finance teams to scrutinise high-risk related-party and capex payouts deeply.",
+        "close": "The best test of any rule is simple: if a step prevents real loss or compliance breach, keep it sharp; if it only creates delay, automate or cut it."
+      },
+      "angles": [
+        "Risk-based thresholds: tighten maker-checker scrutiny on high-value cash outflows, simplify routine spends.",
+        "Automation bridge: system-enforced controls beat manual paper registers every time.",
+        "Culture win: when teams see why a control exists, compliance becomes habit rather than friction."
+      ]
+    },
+    {
+      "id": "ext-16",
+      "category": "ext-abstract",
+      "title": "Working hard vs working visibly",
+      "promptHint": "Give a mature, grounded take without sounding cynical or overly self-promotional.",
+      "prepCue": {
+        "point": "Hard work builds capability, yet clear communication of outcomes is what turns quiet effort into trusted responsibility.",
+        "reason": "Busy managers juggle ten workstreams at once — if you finish a complex reconciliation silently without summarising key findings, leadership cannot act on your work.",
+        "example": "Sending a crisp 3-bullet evening status mail (\"Completed X, flagged ₹12 lakh variance on Y, closing Z by noon tomorrow\") isn’t bragging; it is reliable visibility.",
+        "close": "Visibility without substance gets exposed within weeks, while substance paired with crisp communication accelerates every career."
+      },
+      "angles": [
+        "Substance first: zero amount of presentation polish rescues broken numbers.",
+        "Structured visibility: crisp status updates, documented root-cause notes, and proactive handovers help managers.",
+        "Team credit: shining light on teammates’ work too builds lasting leadership reputation."
+      ]
+    },
+    {
+      "id": "ext-17",
+      "category": "ext-abstract",
+      "title": "Can AI replace human professional scepticism?",
+      "promptHint": "High-frequency Big 4 & corporate extempore — keep it sharp, practical, and current.",
+      "prepCue": {
+        "point": "AI can scan a million vouchers in seconds and flag statistical outliers, yet it cannot replace human scepticism or accountability.",
+        "reason": "AI spots patterns inside existing data, whereas fraud and aggressive accounting hide in missing context, off-book side agreements, and human incentives.",
+        "example": "An algorithm can highlight a sudden spike in Q4 sales, yet only a sharp auditor notices the warehouse manager’s hesitation or asks why a brand-new distributor has a residential address.",
+        "close": "AI will replace CAs who only copy-paste numbers, while multiplying the speed and impact of CAs who question them."
+      },
+      "angles": [
+        "AI strengths: full-population testing, contract clause extraction, rapid anomaly flags, first-draft memos.",
+        "Human moat: ethical accountability, reading stakeholder pressure, exercising professional judgement in grey areas.",
+        "Practical stance: learn to prompt and audit AI outputs rather than fearing or blindly trusting them."
+      ]
+    },
+    {
+      "id": "ext-18",
+      "category": "ext-abstract",
+      "title": "Comfort zones never built strong careers",
+      "promptHint": "Anchor a motivational quote with grounded workplace moments instead of empty clichés.",
+      "prepCue": {
+        "point": "Staying inside familiar routines feels safe for a year, yet it quietly caps your learning curve right when markets evolve fastest.",
+        "reason": "Every real skill leap — leading a tough client call, migrating a legacy sheet to Power BI, or owning a messy reconciliation — feels awkward the first two times.",
+        "example": "In articleship, volunteering for an unfamiliar statutory close or tax scrutiny memo teaches more in six weeks than repeating familiar vouching for six months.",
+        "close": "You do not need reckless leaps — picking one slightly uncomfortable stretch task every quarter compounds into uncommon competence."
+      },
+      "angles": [
+        "Compounding discomfort: early-career stretch projects pay lifetime dividends in confidence and judgment.",
+        "Smart risk vs blind risk: stretch into new skills while anchoring yourself in solid fundamentals.",
+        "CA journey proof: clearing CA Final itself proves you can grow through demanding stretches."
+      ]
+    },
+    {
+      "id": "ext-19",
+      "category": "ext-abstract",
+      "title": "First impressions vs lasting reliability",
+      "promptHint": "Show HR why you value both sharp entry presence and steady follow-through.",
+      "prepCue": {
+        "point": "A sharp first impression opens the door in an interview or client kickoff, yet lasting reliability decides who gets promoted and trusted with critical mandates.",
+        "reason": "Polished speaking wins the first fifteen minutes, whereas clean deliverables, honest timelines, and calm execution under crunch win the next five years.",
+        "example": "In campus hiring, crisp communication gets you shortlisted; on the desk, delivering error-free working papers every Friday makes partners ask for you by name.",
+        "close": "Treat first impressions as your introduction and everyday reliability as your signature."
+      },
+      "angles": [
+        "Entry gate: clear speech, prepared notes, and respectful posture build instant baseline confidence.",
+        "Retention moat: keeping small promises consistently earns autonomy and fast-track growth.",
+        "Recovery truth: a slightly nervous start can be erased completely by spotless follow-through."
+      ]
+    },
+    {
+      "id": "ext-20",
+      "category": "ext-abstract",
+      "title": "Being busy vs being effective",
+      "promptHint": "Classic corporate-finance productivity prompt — tie it to prioritisation and impact.",
+      "prepCue": {
+        "point": "Being busy measures hours spent at your laptop; being effective measures high-impact problems actually closed.",
+        "reason": "Without clear prioritisation, urgent low-value messages hijack the entire morning while the one task that moves the board pack or statutory filing sits untouched.",
+        "example": "On a crunch Friday, clearing statutory TDS and verifying a plant-critical vendor payment before polishing low-impact formatting separates an effective controller from a frantic worker.",
+        "close": "Before opening twenty tabs every morning, naming the top two deliverables that truly matter turns long hours into real impact."
+      },
+      "angles": [
+        "Impact triage: distinguish irreversible deadlines (statutory/cash) from cosmetic perfection.",
+        "Root-cause mindset: spending 20 minutes automating a weekly Excel check saves 50 busy hours over a year.",
+        "Energy discipline: focused 45-minute deep-work sprints beat ten hours of fragmented multitasking."
+      ]
+    },
+    {
+      "id": "ext-21",
+      "category": "ext-personal",
+      "title": "One setback during my CA journey that reshaped how I work",
+      "promptHint": "Never sound apologetic or bitter — frame setback → concrete diagnosis → upgraded system → result.",
+      "prepCue": {
+        "point": "Facing a tough CA exam setback forced me to stop equating long study hours with effective execution.",
+        "reason": "Initially I kept re-reading textbooks passively instead of testing myself under timed exam pressure and auditing my exact weak chapters.",
+        "example": "Switching to strict mock papers, error logs, and daily weak-area drills turned my preparation around and is the exact structured checklist habit I now bring to work.",
+        "close": "That phase taught me not to hide from bad feedback — diagnose the leak honestly, fix the system, and execute steadily."
+      },
+      "angles": [
+        "Ownership lens: avoid blaming paper difficulty or luck; highlight the concrete process change you made.",
+        "Workplace transfer: link exam error-logs directly to audit review logs and close checklists.",
+        "Resilience signal: panels deeply respect candidates who stay composed and bounce back stronger."
+      ]
+    },
+    {
+      "id": "ext-22",
+      "category": "ext-personal",
+      "title": "One financial habit I learnt during articleship",
+      "promptHint": "Pick one concrete, grounded habit (reconciling to cash, checking cut-offs, documenting assumptions) and bring it alive.",
+      "prepCue": {
+        "point": "The sharpest habit articleship drilled into me is simple: never trust a headline profit number until you trace it back to actual cash flow and source documents.",
+        "reason": "On paper, a business can show healthy growth while debtors silently age past 120 days or statutory dues pile up unpaid.",
+        "example": "During an audit of a mid-sized manufacturer, reconciling sales growth against collections exposed stagnant overdue receivables that completely changed our risk assessment.",
+        "close": "That habit of verifying headline narratives against underlying cash and ageing keeps my judgement grounded in every role."
+      },
+      "angles": [
+        "Cash-flow discipline: profit is an opinion; reconciled bank cash is fact.",
+        "Documentation hygiene: neat cross-referenced files save hours during senior reviews.",
+        "Personal finance tie-in: tracking monthly cash inflows and automated SIP discipline starts early."
+      ]
+    },
+    {
+      "id": "ext-23",
+      "category": "ext-personal",
+      "title": "The toughest ethical dilemma a young CA can face",
+      "promptHint": "Show practical courage — recognise real deadline/hierarchy pressure without sounding naive.",
+      "prepCue": {
+        "point": "The hardest ethical test for a young CA is rarely a dramatic movie-style fraud — it is quiet pressure to overlook a \"small\" exception right before a tight deadline.",
+        "reason": "Because the request comes from someone senior or a friendly client, staying quiet feels easy in the moment while speaking up feels awkward.",
+        "example": "Being nudged to skip a missing dispatch note or postpone a valid expense accrual to next quarter tests whether your principles hold when tired at 9 pm.",
+        "close": "Handling it calmly with verified facts and upward partner escalation protects both the client’s long-term health and your own signature."
+      },
+      "angles": [
+        "Everyday reality: small grey-area shortcuts snowball into major governance lapses.",
+        "Tactful backbone: question the facts politely, never attack the person.",
+        "Career horizon: one short-term compromise risks a 30-year professional reputation."
+      ]
+    },
+    {
+      "id": "ext-24",
+      "category": "ext-personal",
+      "title": "My favourite Indian company and why its numbers impress me",
+      "promptHint": "Pick ONE real Indian business you know cold (e.g., Titan, Asian Paints, HDFC Bank, TCS, Pidilite, DMart) and cite 2–3 real financial traits!",
+      "prepCue": {
+        "point": "The Indian companies I admire most combine disciplined capital allocation, high return on capital, and clean cash conversion over decades.",
+        "reason": "Many companies grow revenue briefly through debt or discounts, whereas durable leaders compound returns while keeping working capital tight and governance spotless.",
+        "example": "Look at how leaders like Asian Paints or DMart turn inventory fast, earn strong ROCE well above cost of capital, and reinvest operating cash steadily without diluting shareholders.",
+        "close": "Studying why great businesses sustain both margins and cash generation shapes how I want to advise management as a CA."
+      },
+      "angles": [
+        "Pick 1 specific company you actually read an annual report for — never invent numbers.",
+        "Highlight 3 finance lenses: ROCE / ROE, cash-flow conversion, and competitive moat.",
+        "Mention 1 honest risk they face today (e.g., new competition or input inflation) for balanced depth."
+      ]
+    },
+    {
+      "id": "ext-25",
+      "category": "ext-personal",
+      "title": "One change I would bring to how finance students are trained in India",
+      "promptHint": "Constructive, practical, forward-looking — zero whining, pure solution mindset.",
+      "prepCue": {
+        "point": "If I could upgrade one element of finance training in India, I would pair statutory theory with live ERP, Excel modelling, and real annual-report case labs much earlier.",
+        "reason": "Indian finance students build remarkable technical stamina, yet many step onto Day 1 desks struggling to clean raw trial balances or write a crisp two-line variance mail for a CFO.",
+        "example": "Working on live messy datasets — spotting duplicate vendor GSTINs or building a price-volume bridge — closes the gap between textbook laws and real business decisions immediately.",
+        "close": "Combining our strong Indian conceptual depth with hands-on digital tools and crisp communication makes freshers immediately valuable from Week 1."
+      },
+      "angles": [
+        "Applied labs: real messy Excel dumps, ERP screens, and statutory portal walkthroughs.",
+        "Communication practice: presenting a 2-minute financial takeaway to non-finance managers.",
+        "Keep what works: retain deep accounting, tax, and audit rigour as the non-negotiable base."
+      ]
+    },
+    {
+      "id": "ext-26",
+      "category": "ext-personal",
+      "title": "A mentor who changed how I approach my work",
+      "promptHint": "Tell a sharp, specific micro-story (what they corrected once and how you still use it).",
+      "prepCue": {
+        "point": "The mentor who reshaped my working style most was a senior during articleship who refused to accept a problem report unless I brought at least one proposed solution.",
+        "reason": "Early on, I used to walk up whenever a reconciliation broke and ask \"What should I do?\" — which merely shifted my thinking burden onto my manager.",
+        "example": "Once I started arriving with a 3-line summary (\"Here is the ₹8 lakh mismatch, the two likely causes, and Option A to verify first\"), reviews became twice as fast and I earned far more ownership.",
+        "close": "That single shift from problem-spotter to solution-proposer is the habit I carry into every team."
+      },
+      "angles": [
+        "Keep it specific: one concrete moment beats five generic adjectives like \"inspiring and kind\".",
+        "Show measurable change in how you work today.",
+        "Close with how you aim to pass that habit on to juniors you guide later."
+      ]
+    },
+    {
+      "id": "ext-27",
+      "category": "ext-personal",
+      "title": "Why I chose Chartered Accountancy — beyond the two letters",
+      "promptHint": "Show genuine ownership of the profession without sounding scripted.",
+      "prepCue": {
+        "point": "Beyond the prefix, Chartered Accountancy drew me because it is the single sharpest language for understanding how real businesses survive, grow, or fail.",
+        "reason": "Every major business move — launching a plant, pricing a product, raising credit, or acquiring a rival — eventually shows up in cash flows, taxes, and risk controls.",
+        "example": "Even during articleship, sitting across business owners and plant controllers showed me how trusted financial clarity directly protects jobs and capital.",
+        "close": "Now as a qualified CA, I want to use that foundation not just to record history, but to help teams make sharper forward decisions."
+      },
+      "angles": [
+        "Business fluency: accounting is the scoreboard of every industry.",
+        "Earning trust: the CA signature carries public and institutional accountability.",
+        "Future arc: bridging core technical rigour with modern commercial and tech roles."
+      ]
+    },
+    {
+      "id": "ext-28",
+      "category": "ext-personal",
+      "title": "How I handle tough or unfair criticism at work",
+      "promptHint": "HR tests emotional maturity here — separate tone from truth calmly.",
+      "prepCue": {
+        "point": "When tough criticism hits, my first rule is to pause for ten seconds, listen completely without getting defensive, and separate the delivery tone from any useful kernel of truth.",
+        "reason": "Under tight quarter-end or audit deadlines, even sharp managers sometimes phrase feedback bluntly — reacting emotionally only escalates noise without fixing the file.",
+        "example": "If part of the feedback is valid, I own it cleanly and fix it fast; if a misunderstanding caused unfair blame, I share calm documented facts privately after the room cools down.",
+        "close": "Staying composed under friction keeps relationships intact and lets facts speak louder than ego."
+      },
+      "angles": [
+        "Pause reflex: never fire back an immediate defensive email or sharp reply in a group call.",
+        "Extract signal: ask \"What exact part of the deliverable can I tighten right now?\"",
+        "Respectful boundary: clarify factual misunderstandings privately with clean evidence."
+      ]
+    },
+    {
+      "id": "ext-29",
+      "category": "ext-personal",
+      "title": "One skill every CA needs outside accounting and tax",
+      "promptHint": "Pick ONE clear force-multiplier skill (plain-English storytelling, data automation, or commercial empathy) and defend it cleanly.",
+      "prepCue": {
+        "point": "The single highest-impact skill outside accounting for a CA today is translating complex numbers into two-minute plain-English business decisions.",
+        "reason": "Sales heads, plant managers, and founders rarely care about which Ind AS paragraph applies — they care about margin impact, cash flow, and what choice to make by Friday.",
+        "example": "Replacing a dense 12-tab variance spreadsheet with a crisp three-bullet executive takeaway turns a finance associate from a scorekeeper into a trusted business partner.",
+        "close": "Technical accuracy gets you into the room; crisp stakeholder communication gets your recommendations adopted."
+      },
+      "angles": [
+        "Alternate strong angle: workflow automation (Power Query, Power BI, SQL basics) to eliminate repetitive manual pulls.",
+        "Commercial empathy: understanding factory, sales, and customer realities behind every ledger line.",
+        "Close the loop: pair one non-accounting superpower with spotless technical fundamentals."
+      ]
+    },
+    {
+      "id": "ext-30",
+      "category": "ext-personal",
+      "title": "Where I see the Chartered Accountancy profession ten years from now",
+      "promptHint": "Optimistic, realistic, and sharp on tech + advisory shift.",
+      "prepCue": {
+        "point": "Ten years from now, routine bookkeeping and tick-mark vouching will be largely automated — making high-judgement advisory, risk assurance, and strategic finance more valuable than ever.",
+        "reason": "Real-time GST portals, cloud ERPs, and AI analytics already compress manual compliance time, raising the bar on what clients and CFOs pay CAs to solve.",
+        "example": "Already we see fresh CAs stepping into ESG assurance, global GCC leadership, deal due diligence, and ERP control architecture alongside core audit and tax.",
+        "close": "The CA signature will stay deeply trusted precisely because machines can process entries, while human professionals still stand behind integrity and judgement."
+      },
+      "angles": [
+        "Compliance shift: from manual data entry to continuous real-time control monitoring.",
+        "Global demand: Indian CAs powering cross-border GCCs, valuation, and international tax hubs.",
+        "Timeless core: ethical independence and commercial clarity remain irreplaceable."
+      ]
+    }
+  ],
+  "extemporeScorecardParams": [
+    {
+      "key": "hook",
+      "label": "Opening Hook (First 15s)",
+      "hint": "Landed a clear Point / thesis upfront without \"Good morning, today I will try to speak on…\"."
+    },
+    {
+      "key": "structure",
+      "label": "PREP / PEEL Structure",
+      "hint": "Moved cleanly from Point → Reason → Example → Closing Point with zero rambling."
+    },
+    {
+      "key": "substance",
+      "label": "CA Substance & Examples",
+      "hint": "Anchored speech with concrete Indian finance, workplace, or dated real-world examples."
+    },
+    {
+      "key": "fluency",
+      "label": "Fluency & Filler Control",
+      "hint": "Steady pace, clear voice projection, and minimal \"uh / like / basically\" fillers."
+    },
+    {
+      "key": "time",
+      "label": "Time Discipline (90–120s)",
+      "hint": "Closed crisply with a strong takeaway before the 2-minute timer expired."
+    }
+  ]
 }

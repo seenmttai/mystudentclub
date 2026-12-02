@@ -48,7 +48,17 @@ body.ap-page.ap-day-9 { --ap-accent: #4F46E5; }
 .aip-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .aip-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
 .aip-id { display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 999px; background: #eef2ff; color: var(--ap-accent); font-size: 12px; font-weight: 700; }
+.aip-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 11.5px; font-weight: 700; }
 .aip-cat-tag { font-size: 12px; font-weight: 600; color: var(--ap-muted); }
+.aip-cat-banner { margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; background: #eef2ff; border: 1px solid #c7d2fe; font-size: 13.5px; color: var(--ap-navy); }
+.aip-cat-banner b { color: var(--ap-accent); }
+.aip-setup { border: 1px solid #d1fae5; background: #f0fdf4; border-radius: 10px; padding: 8px 12px; font-size: 13px; color: #14532d; }
+.aip-setup > summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #065f46; }
+.aip-setup > summary::-webkit-details-marker { display: none; }
+.aip-setup > summary::after { content: "+"; font-size: 16px; }
+.aip-setup[open] > summary::after { content: "−"; }
+.aip-setup ol { margin: 8px 0 2px; padding-left: 18px; }
+.aip-setup li { margin-bottom: 4px; }
 .aip-title { margin: 0; font-size: 17px; font-weight: 700; color: var(--ap-navy); line-height: 1.3; overflow-wrap: anywhere; }
 .aip-when { margin: 3px 0 0; font-size: 13.5px; color: var(--ap-muted); }
 .aip-star { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--ap-border-dark); background: #fff; font-size: 18px; line-height: 1; color: var(--ap-muted); cursor: pointer; display: grid; place-items: center; }
