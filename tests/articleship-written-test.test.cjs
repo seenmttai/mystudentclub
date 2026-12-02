@@ -64,7 +64,7 @@ test('page: platform skeleton (gated, noindex, Day 4, platform look first) and t
 
 test('page: scripts in order (the site client, the gate, the progress engine, the bridge, then the page); every file exists', () => {
     const scripts = [...HTML.matchAll(/<script\b([^>]*)>([^<]*)<\/script>/g)].map(m => (m[1].match(/src="([^"]+)"/) || [])[1] || m[2].trim());
-    assert.deepEqual(scripts, ['/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js',
+    assert.deepEqual(scripts, ['/scripts/network-fallback.js', '/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js',
         '/scripts/articleship-progress.js', '/scripts/articleship-written-test.js',
         '/articleship-program/written-test/js/written-test-core.js', '/articleship-program/written-test/js/written-test-charts.js',
         '/articleship-program/written-test/js/written-test-app.js']);

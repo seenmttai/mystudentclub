@@ -516,7 +516,7 @@ test('page file: gate, noindex, logo, Day 3 colour, shared engine scripts in ord
     assert.match(html, /class="ap-page ap-day-3"/);
     assert.match(html, /\/articleship-program\/shared\/msc-logo\.svg/);
     const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
-    assert.deepEqual(scripts, ['/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js',
+    assert.deepEqual(scripts, ['/scripts/network-fallback.js', '/scripts/supabase.js', '/scripts/supabase-init.js', '/scripts/articleship-gate.js',
         '/scripts/articleship-progress.js', '/scripts/articleship-checklist.js', '/scripts/articleship-linkedin-checklist.js']);
     assert.equal(L.CONTENT_URL, '/articleship-program/linkedin-checklist/linkedin-checklist.json');
     assert.ok(fs.existsSync(path.join(ROOT, L.CONTENT_URL)));
