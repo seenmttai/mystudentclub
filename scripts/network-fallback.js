@@ -9,11 +9,15 @@
  * browser cannot reach that host, they are sent to https://api.mystudentclub.com/... instead. The client URL
  * and the session storage key do not change, so nobody is logged out and no page needs to know about it.
  *
- * How it decides (remembered in localStorage under msc_net_route, refreshed in the background every 10 min):
+ * How it decides (remembered in localStorage under msc_net_route):
  *   1. First ever visit: one quick check of the primary host (4 s at most). Requests wait for that answer.
- *   2. After that: use the remembered route at once. Re-check in the background when it is older than 10 min.
- *   3. If a request fails to connect (TypeError), retry it once on the other host and remember that route.
- * Only connection failures are retried. HTTP errors (4xx/5xx) and aborted requests are never retried.
+ *   2. After that: use the remembered route at once. Re-check in the background when it is older than 10 min,
+ *      when the browser reports a network change, or when a call on the direct route is still waiting after 10 s.
+ *   3. Only the check sets the route. A call that fails to connect (TypeError) is handled like this:
+ *      - GET/HEAD: retried once on the other host at once, then the route is re-checked.
+ *      - Anything else (a write may have reached the server): never replayed blindly. A fresh check runs first,
+ *        and the write is retried on the other host only if that check shows the first host cannot be reached.
+ * HTTP errors (4xx/5xx) and aborted requests are never retried.
  *
  * Not covered: top-level redirects (Google sign-in on the web returns through the primary host), WebSockets.
  * Load this script BEFORE the Supabase library on every page.
@@ -27,16 +31,21 @@
   var PROBE_URL = PRIMARY + '/auth/v1/health';
   var PROBE_TIMEOUT_MS = 4000;
   var STALE_AFTER_MS = 10 * 60 * 1000;
+  var SLOW_AFTER_MS = 10 * 1000;
   var STORAGE_KEY = 'msc_net_route';
 
   var realFetch = global.fetch.bind(global);
-  var memory = null; // used when localStorage is blocked
+  var memory = null; // used when no storage is available
   var probing = null;
 
-  function readRoute() {
-    var raw = null;
-    try { raw = global.localStorage.getItem(STORAGE_KEY); } catch (_) { /* storage blocked */ }
-    if (raw == null && memory) return memory;
+  function stores() {
+    var list = [];
+    try { if (global.localStorage) list.push(global.localStorage); } catch (_) { /* storage blocked */ }
+    try { if (global.sessionStorage) list.push(global.sessionStorage); } catch (_) { /* storage blocked */ }
+    return list;
+  }
+
+  function parseRoute(raw) {
     if (!raw) return null;
     try {
       var parsed = JSON.parse(raw);
@@ -45,13 +54,34 @@
     return null;
   }
 
+  function readRoute() {
+    var list = stores();
+    for (var i = 0; i < list.length; i += 1) {
+      try {
+        var found = parseRoute(list[i].getItem(STORAGE_KEY));
+        if (found) return found;
+      } catch (_) { /* try the next store */ }
+    }
+    return memory;
+  }
+
   function writeRoute(route) {
     var value = { route: route, at: Date.now() };
     memory = value;
-    try { global.localStorage.setItem(STORAGE_KEY, JSON.stringify(value)); } catch (_) { /* storage blocked */ }
+    var list = stores();
+    for (var i = 0; i < list.length; i += 1) {
+      try { list[i].setItem(STORAGE_KEY, JSON.stringify(value)); return; } catch (_) { /* try the next store */ }
+    }
+  }
+
+  // A saved time in the future (device clock changed) counts as stale, so it is re-checked.
+  function isStale(saved) {
+    var age = Date.now() - saved.at;
+    return age < 0 || age > STALE_AFTER_MS;
   }
 
   // Any HTTP reply, even 401, proves the host is reachable. no-cors keeps this from depending on CORS headers.
+  // One check at a time: callers share the answer. It never rejects.
   function probe() {
     if (probing) return probing;
     probing = new Promise(function (resolve) {
@@ -81,25 +111,45 @@
     return '';
   }
 
-  function swapHost(url, from, to) {
-    return to + url.slice(from.length);
-  }
-
   function isRequest(input) {
     return typeof global.Request === 'function' && input instanceof global.Request;
   }
 
-  function hasStreamBody(input, init) {
+  function methodOf(input, init) {
+    var m = (init && init.method) || (isRequest(input) && input.method) || 'GET';
+    return String(m).toUpperCase();
+  }
+
+  function hasStreamBody(init) {
     var body = init && init.body;
     return typeof global.ReadableStream === 'function' && body instanceof global.ReadableStream;
   }
 
-  // Send the request to one host. The incoming URL always starts with PRIMARY. A Request is cloned for every
-  // attempt so its body can be sent twice.
+  // A Request is rebuilt from its parts: passing a Request as the init argument turns its body into a stream,
+  // which some browsers refuse. The original is cloned so it can be sent twice.
+  function rebuildRequest(url, input) {
+    var clone = input.clone();
+    var method = input.method.toUpperCase();
+    var read = method === 'GET' || method === 'HEAD' ? Promise.resolve(undefined) : clone.arrayBuffer();
+    return read.then(function (body) {
+      return new global.Request(url, {
+        method: input.method,
+        headers: input.headers,
+        body: body,
+        credentials: input.credentials,
+        cache: input.cache,
+        redirect: input.redirect,
+        referrerPolicy: input.referrerPolicy,
+        signal: input.signal
+      });
+    });
+  }
+
+  // Send the request to one host. The incoming URL always starts with PRIMARY.
   function attempt(host, input, init) {
     if (host === PRIMARY) return realFetch(isRequest(input) ? input.clone() : input, init);
-    var url = swapHost(urlOf(input), PRIMARY, host);
-    if (isRequest(input)) return realFetch(new global.Request(url, input.clone()), init);
+    var url = host + urlOf(input).slice(PRIMARY.length);
+    if (isRequest(input)) return rebuildRequest(url, input).then(function (req) { return realFetch(req, init); });
     return realFetch(url, init);
   }
 
@@ -110,11 +160,28 @@
 
   function viaRoute(route, input, init) {
     var order = route === 'backup' ? [BACKUP, PRIMARY] : [PRIMARY, BACKUP];
-    return attempt(order[0], input, init).catch(function (err) {
-      if (hasStreamBody(input, init) || !isNetworkFailure(err)) throw err;
-      return attempt(order[1], input, init).then(function (res) {
-        writeRoute(order[1] === BACKUP ? 'backup' : 'direct');
-        return res;
+    var safeToRepeat = methodOf(input, init) === 'GET' || methodOf(input, init) === 'HEAD';
+
+    // The direct host may have stopped working since the route was saved (new network). Re-check, don't cut the call.
+    var slowTimer = route === 'direct' ? setTimeout(function () { probe(); }, SLOW_AFTER_MS) : null;
+    function settled() { if (slowTimer) clearTimeout(slowTimer); }
+
+    var first = attempt(order[0], input, init);
+    first.then(settled, settled);
+    return first.catch(function (err) {
+      if (hasStreamBody(init) || !isNetworkFailure(err)) throw err;
+      if (safeToRepeat) {
+        return attempt(order[1], input, init).then(function (res) {
+          probe(); // settle the route with a real check, not with one lucky retry
+          return res;
+        });
+      }
+      // A write may have reached the server. Retry it only if a fresh check shows the first host is unreachable.
+      return probe().then(function (fresh) {
+        var primaryUnreachable = fresh === 'backup';
+        var firstWasPrimary = order[0] === PRIMARY;
+        if (firstWasPrimary === primaryUnreachable) return attempt(order[1], input, init);
+        throw err;
       });
     });
   }
@@ -127,9 +194,15 @@
     if (!saved) {
       return probe().then(function (route) { return viaRoute(route, input, init); });
     }
-    if (Date.now() - saved.at > STALE_AFTER_MS) probe(); // refresh in the background, use what we know now
+    if (isStale(saved)) probe(); // refresh in the background, use what we know now
     return viaRoute(saved.route, input, init);
   };
+
+  // A new network (wifi to mobile data, say) can change the answer.
+  function recheck() { probe(); }
+  if (typeof global.addEventListener === 'function') global.addEventListener('online', recheck);
+  var connection = global.navigator && global.navigator.connection;
+  if (connection && typeof connection.addEventListener === 'function') connection.addEventListener('change', recheck);
 
   global.__mscNetworkFallback = {
     primary: PRIMARY,
