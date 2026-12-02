@@ -333,7 +333,7 @@ function json(data, status = 200, extraHeaders = {}) {
 function accessError(message, status) { return Object.assign(new Error(message), {status}); }
 async function verifiedAccess(request) {
   const authorization = request.headers.get('Authorization');
-  if (!authorization) return {userId:null,premium:false};
+  if (!authorization) return {userId:null,premium:false,fresher:false};
   if (!/^Bearer [^\s]+$/.test(authorization)) throw accessError('Please sign in again.',401);
   const headers = {apikey:SUPABASE_ANON_KEY,Authorization:authorization};
   try {
@@ -345,7 +345,7 @@ async function verifiedAccess(request) {
     if (!enrolled.ok) throw accessError('Unable to verify program access. Please try again.',503);
     const rows = await enrolled.json();
     if (!Array.isArray(rows)) throw accessError('Unable to verify program access. Please try again.',503);
-    return {userId:user.id,premium:rows.some(row => isEligibleCourse(row.course))};
+    return {userId:user.id,premium:rows.some(row => isEligibleCourse(row.course)),fresher:rows.some(row => isFresherCourse(row.course))};
   } catch(error) {
     if (error.status) throw error;
     throw accessError('Unable to verify program access. Please try again.',503);
@@ -396,10 +396,182 @@ async function checkRateLimit(request, env) {
   await env.RATE_LIMITS.put(key,String(count+1),{expirationTtl:seconds+60});
   return null;
 }
+// --- Role Fit Quiz: "Talk it through" (CA Fresher Program) ---------------------------------------------------------
+// Answers a student's follow-up question about their three domains, grounded only in the Domain Explorer's data for
+// those domains (role-fit-ground.json, generated with the quiz and published beside it) and their own quiz answers.
+// Careers only; pay only as the data's employer-type ranges: code drops any sentence about pay whose figure is not
+// one of the grounded figures. The page works without this route (the answer box says to try again).
+const ROLE_FIT_PROMPT_VERSION = '2026-11-27-rolefit-v1';
+const ROLE_FIT_PLAN = {model: 'claude-sonnet-5-5', effort: 'low', price: [2, 10], fallbacks: true};
+const ROLE_FIT_DAILY_PER_STUDENT = 15;   // questions per student per India day
+const ROLE_FIT_MONTHLY_USD = 10;         // this route's own monthly guard; past it, Haiku
+const ROLE_FIT_DATA_URL = 'https://www.mystudentclub.com/msc-ca-fresher-program/role-fit-quiz/role-fit-ground.json';
+const FRESHER_COURSE_ID = 'msc-ca-freshers-program';
+const roleFitCountKey = userId => `role-fit-count:v1:${userId}:${indiaDate()}`;
+const roleFitSpendKey = () => `role-fit-spend:v1:${indiaDate().slice(0, 7)}`;
+function isFresherCourse(course) {
+  const value = String(course || '').trim().toLowerCase();
+  return (COURSE_ALIASES[value] || value) === FRESHER_COURSE_ID;
+}
+let roleFitCache = null;
+async function roleFitGround(env) {
+  if (roleFitCache && Date.now() - roleFitCache.at < 3600000) return roleFitCache.data;
+  const response = await fetch(env.ROLE_FIT_DATA_URL || ROLE_FIT_DATA_URL, {cf: {cacheTtl: 3600, cacheEverything: true}, signal: AbortSignal.timeout(15000)});
+  if (!response.ok) throw accessError('Unavailable', 503);
+  const data = await response.json();
+  if (!data || typeof data.domains !== 'object' || typeof data.labels !== 'object') throw accessError('Unavailable', 503);
+  roleFitCache = {at: Date.now(), data};
+  return data;
+}
+// The student's answers arrive as codes; only codes the quiz knows are turned into words. Cities are checked against
+// a plain-name pattern. Nothing the student typed reaches the prompt except the question itself.
+function roleFitRequest(body, ground) {
+  const question = typeof body?.question === 'string' ? body.question.replace(/\s+/g, ' ').trim().slice(0, 500) : '';
+  if (question.length < 3) return null;
+  const ids = Object.keys(ground.domains);
+  const top = (Array.isArray(body?.top) ? body.top : []).filter(id => typeof id === 'string' && ids.includes(id)).slice(0, 3);
+  const answers = body?.answers && typeof body.answers === 'object' ? body.answers : {};
+  const lines = [];
+  for (const [id, label] of Object.entries(ground.labels)) {
+    const value = answers[id];
+    if (id === 'area' && value && typeof value === 'object') {
+      const main = label.options[value.main], second = label.options[value.second];
+      if (main) lines.push(`${label.q} ${main}${second ? `; then ${second}` : ''}`);
+    } else if (Array.isArray(value)) {
+      const picked = value.map(v => label.options[v]).filter(Boolean);
+      if (picked.length) lines.push(`${label.q} ${picked.join('; ')}`);
+    } else if (typeof value === 'string' && label.options[value]) {
+      lines.push(`${label.q} ${value === 'a' || value === 'b' ? 'Chose: ' : ''}${label.options[value]}`);
+    }
+  }
+  const cities = (Array.isArray(answers.cities) ? answers.cities : []).filter(c => typeof c === 'string' && /^[A-Za-z][A-Za-z /]{1,30}$/.test(c)).slice(0, 12);
+  if (cities.length) lines.push(`Cities: ${cities.join(', ')}`);
+  return {question, top, lines};
+}
+// The student's three, plus a domain the question names (by its name or a common word for it), at most four.
+function roleFitDomains(question, top, ground) {
+  const ids = [...top];
+  const q = ' ' + question.toLowerCase().replace(/[^a-z0-9&]+/g, ' ') + ' ';
+  for (const [id, d] of Object.entries(ground.domains)) {
+    if (ids.length >= 4) break;
+    if (ids.includes(id)) continue;
+    const words = [d.name, ...(d.aliases || [])].map(w => ' ' + String(w).toLowerCase().replace(/[^a-z0-9&]+/g, ' ').trim() + ' ');
+    if (words.some(w => w.trim().length > 2 && q.includes(w))) ids.push(id);
+  }
+  return ids;
+}
+function roleFitPrompt() {
+  return `You help one newly qualified Chartered Accountant in India choose the domain of their first job. You are inside My Student Club's Role Fit Quiz and you answer as a senior CA mentor across a desk: "I" and "you", short sentences, plain Indian English.
+You get the student's quiz answers, the three domains the quiz ranked for them, and DATA: My Student Club's card for each domain in play. DATA and the answers are your only facts.
+
+Return JSON only, nothing before or after it: {"answer":"<your answer>","refused":false}
+
+Rules:
+- Careers only: these domains, the work, who hires, pay, cities, hours, interviews, exits, and the student's next step in choosing. For anything else (other subjects, exam or technical answers, writing a CV or a mail for them, personal matters, other people) return {"answer":"I can help only with choosing your domain here. Ask me about your three, the work, pay, cities or your next step.","refused":true}.
+- Pay: quote only figures in DATA pay_lakh_ctc, as annual CTC in rupees lakh, always as a range with its employer type and "off campus" or "at ICAI campus", written like "₹10.5 to 12.5 lakh". Never a single figure, a company's pay, in-hand pay, a monthly figure, or a Gulf or foreign package. If DATA has no figure for what is asked, say the Domain Explorer card shows pay by employer type.
+- Never say a domain is closed to the student or not for them. Say what it takes.
+- Never promise a job, a shortlist, an interview or a Big 4 seat.
+- Never invent experience, a company, a person, a law section, a date, a fee or a number that is not in DATA.
+- Take a side when asked to choose, and say why from their answers and DATA. No filler, no hedging words (may, might, it depends, perhaps), no summary at the end.
+- 50 to 140 words. Plain text: no markdown, no headings, no bullet symbols; a new line between short paragraphs.
+- Today's date in India is ${todayInIndia()}.`;
+}
+function roleFitUser(req, ground, ids) {
+  const data = Object.fromEntries(ids.map(id => [id, ground.domains[id]]));
+  const three = req.top.map((id, i) => `${i + 1}. ${ground.domains[id].name}`).join('\n') || '(not taken yet)';
+  return `QUIZ ANSWERS:\n${req.lines.join('\n') || '(none)'}\n\nTHE QUIZ'S THREE:\n${three}\n\nDATA:\n${JSON.stringify(data)}\n\nQUESTION:\n${req.question}`;
+}
+// Every pay figure in the domains in play, as printed ("10.5", "12").
+function roleFitPayFigures(ground, ids) {
+  const figures = new Set();
+  const add = x => { if (typeof x === 'number') figures.add(String(Math.round(x * 10) / 10)); };
+  for (const id of ids) for (const row of ground.domains[id]?.pay_lakh_ctc || []) {
+    (row.off_campus || []).forEach(add); (row.icai_campus || []).forEach(add);
+  }
+  return figures;
+}
+const ROLE_FIT_MONEY = /₹|\blakh|\blac\b|\blpa\b|\bctc\b|\bcrore|\bsalar|\bpackage|\bpay\b|\bpays\b|\bpaid\b|\bstipend|\bin-hand|\bper month|\bk\b/i;
+function roleFitSafe(text, figures) {
+  const kept = [];
+  for (const para of String(text || '').split(/\n+/)) {
+    const sentences = para.trim().split(/(?<=[.!?])\s+/);
+    const ok = sentences.filter(sentence => {
+      if (!ROLE_FIT_MONEY.test(sentence)) return true;
+      if (/crore|per month|monthly|in-hand|\bk\b|\$|\baed\b|\busd\b|dirham|gulf|dubai/i.test(sentence)) return false;
+      const numbers = sentence.replace(/,/g, '').replace(/\bbig\s*[46]\b/gi, '').match(/\d+(?:\.\d+)?/g) || [];
+      if (!numbers.length) return true;
+      return numbers.every(n => figures.has(String(Math.round(Number(n) * 10) / 10)));
+    }).join(' ').trim();
+    if (ok) kept.push(ok);
+  }
+  return kept.join('\n');
+}
+function parseRoleFit(text, figures) {
+  const data = firstJsonObject(String(text || ''));
+  if (!data || typeof data.answer !== 'string') return null;
+  const refused = data.refused === true;
+  let answer = data.answer.replace(/[<>]/g, '').replace(/\*\*|__|^#+\s*/gm, '').replace(/[ \t]+/g, ' ').trim().slice(0, 1500);
+  if (!refused) answer = roleFitSafe(answer, figures);
+  if (!answer) return null;
+  return {answer, refused};
+}
+function firstJsonObject(raw) {
+  const start = raw.indexOf('{');
+  if (start < 0) return null;
+  let depth = 0, inString = false, escaped = false;
+  for (let i = start; i < raw.length; i++) {
+    const ch = raw[i];
+    if (inString) { if (escaped) escaped = false; else if (ch === '\\') escaped = true; else if (ch === '"') inString = false; continue; }
+    if (ch === '"') inString = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}' && --depth === 0) { try { return JSON.parse(raw.slice(start, i + 1)); } catch { return null; } }
+  }
+  return null;
+}
+async function handleRoleFit(request, env, ctx) {
+  if (request.method !== 'POST') return json({ok: false, error: 'Method not allowed'}, 405);
+  try {
+    let body;
+    try { body = await request.json(); } catch { return json({ok: false, error: 'Invalid JSON body'}, 400); }
+    const access = await verifiedAccess(request);
+    if (!access.userId) return json({ok: false, error: 'Please sign in again.'}, 401);
+    if (!access.fresher) return json({ok: false, code: 'not_enrolled', error: 'The Role Fit Quiz is part of the MSC CA Fresher Program.'}, 403);
+    const ground = await roleFitGround(env);
+    const req = roleFitRequest(body, ground);
+    if (!req) return json({ok: false, code: 'empty', error: 'Type a question.'}, 400);
+    if (!env.ANTHROPIC_API_KEY) return json({ok: false, error: 'Unavailable'}, 503);
+    const used = await kvNumber(env, roleFitCountKey(access.userId));
+    if (used >= ROLE_FIT_DAILY_PER_STUDENT) return json({ok: false, code: 'limit', error: 'Enough questions for today.'}, 429);
+    const spent = await kvNumber(env, roleFitSpendKey()) / 1e6;
+    const plan = spent >= (Number(env.ROLE_FIT_MONTHLY_USD) || ROLE_FIT_MONTHLY_USD) ? CLAUDE.haiku : ROLE_FIT_PLAN;
+    const ids = roleFitDomains(req.question, req.top, ground);
+    const figures = roleFitPayFigures(ground, ids);
+    const costOf = usage => (usage?.inputTokens || 0) * plan.price[0] / 1e6 + (usage?.outputTokens || 0) * plan.price[1] / 1e6;
+    let parsed = null, cost = 0;
+    try {
+      const result = await callClaude(plan, roleFitPrompt(), [], roleFitUser(req, ground, ids), env);
+      cost = costOf(result);
+      parsed = parseRoleFit(result.text, figures);
+    } catch (error) {
+      cost = costOf(error.usage);
+    }
+    if (env.RATE_LIMITS?.put) {
+      const writes = [kvNumber(env, roleFitCountKey(access.userId)).then(n => env.RATE_LIMITS.put(roleFitCountKey(access.userId), String(n + 1), {expirationTtl: 2 * 86400}))];
+      if (cost > 0) writes.push(kvNumber(env, roleFitSpendKey()).then(n => env.RATE_LIMITS.put(roleFitSpendKey(), String(Math.round(n + cost * 1e6)), {expirationTtl: 70 * 86400})));
+      const done = Promise.allSettled(writes);
+      if (ctx?.waitUntil) ctx.waitUntil(done); else await done;
+    }
+    if (!parsed) return json({ok: false, error: 'No answer this time. Please try again.'}, 502);
+    return json({ok: true, answer: parsed.answer, refused: parsed.refused});
+  } catch (error) {
+    return json({ok: false, error: error.status ? error.message : 'Something went wrong. Please try again.'}, error.status || 500);
+  }
+}
 export default {
   async fetch(request,env,ctx) {
     if (request.method === 'OPTIONS') return json(null,204);
-    if (request.method === 'GET' && new URL(request.url).pathname === '/health') return json({ok:true,version:ACCESS_VERSION,prompt:PROMPT_VERSION,models:{paid:CLAUDE.sonnet.model,free:CLAUDE.haiku.model},reportAccess:'server-verified'});
+    if (request.method === 'GET' && new URL(request.url).pathname === '/health') return json({ok:true,version:ACCESS_VERSION,prompt:PROMPT_VERSION,roleFit:ROLE_FIT_PROMPT_VERSION,models:{paid:CLAUDE.sonnet.model,free:CLAUDE.haiku.model},reportAccess:'server-verified'});
+    if (new URL(request.url).pathname === '/role-fit') return handleRoleFit(request,env,ctx);
     if (request.method !== 'POST') return json({ok:false,error:'Method not allowed'},405);
     try {
       let body;
