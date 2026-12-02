@@ -1,0 +1,186 @@
+{
+ "title": "Company-wise Selected CVs",
+ "heading": "Company-wise Selected CVs",
+ "lead": "Real CVs of MSC freshers, as they stood when each person got their first job after CA, tagged with the company they joined. Pick the one closest to you and read my three notes.",
+ "stats": "{cvs} CVs · {companies} companies by name",
+ "labels": {
+  "s": "What got it shortlisted",
+  "f": "What I would still fix",
+  "c": "What you can copy",
+  "company": "Company",
+  "domain": "Domain",
+  "type": "Employer type",
+  "allCompanies": "All companies",
+  "allDomains": "All domains",
+  "allTypes": "All employer types",
+  "otherCompanies": "Others, by type",
+  "showing": "{n} CVs",
+  "showingOne": "1 CV",
+  "none": "No CV matches all three. Clear one filter.",
+  "clear": "Clear filters",
+  "file": "Open as one file",
+  "back": "Back to all CVs",
+  "prev": "Previous",
+  "next": "Next",
+  "page": "Page {n}",
+  "joined": "Joined {year}",
+  "firm": "Articleship: {firm}",
+  "keptOn": "Kept on by the same firm",
+  "builtOn": "CV built on: {domains}",
+  "moved": "Changed firm during articleship",
+  "zoom": "Zoom this page",
+  "zoomHint": "Tap a page to zoom in, tap again to fit",
+  "loading": "Loading the CVs",
+  "failed": "The CVs did not load. Check your connection and open the page again.",
+  "imgFailed": "This CV did not load. Tap to try again."
+ },
+ "bucket": "fresher-program-resources",
+ "prefix": "fresher-program-v1/day-2/company-wise-selected-cvs/",
+ "file": "company-wise-selected-cvs.pdf",
+ "counts": {
+  "cvs": 3,
+  "companies": 1,
+  "pages": 4
+ },
+ "filters": {
+  "companies": [
+   {
+    "key": "example-bank-india",
+    "label": "Example Bank India",
+    "count": 2
+   }
+  ],
+  "otherCompanies": 1,
+  "domains": [
+   {
+    "key": "sa",
+    "label": "Statutory Audit",
+    "count": 1
+   },
+   {
+    "key": "dt",
+    "label": "Direct Tax",
+    "count": 1
+   },
+   {
+    "key": "gst",
+    "label": "GST and Indirect Tax",
+    "count": 1
+   },
+   {
+    "key": "fr",
+    "label": "Financial Reporting and Controllership",
+    "count": 1
+   }
+  ],
+  "types": [
+   {
+    "key": "corporate",
+    "label": "Corporates and listed groups",
+    "count": 1
+   },
+   {
+    "key": "global-bank",
+    "label": "Global banks and funds, India centres",
+    "count": 2
+   }
+  ]
+ },
+ "cvs": [
+  {
+   "id": "cv-00000001",
+   "n": 1,
+   "company": "Example Bank India",
+   "companyKey": "example-bank-india",
+   "named": true,
+   "role": "Analyst",
+   "domain": "fr",
+   "domainName": "Financial Reporting and Controllership",
+   "builtOn": [],
+   "builtOnNames": [],
+   "moved": false,
+   "type": "global-bank",
+   "typeName": "Global banks and funds, India centres",
+   "firm": "Big 4",
+   "attempts": "Final in the 1st attempt",
+   "year": 2026,
+   "keptOn": false,
+   "pages": [
+    "images/cv-00000001-p1.jpg"
+   ],
+   "thumb": "images/cv-00000001-thumb.jpg",
+   "notes": {
+    "s": "Made-up note one for a made-up CV, long enough to look like a real note on the page.",
+    "f": "Made-up note two: what a mentor would still change on this made-up CV, in one line.",
+    "c": "Made-up note three: what a student with a similar profile can copy from it."
+   }
+  },
+  {
+   "id": "cv-00000002",
+   "n": 2,
+   "company": "Example Bank India",
+   "companyKey": "example-bank-india",
+   "named": true,
+   "role": "Senior Analyst",
+   "domain": "",
+   "domainName": "",
+   "builtOn": [
+    "sa"
+   ],
+   "builtOnNames": [
+    "Statutory Audit"
+   ],
+   "moved": true,
+   "type": "global-bank",
+   "typeName": "Global banks and funds, India centres",
+   "firm": "Next-tier firm",
+   "attempts": "Final in 2 attempts",
+   "year": 2026,
+   "keptOn": false,
+   "pages": [
+    "images/cv-00000002-p1.jpg",
+    "images/cv-00000002-p2.jpg"
+   ],
+   "thumb": "images/cv-00000002-thumb.jpg",
+   "notes": {
+    "s": "Made-up note one for a made-up CV, long enough to look like a real note on the page.",
+    "f": "Made-up note two: what a mentor would still change on this made-up CV, in one line.",
+    "c": "Made-up note three: what a student with a similar profile can copy from it."
+   }
+  },
+  {
+   "id": "cv-00000003",
+   "n": 3,
+   "company": "A large company, Mumbai",
+   "companyKey": "other",
+   "named": false,
+   "role": "",
+   "domain": "",
+   "domainName": "",
+   "builtOn": [
+    "dt",
+    "gst"
+   ],
+   "builtOnNames": [
+    "Direct Tax",
+    "GST and Indirect Tax"
+   ],
+   "moved": false,
+   "type": "corporate",
+   "typeName": "Corporates and listed groups",
+   "firm": "Mid-size or small CA firm",
+   "attempts": "Final in 3 or more attempts",
+   "year": 2025,
+   "keptOn": true,
+   "pages": [
+    "images/cv-00000003-p1.jpg"
+   ],
+   "thumb": "images/cv-00000003-thumb.jpg",
+   "notes": {
+    "s": "Made-up note one for a made-up CV, long enough to look like a real note on the page.",
+    "f": "Made-up note two: what a mentor would still change on this made-up CV, in one line.",
+    "c": "Made-up note three: what a student with a similar profile can copy from it."
+   }
+  }
+ ]
+}
