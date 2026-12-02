@@ -13,6 +13,7 @@ main#app { padding: 1.5rem 1.5rem; min-height: calc(100vh - 60px); }
 .hero { text-align: center; margin-bottom: 1.5rem; }
 .hero h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-dark); }
 .hero p { font-size: 0.95rem; color: var(--text-muted); max-width: 600px; margin: 0 auto; }
+.hero p.round-note { margin-top: 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
 .hero-cta-button {
   display: inline-block;
   margin-top: 1.5rem;

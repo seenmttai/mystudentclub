@@ -5,12 +5,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ICAI Campus Shortlisting Predictor - My Student Club</title>
-  <meta name="description" content="Predict your ICAI Campus Placement shortlisting chances across top companies based on your attempts, marks, and profile.">
+  <meta name="description" content="See which companies shortlisted CA freshers with a profile like yours at the 62nd ICAI Campus Placement.">
   <!-- Open Graph / WhatsApp / Facebook / LinkedIn -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.mystudentclub.com/ICAI-Campus-Shortlisting-Predictor/">
   <meta property="og:title" content="ICAI Campus Shortlisting Predictor - My Student Club">
-  <meta property="og:description" content="Predict your ICAI Campus Placement shortlisting chances across top companies based on your attempts, marks, and profile.">
+  <meta property="og:description" content="See which companies shortlisted CA freshers with a profile like yours at the 62nd ICAI Campus Placement.">
   <meta property="og:image" content="https://www.mystudentclub.com/assets/og-tools.png">
   <meta property="og:image:secure_url" content="https://www.mystudentclub.com/assets/og-tools.png">
   <meta property="og:image:type" content="image/png">
@@ -22,7 +22,7 @@
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ICAI Campus Shortlisting Predictor - My Student Club">
-  <meta name="twitter:description" content="Predict your ICAI Campus Placement shortlisting chances across top companies based on your attempts, marks, and profile.">
+  <meta name="twitter:description" content="See which companies shortlisted CA freshers with a profile like yours at the 62nd ICAI Campus Placement.">
   <meta name="twitter:image" content="https://www.mystudentclub.com/assets/og-tools.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="styles.css">
@@ -104,8 +104,9 @@
   <main id="app" class="container">
     <div class="hero">
       <h1>ICAI Campus Shortlist Predictor</h1>
-      <p>Explore placement data with two powerful views: a dynamic Tabular analysis of averages, or our personalized AI
-        Predictor.</p>
+      <p>Enter your attempts, marks, articleship and centre. See which companies shortlisted students with a profile
+        like yours.</p>
+      <p class="round-note">Shortlists of <span id="round-count">513</span> MSC students at the 62nd ICAI Campus Placement, August to September 2025.</p>
       <a href="https://www.mystudentclub.com/fresher" class="hero-cta-button" target="_blank" rel="noopener noreferrer">
         Explore Latest Job Openings for CA Freshers
       </a>
@@ -114,7 +115,7 @@
     <div class="panel" id="main-panel">
       <div class="mode-switcher">
         <button id="tabular-mode-btn" class="active">Tabular View</button>
-        <button id="ai-mode-btn">AI Predictor</button>
+        <button id="ai-mode-btn">My Profile</button>
       </div>
 
       <!-- Tabular Mode Content (Visible by Default) -->
@@ -126,13 +127,13 @@
       <!-- AI Mode Content (Hidden by Default) -->
       <div id="ai-content" class="hidden">
         <div class="panel" id="profile-panel">
-          <h2>Create Your Profile for a Personalized Prediction</h2>
+          <h2>Your Profile</h2>
           <form id="profile-form">
             <!-- Form fields remain the same -->
             <div class="field">
-              <label>Preferred City for Placement</label>
+              <label>Campus Centre</label>
               <select id="city">
-                <option value="">Select city</option>
+                <option value="">Select centre</option>
                 <option value="Mumbai">Mumbai</option>
                 <option value="Delhi">Delhi</option>
                 <option value="Bengaluru">Bengaluru</option>
@@ -183,7 +184,7 @@
                   <option value="true">Yes</option>
                 </select></div>
             </div>
-            <button type="submit" class="primary">Reveal My Placement Chances</button>
+            <button type="submit" class="primary">See Shortlists</button>
           </form>
         </div>
         <div id="ai-results-container">
