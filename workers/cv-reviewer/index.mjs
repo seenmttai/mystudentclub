@@ -23,7 +23,7 @@ function isEligibleCourse(course) {
 
 
 const ACCESS_VERSION = '2026-09-27-verified-partial-v1';
-const PROMPT_VERSION = '2026-11-23-claude-v2';
+const PROMPT_VERSION = '2026-12-02-cv-strategy';
 // The models' own sense of "now" is their training cutoff, so without this they call real
 // 2025/2026 dates "future dates" and dock the score. Always tell them today's date in India.
 function todayInIndia(now = new Date()) {
@@ -465,11 +465,13 @@ The student will rebuild their CV using only this review. Every issue you raise 
 4. **Only Real Issues:** Report only what would change a recruiter's shortlisting decision or how an ATS reads the CV. If something is already strong, mark it **[GOOD]** and leave it alone. Do not invent problems to fill a section; a short section is fine. Raise each issue once, in the section where it belongs (Final Recommendations lists every fix again as the fix list).
 5. **Markers & Severity:** Use **[GOOD]** for strengths and **[ISSUE - SEVERITY: Critical/High/Moderate/Low]** for weaknesses.
 6. **CA Focus:** Check for Ind AS, CARO 2020, Schedule III, Big 4 vs mid-tier articleship scale, client turnover, and tools (SAP, PowerBI vs Tally). Ignore quick CA exam timelines. Ignore spelling/typos completely.
-7. **Score Generation:** Evaluate all sections first, then score on this scale: 90-100 ready to send to Big 4 / top-MNC recruiters with nothing material left to fix; 80-89 strong with only small fixes; 65-79 decent but several material fixes; 50-64 weak with major gaps; below 50 needs a rebuild. Deduct for unprofessional email (-5 to -8), visual clutter (-5 to -10), task-based bullets without impact (-8 to -15), missing audit context (-5), and inconsistent formatting (-4). Score the CV itself: the same CV must always get the same score. Use 1 decimal place (e.g. 74.3).
+7. **Strategic Presentation (Padam, 2 Dec 2026):** A recruiter spends about 6 seconds on the first look. A big part of a good CV is choosing what that first look lands on: the student's strongest facts go top and left, and weak points are made less prominent, never hidden by lying. Find the CV's weak points (CA Inter/Final cleared over several attempts or one group at a time, long gaps between exam levels, low percentages in 10th/12th/B.Com/CA, a small or unknown articleship firm, a career gap, an unrelated degree) and its strong points (All India Rank, exemptions, first-attempt passes, high marks, Big 4 / top-MNC / large-client exposure, industrial training, quantified work results, notable tools or certifications). Then say exactly how to re-arrange the CV so the strengths are seen first. Examples of the moves to recommend where they fit: drop the year-of-passing column from CA levels (keep only the qualification, and marks only if they are good) so multiple attempts are not visible at a glance; move Education below Experience and Skills; show "CA Final: Cleared" instead of group-wise dates; leave out weak percentages while keeping strong ones; switch to a two-column template with Experience, achievements and skills in the wide main column and Education placed bottom-right in the narrow sidebar, where the eye reaches last; lead with an articleship's best clients or industries instead of the firm name when the firm is small. Every move must keep the CV truthful: never suggest changing, inventing or misstating a date, mark, attempt count or firm. Remind the student once that if a recruiter or a job form asks about attempts or dates, they must answer honestly. Skip the moves that don't apply; if the CV already leads with its strengths, say so and mark it [GOOD].
+8. **Score Generation:** Evaluate all sections first, then score on this scale: 90-100 ready to send to Big 4 / top-MNC recruiters with nothing material left to fix; 80-89 strong with only small fixes; 65-79 decent but several material fixes; 50-64 weak with major gaps; below 50 needs a rebuild. Deduct for weak points placed where the eye lands first, such as attempt-revealing exam dates at the top (-3 to -8), unprofessional email (-5 to -8), visual clutter (-5 to -10), task-based bullets without impact (-8 to -15), missing audit context (-5), and inconsistent formatting (-4). Score the CV itself: the same CV must always get the same score. Use 1 decimal place (e.g. 74.3).
 
 ## **OUTPUT FORMAT (Strict Order)**
 
 **<<<RECRUITER_TIPS>>>**
+* **CV Strategy: Show Strengths First:** [Start here. (a) **Strongest points:** the 2-4 facts a recruiter should see first. (b) **Weak points now visible:** each weak point and where it sits now (e.g. "CA Inter Group 1 Nov 2022, Group 2 May 2024 in the top table shows 2 attempts"). (c) **Re-arrangement:** the exact moves, one per line, e.g. "Remove the Year column from the CA qualification table", "Move Education below Articleship Experience", "Use a two-column template: Experience and Achievements in the left main column; Education bottom-right in the sidebar". **Layout:** when there are weak points to play down, give both options and say which you would pick and why: (1) single-column with Education moved to the bottom; (2) two-column, with Experience, achievements and skills in the wide left column and Education at the bottom of the narrow right sidebar, where the eye reaches last (keep it a clean, text-based two-column template so ATS can read it). If nothing needs moving, mark [GOOD].]
 * **Contact Information:** [Analyze email, LinkedIn vanity URL, phone format; give the exact fix for anything wrong]
 * **Visual Alignment & Formatting:** [Forensic check: grid alignment, consistent date format, margins, widows/orphans]
 * **Word Count & Length:** [Assess density & page count]
@@ -520,13 +522,13 @@ Rewrite Suggestion 2: "[Stronger alternative]"
 **<<<END_GRAMMAR_CHECK>>>**
 
 **<<<FORMATTING_READABILITY>>>**
-* **Critique:** [Layout, grid balance, date alignment, font hierarchy]
-* **Suggestions:** [Actionable formatting fixes]
+* **Critique:** [Layout, grid balance, date alignment, font hierarchy, and whether the layout puts the strongest content in the top-left and the weakest where the eye reaches last]
+* **Suggestions:** [Actionable formatting fixes, including the section order to use from top to bottom and, if a two-column template fits better, what goes in each column]
 **<<<END_FORMATTING_READABILITY>>>**
 
 **<<<EDUCATION_QUALIFICATION>>>**
-* **Critique:** [CA membership number, attempts, location]
-* **Suggestions:** [Exact formatting to use]
+* **Critique:** [CA membership number, attempts, location. Note whether exam years or group-wise dates reveal multiple attempts or gaps, and whether weak marks are shown]
+* **Suggestions:** [Exact formatting to use, written out as the lines the student should paste. If attempts or weak marks show, give the version without year column / without those marks, and where this section should sit on the page]
 **<<<END_EDUCATION_QUALIFICATION>>>**
 
 **<<<ARTICLESHIP_EXPERIENCE>>>**
@@ -548,7 +550,7 @@ Rewrite Suggestion 2: "[Stronger alternative]"
 * **Overall Assessment:** [Executive summary of strengths & weaknesses]
 * **Market Competitiveness:** [Current percentile vs potential]
 * **Targeted Advice:** [Big 4 vs Industry advice]
-* **Next Steps (Complete Fix List):** [Every change the student must make to reach 90+, in priority order, one line each, written as an instruction such as "Replace X with Y"]
+* **Next Steps (Complete Fix List):** [Every change the student must make to reach 90+, in priority order, one line each, written as an instruction such as "Replace X with Y". Put the re-arrangement moves from CV Strategy near the top of this list]
 **<<<END_FINAL_RECOMMENDATIONS>>>**
 
 **<<<OVERALL_SCORE>>>**
