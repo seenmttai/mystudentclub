@@ -363,14 +363,48 @@ document.addEventListener('DOMContentLoaded', () => {
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { }
     };
 
+    const readSharedFresherDomain = () => {
+        try {
+            if (window.MSCArticleshipProgress && typeof window.MSCArticleshipProgress.getMyDomain === 'function') {
+                const shared = window.MSCArticleshipProgress.getMyDomain();
+                if (shared) return shared;
+            }
+        } catch (e) { }
+        try { return localStorage.getItem('msc_fresher_domain_v1') || ''; } catch (e) { return ''; }
+    };
+
+    const writeSharedFresherDomain = (slug) => {
+        try { localStorage.setItem('msc_fresher_domain_v1', slug || ''); } catch (e) { }
+        try {
+            if (window.MSCArticleshipProgress) {
+                if (slug && typeof window.MSCArticleshipProgress.setMyDomain === 'function') {
+                    window.MSCArticleshipProgress.setMyDomain(slug);
+                } else if (!slug && typeof window.MSCArticleshipProgress.settings === 'function') {
+                    window.MSCArticleshipProgress.settings().update(d => { d.myDomain = null; return d; });
+                }
+            }
+        } catch (e) { }
+    };
+
     const fresherCockpitState = {
         done: loadJsonStore('msc_fresher_res_done_v1', {}),
         stars: loadJsonStore('msc_fresher_res_star_v1', {}),
         stage: (function () { try { return localStorage.getItem('msc_fresher_stage_v1') || 'all'; } catch (e) { return 'all'; } })(),
-        domain: (function () { try { return localStorage.getItem('msc_fresher_domain_v1') || ''; } catch (e) { return ''; } })(),
+        domain: readSharedFresherDomain(),
         filter: 'all',
         scope: 'day'
     };
+
+    window.addEventListener('storage', (ev) => {
+        if (!isFresherCockpit()) return;
+        if (ev.key === 'msc.fresher.settings' || ev.key === 'msc_fresher_domain_v1') {
+            const nextDom = readSharedFresherDomain();
+            if (nextDom !== fresherCockpitState.domain) {
+                fresherCockpitState.domain = nextDom;
+                renderTabsAndContent();
+            }
+        }
+    });
 
     const resKey = (dayNum, title) => `d${dayNum}::${String(title || '').trim().toLowerCase()}`;
 
@@ -793,18 +827,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
 
-                // One session per Day: a session named like its Day reads as an action instead of repeating the title.
-                const sessionLabel = isCompactResourceCourse() && (day.title === video.title || String(day.title).endsWith(' · ' + video.title))
-                    ? `Open Day ${day.day_number}` : video.title;
-                sessionsHTML += `
-                    <div class="sub-video-item ${isVideoSelected ? 'active' : ''} ${isVideoCompleted ? 'completed' : ''}" data-video-id="${video.id}">
-                        <div class="sub-video-header">
-                            <i class="fas ${isVideoCompleted ? 'fa-check-circle' : 'fa-play-circle'}"></i>
-                            <span>${sessionLabel}</span>
+                // On the Fresher Study Cockpit (1 session per Day), clicking the Day header directly selects & opens it,
+                // so omit the redundant "Open Day N" sub-row.
+                const omitRedundantSubRow = isFresherCockpit() && day.videos.length === 1;
+                if (omitRedundantSubRow) {
+                    sessionsHTML += resourcesHTML;
+                } else {
+                    const sessionLabel = isCompactResourceCourse() && (day.title === video.title || String(day.title).endsWith(' · ' + video.title))
+                        ? `Open Day ${day.day_number}` : video.title;
+                    sessionsHTML += `
+                        <div class="sub-video-item ${isVideoSelected ? 'active' : ''} ${isVideoCompleted ? 'completed' : ''}" data-video-id="${video.id}">
+                            <div class="sub-video-header">
+                                <i class="fas ${isVideoCompleted ? 'fa-check-circle' : 'fa-play-circle'}"></i>
+                                <span>${sessionLabel}</span>
+                            </div>
                         </div>
-                    </div>
-                    ${resourcesHTML}
-                `;
+                        ${resourcesHTML}
+                    `;
+                }
             });
 
             if (query && !dayHasMatch) return;
@@ -851,6 +891,18 @@ document.addEventListener('DOMContentLoaded', () => {
             el.addEventListener('click', (e) => {
                 const dayIndex = parseInt(el.dataset.dayIndex);
                 if (!isNaN(dayIndex)) {
+                    const dayObj = state.courseSections[dayIndex];
+                    if (isFresherCockpit() && dayObj && dayObj.videos.length === 1) {
+                        const targetVid = dayObj.videos[0].id;
+                        if (state.currentVideoId !== targetVid) {
+                            dayObj.expanded = true;
+                            selectVideo(targetVid);
+                        } else {
+                            dayObj.expanded = !dayObj.expanded;
+                            renderCourseModules();
+                        }
+                        return;
+                    }
                     state.courseSections[dayIndex].expanded = !state.courseSections[dayIndex].expanded;
                     renderCourseModules();
                 }
@@ -1016,7 +1068,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const totalVideos = videoMetadata ? videoMetadata.length : 0;
             if (totalVideos > 0) {
-                DOMElements.totalVideosCount.textContent = `${totalVideos} Sessions`;
+                if (isFresherCockpit()) {
+                    const totalRes = state.courseSections.reduce((acc, s) => acc + s.videos.reduce((a, v) => a + (v.resources ? v.resources.length : 0), 0), 0);
+                    DOMElements.totalVideosCount.textContent = `${state.courseSections.length} Days · ${totalRes} Resources`;
+                    document.title = 'MSC CA Fresher Program | My Student Club LMS';
+                    document.body.classList.add('fresher-lms-active');
+                    fresherCockpitState.domain = readSharedFresherDomain();
+                } else {
+                    DOMElements.totalVideosCount.textContent = `${totalVideos} Sessions`;
+                }
                 DOMElements.totalVideosMeta.style.display = 'flex';
             }
             await loadVideoProgress();
@@ -2119,7 +2179,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (domSel) {
                     domSel.addEventListener('change', () => {
                         fresherCockpitState.domain = domSel.value || '';
-                        try { localStorage.setItem('msc_fresher_domain_v1', fresherCockpitState.domain); } catch (e) { }
+                        writeSharedFresherDomain(fresherCockpitState.domain);
                         renderTabsAndContent();
                     });
                 }

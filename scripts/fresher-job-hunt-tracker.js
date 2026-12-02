@@ -728,6 +728,19 @@
         return '';
     }
 
+    function getPendingSavedCompanies(data) {
+        try {
+            const P = root.MSCArticleshipProgress;
+            if (!P || typeof P.open !== 'function') return [];
+            const savedMap = (P.open('companies', { defaults: { saved: {} } }).get() || {}).saved || {};
+            const existing = new Set((data.applications || []).map(a => String(a.company || '').trim().toLowerCase()));
+            return Object.keys(savedMap).map(k => {
+                const it = savedMap[k] || {};
+                return { key: k, name: String(it.name || '').trim(), domain: String(it.domain || '').trim() };
+            }).filter(it => it.name && !existing.has(it.name.toLowerCase()));
+        } catch (_) { return []; }
+    }
+
     function draw() {
         const appEl = root.document.getElementById('jht-app');
         if (!appEl || !state) return;
@@ -735,6 +748,13 @@
         const appsCnt = (data.applications || []).length;
         const debCnt = (data.debriefs || []).length;
         const offCnt = (data.offers || []).length;
+        const pendingSaved = getPendingSavedCompanies(data);
+        const importBanner = pendingSaved.length ? (
+            '<div class="ap-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:14px;background:#eff6ff;border:1px solid #93c5fd;">' +
+            '<div style="font-size:0.9rem;color:#1e3a8a;"><strong>' + pendingSaved.length + ' saved ' + (pendingSaved.length === 1 ? 'company' : 'companies') + '</strong> from Companies That Hire (' + esc(pendingSaved.slice(0, 3).map(x => x.name).join(', ')) + (pendingSaved.length > 3 ? ' +' + (pendingSaved.length - 3) + ' more' : '') + ').</div>' +
+            '<button type="button" class="ap-btn" data-action="import-saved-companies">Import to Pipeline</button>' +
+            '</div>'
+        ) : '';
 
         const hero = '<section class="ap-hero jht-hero">' +
             '<div><p class="jht-day">Day 0 · Start Here</p>' +
@@ -756,7 +776,7 @@
         let panel = '';
         if (state.tab === 'debriefs') panel = renderDebriefsTab(data);
         else if (state.tab === 'offers') panel = renderOffersTab(data);
-        else panel = renderPipelineTab(data);
+        else panel = importBanner + renderPipelineTab(data);
 
         appEl.innerHTML = hero + tabs + panel + renderModal();
         bindDynamicInputs();
@@ -1013,7 +1033,34 @@
         const id = el.getAttribute('data-id');
         const data = getData();
 
-        if (action === 'open-add') {
+        if (action === 'import-saved-companies') {
+            const pending = getPendingSavedCompanies(data);
+            if (pending.length) {
+                const today = toIsoDate(new Date());
+                state.store.update(d => {
+                    d.applications = d.applications || [];
+                    pending.forEach((c, idx) => {
+                        d.applications.unshift({
+                            id: 'imp-' + Date.now() + '-' + idx,
+                            company: c.name,
+                            role: 'CA Fresher',
+                            domain: c.domain || '',
+                            city: '',
+                            channel: 'Company Portal',
+                            stage: 'target',
+                            appliedDate: today,
+                            followUpDate: '',
+                            followUpCount: 0,
+                            ctc: '',
+                            notes: 'Imported from Companies That Hire'
+                        });
+                    });
+                    return d;
+                });
+                draw();
+                showToast('Imported ' + pending.length + ' saved ' + (pending.length === 1 ? 'company' : 'companies') + ' into your Target list');
+            }
+        } else if (action === 'open-add') {
             let myDom = '';
             try { if (root.MSCArticleshipProgress && root.MSCArticleshipProgress.getMyDomain) myDom = root.MSCArticleshipProgress.getMyDomain() || ''; } catch (_) {}
             state.modal = { type: 'app', draft: { domain: myDom, stage: 'applied', channel: 'Company Portal' } };

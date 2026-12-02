@@ -2802,3 +2802,45 @@
         justify-content: center;
     }
 }
+
+/* Above-the-fold precision polish strictly for MSC CA Fresher Program */
+@media (min-width: 768px) {
+    body.fresher-lms-active .course-header-banner {
+        min-height: 112px;
+        padding: 1.05rem 1.75rem;
+    }
+    body.fresher-lms-active .course-header-banner h1 {
+        font-size: 1.85rem;
+        margin-bottom: 0.25rem;
+    }
+    body.fresher-lms-active .course-header-banner p {
+        font-size: 0.94rem;
+        margin-bottom: 0.5rem;
+    }
+    body.fresher-lms-active .course-container {
+        padding-top: 0.9rem;
+    }
+    body.fresher-lms-active .video-navigation-premium {
+        padding: 0.55rem 1.15rem;
+    }
+    body.fresher-lms-active .tab-btn {
+        padding: 0.62rem 0.9rem;
+        font-size: 0.9rem;
+    }
+    body.fresher-lms-active .tab-content {
+        padding: 0.95rem 1.2rem;
+    }
+    body.fresher-lms-active .fresher-day-banner {
+        padding: 0.8rem 1rem;
+        margin-bottom: 0.65rem;
+        gap: 0.5rem;
+    }
+    body.fresher-lms-active .fresher-cockpit-bar {
+        padding: 0.65rem 0.85rem;
+        margin-bottom: 0.75rem;
+        gap: 0.45rem;
+    }
+    body.fresher-lms-active .resource-group-title {
+        margin: 0.5rem 0 0.45rem;
+    }
+}

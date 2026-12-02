@@ -407,10 +407,22 @@
 
 
 
+    <script>
+        (function () {
+            var c = (new URLSearchParams(location.search).get('course') || '').toLowerCase();
+            if (['msc-ca-freshers-program', 'ca-freshers', 'freshers', 'ca-freshers-program', 'msc-ca-freshers'].indexOf(c) !== -1) {
+                document.documentElement.setAttribute('data-programme', 'fresher');
+                document.body.classList.add('fresher-lms-active');
+                document.title = 'MSC CA Fresher Program | My Student Club LMS';
+            }
+        })();
+    </script>
+    <script src="/scripts/fresher-programme.js"></script>
+    <script src="/scripts/articleship-progress.js"></script>
     <script src="/scripts/articleship-lms.js?v=3"></script>
     <script src="/scripts/excel-sheet-view.js?v=20261113-r2"></script>
     <script src="/scripts/excel-grid.js?v=20261113-r2"></script>
-    <script src="/learning-management-system/course-script.js?v=20261113-r4"></script>
+    <script src="/learning-management-system/course-script.js?v=20261203-r1"></script>
 </body>
 
 </html>

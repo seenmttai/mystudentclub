@@ -501,7 +501,7 @@
             '<div class="ctc-field">' +
             '<label for="ctc-pf">Employer &amp; Employee PF (12% each)</label>' +
             '<select id="ctc-pf" class="ctc-select" data-bind="pfMode">' +
-            '<option value="cap25k"' + (inp.pfMode === 'cap25k' ? ' selected' : '') + '>Statutory cap — ₹3,000/mo each (12% of ₹25,000 ceiling)</option>' +
+            '<option value="cap25k"' + (inp.pfMode === 'cap25k' ? ' selected' : '') + '>Statutory cap — ₹3,000/mo each (₹25k cap)</option>' +
             '<option value="cap15k"' + (inp.pfMode === 'cap15k' ? ' selected' : '') + '>Legacy cap — ₹1,800/mo each (12% of ₹15,000)</option>' +
             '<option value="basic12"' + (inp.pfMode === 'basic12' ? ' selected' : '') + '>Full Basic — 12% of Basic (' + inr(Math.round(res.annualBasic * 0.12 / 12)) + '/mo each)</option>' +
             '<option value="none"' + (inp.pfMode === 'none' ? ' selected' : '') + '>No PF (₹0 — small firm / retainer)</option>' +
