@@ -1983,6 +1983,14 @@
     display: none;
 }
 
+/* Mobile only: the old mobile viewer blocked text selection on iOS (-webkit-user-select) across the whole container.
+   www's section above only sets the unprefixed property on header and row-number cells. Keep the old protection on the
+   table area. The search box lives in the sibling .csv-toolbar, so it can still take focus and text. */
+.csv-table-scroll {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
 /* =========================================
    7. Info Popup (No Download Available)
    ========================================= */
