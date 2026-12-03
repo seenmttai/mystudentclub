@@ -577,7 +577,7 @@
             { type: 'script', src: '/scripts/articleship-progress.js?v=20261110-r1' },
             { type: 'script', src: '/scripts/articleship-cv-builder.js?v=20261110-r1' },
             { type: 'style', src: '/articleship-program/cv-builder/stage.css?v=20261110-r1' },
-            { type: 'script', src: '/articleship-program/cv-builder/stage.js?v=20261110-r1' }
+            { type: 'script', src: '/articleship-program/cv-builder/stage.js?v=20261203-r1' }
         ];
         const loadedAssets = new Set();
         let articleshipFeaturePromise = null;
@@ -3628,23 +3628,17 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// On a phone the preview is hidden while the student is on the Edit tab. A hidden page has no layout, so parts placed by
-// measuring (the photo, the one-page fit) are missing. Lay the preview out unseen, re-render it, and let it settle first.
-async function layOutHiddenPreviewForExport(frame) {
-    if (!frame || frame.getClientRects().length) return;
-    const pane = frame.closest('.preview');
-    if (!pane) return;
-    const saved = { display: pane.style.display, opacity: pane.style.opacity, pointerEvents: pane.style.pointerEvents };
-    pane.style.display = 'flex';
-    pane.style.opacity = '0';
-    pane.style.pointerEvents = 'none';
+// The export Worker renders the chosen template itself and checks the student's enrollment, so the browser sends the
+// template file and the CV data (the same payload the preview gets), plus the signed-in session token. It never
+// sends HTML. Premium templates are refused by the Worker unless the token belongs to an enrolled student. This page
+// loads the site's shared client only for a signed-in student (whenSyncClient), so a signed-out student sends no token.
+async function getExportAccessToken() {
     try {
-        postToFrame({ skipHistory: true, skipSave: true });
-        await new Promise(resolve => setTimeout(resolve, 400));
-    } finally {
-        pane.style.display = saved.display;
-        pane.style.opacity = saved.opacity;
-        pane.style.pointerEvents = saved.pointerEvents;
+        const client = await whenSyncClient(3000);
+        const { data } = await client.auth.getSession();
+        return data?.session?.access_token || '';
+    } catch (_) {
+        return '';
     }
 }
 
@@ -3653,15 +3647,6 @@ async function downloadCvFile(format = 'pdf') {
     const menu = document.getElementById('download-menu-popover');
     if (menu) menu.classList.remove('active');
     
-    const frame = document.getElementById('cv-frame');
-    const doc = frame?.contentDocument || frame?.contentWindow?.document;
-
-    // Safety check: make sure the iframe preview is loaded
-    if (!frame || !doc) {
-        alert('Preview not ready yet. Please wait a moment and try again.');
-        return;
-    }
-
     // Build a clean filename from user's name
     const extension = format === 'docx' ? 'docx' : 'pdf';
     const route = format === 'docx' ? 'docx' : 'pdf';
@@ -3672,23 +3657,25 @@ async function downloadCvFile(format = 'pdf') {
     overlay?.classList.add('active');
 
     try {
-        // ── Step 1: Extract the FULL HTML from the iframe ─────────────
-        // We grab the entire <html>...</html> including <head> (styles/fonts)
-        // and <body> (content). This way the Worker's Chromium renders it
-        // with the exact same styling the user sees in the preview.
-        await layOutHiddenPreviewForExport(frame);
-        const fullHTML = '<!DOCTYPE html>' + (window.MSCArticleshipStage?.exportHtml?.(doc) || doc.documentElement.outerHTML);
+        // ── Step 1: Say which template and which data to render ──────
+        const template = getTemplateRenderFile(getSelectedTemplateFile());
+        const data = buildPreviewPayload({ useDemoFallback: false });
+        // The Articleship stage asks for the CV without its programme header and footer; the preview keeps them.
+        window.MSCArticleshipStage?.exportData?.(data);
+        const headers = { 'Content-Type': 'application/json' };
+        const token = await getExportAccessToken();
+        if (token) headers.Authorization = `Bearer ${token}`;
 
-        // ── Step 2: POST the HTML to our Cloudflare Worker ───────────
+        // ── Step 2: POST it to our Cloudflare Worker ─────────────────
         // Includes a retry mechanism to gracefully handle high traffic (429 errors).
         let res;
         let retries = 3;
-        
+
         while (retries > 0) {
             res = await fetch(`${FILE_WORKER_URL}/${route}`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ html: fullHTML, filename }),
+                headers,
+                body: JSON.stringify({ template, data, filename }),
             });
 
             if (res.status === 429) {
