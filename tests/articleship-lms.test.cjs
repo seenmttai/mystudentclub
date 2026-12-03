@@ -534,6 +534,7 @@ test('lmsProgramme works with the current and with a cached older routing module
     const cached = courseFunction('lmsProgramme', { articleshipLms: () => OLD_LMS });
     assert.equal(cached('industrial-training-mastery'), null);
     assert.ok(cached('msc-articleship-program'), 'Articleship keeps its deep links, as before the relaunch');
+    assert.ok(cached('msc-ca-freshers-program'), 'the CA Fresher enrolment gate stays closed');
     const none = courseFunction('lmsProgramme', { articleshipLms: () => null });
     assert.equal(none('msc-articleship-program'), null);
 });
@@ -587,12 +588,16 @@ test('every LMS page that loads a shared LMS/programme script names its version,
     };
     walk(path.join(root, 'learning-management-system'));
     let seen = 0;
+    const versions = {};
     for (const page of pages) {
         const html = fs.readFileSync(page, 'utf8');
         for (const match of html.matchAll(shared)) {
             seen++;
             assert.ok(match[2] && match[2] !== '?v=3', `${path.relative(root, page)} loads /scripts/${match[1]}.js with a current ?v=`);
+            (versions[match[1]] = versions[match[1]] || new Set()).add(match[2]);
         }
     }
     assert.ok(seen >= 4);
+    // One version per script across the LMS pages: when the file changes, bump it on every page together.
+    for (const [script, set] of Object.entries(versions)) assert.equal(set.size, 1, `${script}.js has one ?v= on every LMS page`);
 });

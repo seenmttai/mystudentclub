@@ -253,13 +253,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const articleshipLms = () => (typeof window !== 'undefined' && window.MSCArticleshipLms) || null;
     // The new-style course this page is on (Articleship or the relaunched CA Fresher), else null. A phone can keep an
-    // older /scripts/articleship-lms.js in its cache (it had no programmeFor): then only the Articleship course counts,
-    // as before the CA Fresher relaunch, and every other course (Industrial Training) still gets its Days list.
+    // older /scripts/articleship-lms.js in its cache (it had no programmeFor): then the two new-style courses still count
+    // (so their enrolment gate stays closed) and every other course (Industrial Training) still gets its Days list.
     const lmsProgramme = (slug) => {
         const lms = articleshipLms();
         if (!lms) return null;
         if (typeof lms.programmeFor === 'function') return lms.programmeFor(slug);
-        return slug === 'msc-articleship-program' ? {} : null;
+        return slug === 'msc-articleship-program' || slug === 'msc-ca-freshers-program' ? {} : null;
     };
 
     const getResourceDownloadLabel = (resource) => {
