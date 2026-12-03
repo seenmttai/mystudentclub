@@ -1,0 +1,645 @@
+{
+  "id": "er-1",
+  "domain": "er",
+  "number": 1,
+  "title": "Quarterly result update",
+  "minutes": 70,
+  "learn": [
+    "How to update a quarterly results table against YoY, QoQ and estimate",
+    "How to reconcile earnings-call volume and pricing with segment revenue",
+    "How to write a crisp, number-dense institutional result note"
+  ],
+  "do": [
+    "Compute YoY, vs-estimate and margin-bps moves for Q3 results",
+    "Calculate segment growth and implied price-mix contribution",
+    "Draft the Q3 result update note (three takeaways and a risk)"
+  ],
+  "case": {
+    "role": "Equity research associate, Consumer Durables, Naneghat Securities (a simulation)",
+    "client": "Agnika Appliances Limited (covered listed stock; NSE/BSE symbol AGNIKA)",
+    "team": "Mitali Shroff (Lead Analyst, Consumer Durables)",
+    "goal": "Update Q3 FY 2029–30 results against estimates, tie segment drivers to call commentary and publish the result note",
+    "period": "Q3 FY 2029–30 results (6–7 February 2030)",
+    "where": "Naneghat Securities, Dalal Street, Fort, Mumbai"
+  },
+  "brief": {
+    "from": "mitali",
+    "time": "8:00 am",
+    "messages": [
+      "Agnika reported after close yesterday and the call just ended. Three takeaways and a risk, in that order; I cut every sentence that has no number.",
+      "Update Q3 against last year, Q2 and our ₹698.89 cr / ₹84.98 cr estimate, reconcile segment growth with call volumes, and flag the marketplace risk."
+    ]
+  },
+  "documents": [
+    {
+      "id": "tbl-q3",
+      "type": "table",
+      "style": "statement",
+      "title": "Agnika Appliances Limited · Q3 FY 2029–30 Results (₹ crore)",
+      "tab": "Q3 results",
+      "company": {
+        "name": "Agnika Appliances Limited",
+        "cin": "L27501TN1992PLC998970"
+      },
+      "subtitle": "Unaudited standalone results announced 6 February 2030 vs YoY, QoQ and House Estimate",
+      "check": false,
+      "columns": [
+        {
+          "key": "line",
+          "label": "Particulars (₹ crore)"
+        },
+        {
+          "key": "q3_30",
+          "label": "Q3 FY30 Act",
+          "format": "num"
+        },
+        {
+          "key": "q3_29",
+          "label": "Q3 FY29 YoY",
+          "format": "num"
+        },
+        {
+          "key": "q2_30",
+          "label": "Q2 FY30 QoQ",
+          "format": "num"
+        },
+        {
+          "key": "est",
+          "label": "Naneghat Est",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "line": "Revenue from operations",
+          "q3_30": 710.25,
+          "q3_29": 645.61,
+          "q2_30": 688.97,
+          "est": 698.89
+        },
+        {
+          "line": "EBITDA",
+          "q3_30": 88.8,
+          "q3_29": 81.88,
+          "q2_30": 86.04,
+          "est": 84.98
+        },
+        {
+          "line": "EBITDA margin (%)",
+          "q3_30": 12.5,
+          "q3_29": 12.68,
+          "q2_30": 12.49,
+          "est": 12.16
+        },
+        {
+          "line": "Profit after tax (PAT)",
+          "q3_30": 49.0,
+          "q3_29": 43.93,
+          "q2_30": 46.83,
+          "est": 46.45
+        },
+        {
+          "line": "Basic EPS (₹)",
+          "q3_30": 3.89,
+          "q3_29": 3.49,
+          "q2_30": 3.72,
+          "est": 3.69
+        }
+      ],
+      "notes": [
+        "14-broker consensus: Revenue ₹703.86 cr, EBITDA ₹86.31 cr (12.26%), PAT ₹47.33 cr.",
+        "Naneghat Securities prior stance: Rating Add · Target Price ₹505 (32× FY 2030–31E EPS). Share closed ₹458.0 on 6 Feb (pre-results) and ₹481.5 on 7 Feb (+5.1%)."
+      ]
+    },
+    {
+      "id": "tbl-seg",
+      "type": "table",
+      "style": "sheet",
+      "title": "Segment revenue breakdown · Q3 FY 2029–30 vs Q3 FY 2028–29 (₹ crore)",
+      "tab": "Segments",
+      "sheetName": "Segments",
+      "formula": "=(B2/C2-1)*100",
+      "columns": [
+        {
+          "key": "seg",
+          "label": "Business Segment"
+        },
+        {
+          "key": "q30",
+          "label": "Q3 FY30 (₹ cr)",
+          "format": "num"
+        },
+        {
+          "key": "q29",
+          "label": "Q3 FY29 (₹ cr)",
+          "format": "num"
+        },
+        {
+          "key": "q2",
+          "label": "Q2 FY30 (₹ cr)",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "seg": "Kitchen appliances",
+          "q30": 365.41,
+          "q29": 332.49,
+          "q2": 351.37
+        },
+        {
+          "seg": "Cookware",
+          "q30": 253.26,
+          "q29": 222.74,
+          "q2": 223.92
+        },
+        {
+          "seg": "Home comfort (fans, irons)",
+          "q30": 91.58,
+          "q29": 90.38,
+          "q2": 113.68
+        },
+        {
+          "_class": "total",
+          "seg": "Total Revenue",
+          "q30": 710.25,
+          "q29": 645.61,
+          "q2": 688.97
+        }
+      ],
+      "notes": [
+        "Figures in ₹ crore · Converted from ₹ lakh in published segment note."
+      ]
+    },
+    {
+      "id": "note-call",
+      "type": "letter",
+      "style": "note",
+      "title": "Q3 FY 2029–30 Earnings Call Transcript Notes · 7 Feb 2030",
+      "tab": "Call notes",
+      "subject": "Management commentary (Revati Ramakrishnan, CFO & Nupur Saxena, IR)",
+      "date": "07-02-2030",
+      "body": [
+        "This simulation is set on 6–7 February 2030 (Q3 FY 2029–30 results) and worked on institutional equity-research standards in force today.",
+        "- Volume growth: Kitchen appliances +9% YoY, Cookware +12% YoY, Home comfort flat on an unusually warm November.",
+        "- Mix & pricing: Tri-ply cookware from the new Baddi line reached 14% of cookware revenue. Aluminium and copper cost ~3% more YoY; management took a 2% price hike effective 1 December (one month of Q3).",
+        "- Channel & working capital: E-commerce reached 22% of Q3 sales; receivable days rose on festive e-commerce build. Desk watch-item: marketplace schemes and price-protection deductions grew faster than gross revenue for three consecutive quarters.",
+        "- FY 2030–31 guidance: Revenue growth 9%–11%, EBITDA margin 12.0%–12.5%, capex ~₹110 crore, advertising steady near 3.3% of revenue."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Update the quarterly result variance table (YoY, QoQ, vs Estimate)",
+      "prompt": "Compute exact Q3 FY 2029–30 YoY %, QoQ % and vs House Estimate % for Revenue, EBITDA and PAT, plus the YoY EBITDA margin move in basis points.",
+      "hints": [
+        "YoY % = (Q3 FY30 ÷ Q3 FY29 − 1) × 100; Beat vs Estimate % = (Actual ÷ House Estimate − 1) × 100.",
+        "EBITDA margin moved from 12.68% (Q3 FY29) to 12.50% (Q3 FY30) = −18 bps (signed negative)."
+      ],
+      "docs": [
+        "tbl-q3"
+      ],
+      "columns": [
+        {
+          "key": "metric",
+          "label": "Q3 FY 2029–30 Result Metric"
+        },
+        {
+          "key": "val",
+          "label": "Value (% / bps)",
+          "format": "num",
+          "signed": true
+        }
+      ],
+      "rows": [
+        {
+          "id": "rev_yoy",
+          "cells": {
+            "metric": "Revenue YoY growth (%) [710.25 vs 645.61]",
+            "val": {
+              "input": true,
+              "answer": 10.01,
+              "tolerance": 0.08,
+              "format": "pct2",
+              "working": "(710.25 ÷ 645.61 − 1) × 100 = 10.01%"
+            }
+          }
+        },
+        {
+          "id": "rev_est",
+          "cells": {
+            "metric": "Revenue beat vs House Estimate (%) [710.25 vs 698.89]",
+            "val": {
+              "input": true,
+              "answer": 1.63,
+              "tolerance": 0.08,
+              "format": "pct2",
+              "working": "(710.25 ÷ 698.89 − 1) × 100 = +1.63%"
+            }
+          }
+        },
+        {
+          "id": "eb_yoy",
+          "cells": {
+            "metric": "EBITDA YoY growth (%) [88.80 vs 81.88]",
+            "val": {
+              "input": true,
+              "answer": 8.45,
+              "tolerance": 0.08,
+              "format": "pct2",
+              "working": "(88.80 ÷ 81.88 − 1) × 100 = 8.45%"
+            }
+          }
+        },
+        {
+          "id": "eb_est",
+          "cells": {
+            "metric": "EBITDA beat vs House Estimate (%) [88.80 vs 84.98]",
+            "val": {
+              "input": true,
+              "answer": 4.5,
+              "tolerance": 0.08,
+              "format": "pct2",
+              "working": "(88.80 ÷ 84.98 − 1) × 100 = +4.50%"
+            }
+          }
+        },
+        {
+          "id": "pat_est",
+          "cells": {
+            "metric": "PAT beat vs House Estimate (%) [49.00 vs 46.45]",
+            "val": {
+              "input": true,
+              "answer": 5.49,
+              "tolerance": 0.08,
+              "format": "pct2",
+              "working": "(49.00 ÷ 46.45 − 1) × 100 = +5.49%"
+            }
+          }
+        },
+        {
+          "id": "mgn_bps",
+          "cells": {
+            "metric": "EBITDA margin YoY change (bps, signed) [12.50% vs 12.68%]",
+            "val": {
+              "input": true,
+              "answer": -18,
+              "tolerance": 2,
+              "working": "(12.50 − 12.68) × 100 = −18 bps"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "eb_est.val": "EBITDA beat Naneghat’s estimate by +4.50% as margin held at 12.50% (+34 bps above the 12.16% estimate)."
+      },
+      "weight": 5
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Compute segment YoY growth and price-mix contribution",
+      "prompt": "Compute YoY revenue growth for all three segments from the segment table and derive the implied price/mix contribution in Cookware (value growth minus 12% volume growth).",
+      "hints": [
+        "Kitchen: 365.41 ÷ 332.49 − 1; Cookware: 253.26 ÷ 222.74 − 1; Home comfort: 91.58 ÷ 90.38 − 1.",
+        "Price/mix contribution ≈ Segment YoY revenue growth % minus reported volume growth %."
+      ],
+      "docs": [
+        "tbl-seg",
+        "note-call"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "Segment Growth Driver"
+        },
+        {
+          "key": "val",
+          "label": "Growth / Pts (%)",
+          "format": "pct1"
+        }
+      ],
+      "rows": [
+        {
+          "id": "k_yoy",
+          "cells": {
+            "line": "Kitchen appliances YoY revenue growth (%)",
+            "val": {
+              "input": true,
+              "answer": 9.9,
+              "tolerance": 0.1,
+              "working": "(365.41 ÷ 332.49 − 1) × 100 = 9.90%"
+            }
+          }
+        },
+        {
+          "id": "c_yoy",
+          "cells": {
+            "line": "Cookware YoY revenue growth (%)",
+            "val": {
+              "input": true,
+              "answer": 13.7,
+              "tolerance": 0.1,
+              "working": "(253.26 ÷ 222.74 − 1) × 100 = 13.70%"
+            }
+          }
+        },
+        {
+          "id": "h_yoy",
+          "cells": {
+            "line": "Home comfort YoY revenue growth (%)",
+            "val": {
+              "input": true,
+              "answer": 1.3,
+              "tolerance": 0.1,
+              "working": "(91.58 ÷ 90.38 − 1) × 100 = 1.33%"
+            }
+          }
+        },
+        {
+          "id": "c_pm",
+          "cells": {
+            "line": "Cookware implied price & mix contribution (YoY % − 12.0% vol)",
+            "val": {
+              "input": true,
+              "answer": 1.7,
+              "tolerance": 0.15,
+              "follow": "{c_yoy.val} - 12.0",
+              "working": "13.7% − 12.0% = +1.7 pts"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "c_pm.val": "Cookware’s +1.7 pts price/mix outpaced Kitchen’s +0.9 pts because higher-value tri-ply reached 14% of cookware sales alongside the 1 Dec 2% price hike."
+      },
+      "weight": 7
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Earnings quality and stock-reaction calls",
+      "prompt": "Answer Lead Analyst Mitali Shroff’s three result-day questions before publishing the morning note.",
+      "hints": [
+        "Mitali cuts every sentence without a number and ties volume, price, mix and channel risk tightly together."
+      ],
+      "docs": [
+        "tbl-q3",
+        "tbl-seg",
+        "note-call"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why value sat ~1 pt above volume despite a 2% hike",
+          "text": "Management raised prices 2%, yet Kitchen revenue grew 9.9% on 9% volume (+0.9 pts gap). Why did value not sit a full 2 pts above volume?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The 2% hike started on 1 December (one month of Q3), adding ~0.7% blended impact",
+              "correct": true,
+              "why": "One month of a 2% hike equals ~0.67% across the quarter, reconciling the call numbers cleanly with the table."
+            },
+            {
+              "id": "b",
+              "text": "Management announced the 2% headline list-price increase in October but distributors refused to accept it",
+              "why": "The timing (1 December out of Oct–Dec) explains the blended impact cleanly."
+            },
+            {
+              "id": "c",
+              "text": "Because GST on kitchen appliances was raised",
+              "why": "GST is excluded from net revenue."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "What drove the +4.5% EBITDA beat vs Naneghat estimate",
+          "text": "Agnika beat Naneghat’s EBITDA estimate by +4.5% (₹88.80 cr vs ₹84.98 cr). What was the main beat driver?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Slashing advertising spend to zero",
+              "why": "Advertising stayed near 3.3% of revenue."
+            },
+            {
+              "id": "b",
+              "text": "Cookware volume (+12%) and richer tri-ply mix (14% of cookware) plus the 1 Dec price hike lifted EBITDA margin 34 bps above our 12.16% estimate",
+              "correct": true,
+              "why": "Top-line beat (+1.63%) plus +34 bps margin beat (12.50% vs 12.16%) combined for a +4.50% EBITDA beat."
+            },
+            {
+              "id": "c",
+              "text": "A sharp drop in aluminium and copper costs",
+              "why": "Aluminium and copper actually rose ~3% YoY."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Why marketplace price protection is the desk’s key risk",
+          "text": "Why does Naneghat track marketplace schemes and price protection as the primary risk even after a 5.1% post-results share rally?",
+          "options": [
+            {
+              "id": "a",
+              "text": "E-commerce is shrinking rapidly",
+              "why": "E-commerce grew to 22% of Q3 sales."
+            },
+            {
+              "id": "b",
+              "text": "Price-protection deductions are booked below PAT",
+              "why": "Under Ind AS 115, schemes and price protection reduce gross revenue and EBITDA directly."
+            },
+            {
+              "id": "c",
+              "text": "E-commerce reached 22% of sales and price-protection deductions grew faster than revenue for three quarters, risking margin dilution and higher receivables",
+              "correct": true,
+              "why": "Directly threatens both net realisation/EBITDA margin and working-capital days."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the Q3 Result Update note (three takeaways and a risk)",
+      "prompt": "Assemble Naneghat Securities’ morning result note for Mitali Shroff: three takeaways and a risk, in that order, with numbers in every line.",
+      "hints": [
+        "Mitali cuts any sentence that carries no number. Follow her exact structure: Takeaway 1, Takeaway 2, Takeaway 3, Key Risk."
+      ],
+      "docs": [
+        "tbl-q3",
+        "tbl-seg",
+        "note-call"
+      ],
+      "slots": [
+        {
+          "id": "t1_line",
+          "label": "Takeaway 1: Headline beat",
+          "options": [
+            {
+              "id": "a",
+              "text": "Takeaway 1 (Broad-based beat): Q3 FY 2029–30 revenue rose 10.0% YoY (+3.1% QoQ) to ₹710.25 cr (+1.6% vs est.), EBITDA grew 8.5% YoY to ₹88.80 cr (+4.5% vs est.; 12.50% margin) and PAT climbed 11.5% YoY to ₹49.00 cr (+5.5% vs est.; EPS ₹3.89).",
+              "correct": true,
+              "why": "Compact, institutional format with every YoY, QoQ and vs-estimate number."
+            },
+            {
+              "id": "b",
+              "text": "Takeaway 1: Agnika posted strong festive quarter results that pleased the market.",
+              "why": "Zero numbers; Mitali deletes adjective-only lines immediately."
+            }
+          ]
+        },
+        {
+          "id": "t2_line",
+          "label": "Takeaway 2: Segment & mix",
+          "options": [
+            {
+              "id": "a",
+              "text": "Takeaway 2 (Cookware & tri-ply lead growth): Cookware grew 13.7% YoY (12% volume, tri-ply now 14% of segment) and Kitchen appliances grew 9.9% (9% volume), offsetting soft 1.3% Home comfort growth on a warm November.",
+              "correct": true,
+              "why": "Connects exact segment value growth, call volume growth and tri-ply mix."
+            },
+            {
+              "id": "b",
+              "text": "Takeaway 2: All three segments grew strongly above 10% this quarter.",
+              "why": "Factually wrong: Home comfort was nearly flat at 1.3% YoY."
+            }
+          ]
+        },
+        {
+          "id": "t3_line",
+          "label": "Takeaway 3: Margins, pricing & guidance",
+          "options": [
+            {
+              "id": "a",
+              "text": "Takeaway 3 (Margins resilient): EBITDA margin dipped 18 bps YoY on +3% aluminium/copper inflation but beat our 12.16% estimate by 34 bps as the 1 Dec 2% price hike kicked in; FY 2030–31 guidance stays steady at 9%–11% revenue growth, 12.0%–12.5% margin and ₹110 cr capex (maintain Add, TP ₹505).",
+              "correct": true,
+              "why": "Quantifies commodity pressure, margin beat, forward guidance and rating/TP."
+            },
+            {
+              "id": "b",
+              "text": "Takeaway 3: Margins expanded sharply year-on-year on falling metal prices.",
+              "why": "Factually wrong: margins were down 18 bps YoY and metals rose 3%."
+            }
+          ]
+        },
+        {
+          "id": "risk_line",
+          "label": "Key risk to watch",
+          "options": [
+            {
+              "id": "a",
+              "text": "Key risk: E-commerce rose to 22% of Q3 revenue with higher festive receivable days, and marketplace schemes/price-protection deductions have outpaced revenue growth for three consecutive quarters; threatening net realisation if discounting persists.",
+              "correct": true,
+              "why": "Exact channel share, three-quarter trend and financial impact."
+            },
+            {
+              "id": "b",
+              "text": "Key risk: General macroeconomic uncertainty could impact future sales.",
+              "why": "Generic boilerplate with no company-specific data."
+            }
+          ]
+        }
+      ],
+      "template": "{t1_line}\n\n{t2_line}\n\n{t3_line}\n\n{risk_line}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "mitali",
+    "text": "Re-run the Q3 variance percentages from ₹710.25 cr revenue, ₹88.80 cr EBITDA and ₹49.00 cr PAT, then make sure every takeaway in your note carries exact numbers."
+  },
+  "wrapPartial": {
+    "from": "mitali",
+    "text": "Numbers are mostly right, though re-check the YoY EBITDA margin bps sign (−18 bps) or the Cookware price-mix split before we release to institutional clients."
+  },
+  "wrap": {
+    "from": "mitali",
+    "text": "Clean, punchy morning note. Every sentence carries a number, the 1 December price-hike math reconciles volume to segment value, and the marketplace price-protection risk is front and centre."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.5,
+      "note": "Compute more Q3 result variance percentages accurately before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Compute segment YoY growth and price-mix figures accurately, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "Agnika beat Naneghat Q3 estimates across the board (Revenue +1.6%, EBITDA +4.5%, PAT +5.5%) led by Cookware (+13.7% YoY, tri-ply 14%), with marketplace price protection flagged as the key risk.",
+    "blocks": [
+      {
+        "type": "list",
+        "label": "Morning note checks",
+        "items": [
+          "Revenue ₹710.25 cr (+10.0% YoY, +1.6% vs est.); EBITDA ₹88.80 cr (+8.5% YoY, +4.5% vs est., 12.50% margin, −18 bps YoY / +34 bps vs est.); PAT ₹49.00 cr (+11.5% YoY, +5.5% vs est.).",
+          "Segment YoY: Cookware +13.7% (+1.7 pts price/mix over 12% vol), Kitchen +9.9%, Home comfort +1.3%.",
+          "Stock reacted +5.1% (₹458.0 -> ₹481.5); retain Add with ₹505 TP while tracking marketplace deductions."
+        ]
+      },
+      {
+        "type": "note",
+        "from": "mitali",
+        "text": "Exactly how a morning result note should read: three sharp takeaways, one real risk, zero fluff."
+      }
+    ]
+  },
+  "principles": [
+    "Institutional result notes compare actuals against YoY, QoQ and house estimates in the first line.",
+    "Always tie earnings-call volume and pricing commentary back to published segment revenue growth.",
+    "Cut vague adjectives: every takeaway and risk must carry a concrete financial or operational number."
+  ],
+  "earned": {
+    "clause": "prepared a quarterly earnings update for a listed appliance maker in an equity research simulation; computed {eb_b} EBITDA beat, segment price-mix growth and drafted the note",
+    "counts": {
+      "eb_b": {
+        "kind": "cell",
+        "task": "t1",
+        "row": "eb_est",
+        "col": "val",
+        "format": "pct1"
+      },
+      "c_g": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "c_yoy",
+        "col": "val",
+        "format": "pct1"
+      }
+    },
+    "fallback": "prepared a quarterly result update comparing actuals to estimates, computed segment growth drivers and drafted an institutional note in an equity research simulation"
+  },
+  "interview": [
+    {
+      "q": "How do you analyse a listed company’s quarterly results on results morning?",
+      "checking": "whether you compare YoY/QoQ/estimates, decompose revenue into volume vs price/mix and test guidance against channel risks",
+      "outline": [
+        "I benchmark revenue, EBITDA, margin bps and PAT against YoY, QoQ and house estimates.",
+        "I tie segment value growth back to management’s call volume growth and price-hike timing.",
+        "I close with three data-backed takeaways and one specific earnings-quality or channel risk."
+      ]
+    },
+    {
+      "q": "Why did you flag marketplace price-protection deductions even though Q3 beat EBITDA estimates by 4.5%?",
+      "checking": "whether you look past headline beats to multi-quarter margin and working-capital risk signals",
+      "outline": [
+        "E-commerce reached 22% of quarterly sales while lengthening festive receivable days.",
+        "Price-protection deductions reduce net revenue directly and outpaced sales growth for three quarters.",
+        "Good research flags structural margin risks early, especially after a +5.1% result-day rally."
+      ]
+    }
+  ]
+}

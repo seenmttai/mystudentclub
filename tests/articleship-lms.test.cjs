@@ -128,7 +128,9 @@ test('Articleship resource rows stay compact on a phone without changing other c
     const compact = slug => courseFunction('isCompactResourceCourse', { state: { courseSlug: slug } })();
     assert.equal(compact('msc-articleship-program'), true);
     assert.equal(compact('industrial-training-mastery'), false);
-    assert.equal(compact('msc-ca-freshers-program'), false);
+    // The CA Fresher Program is a new-style course too (relaunch, Nov 2026); its earlier batch keeps the old rows.
+    assert.equal(compact('msc-ca-freshers-program'), true);
+    assert.equal(compact('msc-ca-freshers-program-legacy'), false);
 });
 
 test('deep links select only an enrolled Articleship session and a programme PDF row; any other title opens its Day', () => {
@@ -139,7 +141,7 @@ test('deep links select only an enrolled Articleship session and a programme PDF
     ] }];
     const state = { courseSlug: 'msc-articleship-program', user: { id: 'student' }, isEnrolled: true };
     const window = { location: { search: '' } };
-    const target = courseFunction('getArticleshipResourceTarget', { state, window, URLSearchParams,
+    const target = courseFunction('getArticleshipResourceTarget', { state, window, URLSearchParams, articleshipLms: () => Lms,
         findVideoById: id => rows.find(row => row.video_number === id) });
     for (const page of [2, 6, 9]) {
         window.location.search = `?course=msc-articleship-program&session=6&resource=Articleship%20registration%20process&page=${page}`;

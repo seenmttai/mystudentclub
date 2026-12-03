@@ -1,0 +1,295 @@
+{
+  "title": "MSC CA Freshers Hiring List",
+  "line": "Recruiters who hire through MSC search this list, and when a recruiter asks us for CVs, we send the ones that match. Your MSC profile is your entry: fill it once, change it any day.",
+  "groups": [
+    {
+      "id": "now",
+      "heading": "Fill these now"
+    },
+    {
+      "id": "result",
+      "heading": "On result day"
+    },
+    {
+      "id": "optional",
+      "heading": "If you have one"
+    }
+  ],
+  "items": [
+    {
+      "id": "portal",
+      "group": "now",
+      "label": "Job portal: CA Fresher",
+      "hint": "Set this first: Career Profile, Default Job Portal, CA Fresher (Fresher). The CA Final, domain and CTC fields open only after it.",
+      "rule": "portal",
+      "fields": [
+        "job_preference"
+      ],
+      "values": [
+        "fresher_fresher"
+      ],
+      "alt_hints": {
+        "fresher_experienced": "You chose Experienced CA, so recruiters see you on the experienced list. For a first job after articleship, choose CA Fresher (Fresher).",
+        "unsaved": "Save your Career Profile once more, so recruiters see you on the fresher list."
+      },
+      "section": "sec-career",
+      "form": "sec-career-form"
+    },
+    {
+      "id": "cv",
+      "group": "now",
+      "label": "Your CV (PDF)",
+      "hint": "The one-page CV for your domain. Replace it whenever it changes.",
+      "rule": "resume",
+      "fields": [
+        "resume"
+      ],
+      "section": "sec-resume",
+      "form": ""
+    },
+    {
+      "id": "consent",
+      "group": "now",
+      "label": "Sharing consent ticked",
+      "hint": "The box under your CV. Without it, no recruiter can find you.",
+      "rule": "consent",
+      "fields": [
+        "cv_sharing_consent"
+      ],
+      "section": "sec-resume",
+      "form": ""
+    },
+    {
+      "id": "jobboard",
+      "group": "now",
+      "label": "MSC job board, opened in the last 15 days",
+      "hint": "Open it signed in, once every two weeks. Recruiters' search shows, by default, only students who were on it in the last 15 days.",
+      "rule": "recent",
+      "days": 15,
+      "fields": [],
+      "url": "/ca-fresher-jobs.html",
+      "action": "Open",
+      "section": "",
+      "form": ""
+    },
+    {
+      "id": "inter",
+      "group": "now",
+      "label": "CA Inter: attempts and marks",
+      "hint": "Write them as they are.",
+      "rule": "attempts",
+      "fields": [
+        "ca_inter_attempts_type",
+        "ca_inter_score"
+      ],
+      "count": "ca_inter_attempts",
+      "section": "sec-ca-education",
+      "form": "sec-ca-inter-form"
+    },
+    {
+      "id": "final",
+      "group": "now",
+      "label": "CA Final: attempts",
+      "hint": "Count the attempt you have just written. First attempt, or the number, as it is.",
+      "rule": "attempts",
+      "fields": [
+        "ca_final_course",
+        "ca_final_attempts_type"
+      ],
+      "count": "ca_final_attempts",
+      "section": "sec-ca-education",
+      "form": "sec-ca-final-form",
+      "gate": [
+        "fresher_fresher",
+        "fresher_experienced",
+        "semi_fresher",
+        "semi_experienced"
+      ]
+    },
+    {
+      "id": "graduation",
+      "group": "now",
+      "label": "Graduation",
+      "hint": "The degree and its status: graduated or pursuing.",
+      "rule": "all",
+      "fields": [
+        "grad_degree",
+        "grad_status"
+      ],
+      "section": "sec-ca-education",
+      "form": "sec-grad-form"
+    },
+    {
+      "id": "firm",
+      "group": "now",
+      "label": "Articleship firm and type",
+      "hint": "Big 4, Big 6, Big 10, mid-size or small: recruiters filter on the type.",
+      "rule": "firm",
+      "fields": [
+        "articleship_firm_type",
+        "articleship_firm_name"
+      ],
+      "section": "sec-articleship",
+      "form": "sec-art-form",
+      "gate": [
+        "industrial",
+        "fresher_fresher",
+        "fresher_experienced",
+        "semi_fresher",
+        "semi_experienced"
+      ]
+    },
+    {
+      "id": "art_domains",
+      "group": "now",
+      "label": "Articleship domains",
+      "hint": "Only the work you actually did.",
+      "rule": "all",
+      "fields": [
+        "articleship_domain"
+      ],
+      "section": "sec-articleship",
+      "form": "sec-art-form",
+      "gate": [
+        "industrial",
+        "fresher_fresher",
+        "fresher_experienced",
+        "semi_fresher",
+        "semi_experienced"
+      ]
+    },
+    {
+      "id": "pref_domains",
+      "group": "now",
+      "label": "Domains you want",
+      "hint": "Your domain and your backup.",
+      "rule": "all",
+      "fields": [
+        "preferred_domains"
+      ],
+      "section": "sec-career",
+      "form": "sec-career-form",
+      "gate": [
+        "industrial",
+        "fresher_fresher",
+        "fresher_experienced",
+        "semi_fresher",
+        "semi_experienced"
+      ]
+    },
+    {
+      "id": "current_city",
+      "group": "now",
+      "label": "Current city",
+      "hint": "Where you are now. Recruiters match this first.",
+      "rule": "all",
+      "fields": [
+        "current_city"
+      ],
+      "section": "sec-personal",
+      "form": "sec-personal-form"
+    },
+    {
+      "id": "cities",
+      "group": "now",
+      "label": "Cities you want and relocation",
+      "hint": "Where you will work, and whether you will move.",
+      "rule": "all",
+      "fields": [
+        "preferred_locations",
+        "relocation_preference"
+      ],
+      "section": "sec-career",
+      "form": "sec-career-form"
+    },
+    {
+      "id": "joining",
+      "group": "now",
+      "label": "Available from",
+      "hint": "The earliest date you can join.",
+      "rule": "all",
+      "fields": [
+        "earliest_joining_date"
+      ],
+      "section": "sec-availability",
+      "form": "sec-availability-form"
+    },
+    {
+      "id": "ctc",
+      "group": "now",
+      "label": "Expected CTC",
+      "hint": "Annual, in full rupees: 9,00,000, not 9 or 9 LPA.",
+      "rule": "amount",
+      "min": 100000,
+      "fields": [
+        "expected_salary"
+      ],
+      "section": "sec-availability",
+      "form": "sec-availability-form",
+      "gate": [
+        "fresher_fresher",
+        "fresher_experienced",
+        "semi_fresher",
+        "semi_experienced"
+      ]
+    },
+    {
+      "id": "result",
+      "group": "result",
+      "label": "CA Final: month, year and marks",
+      "hint": "Add them the day the result comes. Until then, leave them empty.",
+      "rule": "all",
+      "fields": [
+        "ca_final_clear_month",
+        "ca_final_clear_year",
+        "ca_final_score"
+      ],
+      "section": "sec-ca-education",
+      "form": "sec-ca-final-form",
+      "gate": [
+        "fresher_fresher",
+        "fresher_experienced",
+        "semi_fresher",
+        "semi_experienced"
+      ]
+    },
+    {
+      "id": "rank",
+      "group": "optional",
+      "label": "All India Rank (CA Inter or CA Final)",
+      "hint": "Performance: All India Rank Holder, then the rank, for each exam you ranked in. Keep it in the top line of your CV too.",
+      "rule": "any",
+      "fields": [
+        "ca_inter_air",
+        "ca_final_air"
+      ],
+      "section": "sec-ca-education",
+      "form": "sec-ca-inter-form"
+    },
+    {
+      "id": "it",
+      "group": "optional",
+      "label": "Industrial training",
+      "hint": "The company, the dates and what you did.",
+      "rule": "all",
+      "fields": [
+        "industrial_training_company"
+      ],
+      "section": "sec-articleship",
+      "form": "sec-it-form",
+      "gate": [
+        "industrial",
+        "fresher_fresher",
+        "fresher_experienced",
+        "semi_fresher",
+        "semi_experienced"
+      ]
+    }
+  ],
+  "states": {
+    "todo": "Next: {next}",
+    "ready": "Ready for now. Add your CA Final result the day it comes.",
+    "done": "You are on the list. Update your profile the day anything changes."
+  },
+  "gatedStatus": "Set your job portal first"
+}

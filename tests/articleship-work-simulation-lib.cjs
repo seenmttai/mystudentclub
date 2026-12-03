@@ -50,6 +50,18 @@ const TRAINEE_VERBS = ['vouched', 'counted', 'checked', 'recomputed', 'tested', 
   'classified', 'computed', 'built', 'screened', 'flagged', 'traced', 'test-counted', 'verified', 'reviewed', 'analysed', 'listed', 'compared',
   'normalised', 'mapped', 'assembled', 'calculated', 'cleaned', 'walked', 'read', 'set', 'wrote', 'picked', 'profiled', 'documented'];
 const BANNED_VERBS = ['approved', 'certified', 'signed', 'led', 'spearheaded', 'managed', 'audited the company', 'headed', 'supervised'];
+// The CA Fresher Program's Job Simulations (row 1.4): its own domains (F.03 ids, the programme's order), the verbs a
+// qualified CA's simulation line may use (house rule 3), the time a level shows, and the line's form.
+const FRESHER = Object.freeze({
+  domains: ['sa', 'ia', 'ra', 'fo', 'dt', 'tp', 'mt', 'gst', 'fr', 'fpa', 'cr', 'fdd', 'val', 'ib', 'er', 'fa', 'mc', 'erp'],
+  verbs: ['prepared', 'tested', 'reconciled', 'computed', 'drafted', 'identified', 'documented'],
+  banned: ['audited', 'led', 'managed', 'advised', 'collaborated', 'handled clients', 'approved', 'certified', 'signed', 'supervised'],
+  minutes: { 1: [60, 75], 2: [90, 120] },
+  tasks: [3, 4],
+  clauseWords: [25, 30]
+});
+// ctx.edition 'fresher', or a catalogue that says it is the fresher edition
+function isFresher(ctx) { return !!ctx && (ctx.edition === 'fresher' || !!(ctx.catalogue && ctx.catalogue.edition && ctx.catalogue.edition.id === 'fresher')); }
 const BANNED = ['delve', 'leverage', 'seamless', 'robust', 'crucial', 'pivotal', 'embark', 'unlock', 'empower', 'elevate', 'foster',
   'holistic', 'streamline', 'tapestry', 'dive into', 'in today’s', "in today's", 'it’s important to note', "it's important to note",
   'game-changer', 'game changer', 'congratulations', 'great job', 'well done', 'awesome', 'let’s', "let's", 'not only', 'coming soon',
@@ -431,11 +443,17 @@ function validateLevel(level, ctx) {
   // ia-2 round 2: a level whose law row fixes more work than 40 minutes holds (ia-2: "test 40 claims") shows its honest
   // time (house rule 1) up to 60 and names that row in `minutesWhy` (internal, never shown); without it, as before
   const longWhy = isStr(L.minutesWhy);
-  if (L.minutesWhy !== undefined && !longWhy) err('minutesWhy', 'must name the law row that makes the level longer than 40 minutes');
-  if (typeof L.minutes !== 'number' || L.minutes < 10 || L.minutes > (longWhy ? 60 : 45)) err('minutes', 'should be 15–40 (10–45 allowed; up to 60 with minutesWhy): the time a careful first-timer on a phone takes');
+  const FR = isFresher(ctx);
+  if (FR) {
+    const band = FRESHER.minutes[L.number];
+    if (!band) err('number', 'a Job Simulations level is Level 1 or Level 2');
+    else if (typeof L.minutes !== 'number' || L.minutes < band[0] || L.minutes > band[1]) err('minutes', 'Level ' + L.number + ' shows ' + band[0] + '–' + band[1] + ' minutes');
+    if (!FRESHER.domains.includes(L.domain)) err('domain', 'unknown domain ' + L.domain);
+  } else if (L.minutesWhy !== undefined && !longWhy) err('minutesWhy', 'must name the law row that makes the level longer than 40 minutes');
+  if (FR) { /* checked above */ } else if (typeof L.minutes !== 'number' || L.minutes < 10 || L.minutes > (longWhy ? 60 : 45)) err('minutes', 'should be 15–40 (10–45 allowed; up to 60 with minutesWhy): the time a careful first-timer on a phone takes');
   else if (L.minutes < 15 || (L.minutes > 40 && !longWhy)) warn('minutes', 'should be 15–40 (a level the law makes longer names its law row in minutesWhy)');
   else if (longWhy && L.minutes <= 40) warn('minutesWhy', 'not needed: the level shows 40 minutes or less');
-  if (!DOMAINS.find(d => d[0] === L.domain)) err('domain', 'unknown domain ' + L.domain);
+  if (!FR && !DOMAINS.find(d => d[0] === L.domain)) err('domain', 'unknown domain ' + L.domain);
   if (ctx.catalogue && !ctx.fixture) {
     const m = (ctx.catalogue.levels || []).find(x => x.id === L.id);
     if (!m) err('id', 'not in the catalogue');
@@ -605,6 +623,7 @@ function validateLevel(level, ctx) {
   // tasks
   const tasks = L.tasks || [];
   if (!tasks.length || (!ctx.fixture && tasks.length > 4)) err('tasks', 'needs 1–4 tasks');
+  else if (FR && !ctx.fixture && tasks.length < FRESHER.tasks[0]) err('tasks', 'a Job Simulations level has three or four tasks');
   const tids = new Set();
   let exclaim = 0;
   const note = (s, where, max) => {
@@ -1128,16 +1147,32 @@ function validateLevel(level, ctx) {
     if (w > 30) err('earned', 'clause with ' + label + ' is ' + w + ' words (30 at most): ' + cl);
     if (/(^|[^\d,.])0 /.test(cl)) err('earned', 'clause with ' + label + ' prints a count of 0: ' + cl);
     const first = cl.split(/\s+/)[0].toLowerCase().replace(/[^a-z-]/g, '');   // keeps the hyphen of “test-counted”
-    if (TRAINEE_VERBS.indexOf(first) < 0) err('earned', 'clause must start with a trainee verb (vouched, counted, checked…), not “' + first + '”');
-    BANNED_VERBS.forEach(b => { if (new RegExp('\\b' + b + '\\b', 'i').test(cl)) err('earned', 'clause uses “' + b + '”'); });
+    if (FR) {
+      if (FRESHER.verbs.indexOf(first) < 0) err('earned', 'clause must start with prepared, tested, reconciled, computed, drafted, identified or documented, not “' + first + '”');
+      FRESHER.banned.forEach(b => { if (new RegExp('\\b' + b + '\\b', 'i').test(cl)) err('earned', 'clause uses “' + b + '”'); });
+      // every verb of the clause's parts (after "; " or ", then") is an allowed one too
+      cl.split(/;\s+|,\s+then\s+|\s+and\s+(?=[a-z]+ed\b)/).slice(1).forEach(part => {
+        const v = part.split(/\s+/)[0].toLowerCase().replace(/[^a-z-]/g, '');
+        if (/ed$/.test(v) && FRESHER.verbs.indexOf(v) < 0) err('earned', 'clause part starts with “' + v + '”: use prepared, tested, reconciled, computed, drafted, identified or documented');
+      });
+      if (label.indexOf('the key') === 0 && w < FRESHER.clauseWords[0]) warn('earned', 'clause with the key is ' + w + ' words (25 to 30 for a Job Simulations line)');
+    } else {
+      if (TRAINEE_VERBS.indexOf(first) < 0) err('earned', 'clause must start with a trainee verb (vouched, counted, checked…), not “' + first + '”');
+      BANNED_VERBS.forEach(b => { if (new RegExp('\\b' + b + '\\b', 'i').test(cl)) err('earned', 'clause uses “' + b + '”'); });
+    }
     if (/3CD/i.test(cl)) err('earned', 'clause names 3CD');
     // consistency pass round 2 (I2-08): INTEGRATION §5 promises lines with no <, > or straight quotes
     if (/[<>]/.test(cl)) err('earned', 'clause with ' + label + ' has < or >: the CV Builder takes the line as text');
     textProblems(cl).forEach(m => err('earned', 'clause with ' + label + ': ' + m));
     const clientName = String(c.client || '').split(',')[0].trim();
     if (clientName && cl.toLowerCase().indexOf(clientName.toLowerCase()) >= 0) err('earned', 'clause names the client');
+    if (FR) {
+      const line = E.buildLine('X Job Simulation', 'Nov 2026', cl, { lineFormat: 'level', number: L.number, issuer: 'My Student Club' });
+      if (!new RegExp('^X Job Simulation, Level ' + L.number + ' \\| My Student Club \\| Nov 2026: [A-Z]').test(line)) err('earned', 'line does not build in the Job Simulations format');
+    } else {
     const line = E.buildLine('X Work Simulation', 'Nov 2026', cl);
     if (!/^X Work Simulation, MSC Articleship Program \| Nov 2026: [A-Z]/.test(line)) err('earned', 'line does not build in the house format');
+    }
     return cl;
   };
   if (isStr(e.clause)) {
@@ -1240,6 +1275,50 @@ function validateCatalogue(cat) {
   });
   return errors;
 }
+/* The CA Fresher Program's catalogue (row 1.4): the programme's 18 domains in order, Level 1 in each and Level 2 in ten,
+   one order, a time in its band, a published flag, and the words every screen and the record page show. */
+function validateFresherCatalogue(cat, programmeDomains) {
+  const errors = [];
+  if (!cat || !Array.isArray(cat.domains) || !Array.isArray(cat.levels)) return ['catalogue: domains and levels arrays needed'];
+  const ed = cat.edition || {};
+  if (ed.id !== 'fresher' || ed.lineFormat !== 'level' || ed.issuer !== 'My Student Club') errors.push('catalogue: edition must be fresher, lineFormat level, issuer My Student Club');
+  const ids = cat.domains.map(d => d.id);
+  if (JSON.stringify(ids) !== JSON.stringify(FRESHER.domains)) errors.push('catalogue: domains must be ' + FRESHER.domains.join(', ') + ' in that order');
+  (programmeDomains || []).forEach(p => {
+    const d = cat.domains.find(x => x.id === p.slug);
+    if (!d) errors.push('catalogue: programme domain ' + p.slug + ' missing');
+    else if (d.name !== p.label) errors.push('catalogue: ' + p.slug + ' name should be ' + p.label);
+  });
+  cat.domains.forEach(d => {
+    if (d.cvName !== d.name + ' Job Simulation') errors.push('catalogue: ' + d.id + ' cvName should be “' + d.name + ' Job Simulation”');
+    if (!d.icon || !/^[a-z-]+$/.test(d.icon)) errors.push('catalogue: ' + d.id + ' icon missing');
+    if (typeof d.blurb !== 'string' || !d.blurb) errors.push('catalogue: ' + d.id + ' blurb missing');
+    else textProblems(d.blurb).forEach(m => errors.push('catalogue: ' + d.id + ' blurb: ' + m));
+  });
+  const seen = new Set(), orders = new Set();
+  cat.levels.forEach(l => {
+    const where = 'catalogue: ' + l.id;
+    if (!/^[a-z]{2,4}-[12]$/.test(l.id || '')) errors.push(where + ' id is not <domain>-<1|2>');
+    if (seen.has(l.id)) errors.push(where + ' twice'); seen.add(l.id);
+    if (orders.has(l.order)) errors.push(where + ' order ' + l.order + ' twice'); orders.add(l.order);
+    if (!ids.includes(l.domain)) errors.push(where + ' domain ' + l.domain + ' unknown');
+    if (String(l.id).split('-')[0] !== l.domain) errors.push(where + ' id does not start with its domain');
+    if (l.number !== Number(String(l.id).split('-')[1])) errors.push(where + ' number does not match its id');
+    const band = FRESHER.minutes[l.number];
+    if (!band || typeof l.minutes !== 'number' || l.minutes < band[0] || l.minutes > band[1]) errors.push(where + ' minutes out of ' + (band || []).join('–'));
+    if (typeof l.published !== 'boolean') errors.push(where + ' published must be true or false');
+    ['title', 'involved'].forEach(k => {
+      if (typeof l[k] !== 'string' || !l[k]) errors.push(where + ' ' + k + ' missing');
+      else textProblems(l[k]).forEach(m => errors.push(where + ' ' + k + ': ' + m));
+    });
+    if (l.number === 2 && !cat.levels.find(x => x.domain === l.domain && x.number === 1)) errors.push(where + ' has no Level 1');
+  });
+  if (cat.levels.length !== 28) errors.push('catalogue: 28 levels needed, found ' + cat.levels.length);
+  FRESHER.domains.forEach(id => { if (!cat.levels.find(l => l.domain === id && l.number === 1)) errors.push('catalogue: ' + id + ' has no Level 1'); });
+  if (cat.levels.filter(l => l.number === 2).length !== 10) errors.push('catalogue: 10 Level 2s needed');
+  visibleStrings({ copy: ed.copy || {}, verify: ed.verify || {} }, 'edition').forEach(x => textProblems(x.text).forEach(m => errors.push('catalogue: ' + x.path + ': ' + m)));
+  return errors;
+}
 function validateWorld(world) {
   const errors = [];
   if (!world || typeof world !== 'object') return ['world: not an object'];
@@ -1272,7 +1351,7 @@ function validateWorld(world) {
 }
 
 module.exports = {
-  DOMAINS, LEVELS, STATE_CODES, TRAINEE_VERBS, BANNED, gstinCheckChar, gstinProblems, partyProblems, keyAnswers, wrongAnswers, defaultAnswers,
+  DOMAINS, LEVELS, FRESHER, isFresher, validateFresherCatalogue, STATE_CODES, TRAINEE_VERBS, BANNED, gstinCheckChar, gstinProblems, partyProblems, keyAnswers, wrongAnswers, defaultAnswers,
   partialAnswers, minimalPassing, gatesOnly, shotgun, oneTaskWrong, textProblems, visibleStrings, invoiceProblems, tableProblems, validateLevel, validateCatalogue,
   validateWorld, groupingOk
 };
