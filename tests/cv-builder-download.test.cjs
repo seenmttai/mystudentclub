@@ -65,7 +65,7 @@ test('hands the file to the Flutter bridge when running in the app', async () =>
 
 // ---- export request: the Worker renders the template itself, so the browser sends a template name and the CV data ----
 
-function loadDownloadCvFile({ stage, status = 200, signedOut = false, session = { access_token: 'token-123' }, body = 'PDFDATA', errorBody } = {}) {
+function loadDownloadCvFile({ stage, selected = 'chosen.html', status = 200, signedOut = false, signedInButNoClient = false, session = { access_token: 'token-123' }, body = 'PDFDATA', errorBody } = {}) {
     const scriptPath = path.join(__dirname, '..', 'cv-builder', 'cv-script.js');
     const source = fs.readFileSync(scriptPath, 'utf8');
     const start = source.indexOf('async function getExportAccessToken');
@@ -81,11 +81,13 @@ function loadDownloadCvFile({ stage, status = 200, signedOut = false, session = 
         cvData: { personal: { name: 'Riya Shah' } },
         window: { MSCArticleshipStage: stage },
         // The page hands out the shared client only to a signed-in student; a signed-out one gets null.
-        whenSyncClient: async () => (signedOut ? null : { auth: { getSession: async () => ({ data: { session } }) } }),
+        whenSyncClient: async () => (signedOut || signedInButNoClient ? null : { auth: { getSession: async () => ({ data: { session } }) } }),
         document: { getElementById: () => null, querySelector: () => null },
         toSafeFilename: (name) => name.replace(/\s+/g, '-'),
         getTemplateRenderFile: (file) => `render-${file}`,
-        getSelectedTemplateFile: () => 'chosen.html',
+        getSelectedTemplateFile: () => selected,
+        FREE_TEMPLATES: ['render-free.html'],
+        CV_SYNC: { sessionUserId: () => (signedInButNoClient ? 'user-1' : null) },
         buildPreviewPayload: (options) => {
             requests.push({ previewOptions: options });
             return { personal: { name: 'Riya Shah' }, themeAccent: '' };
@@ -96,7 +98,7 @@ function loadDownloadCvFile({ stage, status = 200, signedOut = false, session = 
         toggleTemplateSidebar: (open) => notices.push({ sidebar: open }),
         alert: (message) => alerts.push(message),
         console: { error() {} },
-        setTimeout,
+        setTimeout: (fn) => { fn(); return 0; },
         fetch: async (url, init) => {
             requests.push({ url, init });
             if (status === 'offline') throw new TypeError('Failed to fetch');
@@ -145,10 +147,36 @@ test('export asks for no programme header and footer only when the Articleship s
     assert.equal(JSON.parse(withoutStage.requests.find((r) => r.url).init.body).data.omitProgramBrand, undefined);
 });
 
-test('a missing session sends no Authorization header', async () => {
-    const { sandbox, requests } = loadDownloadCvFile({ session: null, status: 403 });
+test('a free template without a session token still goes to the Worker, with no Authorization header', async () => {
+    const { sandbox, requests } = loadDownloadCvFile({ session: null, selected: 'free.html' });
     await sandbox.downloadCvFile('pdf');
     assert.equal(requests.find((r) => r.url).init.headers.Authorization, undefined);
+});
+
+test('a premium template with no usable session asks the student to log in instead of "enrol"', async () => {
+    const { sandbox, requests, alerts, notices } = loadDownloadCvFile({ session: null, status: 403 });
+    await sandbox.downloadCvFile('pdf');
+    assert.equal(requests.some((r) => r.url), false, 'nothing is sent without a token');
+    assert.deepEqual(alerts, []);
+    assert.equal(notices.length, 1);
+    assert.equal(notices[0].title, 'Please log in again');
+});
+
+test('a signed-in student whose login client did not load in time is told to retry, not to enrol', async () => {
+    const { sandbox, requests, notices } = loadDownloadCvFile({ signedInButNoClient: true });
+    await sandbox.downloadCvFile('pdf');
+    assert.equal(requests.some((r) => r.url), false);
+    assert.equal(notices.length, 1);
+    assert.match(notices[0].message, /could not check your login/i);
+    assert.notEqual(notices[0].title, 'Premium template');
+});
+
+test('when the servers stay busy (429) it retries three times, then says so in the notice', async () => {
+    const { sandbox, requests, notices } = loadDownloadCvFile({ status: 429, errorBody: { ok: false, error: 'busy' } });
+    await sandbox.downloadCvFile('pdf');
+    assert.equal(requests.filter((r) => r.url).length, 3);
+    assert.equal(notices.length, 1);
+    assert.match(notices[0].message, /servers are busy/i);
 });
 
 test('a premium template for an account without an eligible program shows a notice, then opens the template picker', async () => {
@@ -185,9 +213,9 @@ test('a network failure says so in plain words instead of "Failed to fetch"', as
 });
 
 test('a signed-out student sends the request without a token', async () => {
-    const { sandbox, requests } = loadDownloadCvFile({ signedOut: true });
+    const { sandbox, requests } = loadDownloadCvFile({ signedOut: true, selected: 'free.html' });
     await sandbox.downloadCvFile('pdf');
     const call = requests.find((r) => r.url);
     assert.equal(call.init.headers.Authorization, undefined);
-    assert.equal(JSON.parse(call.init.body).template, 'render-chosen.html');
+    assert.equal(JSON.parse(call.init.body).template, 'render-free.html');
 });

@@ -3646,8 +3646,16 @@ document.addEventListener('click', (e) => {
 // sends HTML. Premium templates are refused by the Worker unless the token belongs to an enrolled student. This page
 // loads the site's shared client only for a signed-in student (whenSyncClient), so a signed-out student sends no token.
 async function getExportAccessToken() {
+    // Wait long enough for the login client on a slow phone. A signed-out student has no client and no token (fine for
+    // the free templates). A signed-in student whose client did not load in time must retry, not be told to enrol.
+    const client = await whenSyncClient(8000);
+    if (!client) {
+        if (typeof CV_SYNC !== 'undefined' && CV_SYNC.sessionUserId && CV_SYNC.sessionUserId()) {
+            throw new Error('We could not check your login. Check your internet connection and try again.');
+        }
+        return '';
+    }
     try {
-        const client = await whenSyncClient(3000);
         const { data } = await client.auth.getSession();
         return data?.session?.access_token || '';
     } catch (_) {
@@ -3699,6 +3707,11 @@ async function downloadCvFile(format = 'pdf') {
         const headers = { 'Content-Type': 'application/json' };
         const token = await getExportAccessToken();
         if (token) headers.Authorization = `Bearer ${token}`;
+        // A premium template cannot succeed without a session token, and the Worker would answer 403 ("enrol in a
+        // program") for an enrolled student whose login expired. Ask them to log in instead.
+        if (!token && typeof FREE_TEMPLATES !== 'undefined' && !FREE_TEMPLATES.includes(template)) {
+            throw Object.assign(new Error('Your login has expired.'), { status: 401 });
+        }
 
         // ── Step 2: POST it to our Cloudflare Worker ─────────────────
         // Includes a retry mechanism to gracefully handle high traffic (429 errors).
