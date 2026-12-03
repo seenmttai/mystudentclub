@@ -1,0 +1,62 @@
+/* Companies That Hire CA Freshers: phone first (390 px), on the shared programme styles. */
+.cf-main { max-width: 860px; }
+.cf-hero { margin-bottom: 12px; }
+.cf-back { display: inline-block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--ap-day-3, #7A5AF0); text-decoration: none; }
+.cf-dl-link { margin: 8px 0 0; font-size: 14px; color: var(--ap-muted); }
+.cf-dl-link a { font-weight: 600; color: var(--ap-day-3, #7A5AF0); margin-right: 6px; }
+.cf-loading { display: flex; gap: 10px; align-items: center; }
+.cf-tabs { display: flex; gap: 6px; margin: 4px 0 12px; border-bottom: 1px solid var(--ap-border); }
+.cf-tab { flex: 1 1 0; min-height: 44px; padding: 8px 6px; border: 0; background: none; font: 600 15px var(--ap-sans); color: var(--ap-muted); border-bottom: 3px solid transparent; cursor: pointer; }
+.cf-tab.is-on { color: var(--ap-ink); border-bottom-color: var(--ap-day-3, #7A5AF0); }
+.cf-filters { margin-bottom: 10px; }
+.cf-search { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border: 1px solid var(--ap-border-dark); border-radius: var(--ap-radius-sm); font: 400 16px var(--ap-sans); background: #fff; }
+.cf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.cf-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cf-label { font-size: 12px; font-weight: 600; color: var(--ap-muted); }
+.cf-field select { width: 100%; min-height: 40px; padding: 6px 8px; border: 1px solid var(--ap-border-dark); border-radius: var(--ap-radius-sm); font: 400 15px var(--ap-sans); background: #fff; color: var(--ap-ink); text-overflow: ellipsis; }
+.cf-count { margin: 6px 0 10px; font-weight: 600; color: var(--ap-ink); }
+.cf-clear { margin-left: 8px; border: 0; background: none; color: var(--ap-day-3, #7A5AF0); font: 600 14px var(--ap-sans); cursor: pointer; text-decoration: underline; }
+.cf-card { padding: 14px 16px; margin-bottom: 10px; }
+.cf-name { margin: 0 0 4px; font-size: 17px; line-height: 1.3; color: var(--ap-ink); overflow-wrap: anywhere; }
+.cf-meta, .cf-titles { margin: 0 0 4px; font-size: 14px; color: var(--ap-muted); overflow-wrap: anywhere; }
+.cf-pays { margin: 6px 0 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.cf-pay b { color: var(--ap-ink); }
+.cf-pay-k { color: var(--ap-muted); }
+.cf-typ { font-size: 12px; color: var(--ap-light); }
+.cf-more { margin-top: 8px; }
+.cf-more summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ap-day-3, #7A5AF0); min-height: 32px; line-height: 32px; }
+.cf-dl { margin: 6px 0 0; }
+.cf-row { padding: 6px 0; border-top: 1px solid var(--ap-border); }
+.cf-row dt { font-size: 12px; font-weight: 700; color: var(--ap-muted); text-transform: uppercase; letter-spacing: .02em; }
+.cf-row dd { margin: 2px 0 0; font-size: 14px; color: var(--ap-ink); overflow-wrap: anywhere; }
+.cf-n { font-size: 12px; color: var(--ap-light); margin-left: 2px; }
+.cf-paylist { list-style: none; margin: 0; padding: 0; }
+.cf-paylist li { margin: 0 0 6px; }
+.cf-lab { display: block; font-size: 12px; color: var(--ap-muted); }
+.cf-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.cf-link { font-weight: 600; font-size: 14px; color: var(--ap-day-3, #7A5AF0); }
+.cf-save { min-height: 40px; padding: 8px 16px; border: 1px solid var(--ap-day-3, #7A5AF0); border-radius: 999px; background: #fff; color: var(--ap-day-3, #7A5AF0); font: 600 14px var(--ap-sans); cursor: pointer; }
+.cf-save.is-on { background: var(--ap-day-3, #7A5AF0); color: #fff; }
+.cf-none { padding: 14px 16px; color: var(--ap-muted); }
+.cf-morebtn { display: block; width: 100%; margin: 6px 0 20px; }
+.cf-paycard { padding: 14px 16px; margin-bottom: 12px; }
+.cf-sub { font-size: 13px; color: var(--ap-muted); margin: 4px 0 8px; }
+.cf-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cf-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cf-table th, .cf-table td { text-align: left; vertical-align: top; padding: 8px 6px; border-top: 1px solid var(--ap-border); }
+.cf-table thead th { font-size: 12px; color: var(--ap-muted); border-top: 0; }
+.cf-table tbody th { font-weight: 600; color: var(--ap-ink); width: 40%; }
+.cf-table td b { display: block; white-space: nowrap; }
+.cf-table td .cf-n { margin: 0; }
+.cf-dash { color: var(--ap-light); font-size: 12px; }
+.cf-top { margin: 0; padding-left: 20px; font-size: 14px; }
+.cf-top li { margin-bottom: 8px; }
+.cf-top li b { margin-left: 6px; }
+.cf-ctc p { font-size: 14px; margin: 4px 0; }
+@media (min-width: 720px) {
+  .cf-grid { grid-template-columns: repeat(3, 1fr); }
+  .cf-tab { flex: 0 0 auto; padding: 8px 18px; }
+}
+.cf-also, .cf-fold { margin: 12px 0 20px; }
+.cf-also > summary, .cf-fold > summary { cursor: pointer; min-height: 44px; line-height: 1.4; padding: 10px 0; font-weight: 600; color: var(--ap-day-3, #7A5AF0); }
+.cf-fold .cf-table tbody th { width: 40%; }

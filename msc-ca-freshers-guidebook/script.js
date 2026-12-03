@@ -423,7 +423,8 @@ async function init() {
         .from('enrollment')
         .select('course')
         .eq('uuid', session.user.id)
-        .eq('course', 'msc-ca-freshers-program');
+        // The earlier batch (moved to msc-ca-freshers-program-legacy at the relaunch) keeps its guidebook.
+        .in('course', ['msc-ca-freshers-program', 'msc-ca-freshers-program-legacy']);
 
     if (!enrollments || enrollments.length === 0) {
         alert("Access Denied: You are not enrolled in the MSC CA Freshers Program.");

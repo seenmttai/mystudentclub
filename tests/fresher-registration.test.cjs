@@ -63,3 +63,22 @@ test('every local script the Fresher page loads exists in the repo', () => {
     assert.ok(fs.existsSync(full), `${src} is referenced but missing`);
   }
 });
+
+test('success page: a CA Fresher payment shows Fresher next steps, IT stays as it was', async () => {
+  const src = fs.readFileSync(path.join(root, 'payment-success.html'), 'utf8');
+  const render = async (hash) => {
+    const dom = new JSDOM(src.replace(/<script[^>]*\ssrc="[^"]*"[^>]*><\/script>/g, ''), {
+      url: `https://www.mystudentclub.com/payment-success.html#${hash}`, runScripts: 'dangerously',
+    });
+    await new Promise((r) => dom.window.addEventListener('load', r));
+    return dom.window.document;
+  };
+  const fresher = await render('status=created&enrollment=new&email=a%40b.com&course=msc-ca-freshers-program');
+  assert.match(fresher.getElementById('receipt-course-title').textContent, /MSC CA Fresher Program/);
+  assert.match(fresher.getElementById('step-lms-desc').textContent, /recorded[\s\S]*29th Nov/);
+  assert.doesNotMatch(fresher.getElementById('step-lms-desc').textContent, /22nd Nov/);
+  for (const a of fresher.querySelectorAll('a[href*="chat.whatsapp.com"]')) assert.equal(a.style.display, 'none', 'no IT group link for Freshers');
+  const it = await render('status=created&enrollment=new&email=a%40b.com&course=industrial-training-mastery');
+  assert.match(it.getElementById('receipt-course-title').textContent, /Industrial Training/);
+  assert.match(it.getElementById('step-lms-desc').textContent, /22nd Nov/);
+});

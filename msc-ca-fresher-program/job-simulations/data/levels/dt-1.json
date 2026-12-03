@@ -1,0 +1,912 @@
+{
+  "id": "dt-1",
+  "domain": "dt",
+  "number": 1,
+  "title": "Computation of total income for a company",
+  "minutes": 70,
+  "learn": [
+    "How to compute corporate total income under the 2025 Act",
+    "When 14% MAT makes the section 200 option decisive",
+    "Why TDS credits must tie strictly to Form 168"
+  ],
+  "do": [
+    "Classify eight disallowance items including PF and MSME rules",
+    "Compute normal vs section 200 tax and 14% MAT",
+    "Draft the computation cover note for the finance head"
+  ],
+  "case": {
+    "role": "Direct tax associate, Tax and Regulatory (a simulation)",
+    "client": "Kaapi Kala Roasters Private Limited, a coffee brand in Baner, Pune",
+    "team": "Aparna Venkataraman (Direct Tax Manager), Yashodhan Ranade (Tax Partner)",
+    "goal": "Prepare the tax year 2029–30 corporate income-tax computation, evaluate regime choice and tie TDS to Form 168",
+    "period": "Tax year 2029–30 (prepared June–July 2030 on Income-tax Act, 2025 and Finance Act, 2026)",
+    "where": "Pune office"
+  },
+  "brief": {
+    "from": "aparna",
+    "time": "10:15 am",
+    "messages": [
+      "Section first, then the number. Check every disallowance item carefully, especially employee PF and micro-supplier dues.",
+      "Work both regimes with 14% MAT on book profit. If the credit does not agree with Form 168, we are not done."
+    ]
+  },
+  "documents": [
+    {
+      "id": "memo-tax",
+      "type": "letter",
+      "style": "memo",
+      "title": "Direct tax computation pack · Tax year 2029–30",
+      "tab": "Tax pack",
+      "letterhead": "Gokarn Varadarajan & Co LLP · Direct Tax",
+      "from": "aparna",
+      "to": "chinmay",
+      "date": "24-06-2030",
+      "ref": "GV/KKR/29-30/DT-01",
+      "subject": "Kaapi Kala Roasters · Income-tax computation inputs (Tax year 2029–30)",
+      "body": [
+        "This simulation is set in tax year 2029–30 and worked on the Income-tax Act, 2025 (with Finance Act, 2026 amendments) in force today; 1961 Act equivalents are shown beside each section.",
+        "## Headline figures from audited books (₹)",
+        "- Profit before tax per books: ₹4,34,21,790 · Book depreciation: ₹2,31,00,000 · Tax depreciation (four blocks): ₹2,12,20,000 (cafe fit-outs on leased premises sit in the 10% building block under section 33(6) of the 2025 Act).",
+        "- Brought-forward tax losses: business loss ₹1,69,00,000 (FY 2027–28 ₹1,21,00,000; FY 2028–29 ₹48,00,000) and unabsorbed depreciation ₹2,33,00,000 (FY 2027–28 ₹62,00,000; FY 2028–29 ₹1,71,00,000).",
+        "- Turnover two years back (FY 2027–28): ₹11.60 crore (below ₹400 crore, so normal corporate rate is 25% plus 4% cess below ₹1 crore total income).",
+        "## Regime choice & MAT (Finance Act, 2026 position)",
+        "- Kaapi Kala has not yet opted for section 200 of the 2025 Act (old section 115BAA: 22% + 10% surcharge + 4% cess = 25.168%, no Chapter VIII donation deduction, no MAT).",
+        "- Under the normal regime, Minimum Alternate Tax under section 206 (old 115JB) is 14% of book profit (+ 7% surcharge above ₹1 crore + 4% cess = 15.5792%) with NO new MAT credit allowed to be carried forward.",
+        "- MAT Book Profit working: Book PBT ₹4,34,21,790 + provision for doubtful advances ₹4,20,000 + unascertained gratuity provision ₹17,00,000 − lower of brought-forward book loss/unabsorbed depreciation ₹44,70,740 = ₹4,10,71,050.",
+        "## Employees’ provident fund (Finance Act, 2026 rule)",
+        "- Employees’ PF for July 2029 (₹2,68,400, paid 22 Aug vs due 15 Aug) and December 2029 (₹3,01,800, paid 29 Jan vs due 15 Jan) were both deposited well before the 31 October 2030 return due date. Under the amended rule from 1 April 2026, employee PF credited on or before the return due date is allowable."
+      ],
+      "sign": {
+        "name": "Aparna Venkataraman",
+        "role": "Manager, Direct Tax"
+      }
+    },
+    {
+      "id": "tbl-items",
+      "type": "table",
+      "style": "register",
+      "title": "Schedule of P&L and balance-sheet tax items to review",
+      "tab": "Review items",
+      "company": {
+        "name": "Kaapi Kala Roasters Private Limited",
+        "address": "Kaapi Kala House, Survey No. 41/2, Baner-Pashan Link Road, Baner, Pune 411045"
+      },
+      "subtitle": "Tax year 2029–30 · Supporting details from ledgers and vouchers (₹)",
+      "check": false,
+      "columns": [
+        {
+          "key": "ref",
+          "label": "Ref",
+          "mono": true
+        },
+        {
+          "key": "ledger",
+          "label": "Ledger"
+        },
+        {
+          "key": "desc",
+          "label": "Particulars & voucher facts",
+          "wrap": true
+        },
+        {
+          "key": "amt",
+          "label": "Amount (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "_id": "d1",
+          "ref": "IT-1",
+          "ledger": "Miscellaneous",
+          "desc": "Donation to approved public library trust (50% eligible u/s 133 / old 80G under normal regime only)",
+          "amt": 300000
+        },
+        {
+          "_id": "d2",
+          "ref": "IT-2",
+          "ledger": "Miscellaneous",
+          "desc": "Penalty paid to food-safety authority for labelling lapse",
+          "amt": 25000
+        },
+        {
+          "_id": "d3",
+          "ref": "IT-3",
+          "ledger": "Finance charges",
+          "desc": "Interest paid on late deposit of TDS",
+          "amt": 18400
+        },
+        {
+          "_id": "d4",
+          "ref": "IT-4",
+          "ledger": "Gratuity & leave",
+          "desc": "Provision for gratuity; unfunded, no actuarial payment made",
+          "amt": 1700000
+        },
+        {
+          "_id": "d5",
+          "ref": "IT-5",
+          "ledger": "Gratuity & leave",
+          "desc": "Provision for leave encashment; ₹2,10,000 paid before 31 Oct 2030 return due date",
+          "amt": 700000
+        },
+        {
+          "_id": "d6",
+          "ref": "Miscellaneous",
+          "desc": "Provision for doubtful advances to two fit-out contractors (not written off)",
+          "amt": 420000
+        },
+        {
+          "_id": "d7",
+          "ref": "Staff welfare",
+          "desc": "Personal club membership renewals for the two founders (no business-use log)",
+          "amt": 150000
+        },
+        {
+          "_id": "d8",
+          "ref": "Repairs",
+          "desc": "Single-day cash payment to plumber above ₹10,000 limit",
+          "amt": 18500
+        },
+        {
+          "_id": "d9",
+          "ref": "Trade payables",
+          "desc": "Micro & small enterprise dues unpaid beyond agreed MSMED period on 31 Mar; paid Apr–May",
+          "amt": 685000
+        },
+        {
+          "_id": "d10",
+          "ref": "Payroll / EPF",
+          "desc": "July & Dec employee PF deposited 7–14 days after PF due date, months before return due date",
+          "amt": 570200
+        }
+      ]
+    },
+    {
+      "id": "tbl-dep",
+      "type": "table",
+      "style": "sheet",
+      "title": "Tax depreciation schedule · Section 33 (old 32)",
+      "tab": "Tax dep",
+      "sheetName": "TaxDep",
+      "formula": "=SUM(F2:F5)",
+      "columns": [
+        {
+          "key": "block",
+          "label": "Asset block"
+        },
+        {
+          "key": "rate",
+          "label": "Rate",
+          "format": "pct0"
+        },
+        {
+          "key": "open",
+          "label": "Opening WDV",
+          "format": "inr0"
+        },
+        {
+          "key": "add180",
+          "label": "Add >=180d",
+          "format": "inr0"
+        },
+        {
+          "key": "addlt",
+          "label": "Add <180d",
+          "format": "inr0"
+        },
+        {
+          "key": "dep",
+          "label": "Tax Dep (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "block": "Building (leased cafe fit-outs u/s 33(6))",
+          "rate": 10,
+          "open": 56000000,
+          "add180": 27000000,
+          "addlt": 14000000,
+          "dep": 9000000
+        },
+        {
+          "block": "Plant & machinery (roasting/brewing)",
+          "rate": 15,
+          "open": 40200000,
+          "add180": 14800000,
+          "addlt": 9400000,
+          "dep": 8955000
+        },
+        {
+          "block": "Furniture & fittings",
+          "rate": 10,
+          "open": 9400000,
+          "add180": 3100000,
+          "addlt": 2300000,
+          "dep": 1365000
+        },
+        {
+          "block": "Computers & software",
+          "rate": 40,
+          "open": 2100000,
+          "add180": 1900000,
+          "addlt": 1500000,
+          "dep": 1900000
+        },
+        {
+          "_class": "total",
+          "block": "Total tax depreciation",
+          "rate": null,
+          "open": 107700000,
+          "add180": 46800000,
+          "addlt": 27200000,
+          "dep": 21220000
+        }
+      ],
+      "notes": [
+        "Tax year 2029–30 · All figures in ₹ · Half-rate depreciation applied to additions put to use for fewer than 180 days."
+      ]
+    },
+    {
+      "id": "tbl-tds",
+      "type": "table",
+      "style": "portal",
+      "brand": "Income Tax Portal · Form 168 (Annual Information / Tax Credit Statement)",
+      "title": "TDS credit & advance tax reconciliation",
+      "tab": "Form 168 & Tax",
+      "meta": [
+        {
+          "label": "PAN",
+          "value": "YHXCK7998J"
+        },
+        {
+          "label": "Tax Year",
+          "value": "2029–30"
+        }
+      ],
+      "columns": [
+        {
+          "key": "src",
+          "label": "Deductor / Tax Head"
+        },
+        {
+          "key": "books",
+          "label": "Per Books (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "stmt",
+          "label": "Per Form 168 (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "diff",
+          "label": "Difference (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "src": "Satpura Bank (10% on ₹93,30,000 FD interest)",
+          "books": 933000,
+          "stmt": 933000,
+          "diff": 0
+        },
+        {
+          "src": "Two e-commerce marketplaces (0.1% on ₹11.235 cr)",
+          "books": 112350,
+          "stmt": 112350,
+          "diff": 0
+        },
+        {
+          "src": "Three B2B buyers (0.1% above ₹50 lakh)",
+          "books": 31500,
+          "stmt": 31500,
+          "diff": 0
+        },
+        {
+          "src": "Narmada Valley Bank (10% on ₹2,70,000 FD interest)",
+          "books": 27000,
+          "stmt": 0,
+          "diff": 27000
+        },
+        {
+          "_class": "subtotal",
+          "src": "Total TDS receivable",
+          "books": 1103850,
+          "stmt": 1076850,
+          "diff": 27000
+        },
+        {
+          "src": "Advance tax paid (Jun ₹4L, Sep ₹8L, Dec ₹10L, Mar ₹10L)",
+          "books": 3200000,
+          "stmt": 3200000,
+          "diff": 0
+        },
+        {
+          "_class": "total",
+          "src": "Total prepaid taxes",
+          "books": 4303850,
+          "stmt": 4276850,
+          "diff": 27000
+        }
+      ],
+      "notes": [
+        "Narmada Valley Bank filed its Q4 TDS return late; ₹27,000 credit does not appear in Form 168 yet."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Classify eight key items for business-income disallowances",
+      "prompt": "Review each ledger item under the Income-tax Act, 2025 (with 1961 equivalents). Decide whether it is disallowed from business income (fully or partly) or allowable.",
+      "hints": [
+        "Watch the two traps: employee PF paid before the return due date is allowable from 1 April 2026; MSME dues unpaid past the limit at 31 March are disallowed even if paid in April–May.",
+        "For leave encashment, only the portion still unpaid by the return due date is disallowed."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "memo-tax",
+        "tbl-items"
+      ],
+      "fields": [
+        {
+          "id": "call",
+          "kind": "choice",
+          "label": "PGBP tax treatment",
+          "gate": true,
+          "options": [
+            {
+              "id": "disallow",
+              "label": "Disallow (full or partial)"
+            },
+            {
+              "id": "allow",
+              "label": "Allowable in full"
+            }
+          ]
+        },
+        {
+          "id": "amt",
+          "kind": "number",
+          "label": "Amount disallowed from PGBP (₹)",
+          "showIf": {
+            "call": "disallow"
+          },
+          "tolerance": 0
+        }
+      ],
+      "items": [
+        {
+          "id": "x1",
+          "label": "Donation to public library trust",
+          "short": "Donation",
+          "docRow": {
+            "tbl-items": "d1"
+          },
+          "answer": {
+            "call": "disallow",
+            "amt": 300000
+          },
+          "note": "Disallowed from PGBP in full (₹3,00,000); eligible for 50% deduction u/s 133 (old 80G) only under normal regime."
+        },
+        {
+          "id": "x2",
+          "label": "Food-safety labelling penalty",
+          "short": "FSSAI penalty",
+          "docRow": {
+            "tbl-items": "d2"
+          },
+          "answer": {
+            "call": "disallow",
+            "amt": 25000
+          },
+          "note": "Statutory penalty for infraction of law is disallowed under section 34 (old 37(1))."
+        },
+        {
+          "id": "x3",
+          "label": "Interest on late TDS payment",
+          "short": "TDS interest",
+          "docRow": {
+            "tbl-items": "d3"
+          },
+          "answer": {
+            "call": "disallow",
+            "amt": 18400
+          },
+          "note": "Interest on delayed TDS takes the character of income-tax and is disallowed under section 34 (old 37(1))."
+        },
+        {
+          "id": "x4",
+          "label": "Unfunded gratuity provision",
+          "short": "Gratuity prov.",
+          "docRow": {
+            "tbl-items": "d4"
+          },
+          "answer": {
+            "call": "disallow",
+            "amt": 1700000
+          },
+          "note": "Mere provision for gratuity with no approved fund or payment is disallowed in full (₹17,00,000)."
+        },
+        {
+          "id": "x5",
+          "label": "Leave encashment provision",
+          "short": "Leave prov.",
+          "docRow": {
+            "tbl-items": "d5"
+          },
+          "answer": {
+            "call": "disallow",
+            "amt": 490000
+          },
+          "note": "Under section 37 (old 43B), ₹2,10,000 paid before the return due date is allowed; ₹4,90,000 remains disallowed."
+        },
+        {
+          "id": "x6",
+          "label": "Cash payment to plumber",
+          "short": "Cash repair",
+          "docRow": {
+            "tbl-items": "d8"
+          },
+          "answer": {
+            "call": "disallow",
+            "amt": 18500
+          },
+          "note": "Single-day cash payment exceeding ₹10,000 is disallowed in full under section 36 (old 40A(3))."
+        },
+        {
+          "id": "x7",
+          "label": "Overdue micro & small supplier dues",
+          "short": "MSME dues",
+          "docRow": {
+            "tbl-items": "d9"
+          },
+          "answer": {
+            "call": "disallow",
+            "amt": 685000
+          },
+          "note": "Section 37(g) (old 43B(h)) allows no due-date relief; ₹6,85,000 unpaid past MSMED time on 31 March is disallowed until paid."
+        },
+        {
+          "id": "x8",
+          "label": "July & Dec employees’ PF deposits",
+          "short": "Employee PF",
+          "docRow": {
+            "tbl-items": "d10"
+          },
+          "answer": {
+            "call": "allow"
+          },
+          "note": "Under the Finance Act, 2026 rule in force from 1 April 2026, employee PF credited before the return due date is fully allowable."
+        }
+      ],
+      "weight": 4
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Compute total income, MAT and tax under both regimes",
+      "prompt": "Complete the tax computation comparing the normal regime (with 14% MAT) against the section 200 (old 115BAA) option, tied to Form 168 tax credits.",
+      "hints": [
+        "Remember to include the other two PGBP add-backs from the schedule: doubtful advances (₹4,20,000) and personal club fee (₹1,50,000), making total PGBP disallowances ₹38,06,900.",
+        "Under section 200, tax is 25.168% of total income with no MAT and no donation deduction; claim only Form 168 verified TDS (₹10,76,850)."
+      ],
+      "docs": [
+        "memo-tax",
+        "tbl-items",
+        "tbl-dep",
+        "tbl-tds"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "Computation line"
+        },
+        {
+          "key": "val",
+          "label": "Amount (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "id": "dep_net",
+          "cells": {
+            "line": "Net depreciation adjustment (book ₹2,31,00,000 − tax ₹2,12,20,000)",
+            "val": {
+              "input": true,
+              "answer": 1880000,
+              "tolerance": 0,
+              "working": "2,31,00,000 − 2,12,20,000"
+            }
+          }
+        },
+        {
+          "id": "tot_dis",
+          "cells": {
+            "line": "Total PGBP disallowances (all nine disallowed items)",
+            "val": {
+              "input": true,
+              "answer": 3806900,
+              "tolerance": 0,
+              "working": "3,00,000+25,000+18,400+17,00,000+4,90,000+4,20,000+1,50,000+18,500+6,85,000"
+            }
+          }
+        },
+        {
+          "id": "ti_200",
+          "cells": {
+            "line": "Total income under section 200 (after ₹4,02,00,000 b/f set-off)",
+            "val": {
+              "input": true,
+              "answer": 8908690,
+              "tolerance": 10,
+              "follow": "43421790 + {dep_net.val} + {tot_dis.val} - 40200000",
+              "working": "4,34,21,790 + 18,80,000 + 38,06,900 − 1,69,00,000 − 2,33,00,000"
+            }
+          }
+        },
+        {
+          "id": "mat_tax",
+          "cells": {
+            "line": "MAT under section 206 (14% + 7% SC + 4% cess on ₹4,10,71,050)",
+            "val": {
+              "input": true,
+              "answer": 6398541,
+              "tolerance": 50,
+              "working": "4,10,71,050 × 15.5792%"
+            }
+          }
+        },
+        {
+          "id": "tax_200",
+          "cells": {
+            "line": "Tax under section 200 (22% + 10% SC + 4% cess = 25.168%)",
+            "val": {
+              "input": true,
+              "answer": 2242139,
+              "tolerance": 50,
+              "follow": "{ti_200.val} * 0.25168",
+              "working": "89,08,690 × 25.168%"
+            }
+          }
+        },
+        {
+          "id": "prepaid",
+          "cells": {
+            "line": "Verified tax credit (advance tax + Form 168 TDS only)",
+            "val": {
+              "input": true,
+              "answer": 4276850,
+              "tolerance": 0,
+              "working": "32,00,000 + 10,76,850"
+            }
+          }
+        },
+        {
+          "id": "refund",
+          "cells": {
+            "line": "Net tax refund due under section 200 option",
+            "val": {
+              "input": true,
+              "answer": 2034711,
+              "tolerance": 60,
+              "follow": "{prepaid.val} - {tax_200.val}",
+              "working": "42,76,850 − 22,42,139"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "mat_tax.val": "Normal tax on ₹87,58,690 (after ₹1.5L donation deduction) is ₹22,77,259, so 14% MAT of ₹63,98,541 bites heavily with zero credit carry-forward.",
+        "prepaid.val": "Hold back the ₹27,000 Narmada Valley Bank TDS until the bank revises its Q4 return and Form 168 updates."
+      },
+      "weight": 4
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Regime choice, MAT and TDS credit calls",
+      "prompt": "Answer Aparna’s three technical review questions before finalising the computation.",
+      "hints": [
+        "Check how brought-forward losses affect normal tax vs book-profit MAT under Finance Act, 2026."
+      ],
+      "docs": [
+        "memo-tax",
+        "tbl-dep",
+        "tbl-tds"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why section 200 beats the normal regime",
+          "text": "Why should Kaapi Kala opt for section 200 (old 115BAA) for tax year 2029–30?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because section 200 gives a bigger deduction for donations",
+              "why": "Section 200 disallows section 133 (80G) donation deductions."
+            },
+            {
+              "id": "b",
+              "text": "Brought-forward tax losses shrink normal tax to ₹22.77 lakh, making 14% MAT (₹63.99 lakh, with no MAT credit) bite; section 200 avoids MAT and saves ₹41.56 lakh",
+              "correct": true,
+              "why": "Opting for section 200 eliminates MAT completely, saving over ₹41.5 lakh in permanent cash tax."
+            },
+            {
+              "id": "c",
+              "text": "Because section 200 is reversible every year",
+              "why": "Once exercised, the section 200 option cannot be withdrawn in subsequent years."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Handling the ₹27,000 unmatched bank TDS",
+          "text": "How should the ₹27,000 TDS deducted by Narmada Valley Bank but missing from Form 168 be treated now?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Claim ₹10,76,850 matching Form 168 now and chase the bank’s Q4 return for ₹27,000",
+              "correct": true,
+              "why": "Claiming credit absent from Form 168 triggers an immediate processing demand; follow up with the bank first."
+            },
+            {
+              "id": "b",
+              "text": "Claim the full ₹11,03,850 per books immediately because Form 168 updates automatically during assessment",
+              "why": "CPC matches TDS strictly to Form 168 and raises a demand for any mismatch."
+            },
+            {
+              "id": "c",
+              "text": "Write off ₹27,000 as a deductible business loss",
+              "why": "Unmatched TDS is neither a business expense nor lost if the deductor files its return."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Depreciation block for leased cafe fit-outs",
+          "text": "Why are Kaapi Kala’s ₹5.60 crore opening cafe fit-outs on leased premises in the 10% building block rather than 15% plant?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Leased assets are always depreciated at 10%",
+              "why": "Leased equipment follows its own asset rate; only building structures on leased premises fall under section 33(6)."
+            },
+            {
+              "id": "b",
+              "text": "Because book depreciation uses an 8-year life",
+              "why": "Book useful lives do not decide income-tax blocks."
+            },
+            {
+              "id": "c",
+              "text": "Section 33(6) of the 2025 Act (old Explanation 1 to 32(1)) deems capital works on a leased building to be a building owned by the assessee",
+              "correct": true,
+              "why": "Statutory deeming places leasehold renovations and fit-outs squarely in the 10% building block."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the computation cover note for the finance head",
+      "prompt": "Assemble the concise cover note to Chinmay Kamat stating the section, figures and actions.",
+      "hints": [
+        "Aparna’s style: section first, then the number, then the exact action on Form 168."
+      ],
+      "docs": [
+        "memo-tax",
+        "tbl-tds"
+      ],
+      "slots": [
+        {
+          "id": "ti",
+          "label": "Total income & key disallowances",
+          "options": [
+            {
+              "id": "a",
+              "text": "Starting from book PBT of ₹4,34,21,790, after net depreciation add-back (₹18,80,000), PGBP disallowances (₹38,06,900, keeping pre-due-date employee PF allowable) and ₹4,02,00,000 brought-forward loss/depreciation set-off, total income under section 200 is ₹89,08,690.",
+              "correct": true,
+              "why": "Gives every bridge step cleanly with exact rupees."
+            },
+            {
+              "id": "b",
+              "text": "After disallowing late July and December PF deposits, total income is ₹94,78,890.",
+              "why": "Wrongly applies the pre-April 2026 PF rule."
+            }
+          ]
+        },
+        {
+          "id": "reg",
+          "label": "Regime recommendation",
+          "options": [
+            {
+              "id": "a",
+              "text": "Stay in the normal regime to keep the ₹1,50,000 donation deduction.",
+              "why": "Triggers ₹63.99 lakh MAT with zero credit carry-forward."
+            },
+            {
+              "id": "b",
+              "text": "We recommend opting for section 200 (old 115BAA): tax is ₹22,42,139 (at 25.168%) with no MAT, saving ₹41,56,402 compared with 14% MAT of ₹63,98,541 under section 206 (which carries no credit).",
+              "correct": true,
+              "why": "Compares both regimes quantitatively with exact sections and cash savings."
+            }
+          ]
+        },
+        {
+          "id": "tds",
+          "label": "Tax credit & interest position",
+          "options": [
+            {
+              "id": "a",
+              "text": "Against ₹22,42,139 tax, verified advance tax (₹32,00,000) and Form 168 TDS (₹10,76,850) total ₹42,76,850, leaving a ₹20,34,711 refund and nil interest under sections 424–425 (old 234B–234C).",
+              "correct": true,
+              "why": "Reconciles prepaid taxes to Form 168 and confirms zero shortfall interest."
+            },
+            {
+              "id": "b",
+              "text": "Claim the full ₹11,03,850 book TDS so the refund rises to ₹20,61,711.",
+              "why": "Unmatched TDS triggers a CPC adjustment demand."
+            }
+          ]
+        },
+        {
+          "id": "act",
+          "label": "Action before filing",
+          "options": [
+            {
+              "id": "a",
+              "text": "File the section 200 option form before the 31 October 2030 return due date and chase Narmada Valley Bank to file its Q4 TDS return so the ₹27,000 credit appears in Form 168.",
+              "correct": true,
+              "why": "Covers both the mandatory option filing deadline and bank TDS follow-up."
+            },
+            {
+              "id": "b",
+              "text": "Pay ₹20 lakh more self-assessment tax before 31 October.",
+              "why": "Kaapi Kala is in a refund position under section 200."
+            }
+          ]
+        }
+      ],
+      "template": "{ti}\n\n{reg}\n\n{tds} {act}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "aparna",
+    "text": "Re-work the disallowances and regime comparison. Remember: pre-return employee PF is allowed from April 2026, MSME dues have no due-date relief, and MAT is 14% with no credit."
+  },
+  "wrapPartial": {
+    "from": "aparna",
+    "text": "Most of the working holds together, though check the Finance Act, 2026 PF rule, MSME dues or the Form 168 tie-out before we finalise."
+  },
+  "wrap": {
+    "from": "aparna",
+    "text": "Clean computation. Sections match the 2025 Act, the section 200 vs 14% MAT math is airtight, and the ₹27,000 Form 168 gap is flagged cleanly for Chinmay."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.6,
+      "note": "Classify more tax disallowance items accurately before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Get more computation figures right, or following your figures, before passing."
+    }
+  ],
+  "model": {
+    "intro": "Opting for section 200 (old 115BAA) cuts tax from ₹63,98,541 (14% MAT with zero credit) to ₹22,42,139, generating a ₹20,34,711 refund on Form 168 verified credits.",
+    "blocks": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "key": "line",
+            "label": "Regime comparison (₹)"
+          },
+          {
+            "key": "norm",
+            "label": "Normal + MAT",
+            "format": "inr0"
+          },
+          {
+            "key": "s200",
+            "label": "Section 200",
+            "format": "inr0"
+          }
+        ],
+        "rows": [
+          {
+            "line": "Total income",
+            "norm": 8758690,
+            "s200": 8908690
+          },
+          {
+            "line": "Normal / concessional tax",
+            "norm": 2277259,
+            "s200": 2242139
+          },
+          {
+            "line": "14% MAT u/s 206 (no credit)",
+            "norm": 6398541,
+            "s200": 0
+          },
+          {
+            "_class": "total",
+            "line": "Final tax liability",
+            "norm": 6398541,
+            "s200": 2242139
+          }
+        ]
+      },
+      {
+        "type": "note",
+        "from": "yashodhan",
+        "text": "One clear recommendation: elect section 200 before 31 October, save ₹41.56 lakh permanently, and have Chinmay chase Narmada Valley Bank for the ₹27,000 TDS return."
+      }
+    ]
+  },
+  "principles": [
+    "Quote both Income-tax Act, 2025 and 1961 Act sections accurately and check Finance Act, 2026 amendments.",
+    "Brought-forward tax losses can trigger a steep MAT outflow where concessional section 200 saves permanent cash tax.",
+    "Claim only tax credits verified in Form 168 while following up with late deductors."
+  ],
+  "earned": {
+    "clause": "computed corporate total income under section 200 versus 14% MAT in a direct tax simulation; tested {items} disallowance items, reconciled Form 168 credits and drafted the cover note",
+    "counts": {
+      "items": {
+        "kind": "items",
+        "task": "t1",
+        "answered": "gate"
+      },
+      "dis_n": {
+        "kind": "itemsWhere",
+        "task": "t1",
+        "field": "call",
+        "equals": "disallow",
+        "withRight": "amt"
+      },
+      "tax200": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "tax_200",
+        "col": "val",
+        "format": "inr0"
+      }
+    },
+    "fallback": "computed corporate total income under section 200 versus 14% MAT and tested {items} tax items in a direct tax simulation"
+  },
+  "interview": [
+    {
+      "q": "How do you decide whether a company with brought-forward losses should opt for section 200 (old 115BAA)?",
+      "checking": "whether you compare normal tax, 14% MAT without credit under Finance Act 2026, and section 200",
+      "outline": [
+        "Brought-forward tax losses reduce normal tax, causing 14% MAT on book profit to bite.",
+        "Under Finance Act, 2026, MAT generates no credit carry-forward, making it a permanent cash cost.",
+        "Opting for section 200 removed MAT entirely and saved over ₹41.5 lakh in my simulation."
+      ]
+    },
+    {
+      "q": "How do MSME payables and late employees’ PF deposits differ in a tax computation today?",
+      "checking": "whether you know section 37(g)/43B(h) has no due-date relief while Finance Act 2026 restored return-due-date relief for PF",
+      "outline": [
+        "I tested {items} disallowance items including both micro-supplier dues and late PF deposits.",
+        "Micro-supplier dues unpaid past MSMED limits at year-end are disallowed even if paid before filing.",
+        "Employees’ PF credited on or before the return due date is allowable from 1 April 2026."
+      ]
+    }
+  ]
+}

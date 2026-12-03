@@ -1,0 +1,1593 @@
+{
+  "title": "Psychometric & Behavioural Practice Test",
+  "lede": "Practise the two screening layers that quietly eliminate strong CA freshers at Big 4, Banking, FMCG, and GCC drives: a 30-block forced-choice Personality Consistency Test with hidden contradiction checks and faking-good alerts, plus 25 real CA workplace Situational Judgement scenarios.",
+  "traits": [
+    {
+      "id": "rigour",
+      "name": "Detail & Audit Rigour",
+      "short": "Audit Rigour",
+      "hrLooksFor": "Big 4 audit, tax, and controllership teams look for methodical checking, clean working papers, and spotting small reconciliation breaks before they reach a partner or CFO.",
+      "highNote": "Strong working-paper discipline. In interviews, pair this with examples showing you also hit deadlines without getting stuck on immaterial rounding differences.",
+      "midNote": "Balanced accuracy and pace. Watch for clerical slips during late-night peak weeks by sticking to a short personal sign-off checklist.",
+      "lowNote": "You lean toward big-picture speed over granular checks. In technical screens and Big 4 roles, show clear habits for cross-casting and verifying source evidence."
+    },
+    {
+      "id": "ownership",
+      "name": "Ownership & Drive",
+      "short": "Ownership",
+      "hrLooksFor": "Recruiters separate freshers who wait for step-by-step instructions from associates who own a schedule end-to-end, chase missing inputs early, and close open loops.",
+      "highNote": "High self-starter energy. Hiring managers love this in FP&A, deals, and consulting — just keep your manager informed early when scope expands.",
+      "midNote": "Steady execution once goals are set. Step up by proposing a solution whenever you flag a blocker instead of asking only what to do next.",
+      "lowNote": "You prefer waiting for detailed direction. In corporate finance and Big 4 interviews, prepare stories where you spotted a gap and fixed it proactively."
+    },
+    {
+      "id": "teamwork",
+      "name": "Teamwork & Stakeholder Composure",
+      "short": "Stakeholder Composure",
+      "hrLooksFor": "CA freshers constantly deal with stressed clients, busy plant accountants, and tight audit teams. Calm tone, listening first, and zero ego under friction score high.",
+      "highNote": "Calm, collaborative style suited for client-facing Big 4, banking, and business-partnering roles. Pair warmth with firm boundaries when a client delays data.",
+      "midNote": "Comfortable working with others while staying task-focused. Keep written follow-ups polite and factual during tense month-end closes.",
+      "lowNote": "You lean strongly toward solo execution. Practice translating technical accounting issues into calm, jargon-free conversations with non-finance managers."
+    },
+    {
+      "id": "resilience",
+      "name": "Deadline Resilience",
+      "short": "Deadline Resilience",
+      "hrLooksFor": "Statutory filing windows, quarterly board closes, and campus pitch timelines bring sudden priority shifts. Assessors check whether you stay structured under pressure.",
+      "highNote": "Steady composure when priorities pile up. Make sure you also flag genuinely unrealistic timelines early rather than silently burning out.",
+      "midNote": "Handles planned busy seasons well; sudden unplanned requests need a quick 5-minute triage list before diving into execution.",
+      "lowNote": "Sudden last-minute changes drain your focus quickly. Build a simple triage habit — list tasks by hard statutory cut-off first and align timelines upfront."
+    },
+    {
+      "id": "ethics",
+      "name": "Ethical Integrity",
+      "short": "Ethical Integrity",
+      "hrLooksFor": "For Chartered Accountants, independence, honest error reporting, and pushing back politely against shortcuts are non-negotiable screening gates across audit and banking.",
+      "highNote": "Strong professional backbone. Combine clear principles with calm documentation and upward partner escalation rather than abrupt public confrontation.",
+      "midNote": "Solid sense of right and wrong in clear cases; stay alert to grey-area pressures like \"adjust it next quarter\" or \"skip one small sample\".",
+      "lowNote": "Your answers leaned toward keeping peace over raising uncomfortable flags. In CA psychometric screens, never trade away accuracy or independence to avoid friction."
+    },
+    {
+      "id": "commercial",
+      "name": "Commercial Adaptability",
+      "short": "Commercial Sense",
+      "hrLooksFor": "Industry CFOs, GCC leaders, and advisory partners want CAs who connect numbers to business reality, adopt new ERP or analytics tools quickly, and adapt when plans shift.",
+      "highNote": "Strong business curiosity and flexibility. Pair this agility with disciplined documentation so rapid changes never break audit trails.",
+      "midNote": "Adapts steadily once a new system or process is explained. Ask \"what business decision changes because of this number?\" on every MIS you touch.",
+      "lowNote": "You strongly prefer fixed routines and familiar templates. Show openness to learning new tools (Power BI, SAP modules, Python helpers) when teams modernise."
+    }
+  ],
+  "blocks": [
+    {
+      "id": "blk-01",
+      "statements": [
+        {
+          "id": "blk-01-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I cross-check formulas and totals against source ledgers before sending any workbook to my reviewer."
+        },
+        {
+          "id": "blk-01-b",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "When a client delays supporting files, I follow up proactively with a clear cut-off date rather than waiting."
+        },
+        {
+          "id": "blk-01-c",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "I listen to a colleague’s full explanation of a variance before pointing out where I think the mismatch sits."
+        }
+      ]
+    },
+    {
+      "id": "blk-02",
+      "statements": [
+        {
+          "id": "blk-02-a",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "I stay composed and work through my checklist steadily when urgent client queries arrive late in the evening."
+        },
+        {
+          "id": "blk-02-b",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I decline gifts or personal favours from client staff to protect my professional independence."
+        },
+        {
+          "id": "blk-02-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I pick up unfamiliar ERP reports or dashboard layouts quickly by testing them hands-on."
+        }
+      ]
+    },
+    {
+      "id": "blk-03",
+      "statements": [
+        {
+          "id": "blk-03-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I keep a written review checklist so small clerical details never slip through on routine schedules."
+        },
+        {
+          "id": "blk-03-b",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "When two deadlines collide on the same afternoon, I pause for five minutes to reprioritise calmly."
+        },
+        {
+          "id": "blk-03-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I like understanding how a company actually makes money before analysing its P&L variances."
+        }
+      ]
+    },
+    {
+      "id": "blk-04",
+      "statements": [
+        {
+          "id": "blk-04-a",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "Once a deliverable is assigned to me, I treat its final accuracy and timely closure as my personal responsibility."
+        },
+        {
+          "id": "blk-04-b",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "I adjust how I explain technical tax or Ind AS rules when speaking with sales or operations managers."
+        },
+        {
+          "id": "blk-04-c",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I insist on seeing independent documentary proof instead of relying on informal verbal assurances."
+        }
+      ]
+    },
+    {
+      "id": "blk-05",
+      "statements": [
+        {
+          "id": "blk-05-a",
+          "trait": "rigour",
+          "polarity": 0,
+          "idealised": true,
+          "text": "I have never made even a minor calculation or formatting mistake during a long peak-season week."
+        },
+        {
+          "id": "blk-05-b",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "I prefer spotting an open reconciliation item myself rather than waiting for my senior to flag it."
+        },
+        {
+          "id": "blk-05-c",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I keep client salary, pricing, and deal data strictly confidential even in casual peer chats."
+        }
+      ]
+    },
+    {
+      "id": "blk-06",
+      "statements": [
+        {
+          "id": "blk-06-a",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "I enjoy coordinating with cross-functional teams to resolve messy month-end bottlenecks together."
+        },
+        {
+          "id": "blk-06-b",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "Sudden changes in review scope do not rattle me; I reset my plan and keep executing cleanly."
+        },
+        {
+          "id": "blk-06-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I regularly read quarterly results and sector news to link accounting rules with real business moves."
+        }
+      ]
+    },
+    {
+      "id": "blk-07",
+      "statements": [
+        {
+          "id": "blk-07-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I label tabs, sources, and assumptions neatly so anyone opening my Excel model can audit it fast."
+        },
+        {
+          "id": "blk-07-b",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "When a teammate is overwhelmed before a filing cut-off, I step in to split the remaining checks."
+        },
+        {
+          "id": "blk-07-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I actively test newer Excel features or automation shortcuts when a weekly report feels overly manual."
+        }
+      ]
+    },
+    {
+      "id": "blk-08",
+      "statements": [
+        {
+          "id": "blk-08-a",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "When I run into an unclear problem, I draft two practical options before approaching my manager."
+        },
+        {
+          "id": "blk-08-b",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "I keep steady energy and accuracy through the final stretch of a tough audit or close cycle."
+        },
+        {
+          "id": "blk-08-c",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I speak up politely if a senior suggests dropping a required check purely to save time."
+        }
+      ]
+    },
+    {
+      "id": "blk-09",
+      "statements": [
+        {
+          "id": "blk-09-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I double-check cut-off dates and invoice numbers carefully before concluding a sample test."
+        },
+        {
+          "id": "blk-09-b",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I report a material accounting error to my manager immediately even if it delays a planned sign-off."
+        },
+        {
+          "id": "blk-09-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I enjoy translating raw financial tables into two-line commercial takeaways for leadership."
+        }
+      ]
+    },
+    {
+      "id": "blk-10",
+      "statements": [
+        {
+          "id": "blk-10-a",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "I set early internal milestones for myself so I never leave final checks to the last hour."
+        },
+        {
+          "id": "blk-10-b",
+          "trait": "teamwork",
+          "polarity": 0,
+          "idealised": true,
+          "text": "I have never once felt frustrated when a teammate missed an agreed handover deadline."
+        },
+        {
+          "id": "blk-10-c",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "Tough feedback from a partner motivates me to sharpen my work rather than shutting me down."
+        }
+      ]
+    },
+    {
+      "id": "blk-11",
+      "statements": [
+        {
+          "id": "blk-11-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "Checking every formula and tie-out against underlying ledgers before sharing a draft is second nature to me."
+        },
+        {
+          "id": "blk-11-b",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "I track open client queries in a simple log until every single item is formally closed."
+        },
+        {
+          "id": "blk-11-c",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "During tense discussions with a client accountant, I keep my tone respectful and focused on facts."
+        }
+      ]
+    },
+    {
+      "id": "blk-12",
+      "statements": [
+        {
+          "id": "blk-12-a",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "Late-evening client queries rarely fluster me; I stay calm and finish one issue at a time."
+        },
+        {
+          "id": "blk-12-b",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I own up openly when I make a drafting mistake instead of quietly patching it without telling anyone."
+        },
+        {
+          "id": "blk-12-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I adapt quickly when a business switches priorities from cost-cutting to rapid revenue growth."
+        }
+      ]
+    },
+    {
+      "id": "blk-13",
+      "statements": [
+        {
+          "id": "blk-13-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I notice subtle pattern breaks in monthly expense trends that others often gloss over."
+        },
+        {
+          "id": "blk-13-b",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "I bounce back quickly after a rejected draft and turn around a cleaner second version fast."
+        },
+        {
+          "id": "blk-13-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "Grasping a company’s core revenue model comes first for me whenever I start reviewing its financials."
+        }
+      ]
+    },
+    {
+      "id": "blk-14",
+      "statements": [
+        {
+          "id": "blk-14-a",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "I volunteer to document recurring steps so the next analyst on the desk can ramp up faster."
+        },
+        {
+          "id": "blk-14-b",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "I give credit clearly to junior peers when their working papers helped solve a tricky query."
+        },
+        {
+          "id": "blk-14-c",
+          "trait": "ethics",
+          "polarity": 0,
+          "idealised": true,
+          "text": "I have never even briefly felt tempted to take a shortcut when tired at the end of a long workday."
+        }
+      ]
+    },
+    {
+      "id": "blk-15",
+      "statements": [
+        {
+          "id": "blk-15-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I reconcile sub-ledgers to the trial balance first before building any commentary slides."
+        },
+        {
+          "id": "blk-15-b",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "If an automated data pull fails, I investigate the root cause instead of simply forwarding the error."
+        },
+        {
+          "id": "blk-15-c",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I follow data-privacy and firm IT rules strictly even when a workaround looks faster."
+        }
+      ]
+    },
+    {
+      "id": "blk-16",
+      "statements": [
+        {
+          "id": "blk-16-a",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "Working jointly with other departments to untangle messy close bottlenecks energises me."
+        },
+        {
+          "id": "blk-16-b",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "I stay organised even when multiple stakeholders ask for quick status updates on the same day."
+        },
+        {
+          "id": "blk-16-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I compare unit economics and working-capital cycles, not just standalone profit figures."
+        }
+      ]
+    },
+    {
+      "id": "blk-17",
+      "statements": [
+        {
+          "id": "blk-17-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I verify prior-year comparative figures and footnote ties before calling any financial statement ready."
+        },
+        {
+          "id": "blk-17-b",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "I keep colleagues updated proactively if my part of a joint workbook might take an extra hour."
+        },
+        {
+          "id": "blk-17-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I enjoy working on ambiguous business questions where there is no fixed textbook template."
+        }
+      ]
+    },
+    {
+      "id": "blk-18",
+      "statements": [
+        {
+          "id": "blk-18-a",
+          "trait": "ownership",
+          "polarity": 0,
+          "idealised": true,
+          "text": "I have never once procrastinated on a difficult or dull working paper in my entire life."
+        },
+        {
+          "id": "blk-18-b",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "When a presentation deck breaks an hour before a meeting, I stay focused on fixing the core slides."
+        },
+        {
+          "id": "blk-18-c",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I document audit exceptions accurately even when a client pushes for softer wording."
+        }
+      ]
+    },
+    {
+      "id": "blk-19",
+      "statements": [
+        {
+          "id": "blk-19-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I catch misclassified GST or TDS entries quickly because I inspect voucher narratives closely."
+        },
+        {
+          "id": "blk-19-b",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "Flagging a significant misstatement right away matters more to me than keeping a sign-off date convenient."
+        },
+        {
+          "id": "blk-19-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I like asking operational staff how factory or sales workflows create the entries I see in the ledger."
+        }
+      ]
+    },
+    {
+      "id": "blk-20",
+      "statements": [
+        {
+          "id": "blk-20-a",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "When my name is on a schedule, I take full accountability for seeing it cleanly through to sign-off."
+        },
+        {
+          "id": "blk-20-b",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "I check in with newer interns to make sure they are not silently stuck on a formatting issue."
+        },
+        {
+          "id": "blk-20-c",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "High-stakes review meetings sharpen my attention instead of making me freeze up."
+        }
+      ]
+    },
+    {
+      "id": "blk-21",
+      "statements": [
+        {
+          "id": "blk-21-a",
+          "trait": "rigour",
+          "polarity": -1,
+          "text": "On routine schedules, I prefer skipping written checklists and letting the review stage catch minor slips."
+        },
+        {
+          "id": "blk-21-b",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "I push myself to learn from every review comment so the same error never appears twice."
+        },
+        {
+          "id": "blk-21-c",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "I build warm working rapport with client accounts teams while keeping boundaries clear."
+        }
+      ]
+    },
+    {
+      "id": "blk-22",
+      "statements": [
+        {
+          "id": "blk-22-a",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "I protect my focus during busy weeks by breaking large tasks into timed 45-minute blocks."
+        },
+        {
+          "id": "blk-22-b",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I apply the same standard of evidence to a friendly long-term client as to a brand-new one."
+        },
+        {
+          "id": "blk-22-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I suggest simplifying an internal report when managers stop using half of its legacy columns."
+        }
+      ]
+    },
+    {
+      "id": "blk-23",
+      "statements": [
+        {
+          "id": "blk-23-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I trace unusual round-figure journal entries passed right before year-end as a strict habit."
+        },
+        {
+          "id": "blk-23-b",
+          "trait": "resilience",
+          "polarity": 0,
+          "idealised": true,
+          "text": "I never feel even slight stress or fatigue during peak tax-audit or quarter-close weeks."
+        },
+        {
+          "id": "blk-23-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I stay curious about how RBI rate moves, GST updates, or commodity costs affect our client’s margins."
+        }
+      ]
+    },
+    {
+      "id": "blk-24",
+      "statements": [
+        {
+          "id": "blk-24-a",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "I follow through on small promised actions from a meeting without needing a reminder mail."
+        },
+        {
+          "id": "blk-24-b",
+          "trait": "teamwork",
+          "polarity": -1,
+          "text": "I strongly prefer working entirely solo on isolated spreadsheets rather than coordinating across teams."
+        },
+        {
+          "id": "blk-24-c",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I refuse to sign off a working paper I have not personally reviewed or verified."
+        }
+      ]
+    },
+    {
+      "id": "blk-25",
+      "statements": [
+        {
+          "id": "blk-25-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I save version-controlled backups before making heavy structural edits to a live financial model."
+        },
+        {
+          "id": "blk-25-b",
+          "trait": "ownership",
+          "polarity": -1,
+          "text": "When a task looks unclear, I prefer waiting for step-by-step instructions rather than proposing options."
+        },
+        {
+          "id": "blk-25-c",
+          "trait": "ethics",
+          "polarity": -1,
+          "text": "If a senior asks me to skip a minor verification step to beat a deadline, I stay quiet to avoid friction."
+        }
+      ]
+    },
+    {
+      "id": "blk-26",
+      "statements": [
+        {
+          "id": "blk-26-a",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "I summarise verbal agreements in a brief polite email so everyone stays aligned without confusion."
+        },
+        {
+          "id": "blk-26-b",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "When an approach hits a dead end, I drop ego quickly and test a fresh path."
+        },
+        {
+          "id": "blk-26-c",
+          "trait": "commercial",
+          "polarity": -1,
+          "text": "I prefer sticking to familiar manual templates rather than experimenting with new tools or shortcuts."
+        }
+      ]
+    },
+    {
+      "id": "blk-27",
+      "statements": [
+        {
+          "id": "blk-27-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I check date formats, units (lakhs vs crores), and sign conventions twice before circulating a deck."
+        },
+        {
+          "id": "blk-27-b",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "I stay calm and constructive when a colleague disagrees with my view in a review call."
+        },
+        {
+          "id": "blk-27-c",
+          "trait": "commercial",
+          "polarity": 1,
+          "text": "I focus extra time on the top three cost or revenue drivers instead of treating every line equally."
+        }
+      ]
+    },
+    {
+      "id": "blk-28",
+      "statements": [
+        {
+          "id": "blk-28-a",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "When I spot a broken link in a shared tracker, I fix it and alert the team instead of ignoring it."
+        },
+        {
+          "id": "blk-28-b",
+          "trait": "resilience",
+          "polarity": -1,
+          "text": "Unexpected changes to my workday plan disrupt my focus and make it hard to regain momentum."
+        },
+        {
+          "id": "blk-28-c",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I verify related-party disclosures with extra care whenever promoter entities appear in the ledger."
+        }
+      ]
+    },
+    {
+      "id": "blk-29",
+      "statements": [
+        {
+          "id": "blk-29-a",
+          "trait": "rigour",
+          "polarity": 1,
+          "text": "I prefer taking an extra ten minutes to confirm tie-outs rather than sending a hasty corrected mail later."
+        },
+        {
+          "id": "blk-29-b",
+          "trait": "ethics",
+          "polarity": 1,
+          "text": "I treat small compliance rules with the same seriousness as headline statutory deadlines."
+        },
+        {
+          "id": "blk-29-c",
+          "trait": "commercial",
+          "polarity": 0,
+          "idealised": true,
+          "text": "I enjoy repetitive routine vouching tasks just as much as complex business strategy projects."
+        }
+      ]
+    },
+    {
+      "id": "blk-30",
+      "statements": [
+        {
+          "id": "blk-30-a",
+          "trait": "ownership",
+          "polarity": 1,
+          "text": "Once a deliverable is assigned to me, I treat its final accuracy and timely closure as my personal duty."
+        },
+        {
+          "id": "blk-30-b",
+          "trait": "teamwork",
+          "polarity": 1,
+          "text": "I appreciate colleagues who challenge my draft constructively because it makes the final output sharper."
+        },
+        {
+          "id": "blk-30-c",
+          "trait": "resilience",
+          "polarity": 1,
+          "text": "I keep my workspace and task list tidy even during the busiest week of the quarter."
+        }
+      ]
+    }
+  ],
+  "consistencyPairs": [
+    {
+      "id": "pair-01",
+      "trait": "rigour",
+      "relation": "same",
+      "first": {
+        "blockId": "blk-01",
+        "stmtId": "blk-01-a"
+      },
+      "second": {
+        "blockId": "blk-11",
+        "stmtId": "blk-11-a"
+      },
+      "why": "Both Block 1 and Block 11 compare formula/tie-out rigour against ownership and teamwork. Rating it Most once and Least later flags unstable self-reporting."
+    },
+    {
+      "id": "pair-02",
+      "trait": "rigour",
+      "relation": "opposite",
+      "first": {
+        "blockId": "blk-03",
+        "stmtId": "blk-03-a"
+      },
+      "second": {
+        "blockId": "blk-21",
+        "stmtId": "blk-21-a"
+      },
+      "why": "Block 3 affirms using a written review checklist, while Block 21 says you prefer skipping written checklists on routine schedules. Claiming both as Most like you creates a direct contradiction."
+    },
+    {
+      "id": "pair-03",
+      "trait": "ownership",
+      "relation": "same",
+      "first": {
+        "blockId": "blk-20",
+        "stmtId": "blk-20-a"
+      },
+      "second": {
+        "blockId": "blk-30",
+        "stmtId": "blk-30-a"
+      },
+      "why": "Both Block 20 and Block 30 test end-to-end personal ownership against teamwork and resilience. Flipping between Most and Least across identical trade-offs lowers reliability."
+    },
+    {
+      "id": "pair-04",
+      "trait": "ownership",
+      "relation": "opposite",
+      "first": {
+        "blockId": "blk-08",
+        "stmtId": "blk-08-a"
+      },
+      "second": {
+        "blockId": "blk-25",
+        "stmtId": "blk-25-b"
+      },
+      "why": "Block 8 describes proposing practical options proactively, whereas Block 25 describes waiting for step-by-step instructions. Picking both as Most contradicts your work style."
+    },
+    {
+      "id": "pair-05",
+      "trait": "teamwork",
+      "relation": "same",
+      "first": {
+        "blockId": "blk-06",
+        "stmtId": "blk-06-a"
+      },
+      "second": {
+        "blockId": "blk-16",
+        "stmtId": "blk-16-a"
+      },
+      "why": "Both Block 6 and Block 16 compare cross-functional collaboration against resilience and commercial sense. Reversing Most and Least here flags an inconsistent profile."
+    },
+    {
+      "id": "pair-06",
+      "trait": "teamwork",
+      "relation": "opposite",
+      "first": {
+        "blockId": "blk-06",
+        "stmtId": "blk-06-a"
+      },
+      "second": {
+        "blockId": "blk-24",
+        "stmtId": "blk-24-b"
+      },
+      "why": "Block 6 highlights enjoying cross-functional collaboration, while Block 24 prefers working completely solo on isolated sheets. Selecting both as Most triggers an assessor mismatch flag."
+    },
+    {
+      "id": "pair-07",
+      "trait": "resilience",
+      "relation": "same",
+      "first": {
+        "blockId": "blk-02",
+        "stmtId": "blk-02-a"
+      },
+      "second": {
+        "blockId": "blk-12",
+        "stmtId": "blk-12-a"
+      },
+      "why": "Both Block 2 and Block 12 weigh late-evening composure against ethics and commercial sense. Opposite extremes suggest hurried clicking rather than consistent answers."
+    },
+    {
+      "id": "pair-08",
+      "trait": "resilience",
+      "relation": "opposite",
+      "first": {
+        "blockId": "blk-06",
+        "stmtId": "blk-06-b"
+      },
+      "second": {
+        "blockId": "blk-28",
+        "stmtId": "blk-28-b"
+      },
+      "why": "Block 6 says sudden changes do not rattle you, while Block 28 says unexpected plan changes disrupt your focus. Marking both as Most like you is a classic psychometric contradiction."
+    },
+    {
+      "id": "pair-09",
+      "trait": "ethics",
+      "relation": "same",
+      "first": {
+        "blockId": "blk-09",
+        "stmtId": "blk-09-b"
+      },
+      "second": {
+        "blockId": "blk-19",
+        "stmtId": "blk-19-b"
+      },
+      "why": "Both Block 9 and Block 19 test escalating material misstatements promptly against audit rigour and commercial awareness. Reversing stance raises an integrity-consistency warning."
+    },
+    {
+      "id": "pair-10",
+      "trait": "ethics",
+      "relation": "opposite",
+      "first": {
+        "blockId": "blk-08",
+        "stmtId": "blk-08-c"
+      },
+      "second": {
+        "blockId": "blk-25",
+        "stmtId": "blk-25-c"
+      },
+      "why": "Block 8 says you speak up politely if asked to skip a required check; Block 25 says you stay quiet to avoid friction. Picking both as Most directly contradicts your ethical stance."
+    },
+    {
+      "id": "pair-11",
+      "trait": "commercial",
+      "relation": "same",
+      "first": {
+        "blockId": "blk-03",
+        "stmtId": "blk-03-c"
+      },
+      "second": {
+        "blockId": "blk-13",
+        "stmtId": "blk-13-c"
+      },
+      "why": "Both Block 3 and Block 13 compare understanding the core business model against rigour and resilience. Contradicting yourself across matching trade-offs weakens profile clarity."
+    },
+    {
+      "id": "pair-12",
+      "trait": "commercial",
+      "relation": "opposite",
+      "first": {
+        "blockId": "blk-07",
+        "stmtId": "blk-07-c"
+      },
+      "second": {
+        "blockId": "blk-26",
+        "stmtId": "blk-26-c"
+      },
+      "why": "Block 7 affirms testing new tools and shortcuts to cut manual work, while Block 26 prefers sticking strictly to familiar manual templates. Claiming both as Most flags inconsistency."
+    }
+  ],
+  "sjtDomains": [
+    {
+      "id": "all",
+      "label": "All 25 Scenarios"
+    },
+    {
+      "id": "audit",
+      "label": "Big 4 & Audit"
+    },
+    {
+      "id": "tax",
+      "label": "Tax & GST"
+    },
+    {
+      "id": "fpa",
+      "label": "FP&A & Corporate"
+    },
+    {
+      "id": "banking",
+      "label": "Banking & GCC"
+    },
+    {
+      "id": "workplace",
+      "label": "Campus & Team"
+    }
+  ],
+  "sjtScenarios": [
+    {
+      "id": "sjt-01",
+      "domain": "audit",
+      "domainLabel": "Big 4 & Audit",
+      "competency": "Ethical Backbone",
+      "roleContext": "Big 4 Statutory Audit · Filing Deadline Eve",
+      "title": "Partner asks to skip a sampled exception",
+      "scenario": "It is 8:30 pm two days before a listed client’s board results. Out of 30 high-value revenue invoices in your cut-off sample, one ₹1.8 crore invoice lacks a signed dispatch note. Your engagement senior hints that dropping that one item from the sample will let the partner sign tomorrow on schedule.",
+      "options": [
+        "Drop the invoice quietly and replace it with a clean invoice from the same week so the deadline stays intact.",
+        "Check alternate delivery evidence (e-way bill, transporter LR, post-year-end receipt) tonight and escalate the verified status in writing to your manager and partner.",
+        "Email the client CFO directly accusing them of fictitious revenue before checking alternate dispatch records.",
+        "Leave the invoice untouched in your folder and stay silent during tomorrow’s wrap-up call so your senior decides."
+      ],
+      "best": 1,
+      "worst": 0,
+      "rationale": {
+        "bestWhy": "Obtaining alternate audit evidence (e-way bill, LR, customer receipt) and escalating verified facts in writing protects audit quality under SA 500 while giving the partner concrete options to resolve the cut-off issue fast.",
+        "worstWhy": "Replacing a failing sample item with a clean one (\"cherry-picking\") destroys audit integrity and violates professional standards — an instant red flag in every Big 4 SJT.",
+        "middleNote": "Accusing a CFO without checking alternate records damages client trust unnecessarily; staying silent abdicates professional scepticism."
+      }
+    },
+    {
+      "id": "sjt-02",
+      "domain": "audit",
+      "domainLabel": "Big 4 & Audit",
+      "competency": "Stakeholder Tact",
+      "roleContext": "Big 4 Audit · Manager Review Call",
+      "title": "Senior takes credit for your working paper",
+      "scenario": "You stayed back until 11 pm building an automated GST-to-books reconciliation that uncovered a ₹42 lakh input-credit leak. On the morning review call, your senior shares your workbook and presents the logic as their own work without mentioning you once.",
+      "options": [
+        "Ignore it completely and accept that freshers never get visibility during their first year.",
+        "Interrupt the call immediately in front of the partner and state that you built the entire file alone last night.",
+        "Wait for a natural question on the reconciliation logic, contribute crisp technical depth calmly, and later have a brief private word with your senior about clear ownership.",
+        "Stop sharing Excel formulas with your senior in future and send password-locked sheets only."
+      ],
+      "best": 2,
+      "worst": 3,
+      "rationale": {
+        "bestWhy": "Demonstrating mastery of the underlying numbers naturally makes your authorship obvious to any sharp manager without turning a client/partner call awkward, while a calm private chat sets boundaries respectfully.",
+        "worstWhy": "Sabotaging team collaboration by password-locking workbooks hurts the engagement and marks you as difficult to work with in corporate HR scoring.",
+        "middleNote": "Publicly interrupting a senior looks emotionally reactive; staying completely passive lets a repeat pattern set in."
+      }
+    },
+    {
+      "id": "sjt-03",
+      "domain": "audit",
+      "domainLabel": "Big 4 & Audit",
+      "competency": "Escalation Judgement",
+      "roleContext": "Statutory Audit · 24 Hours Before Sign-Off",
+      "title": "Client delays PBC data before sign-off",
+      "scenario": "The client’s accounts manager promised the final debtors ageing and related-party ledger four days ago. With 24 hours left before the audit committee pack is due, they still have not sent the files and have stopped picking up calls.",
+      "options": [
+        "Use last quarter’s debtors ageing with a rough manual roll-forward so the audit file looks complete.",
+        "Walk into the client CFO’s cabin unannounced and complain loudly about the accounts manager’s attitude.",
+        "Wait until tomorrow morning since they are probably busy closing books and might upload it overnight.",
+        "Send a concise factual email copying your audit manager listing the exact pending PBC items, the cut-off time needed, and the impact on the sign-off schedule, then align with your manager on escalating to the client controller."
+      ],
+      "best": 3,
+      "worst": 0,
+      "rationale": {
+        "bestWhy": "Documenting exact pending items with a clear time impact and routing escalation through your manager creates an audit trail and triggers senior-to-senior resolution cleanly.",
+        "worstWhy": "Fabricating or rolling forward stale figures without current evidence violates audit standards and introduces severe misstatement risk.",
+        "middleNote": "Waiting passively leads straight to a last-hour crisis; ambushing the CFO bypasses your own manager and burns working rapport."
+      }
+    },
+    {
+      "id": "sjt-04",
+      "domain": "audit",
+      "domainLabel": "Big 4 & Audit",
+      "competency": "Data & Control Rigour",
+      "roleContext": "Internal Audit · Multi-Location Branch Review",
+      "title": "Junior copies prior-year tick-marks without testing",
+      "scenario": "While reviewing a fresher teammate’s payroll testing folder before manager sign-off, you notice the invoice dates and employee IDs in their Excel workpaper match last year’s file verbatim — they copied the old sheet without pulling current-year data.",
+      "options": [
+        "Speak privately with the teammate, explain why prior-year copy-paste invalidates the audit trail, help them pull the current-year sample immediately, and flag any resulting timeline impact honestly to your manager.",
+        "Forward the file straight to HR requesting disciplinary termination before speaking to the teammate or manager.",
+        "Redo the entire payroll section secretly yourself at midnight without telling the teammate what was wrong.",
+        "Sign off the workpaper anyway because payroll controls rarely change year to year and the team is behind schedule."
+      ],
+      "best": 0,
+      "worst": 3,
+      "rationale": {
+        "bestWhy": "Fixing the audit evidence immediately while coaching the junior privately and keeping the manager informed on timing balances quality, ethics, and leadership.",
+        "worstWhy": "Signing off untested work as verified creates a false audit record and exposes both you and the firm to regulatory penalties.",
+        "middleNote": "Jumping straight to HR bypasses engagement leadership; fixing it silently hides a serious control habit that will repeat on the next client."
+      }
+    },
+    {
+      "id": "sjt-05",
+      "domain": "audit",
+      "domainLabel": "Big 4 & Audit",
+      "competency": "Ethical Backbone",
+      "roleContext": "Statutory Audit · Factory Stock Count",
+      "title": "Client offers an expensive festive gift during audit",
+      "scenario": "After a three-day inventory count at a client’s plant near Pune, the plant controller hands you a sealed box containing a ₹18,000 smartwatch as a \"personal thank-you for working over the weekend\" and insists it is standard courtesy.",
+      "options": [
+        "Refuse sharply and warn the controller that you will report them for attempted bribery in the audit report.",
+        "Accept it politely so you do not offend a senior client executive, since it will not affect your audit opinion.",
+        "Decline warmly and firmly, explaining that firm independence policy prohibits accepting gifts beyond nominal hospitality, and log the interaction per firm ethics protocol if required.",
+        "Accept the watch now and donate it to charity next month so you do not personally profit."
+      ],
+      "best": 2,
+      "worst": 1,
+      "rationale": {
+        "bestWhy": "Polite, policy-backed refusal protects both actual independence and independence in appearance under the ICAI Code of Ethics without creating unnecessary hostility.",
+        "worstWhy": "Accepting a high-value gift from an audit client breaches firm independence rules regardless of personal intent.",
+        "middleNote": "Accepting and donating still breaks independence rules because the client believes you accepted it; accusing them of bribery overreacts before assessing context."
+      }
+    },
+    {
+      "id": "sjt-06",
+      "domain": "audit",
+      "domainLabel": "Big 4 & Audit",
+      "competency": "Ownership Under Pressure",
+      "roleContext": "Big 4 Assurance · Remote Plant Inventory Count",
+      "title": "Warehouse head resists recounting missing pallets",
+      "scenario": "During a 31 March physical stock count, your physical count of high-value copper coils is ₹65 lakh short of the ERP stock ledger. The warehouse head insists the missing coils are \"on the shop floor in production\" and refuses to walk you there because the shift ends in 20 minutes.",
+      "options": [
+        "Argue loudly with the warehouse head until security intervenes.",
+        "Reduce the sample size in your sheet to exclude copper coils so the variance disappears.",
+        "Accept the warehouse head’s verbal assurance and note \"verified on shop floor\" so you catch your return train.",
+        "Stay calm, request a quick 10-minute joint walk to the shop floor to inspect work-in-progress tags or pull ERP issue slips before shift close, and if access is refused, document the exact ₹65 lakh unconfirmed count and call your audit manager immediately from site."
+      ],
+      "best": 3,
+      "worst": 1,
+      "rationale": {
+        "bestWhy": "Offering a fast practical verification step (WIP inspection / ERP issue slips) while documenting any refusal and escalating from site protects physical-count evidence under SA 501.",
+        "worstWhy": "Altering a sample after spotting a discrepancy actively conceals a potential material misstatement or pilferage.",
+        "middleNote": "Relying on verbal assurance fails audit proof standards; escalating volume and emotion rarely gets shop-floor cooperation."
+      }
+    },
+    {
+      "id": "sjt-07",
+      "domain": "tax",
+      "domainLabel": "Tax & GST",
+      "competency": "Data & Control Rigour",
+      "roleContext": "Indirect Tax Desk · 48 Hours Before GSTR-3B",
+      "title": "₹34 lakh GSTR-2B mismatch spotted right before filing",
+      "scenario": "While preparing a manufacturing client’s monthly GSTR-3B two days before the 20th cut-off, you discover that ₹34 lakh of input tax credit claimed in the draft register does not appear in GSTR-2B because two large suppliers missed filing GSTR-1.",
+      "options": [
+        "Hold back the unmatched ₹34 lakh from this month’s GSTR-3B claim per Rule 36(4), prepare a clear two-vendor chase list with cash-flow impact, and brief your manager and client immediately so vendors file before next cycle.",
+        "Delay filing the entire GSTR-3B past the 20th until both suppliers respond.",
+        "Post the ₹34 lakh under an unrelated eligible head so automated portal checks do not trigger a red warning.",
+        "Claim the full ₹34 lakh anyway since the physical tax invoices exist and the client expects lower cash outflow."
+      ],
+      "best": 0,
+      "worst": 2,
+      "rationale": {
+        "bestWhy": "Restricting ITC to GSTR-2B avoids automatic DRC-01C notices and 18% interest exposure, while giving the client an actionable vendor-followup list shows commercial helpfulness.",
+        "worstWhy": "Deliberately misreporting ITC under an unrelated head is willful misstatement that triggers penalty proceedings and destroys firm credibility.",
+        "middleNote": "Claiming unmatched credit directly violates statutory matching rules; delaying the whole return attracts late fees and interest on total tax payable."
+      }
+    },
+    {
+      "id": "sjt-08",
+      "domain": "tax",
+      "domainLabel": "Tax & GST",
+      "competency": "Ethical Backbone",
+      "roleContext": "Direct Tax Advisory · Tax Audit Computation",
+      "title": "Client pushes for aggressive undocumented expense claim",
+      "scenario": "A promoter asks you to classify ₹85 lakh of personal family villa renovation bills booked in the company ledger as \"office guest-house repairs\" in the tax computation and omit any disclosure in the tax audit report.",
+      "options": [
+        "Accept the promoter’s classification because they signed the management representation letter.",
+        "Explain calmly why personal expenditure is disallowable under income-tax law and requires factual reporting in the tax audit report, document the invoices clearly, and escalate to your tax partner before finalising.",
+        "Agree verbally for now and quietly change the disallowance line on the portal right before uploading.",
+        "Threaten to resign from the engagement over WhatsApp without checking with your partner first."
+      ],
+      "best": 1,
+      "worst": 0,
+      "rationale": {
+        "bestWhy": "Clear legal reasoning paired with partner escalation upholds statutory tax-audit independence without acting outside your authority as a fresher.",
+        "worstWhy": "A management representation letter never excuses knowingly certifying false personal expenses as business deductions.",
+        "middleNote": "Changing figures secretly breaks professional trust; resigning unilaterally over WhatsApp bypasses firm leadership and partner governance."
+      }
+    },
+    {
+      "id": "sjt-09",
+      "domain": "tax",
+      "domainLabel": "Tax & GST",
+      "competency": "Escalation Judgement",
+      "roleContext": "Corporate Tax · Assessment Notice Reply",
+      "title": "Conflicting legal positions from senior and manager",
+      "scenario": "You are drafting a reply to a tax scrutiny notice due in three days. Your senior tells you to concede a ₹12 lakh disallowance quickly to close the assessment, whereas your manager earlier told you to contest it based on a recent Tribunal ruling.",
+      "options": [
+        "Submit the reply directly to the client with your own preferred view so nobody delays the deadline.",
+        "Wait two days hoping the senior and manager sort it out among themselves.",
+        "Follow your senior’s instruction silently because they review your draft first.",
+        "Put both positions side by side in a crisp half-page note (tax impact, Tribunal precedent, documentation strength) and request a 10-minute alignment call with both your senior and manager."
+      ],
+      "best": 3,
+      "worst": 0,
+      "rationale": {
+        "bestWhy": "Bringing a crisp comparative note to a short joint call removes hierarchy friction, saves senior time, and produces one unified technical stance.",
+        "worstWhy": "Sending an unapproved tax notice reply straight to a client bypasses firm review controls and exposes the firm to liability.",
+        "middleNote": "Silently ignoring the manager’s prior ruling creates last-minute rework; waiting passively wastes precious response time."
+      }
+    },
+    {
+      "id": "sjt-10",
+      "domain": "tax",
+      "domainLabel": "Tax & GST",
+      "competency": "Ownership Under Pressure",
+      "roleContext": "Tax Compliance · Filing Portal Slowdown",
+      "title": "Income-tax portal slows down 4 hours before cut-off",
+      "scenario": "At 7:30 pm on the statutory filing deadline, you still have four corporate returns left to upload and the government portal begins timing out intermittently.",
+      "options": [
+        "Verify all four JSON files and pre-validated bank/DSC credentials offline immediately, coordinate with a teammate to queue uploads steadily across clean sessions, log timestamped screenshots of errors, and update your manager on status every 45 minutes.",
+        "Upload unchecked rough draft returns quickly before the portal crashes further and plan to revise them later.",
+        "Keep refreshing the home page frantically for three hours without telling your manager how many returns remain.",
+        "Log off at 8:00 pm because portal technical glitches are outside your control."
+      ],
+      "best": 0,
+      "worst": 1,
+      "rationale": {
+        "bestWhy": "Preparing error-free JSONs offline, pairing up on uploads, capturing error proof, and giving calm regular status updates is textbook peak-season ownership.",
+        "worstWhy": "Filing unchecked or inaccurate returns knowingly creates defective-return notices, mismatched tax demands, and client panic.",
+        "middleNote": "Logging off early abandons statutory client commitments; silent panic without updating leadership prevents the firm from allocating backup capacity."
+      }
+    },
+    {
+      "id": "sjt-11",
+      "domain": "fpa",
+      "domainLabel": "FP&A & Corporate",
+      "competency": "Escalation Judgement",
+      "roleContext": "Corporate FP&A · Monthly CFO MIS",
+      "title": "Formula error spotted after MIS goes to CFO",
+      "scenario": "Thirty minutes after emailing the monthly regional profitability deck to the CFO and Business Heads, you notice a SUM range error that overstated West Zone EBITDA by ₹1.6 crore ahead of tomorrow’s leadership review.",
+      "options": [
+        "Say nothing today and quietly adjust the cumulative YTD formula in next month’s deck so nobody notices.",
+        "Verify the exact corrected figure in 10 minutes, alert your FP&A manager immediately, and send a crisp corrected deck with a one-line summary of the exact change before anyone uses the wrong number.",
+        "Send a panic-filled reply-all email immediately saying \"Please ignore everything, the file is full of errors\" before checking if any other zone is affected.",
+        "Blame the regional plant accountant in your correction email for sending messy raw numbers."
+      ],
+      "best": 1,
+      "worst": 0,
+      "rationale": {
+        "bestWhy": "Auditing the whole sheet fast, aligning with your manager, and issuing a calm, exact correction protects executive decision-making and builds huge credibility for integrity.",
+        "worstWhy": "Hiding a ₹1.6 crore executive reporting error causes wrong commercial decisions and destroys career trust when uncovered.",
+        "middleNote": "Replying-all in panic before checking other tabs risks sending a second error; blaming another team looks defensive and immature."
+      }
+    },
+    {
+      "id": "sjt-12",
+      "domain": "fpa",
+      "domainLabel": "FP&A & Corporate",
+      "competency": "Ethical Backbone",
+      "roleContext": "Industry Controllership · Quarter-End Revenue Close",
+      "title": "Sales head pressures you to pre-book March revenue",
+      "scenario": "On 31 March at 6 pm, the Regional Sales Head calls asking you to book ₹3.2 crore of distributor orders as March revenue even though the trucks will not leave the factory gate until 3 April, saying \"everybody adjusts cut-off slightly to hit quarterly bonus targets\".",
+      "options": [
+        "Send an angry email copying the CEO accusing the Sales Head of accounting fraud.",
+        "Book the ₹3.2 crore in March since the customer purchase orders are signed and goods will ship in three days.",
+        "Decline politely citing Ind AS 115 control-transfer rules, explain that early booking triggers audit reversal and restatement risk, and immediately brief your Financial Controller with the invoice list.",
+        "Agree to book half of it (₹1.6 crore) as a compromise to maintain good relations with the Sales Head."
+      ],
+      "best": 2,
+      "worst": 1,
+      "rationale": {
+        "bestWhy": "Holding firm on Ind AS 115 revenue recognition calmly and escalating to your Controller protects the financial statements while keeping business-partner communication professional.",
+        "worstWhy": "Booking unshipped goods as revenue (\"channel stuffing / premature cut-off\") is direct financial misstatement.",
+        "middleNote": "Booking half is still improper revenue misstatement; emailing the CEO in anger bypasses your Controller and inflames internal politics."
+      }
+    },
+    {
+      "id": "sjt-13",
+      "domain": "fpa",
+      "domainLabel": "FP&A & Corporate",
+      "competency": "Data & Control Rigour",
+      "roleContext": "Corporate Controllership · Legacy Reconciliation",
+      "title": "Ambiguous ₹18 lakh inter-company break left by ex-analyst",
+      "scenario": "You inherit a subsidiary inter-company reconciliation showing an unexplained ₹18 lakh difference carrying forward for five months from an analyst who left the company. Your manager wants the ledger cleaned up before statutory audit starts next week.",
+      "options": [
+        "Pull five months of inter-company ledger dumps from both entities, isolate the exact unmatched invoice dates/FX entries, document verified items versus open queries, and present a clean breakup to your manager before passing any adjustment.",
+        "Tell your manager it belongs to the previous analyst’s tenure and cannot be solved without calling them back.",
+        "Leave the ₹18 lakh as an unlabelled \"timing difference\" plug line and hope the auditors do not sample it.",
+        "Pass a single write-off entry to \"Miscellaneous Expenses\" so the reconciliation zeroes out cleanly before audit."
+      ],
+      "best": 0,
+      "worst": 3,
+      "rationale": {
+        "bestWhy": "Tracing line-by-line ledger dumps across both entities resolves root causes (often unrecorded credit notes, TDS mismatches, or FX timing) cleanly with full audit evidence.",
+        "worstWhy": "Writing off ₹18 lakh blindly to Miscellaneous Expenses without investigation hides potential accounting errors or leakage and fails statutory audit scrutiny.",
+        "middleNote": "Refusing ownership because someone else left shows poor accountability; parking an unreconciled plug line fails basic controllership."
+      }
+    },
+    {
+      "id": "sjt-14",
+      "domain": "fpa",
+      "domainLabel": "FP&A & Corporate",
+      "competency": "Escalation Judgement",
+      "roleContext": "Corporate Finance · Competing Senior Requests",
+      "title": "CFO asks for urgent board deck while manager assigned audit pack",
+      "scenario": "At 2 pm, your direct manager asks for an urgent statutory audit disclosure pack by 6 pm. Ten minutes later, the CFO drops by your desk directly asking for a quick competitor margin comparison slide for a 5 pm investor call. You cannot finish both cleanly alone in three hours.",
+      "options": [
+        "Say yes to both without mentioning the conflict, rush both poorly, and deliver half-checked numbers to each.",
+        "Acknowledge the CFO’s request warmly, immediately call/message your manager to align priority between the 5 pm CFO slide and the 6 pm audit pack, and confirm revised delivery times with both stakeholders upfront.",
+        "Tell the CFO directly that you only take instructions from your manager and cannot help.",
+        "Drop the audit pack silently to finish the CFO slide and tell your manager at 6:15 pm that you ran out of time."
+      ],
+      "best": 1,
+      "worst": 0,
+      "rationale": {
+        "bestWhy": "Transparent upward priority alignment lets your manager either shift the audit deadline or assign a peer, so both senior leaders get accurate work with zero surprises.",
+        "worstWhy": "Over-promising silently and sending unchecked numbers to a CFO investor call and statutory auditors creates maximum damage on both fronts.",
+        "middleNote": "Brushing off a CFO bluntly lacks executive tact; silently missing your manager’s 6 pm deadline breaks basic team trust."
+      }
+    },
+    {
+      "id": "sjt-15",
+      "domain": "fpa",
+      "domainLabel": "FP&A & Corporate",
+      "competency": "Ownership Under Pressure",
+      "roleContext": "Plant & Business Finance · Month-End ERP Cutover",
+      "title": "Half the cost-centre codes are unmapped before close",
+      "scenario": "After a rushed ERP chart-of-accounts upgrade, 40% of new vendor expense bookings land in an \"Unallocated\" bucket two days before monthly P&L close, throwing off every department’s budget variance report.",
+      "options": [
+        "Wait for the IT ticket queue (5-day SLA) and tell leadership the monthly MIS is postponed indefinitely.",
+        "Publish the department P&Ls with 40% sitting in \"Unallocated\" and add a note saying \"IT issue\".",
+        "Sort the unmapped entries by rupee value (80/20 rule), map the top 20 high-value cost centres immediately with department leads for an accurate flash close, and log a permanent master-data fix with IT right after close.",
+        "Allocate the entire unmapped pool equally across all departments to make the report look tidy."
+      ],
+      "best": 2,
+      "worst": 3,
+      "rationale": {
+        "bestWhy": "Using materiality (80/20 by rupee value) rescues close accuracy fast while also fixing the root ERP mapping table so the problem never recurs next month.",
+        "worstWhy": "Splitting costs arbitrarily across departments distorts true business-unit margins and destroys managerial trust in FP&A data.",
+        "middleNote": "Blaming IT passively or delaying close indefinitely misses commercial urgency when a smart materiality triage solves 90%+ of value in hours."
+      }
+    },
+    {
+      "id": "sjt-16",
+      "domain": "fpa",
+      "domainLabel": "FP&A & Corporate",
+      "competency": "Stakeholder Tact",
+      "roleContext": "Business Finance · Monthly Performance Review",
+      "title": "Business head dismisses your variance memo publicly",
+      "scenario": "In a 12-person monthly review, the Head of Operations dismisses your freight-cost variance slide sharply, saying \"Finance sits in AC rooms and does not understand real factory logistics — these numbers are useless.\"",
+      "options": [
+        "Close your laptop silently and avoid presenting freight variances in next month’s review.",
+        "Apologise profusely and agree that your numbers are probably wrong even though you verified every bill.",
+        "Snap back immediately that Operations always overspends its budget and hates accountability.",
+        "Stay calm, acknowledge their ground knowledge, point cleanly to the two concrete route-cost invoices driving the 14% spike, and offer a 15-minute joint review after the call to incorporate any operational context missed in the ledger."
+      ],
+      "best": 3,
+      "worst": 2,
+      "rationale": {
+        "bestWhy": "Separating ego from facts, grounding the conversation in verified invoice data, and inviting partnership converts an adversarial moment into high-credibility business partnering.",
+        "worstWhy": "Attacking Operations back publicly escalates tension and makes a fresher look unable to handle senior pushback.",
+        "middleNote": "Backing down on verified data weakens finance’s credibility; going silent avoids the core business problem."
+      }
+    },
+    {
+      "id": "sjt-17",
+      "domain": "banking",
+      "domainLabel": "Banking & GCC",
+      "competency": "Ethical Backbone",
+      "roleContext": "Corporate Banking · Credit Appraisal Note",
+      "title": "Relationship manager asks to hide an overdue debtor bucket",
+      "scenario": "As a credit analyst drafting a ₹35 crore working-capital renewal memo, you notice 32% of the borrower’s receivables have crossed 120 days overdue. The Relationship Manager urges you to combine 90+ and 120+ buckets into a single line so Credit Committee approves the renewal smoothly before quarter-end.",
+      "options": [
+        "Merge the ageing buckets as requested so the branch hits its quarterly asset target.",
+        "Keep the full ageing breakdown transparent in the credit note, highlight the 120-day concentration factually, and suggest a structured mitigant (excluding >90-day debtors from Drawing Power) so Credit Committee makes an informed call.",
+        "Reject the entire proposal outright in the system without discussing potential collateral or DP haircuts.",
+        "Keep the merged table in the main memo and hide the real 120-day split in an unlinked backup tab."
+      ],
+      "best": 1,
+      "worst": 0,
+      "rationale": {
+        "bestWhy": "Banking credit assessors reward analysts who protect risk transparency while bringing commercial solutions (like Drawing Power haircuts) rather than blindly saying yes or no.",
+        "worstWhy": "Masking overdue receivables hides potential NPA stress from the Credit Committee — a fatal integrity failure in banking.",
+        "middleNote": "Hiding truth in an unlinked tab still misleads committee members; rejecting without evaluating mitigants misses commercial structuring."
+      }
+    },
+    {
+      "id": "sjt-18",
+      "domain": "banking",
+      "domainLabel": "Banking & GCC",
+      "competency": "Stakeholder Tact",
+      "roleContext": "Global Capability Centre · Cross-Time-Zone Delivery",
+      "title": "Unclear onshore instructions received late at night",
+      "scenario": "Your UK-based GCC manager sends a two-line Teams message at 9:15 pm IST asking you to \"rework the intercompany lease schedules before London opens tomorrow\" without specifying which legal entities or discount-rate assumption changed.",
+      "options": [
+        "Do nothing until 1:30 pm IST tomorrow when London comes back online and then ask what they meant.",
+        "Send a curt reply complaining that vague late-night messages are unfair to the India team.",
+        "Guess the scope, spend four hours reworking all 14 entities on assumed rates, and hope it matches what they meant.",
+        "Check if the manager is still online for a 3-minute clarification; if offline, inspect the latest folder notes/email trail, complete the clearly confirmed parts cleanly, document your exact assumptions in a crisp handover note before UK morning, and flag the one open decision right at the top."
+      ],
+      "best": 3,
+      "worst": 1,
+      "rationale": {
+        "bestWhy": "GCC managers prize autonomy plus crisp communication: checking quickly, advancing confirmed work, and flagging clear assumptions upfront saves an entire day across time zones.",
+        "worstWhy": "Sending an emotional complaint over Teams damages cross-border trust and fails executive composure.",
+        "middleNote": "Guessing blindly wastes hours on wrong assumptions; waiting passively loses the entire India workday."
+      }
+    },
+    {
+      "id": "sjt-19",
+      "domain": "banking",
+      "domainLabel": "Banking & GCC",
+      "competency": "Data & Control Rigour",
+      "roleContext": "Treasury & Banking Operations · Maker-Checker Control",
+      "title": "Colleague asks for your login OTP while you are on leave",
+      "scenario": "You are on approved leave when a close teammate calls saying a ₹2.5 crore vendor payment batch needs your \"Checker\" approval in the banking portal before 3 pm and asks you to share your password and SMS OTP so they can clear it quickly.",
+      "options": [
+        "Approve the ₹2.5 crore batch yourself from your phone without reviewing any supporting invoices.",
+        "Share your password and OTP just this once because you trust your teammate and the vendor needs payment.",
+        "Refuse sharing credentials politely, explain that maker-checker segregation cannot be bypassed, and immediately guide them to route the batch to the designated backup Checker or escalate to the Treasury Manager to authorise properly.",
+        "Ignore their calls all afternoon so you do not have to say no."
+      ],
+      "best": 2,
+      "worst": 1,
+      "rationale": {
+        "bestWhy": "Protecting login credentials while pointing immediately to the authorised backup approver upholds banking IT & internal controls AND helps the business clear genuine payments safely.",
+        "worstWhy": "Sharing a banking password and OTP breaks maker-checker segregation completely and is a zero-tolerance firing offence in banks and corporates.",
+        "middleNote": "Approving ₹2.5 crore blind defeats the purpose of being Checker; ghosting a live payment cut-off leaves the business stranded."
+      }
+    },
+    {
+      "id": "sjt-20",
+      "domain": "banking",
+      "domainLabel": "Banking & GCC",
+      "competency": "Ownership Under Pressure",
+      "roleContext": "Valuation & Deals · Pre-Pitch Model Crash",
+      "title": "Shared DCF model breaks 1 hour before client pitch",
+      "scenario": "One hour before a partner’s client valuation pitch, a peer accidentally overwrites a terminal-growth cell in the shared cloud DCF workbook, creating `#REF!` errors across three output summary charts.",
+      "options": [
+        "Restore the last clean auto-saved version immediately, re-apply any verified last-hour edits cleanly, cross-check the valuation range against the morning snapshot, and hand the partner a verified PDF backup 15 minutes before the call.",
+        "Hard-code the old morning summary numbers onto the PowerPoint chart without checking if any real inputs changed.",
+        "Tell the partner to cancel the client pitch because the spreadsheet is corrupted.",
+        "Spend the next 30 minutes tracing version logs to prove publicly in the group chat that your peer broke the sheet."
+      ],
+      "best": 0,
+      "worst": 3,
+      "rationale": {
+        "bestWhy": "In deals and IB, crisis ownership means fixing the deliverable first via clean version recovery and verification, then addressing workbook hygiene calmly after the pitch.",
+        "worstWhy": "Wasting critical pre-pitch minutes on a public blame hunt risks blowing the client meeting and marks you as a poor team player.",
+        "middleNote": "Hard-coding stale figures blindly risks presenting wrong numbers if real assumptions changed; cancelling a client call for a recoverable edit is avoidable panic."
+      }
+    },
+    {
+      "id": "sjt-21",
+      "domain": "banking",
+      "domainLabel": "Banking & GCC",
+      "competency": "Data & Control Rigour",
+      "roleContext": "Corporate Credit · Client Sanction Terms",
+      "title": "Client asks for informal WhatsApp approval on covenant waiver",
+      "scenario": "A key mid-corporate borrower texts you on WhatsApp asking for a quick \"Yes, okay\" message confirming the bank will waive their Debt/EBITDA covenant breach this quarter so they can tell their board this evening.",
+      "options": [
+        "Block the client’s number immediately without replying.",
+        "Forward their WhatsApp message to an external CA friend asking how other banks handle that borrower.",
+        "Reply \"Yes, should be fine\" on WhatsApp to keep the borrower happy while paperwork catches up next week.",
+        "Reply politely on official channels explaining that covenant waivers require formal credit-committee sanction, and offer to fast-track their written waiver request with your Relationship Manager so they have an accurate timeline for their board."
+      ],
+      "best": 3,
+      "worst": 1,
+      "rationale": {
+        "bestWhy": "Keeping formal commitments inside approved sanction governance while helping expedite the formal request shows strong legal awareness and client service.",
+        "worstWhy": "Sharing a client’s confidential covenant breach with an outside friend breaches banking secrecy and NDA rules catastrophically.",
+        "middleNote": "Giving informal WhatsApp approval can legally bind or embarrass the bank; ghosting a client abruptly hurts relationship quality."
+      }
+    },
+    {
+      "id": "sjt-22",
+      "domain": "workplace",
+      "domainLabel": "Campus & Team",
+      "competency": "Ownership Under Pressure",
+      "roleContext": "Campus Case Round / Assessment Centre",
+      "title": "Teammate disappears before group case presentation",
+      "scenario": "In a 4-member corporate assessment-centre case study with 45 minutes left before presenting to senior directors, the member assigned to build the financial sensitivity table freezes up and steps out, leaving their slides blank.",
+      "options": [
+        "Leave the sensitivity slide blank and start the presentation by telling the directors that one teammate failed to deliver.",
+        "Regroup the remaining members calmly for 2 minutes, build a clean high-level 3-scenario sensitivity table together using core case numbers, keep a crisp closing role ready if the teammate returns, and focus on delivering a unified pitch.",
+        "Take over all four speakers’ parts yourself and talk nonstop for the entire presentation.",
+        "Spend 25 minutes texting and searching the hallway for the missing teammate while nobody builds the numbers."
+      ],
+      "best": 1,
+      "worst": 0,
+      "rationale": {
+        "bestWhy": "Assessment-centre observers watch how you rescue a team under pressure — calm redistribution, covering the analytical gap, and zero public finger-pointing score top marks.",
+        "worstWhy": "Publicly throwing a teammate under the bus while leaving an analytical gap unfinished fails both leadership and teamwork rubrics.",
+        "middleNote": "Hogging all airtime looks domineering; wasting half your clock chasing someone leaves the core business output unfinished."
+      }
+    },
+    {
+      "id": "sjt-23",
+      "domain": "workplace",
+      "domainLabel": "Campus & Team",
+      "competency": "Stakeholder Tact",
+      "roleContext": "First Month on the Job · Team Lunch",
+      "title": "Senior makes a snide remark about your CA attempt count",
+      "scenario": "In your second week at a corporate finance team, a senior associate jokes in front of three peers during lunch that \"multiple-attempt CAs usually struggle with complex models, so let us stick to simple trackers for now.\"",
+      "options": [
+        "Keep your composure with a brief light smile, avoid getting defensive, and let consistent high-quality execution over the next two weeks — plus volunteering cleanly for one modelling task with your manager — reset perceptions fast.",
+        "Escalate immediately to the VP of HR demanding a formal written apology the same afternoon.",
+        "Stop speaking to the senior associate completely even when work requires coordination.",
+        "Snap back sarcastically about their own mistakes in last week’s tracker so everyone laughs at them instead."
+      ],
+      "best": 0,
+      "worst": 3,
+      "rationale": {
+        "bestWhy": "Emotional poise under petty remarks signals instant maturity to managers; proving capability through clean output earns permanent respect faster than an argument ever will.",
+        "worstWhy": "Trading public sarcasm in Week 2 lowers you to the exact same level and creates a hostile desk dynamic.",
+        "middleNote": "Escalating a one-off lunch jab straight to VP HR can look disproportionate (reserve HR escalation for persistent harassment); stonewalling hurts your own work delivery."
+      }
+    },
+    {
+      "id": "sjt-24",
+      "domain": "workplace",
+      "domainLabel": "Campus & Team",
+      "competency": "Stakeholder Tact",
+      "roleContext": "First Quarter · New Fresher Role",
+      "title": "Assigned repetitive data cleaning while peers get client calls",
+      "scenario": "For your first four weeks in an advisory team, you have been assigned repetitive vendor-master data cleaning while two freshers who joined with you are already sitting in client scoping calls.",
+      "options": [
+        "Ask HR for an immediate transfer to another vertical after three weeks.",
+        "Do the data cleaning slowly and half-heartedly to signal that you deserve more interesting work.",
+        "Finish the data cleaning with zero errors ahead of time, automate one repetitive check to cut effort in half, and then schedule a polite 15-minute catch-up with your manager asking to shadow one client call once your core work is delivered.",
+        "Complain to the other two freshers daily that the manager is biased against you."
+      ],
+      "best": 2,
+      "worst": 1,
+      "rationale": {
+        "bestWhy": "Crushing foundational tasks fast and cleanly earns manager trust, and making a polite, solution-oriented stretch request shows ambition without entitlement.",
+        "worstWhy": "Slacking on foundational work keeps you off client calls completely — every partner tests reliability on small deliverables first.",
+        "middleNote": "Gossiping with peers poisons team morale; demanding a transfer in Week 3 looks impulsive."
+      }
+    },
+    {
+      "id": "sjt-25",
+      "domain": "workplace",
+      "domainLabel": "Campus & Team",
+      "competency": "Escalation Judgement",
+      "roleContext": "Corporate Finance · Email Blame Thread",
+      "title": "Colleagues start an email blame-game copying the Director",
+      "scenario": "A statutory filing missed an internal review slot by half a day. Two colleagues from Accounting and Tax begin firing sharp blame emails back and forth — with the Finance Director copied on every reply — and one email wrongly hints that your working file caused the delay.",
+      "options": [
+        "Ignore the email thread completely so your name stays out of the argument.",
+        "Reply-all saying \"Sorry, it was all my fault\" just to end the thread quickly even though your file went on time.",
+        "Reply-all with a long 8-paragraph email attaching screenshots of old WhatsApp chats to prove who actually slipped.",
+        "Pick up the phone for a 3-minute call with both colleagues to align on the exact remaining fix, then send one brief, calm factual reply-all stating the exact completion status, corrected timeline, and next step so the Director sees ownership rather than drama."
+      ],
+      "best": 3,
+      "worst": 2,
+      "rationale": {
+        "bestWhy": "Senior directors hate noisy blame threads and immediately spot the person who cools the temperature, solves the bottleneck offline, and posts a crisp resolution status.",
+        "worstWhy": "Dumping WhatsApp screenshots onto a Director-copied blame thread looks petty and unprofessional even when you are technically right.",
+        "middleNote": "Staying silent lets an inaccurate impression sit on record; taking false blame unfairly distorts root-cause fixes."
+      }
+    }
+  ],
+  "cheatSheet": {
+    "intro": "Most CA freshers prepare heavily for technical accounting and aptitude rounds, then get silently filtered out by a 20-minute psychometric or behavioural test. Here is how Big 4, Banking, FMCG, and GCC portals actually score you — without textbook fluff.",
+    "providers": [
+      {
+        "name": "SHL OPQ / Verify (Used by Big 4, FMCG & MNC Banks)",
+        "format": "Forced-choice triads (Pick MOST and LEAST like me across 3 statements) + Situational Judgement.",
+        "whatFails": "Contradictory choices across rephrased blocks and slow over-analysis that causes inconsistent switching midway."
+      },
+      {
+        "name": "Mercer Mettl Behavioural & SJT (Used by Indian Corporates & Campus Drives)",
+        "format": "Mixed Likert + forced-choice personality blocks + workplace SJT with proctored tab-lock.",
+        "whatFails": "Extreme \"Strongly Agree\" clicking on saintly impression-management items (triggers Faking-Good risk flag)."
+      },
+      {
+        "name": "Aon / Cut-e & Big 4 Custom Portals",
+        "format": "Short scenario-based SJT (pick Best & Worst action) paired with workplace values fit.",
+        "whatFails": "Picking passive (\"stay quiet\"), reckless (\"skip review to meet deadline\"), or solo-hero actions that bypass managers."
+      }
+    ],
+    "saintlyTraps": [
+      {
+        "trap": "“I have never made a minor slip even during a 12-hour close week.”",
+        "whyFails": "Every real CA makes occasional human slips — claiming perfection triggers the automated Impression Management (Lie) scale.",
+        "betterPick": "Mark honest workplace strengths (e.g., using review checklists or catching tie-outs) as Most, and leave zero-flaw saintly claims neutral or Least."
+      },
+      {
+        "trap": "“I have never felt irritated when a teammate missed a handover deadline.”",
+        "whyFails": "Assessors expect composure under friction, not fake saintliness. Pretending you never feel normal human frustration looks rehearsed.",
+        "betterPick": "Choose statements showing calm action under pressure (\"listen first, align on a revised timeline\") instead of zero-emotion claims."
+      },
+      {
+        "trap": "“I enjoy repetitive routine vouching just as much as complex advisory work.”",
+        "whyFails": "HR knows freshers have genuine preferences. Trying to score 100% on every single trait produces a flat, unbelievable profile.",
+        "betterPick": "Let your authentic top 2–3 strengths stand out clearly (for CA roles: Rigour, Ethics, Ownership, and Resilience naturally shine)."
+      },
+      {
+        "trap": "“I never feel stressed during peak filing or quarter-close weeks.”",
+        "whyFails": "High performers feel pressure too — what matters is staying organised and structured despite pressure.",
+        "betterPick": "Pick \"break large tasks into timed blocks\" or \"reprioritise calmly\" over claiming immunity to stress."
+      }
+    ],
+    "sjtRules": [
+      {
+        "step": "1. Protect Facts & Independence First",
+        "detail": "Never trade away statutory compliance, audit evidence, confidentiality, or maker-checker controls for speed or client convenience."
+      },
+      {
+        "step": "2. Verify Before Escalating",
+        "detail": "Check alternate evidence, ledger dumps, or root cause quickly before firing an email — come with verified facts, not guesses."
+      },
+      {
+        "step": "3. Solve + Inform Upward Early",
+        "detail": "Managers and partners hate last-hour surprises. Flag delays, conflicts, or errors early alongside one or two practical options."
+      },
+      {
+        "step": "4. Keep Tone Calm & Private Under Friction",
+        "detail": "Never argue publicly, blame colleagues in reply-all threads, or bypass your manager unless there is an ethical breach involving them."
+      }
+    ],
+    "instantFailRedFlags": [
+      "Dropping or replacing a failing audit sample item to meet a deadline.",
+      "Hiding a reporting mistake in hopes of adjusting it silently next month.",
+      "Sharing banking passwords, OTPs, or client financial details outside the team.",
+      "Ignoring an email conflict or missing a deadline without giving advance notice.",
+      "Publicly shaming a teammate or client executive in front of leadership."
+    ],
+    "pacing": [
+      {
+        "label": "Personality Forced-Choice Blocks",
+        "target": "30–40 sec / block",
+        "note": "Go with your first genuine workplace instinct. Overthinking Block 24 makes you contradict Block 4; clicking under 3 sec flags random rushing."
+      },
+      {
+        "label": "Situational Judgement (SJT)",
+        "target": "50–60 sec / scenario",
+        "note": "Read all 4 options once, eliminate the instant-fail Worst action first, then compare the top 2 actions on Ownership + Escalation."
+      }
+    ],
+    "preTestHabits": [
+      "Sit in a quiet room on a laptop or steady phone connection — proctored portals log tab switches and long idle spikes.",
+      "Pick ONE consistent work persona before Block 1 (your real, structured CA self at your best) and stay inside it through Block 30.",
+      "Double-check which button is MOST and which is LEAST on every screen — accidentally reversing them ruins consistency.",
+      "Do not try to guess a \"secret company profile\" — Big 4 and corporates hire varied personalities, as long as Ethics and Consistency stay clean.",
+      "In SJT rounds, remember you are answering as a capable Associate / Assistant Manager — never act like the CEO unilaterally and never act helpless.",
+      "Take one full practice run 24 hours before your real campus or Big 4 screening link expires, not 10 minutes before the cut-off."
+    ]
+  }
+}

@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/scripts/portal-style.css" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="course-styles.css?v=20261113-r3" />
+    <link rel="stylesheet" href="course-styles.css?v=20261203-r2-m" />
     <link rel="icon" type="image/x-icon" href="/assets/icon-70x70.png" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Plyr Video Player -->
@@ -247,6 +247,10 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="sidebar-search-wrap" id="sidebar-search-wrap" style="display:none;">
+                            <i class="fas fa-search"></i>
+                            <input type="search" id="lms-resource-search" placeholder="Quick-find across all Days…" aria-label="Search course resources">
+                        </div>
                         <div class="course-modules" id="course-modules-container">
                             <div id="loading-videos-sidebar" class="loading-content">
                                 <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i></div>
@@ -442,10 +446,12 @@
       </div>
     </nav>
 
+    <script src="/scripts/fresher-programme.js"></script>
     <script src="/scripts/articleship-lms.js?v=3"></script>
+    <script src="/scripts/articleship-progress.js"></script>
     <script src="/scripts/excel-sheet-view.js?v=20261113-r2"></script>
     <script src="/scripts/excel-grid.js?v=20261113-r2"></script>
-    <script src="course-script.js?v=20261113-r4-m"></script>
+    <script src="course-script.js?v=20261203-r2-m"></script>
     <script src="/learning-management-system/lms-portal.js"></script>
 </body>
 

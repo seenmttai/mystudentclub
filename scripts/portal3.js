@@ -1262,7 +1262,7 @@ async function prefetchEnrollmentStatus(userId) {
           .from("enrollment")
           .select("course", { count: "exact", head: true })
           .eq("uuid", userId)
-          .eq("course", "msc-ca-freshers-program"),
+          .in("course", ["msc-ca-freshers-program", "msc-ca-freshers-program-legacy"]),
       ]);
       enrollmentStatusCache.industrialTraining = (r1.count || 0) > 0;
       enrollmentStatusCache.freshers = (r2.count || 0) > 0;
