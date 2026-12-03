@@ -75,6 +75,19 @@
             margin-top: calc(6px * var(--content-scale));
         }
 
+        /* Headline: its own centred line between the name and the contact row */
+        .tagline {
+            text-align: center;
+            font-weight: 600;
+            font-size: calc(17px * var(--content-scale));
+            line-height: 1.2;
+            margin-top: calc(4px * var(--content-scale));
+        }
+
+        .tagline:empty {
+            display: none;
+        }
+
         .contact {
             margin-top: calc(7.52px * var(--content-scale));
             text-align: center;
@@ -351,6 +364,7 @@
 
             <!-- HEADER -->
             <div class="name" data-field="name"></div>
+            <div class="tagline" data-field="tagline"></div>
             <div class="contact" id="contact-block">
                 <div class="contact-item" id="ci-phone">
                     <img class="ic-phone"

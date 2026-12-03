@@ -3735,3 +3735,29 @@
 
 /* Articleship route: the page stays hidden until the access gate allows it (cv-script.js). */
 html.cv-gating body > :not(#ap-gate):not(#cv-mode-shell):not(script) { visibility: hidden; }
+
+/* Template picker: the free templates come first, under their own heading. */
+.template-group-title {
+    flex-shrink: 0;
+    margin: 2px 2px -6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted, #6b7280);
+    scroll-snap-align: start;
+}
+.template-group-title:not(:first-child) {
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color, #e5e7eb);
+}
+
+/* A failed download: same card as the premium popups, with a red emblem. */
+.export-error-card::before {
+    background: radial-gradient(circle, rgba(239, 68, 68, 0.18) 0%, rgba(239, 68, 68, 0) 70%);
+}
+.export-error-emblem {
+    background: linear-gradient(135deg, #fca5a5 0%, #ef4444 55%, #dc2626 100%);
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
