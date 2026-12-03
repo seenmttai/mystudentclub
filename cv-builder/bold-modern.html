@@ -107,12 +107,17 @@
             text-decoration: underline;
         }
 
-        .tagline-separator:not(:empty)::before {
-            content: " • ";
+        /* Headline sits on its own line right under the name, like the other templates */
+        .header-tagline {
+            font-size: calc(18px * var(--content-scale));
+            font-weight: 700;
+            color: var(--text-black);
+            line-height: 1.2;
+            margin-bottom: calc(8px * var(--content-scale));
         }
 
-        .tagline-separator {
-            font-weight: bold;
+        .header-tagline:empty {
+            display: none;
         }
 
         .contact-separator {
@@ -359,7 +364,8 @@
             
             <!-- HEADER -->
             <div class="header-name" data-field="name"></div>
-            <div class="contact-line"><span data-field="contact"></span><span class="tagline-separator" data-field="tagline"></span></div>
+            <div class="header-tagline" data-field="tagline"></div>
+            <div class="contact-line"><span data-field="contact"></span></div>
 
             <!-- ABOUT -->
             <div class="section sortable-section" data-section="summary" data-section-id="summary">

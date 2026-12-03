@@ -58,3 +58,21 @@ test('the builder\'s free list equals the shared access script\'s', () => {
     const builderFree = names(script.match(/const FREE_TEMPLATES = [^\[]*\[([^\]]+)\]/)[1]);
     assert.deepEqual(builderFree, sharedFree);
 });
+
+test('the free templates show the headline on its own line under the name', () => {
+    for (const file of ['bold-modern.html', 'inset-frame.html', 'clean-rule.html']) {
+        const page = fs.readFileSync(path.join(root, 'cv-builder', file), 'utf8');
+        const name = page.indexOf('data-field="name"');
+        const tagline = page.indexOf('data-field="tagline"');
+        const contact = page.search(/id="contact-block"|class="contact-line"/);
+        assert.ok(tagline > name, `${file} should render the headline`);
+        assert.ok(tagline < contact, `${file} should put the headline above the contact row`);
+    }
+    const bold = fs.readFileSync(path.join(root, 'cv-builder', 'bold-modern.html'), 'utf8');
+    assert.doesNotMatch(bold, /tagline-separator/, 'Bold Modern no longer tacks the headline on after a bullet');
+});
+
+test('Classic centres the name on the photo instead of sitting at the bottom of the header', () => {
+    const classic = fs.readFileSync(path.join(root, 'cv-builder', 'classic.html'), 'utf8');
+    assert.match(classic, /\.cv-has-photo \.header\s*\{[^}]*align-items:\s*center/);
+});

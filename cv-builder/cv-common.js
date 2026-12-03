@@ -3402,6 +3402,11 @@ const CV_PHOTO_SECTION_SELECTOR = '.sortable-section, [data-section-id], [data-u
 //   host:  selector of the block the photo belongs to (default: the largest block around the name with no sections)
 const CV_PHOTO_LAYOUTS = {
     'standard-ledger.html': { name: '#template32-name' },
+    // The three free templates: a wider gap between the photo and the header text, and (Bold Modern)
+    // a photo that stops short of the first section heading.
+    'bold-modern.html': { size: 96, gap: 30 },
+    'inset-frame.html': { gap: 30 },
+    'clean-rule.html': { gap: 30 },
     'banner-executive-split.html': { shape: 'circle' },
     'dotted-split.html': { shape: 'circle' },
     'dual-columns.html': { shape: 'circle' },
