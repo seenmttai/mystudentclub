@@ -1331,7 +1331,8 @@
                         type === 'spreadsheet' ||
                         type === 'sheets' ||
                         type === 'gsheet' ||
-                        title.includes('hiring companies list');
+                        // The old title rule names a Google Sheet row; a file row of the same title (the fresher course's list) is a file.
+                        (title.includes('hiring companies list') && Boolean(resource.url));
                 },
                 hasViewPath(resource) {
                     if (!resource || !resource.view_storage_path) return false;

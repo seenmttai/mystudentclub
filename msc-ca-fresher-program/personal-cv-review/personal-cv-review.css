@@ -1,0 +1,89 @@
+/* Personal CV Review (MSC CA Fresher Program). Builds on /articleship-program/shared/articleship-tools.css. */
+.pcr-main { max-width: 720px; }
+.pcr-main [hidden] { display: none !important; }
+.pcr-hero { margin-bottom: 18px; }
+.pcr-back { display: inline-block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--ap-accent); text-decoration: none; }
+.pcr-card {
+  background: var(--ap-panel); border: 1px solid var(--ap-border); border-radius: var(--ap-radius);
+  box-shadow: var(--ap-shadow-sm); padding: 18px 16px; margin: 0 0 18px;
+}
+.pcr-step { margin: 0; font-family: var(--ap-hand); font-size: 22px; font-weight: 700; color: var(--ap-accent); line-height: 1; }
+.pcr-h2 { margin: 2px 0 10px; font-size: 20px; font-weight: 700; color: var(--ap-ink); }
+.pcr-text { margin: 0 0 12px; color: var(--ap-ink); font-size: 15px; line-height: 1.55; }
+.pcr-label { display: block; margin: 12px 0 6px; font-size: 14px; font-weight: 600; color: var(--ap-ink); }
+.pcr-select, .pcr-textarea {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--ap-ink);
+  border: 1px solid var(--ap-border-dark); border-radius: var(--ap-radius-sm); background: #fff; padding: 10px 12px;
+}
+.pcr-textarea { resize: vertical; min-height: 72px; }
+.pcr-file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; cursor: pointer; }
+.pcr-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pcr-file-btn {
+  display: inline-block; padding: 9px 14px; border: 1px solid var(--ap-accent); border-radius: var(--ap-radius-sm);
+  color: var(--ap-accent); font-weight: 600; font-size: 15px; background: #fff;
+}
+.pcr-file input:focus-visible + .pcr-file-btn { outline: 3px solid var(--ap-primary-light); }
+.pcr-file-name { font-size: 14px; color: var(--ap-muted); overflow-wrap: anywhere; min-width: 0; flex: 1 1 140px; }
+.pcr-main-btn { width: 100%; margin-top: 16px; background: var(--ap-accent); border-color: var(--ap-accent); color: #fff; }
+.pcr-main-btn[disabled] { opacity: .6; }
+.pcr-hint { margin: 12px 0 0; font-size: 14px; color: var(--ap-muted); line-height: 1.5; }
+.pcr-hint a, .pcr-link { color: var(--ap-accent); font-weight: 600; }
+.pcr-working { display: flex; gap: 12px; align-items: center; padding: 8px 0; color: var(--ap-ink); font-size: 15px; }
+.pcr-working p { margin: 0; }
+#pcr-seconds { color: var(--ap-muted); font-variant-numeric: tabular-nums; }
+.pcr-loading { display: flex; gap: 10px; align-items: center; color: var(--ap-muted); font-size: 15px; }
+.pcr-msg { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--ap-radius-sm); font-size: 15px; line-height: 1.5; background: var(--ap-hover); color: var(--ap-ink); }
+.pcr-msg.is-error { background: #fdecec; color: var(--ap-danger); }
+.pcr-msg.is-info { background: var(--ap-sticky); color: var(--ap-ink); }
+.pcr-wait { border-color: var(--ap-accent); }
+.pcr-retry { margin: 10px 0 18px; background: var(--ap-accent); border-color: var(--ap-accent); color: #fff; }
+
+/* History and the review */
+.pcr-history { margin-top: 8px; }
+.pcr-row { background: var(--ap-panel); border: 1px solid var(--ap-border); border-radius: var(--ap-radius); margin: 0 0 12px; }
+.pcr-row > summary { list-style: none; cursor: pointer; padding: 14px 16px; }
+.pcr-row > summary::-webkit-details-marker { display: none; }
+.pcr-row > summary::after { content: "Show"; float: right; font-size: 13px; font-weight: 600; color: var(--ap-accent); }
+.pcr-row[open] > summary::after { content: "Hide"; }
+.pcr-row-title { margin: 0; font-weight: 700; font-size: 16px; color: var(--ap-ink); }
+.pcr-waiting { padding: 14px 16px; border-style: dashed; }
+.pcr-row-note { margin: 4px 0 0; font-size: 14px; color: var(--ap-muted); }
+.pcr-review { padding: 0 16px 18px; color: var(--ap-ink); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.pcr-kicker { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ap-muted); }
+.pcr-for { margin: 0 0 12px; font-size: 13px; color: var(--ap-muted); }
+.pcr-score { background: var(--ap-bg); border: 1px solid var(--ap-border); border-radius: var(--ap-radius-sm); padding: 10px 12px; margin: 0 0 14px; }
+.pcr-score-text { margin: 0 0 6px; font-weight: 700; }
+.pcr-bar { height: 8px; border-radius: 4px; background: var(--ap-border); overflow: hidden; margin-bottom: 8px; }
+.pcr-bar span { display: block; height: 100%; background: var(--ap-accent); }
+.pcr-score .pcr-link { font-size: 14px; }
+.pcr-opening { margin: 0 0 6px; }
+.pcr-h { margin: 20px 0 6px; font-size: 17px; font-weight: 700; }
+.pcr-h::after { content: ""; display: block; width: 44px; height: 3px; margin-top: 4px; border-radius: 2px; background: var(--ap-accent); opacity: .5; }
+.pcr-sub { margin: 14px 0 4px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ap-muted); }
+.pcr-list, .pcr-points, .pcr-top { margin: 0; padding-left: 22px; }
+.pcr-list li, .pcr-top li { margin: 0 0 6px; }
+.pcr-points li { margin: 0 0 12px; }
+.pcr-point { margin: 0; }
+.pcr-rewrite {
+  margin: 8px 0 0; padding: 10px 12px; border-left: 3px solid var(--ap-accent); background: var(--ap-bg);
+  border-radius: 0 var(--ap-radius-sm) var(--ap-radius-sm) 0; display: flex; gap: 10px; align-items: flex-start;
+}
+.pcr-rewrite p { margin: 0; flex: 1; min-width: 0; }
+.pcr-copy {
+  flex: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--ap-accent); background: #fff;
+  border: 1px solid var(--ap-border-dark); border-radius: 6px; padding: 4px 10px; cursor: pointer;
+}
+.pcr-note { margin: 6px 0 0; font-size: 14px; color: var(--ap-muted); }
+.pcr-top li { font-weight: 600; }
+.pcr-closing { margin-top: 20px; padding-top: 12px; border-top: 1px dashed var(--ap-border-dark); }
+.pcr-closing p { margin: 0; }
+.pcr-sign { font-family: var(--ap-hand); font-size: 28px; font-weight: 700; color: var(--ap-accent); line-height: 1.2; margin-top: 4px !important; }
+.pcr-reply { margin: 0 0 10px; white-space: pre-wrap; }
+.pcr-team .pcr-kicker { color: var(--ap-accent); }
+
+@media (min-width: 760px) {
+  .pcr-card { padding: 22px 24px; }
+  .pcr-review { padding: 0 24px 22px; }
+  .pcr-row > summary { padding: 16px 24px; }
+  .pcr-main-btn { width: auto; min-width: 220px; }
+}

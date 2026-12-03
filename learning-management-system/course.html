@@ -25,7 +25,7 @@
   <meta name="twitter:description" content="Structured modules, real-world case studies, and Excel financial models taught by leading Chartered Accountants.">
   <meta name="twitter:image" content="https://www.mystudentclub.com/assets/og-lms.png">
     <link rel="stylesheet" href="/learning-management-system/styles.css?v=3.6">
-    <link rel="stylesheet" href="/learning-management-system/course-styles.css?v=3.7">
+    <link rel="stylesheet" href="/learning-management-system/course-styles.css?v=3.8">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Plyr Video Player -->
     <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
@@ -167,6 +167,12 @@
                                     <div class="progress-fill" id="sidebar-progress-bar" style="width: 0%"></div>
                                 </div>
                             </div>
+                        </div>
+                        <div class="sidebar-search-wrap" id="sidebar-search-wrap" style="display: none;">
+                            <i class="fas fa-search sidebar-search-icon" aria-hidden="true"></i>
+                            <input type="search" id="lms-resource-search" class="sidebar-search-input"
+                                placeholder="Find any resource, tool or booklet..." autocomplete="off"
+                                aria-label="Search course resources">
                         </div>
                         <div class="course-modules" id="course-modules-container">
                             <div id="loading-videos-sidebar" class="loading-content">
@@ -401,10 +407,22 @@
 
 
 
+    <script>
+        (function () {
+            var c = (new URLSearchParams(location.search).get('course') || '').toLowerCase();
+            if (['msc-ca-freshers-program', 'ca-freshers', 'freshers', 'ca-freshers-program', 'msc-ca-freshers'].indexOf(c) !== -1) {
+                document.documentElement.setAttribute('data-programme', 'fresher');
+                document.body.classList.add('fresher-lms-active');
+                document.title = 'MSC CA Fresher Program | My Student Club LMS';
+            }
+        })();
+    </script>
+    <script src="/scripts/fresher-programme.js"></script>
+    <script src="/scripts/articleship-progress.js"></script>
     <script src="/scripts/articleship-lms.js?v=3"></script>
     <script src="/scripts/excel-sheet-view.js?v=20261113-r2"></script>
     <script src="/scripts/excel-grid.js?v=20261113-r2"></script>
-    <script src="/learning-management-system/course-script.js?v=20261113-r4"></script>
+    <script src="/learning-management-system/course-script.js?v=20261203-r2"></script>
 </body>
 
 </html>

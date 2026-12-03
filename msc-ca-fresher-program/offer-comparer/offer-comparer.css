@@ -1,0 +1,131 @@
+/* Offer Comparer — Day 8 emerald/teal accent, phone-first (390px) & crisp desktop (1280px). */
+body.ap-page.ap-day-8 { --ap-accent: #0F766E; }
+.ap-topbar-title { padding: 4px 6px 4px 2px; line-height: 1.15; }
+.oc-main { max-width: 1220px; }
+.oc-loading { display: flex; align-items: center; gap: 12px; color: var(--ap-muted); }
+.oc-none { padding: 16px; color: var(--ap-muted); }
+
+.oc-day { margin: 0 0 2px; font-size: 12px; font-weight: 700; color: var(--ap-accent); text-transform: uppercase; letter-spacing: .04em; }
+.oc-hero { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.oc-hero > div:first-child { flex: 1 1 360px; min-width: 0; }
+.oc-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 0 auto; }
+.oc-hero-actions .ap-btn { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+
+/* Scenarios strip */
+.oc-scenarios { margin-bottom: 14px; }
+.oc-label-sm { margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--ap-muted); text-transform: uppercase; letter-spacing: .04em; }
+.oc-scenario-row { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+.oc-sc-btn { flex: 0 0 auto; min-height: 38px; padding: 6px 13px; border: 1px solid var(--ap-border-dark); border-radius: 999px; background: #fff; color: var(--ap-navy); font: 600 13px var(--ap-sans); cursor: pointer; white-space: nowrap; }
+.oc-sc-btn.is-on { background: var(--ap-accent); border-color: var(--ap-accent); color: #fff; }
+
+/* Verdict Hero Card */
+.oc-verdict { background: linear-gradient(145deg, #06152F 0%, #0e2e4f 100%) !important; color: #fff; margin-bottom: 16px; }
+.oc-verdict-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.oc-verdict-title { margin: 0; font-family: var(--ap-hand); font-size: 30px; line-height: 1.05; color: #fff; }
+.oc-est-pill { display: inline-flex; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.14); color: #e2e8f0; font-size: 12px; font-weight: 600; }
+
+.oc-scores { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 12px 0; }
+.oc-score-card { padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
+.oc-score-card.is-top { background: rgba(20, 184, 166, 0.18); border-color: #2dd4bf; }
+.oc-score-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.oc-score-name { font-size: 15px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.oc-score-pts { font-size: 22px; font-weight: 700; color: #5eead4; white-space: nowrap; }
+.oc-score-sub { margin: 2px 0 8px; font-size: 12.5px; color: #cbd5e1; }
+.oc-score-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.15); overflow: hidden; }
+.oc-score-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2dd4bf, #38bdf8); }
+.oc-score-kpis { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 12.5px; color: #e2e8f0; }
+
+.oc-leads { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+.oc-lead-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.12); color: #f8fafc; font-size: 12px; }
+.oc-lead-chip b { color: #5eead4; }
+
+.oc-mentor-box { padding: 12px 14px; border-radius: 10px; background: #FFF8DB; color: var(--ap-ink); font-size: 14px; line-height: 1.5; }
+.oc-mentor-box strong { font-family: var(--ap-hand); font-size: 20px; color: var(--ap-navy); }
+.oc-mentor-box p { margin: 4px 0 0; }
+
+/* Priority Weights Card */
+.oc-weights { margin-bottom: 16px; }
+.oc-weights-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.oc-sec-h { margin: 0; font-family: var(--ap-hand); font-size: 26px; line-height: 1.1; color: var(--ap-navy); }
+.oc-w-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.oc-w-chip { min-height: 32px; padding: 4px 10px; border: 1px solid var(--ap-border-dark); border-radius: 999px; background: #fff; font: 600 12px var(--ap-sans); color: var(--ap-navy); cursor: pointer; }
+.oc-w-chip:hover { background: var(--ap-hover); }
+.oc-w-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.oc-w-item { padding: 10px 12px; border-radius: 10px; background: var(--ap-bg); border: 1px solid var(--ap-border); }
+.oc-w-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.oc-w-top label { font-size: 12.5px; font-weight: 600; color: var(--ap-navy); }
+.oc-w-top span { font-size: 13px; font-weight: 700; color: var(--ap-accent); }
+.oc-range { width: 100%; accent-color: var(--ap-accent); cursor: pointer; }
+
+/* Offer Editor Cards */
+.oc-offers-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 10px; }
+.oc-offers-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+.oc-offer-card { border-top: 4px solid var(--ap-accent) !important; display: flex; flex-direction: column; gap: 10px; }
+.oc-offer-card[data-idx="1"] { border-top-color: #0057FF !important; }
+.oc-offer-card[data-idx="2"] { border-top-color: #F07C1E !important; }
+.oc-offer-card[data-idx="3"] { border-top-color: #7A5AF0 !important; }
+
+.oc-offer-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.oc-offer-tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ap-muted); }
+.oc-rm-btn { min-height: 30px; padding: 3px 10px; border: 1px solid #fecaca; border-radius: 8px; background: #fff; color: var(--ap-danger); font: 600 12px var(--ap-sans); cursor: pointer; }
+.oc-rm-btn:hover { background: #fef2f2; }
+
+.oc-field { display: flex; flex-direction: column; gap: 4px; }
+.oc-field label { font-size: 12.5px; font-weight: 600; color: var(--ap-navy); }
+.oc-field input, .oc-field select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--ap-border-dark); border-radius: 9px; font: 500 14px var(--ap-sans); color: var(--ap-ink); background: #fff; }
+.oc-field input:focus, .oc-field select:focus { outline: 2px solid color-mix(in srgb, var(--ap-accent) 35%, transparent); border-color: var(--ap-accent); }
+.oc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.oc-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 9px; background: var(--ap-bg); border: 1px solid var(--ap-border); font-size: 13px; font-weight: 600; color: var(--ap-navy); cursor: pointer; }
+.oc-toggle input { width: 18px; height: 18px; accent-color: var(--ap-accent); }
+
+/* 1-5 Ratings */
+.oc-rate-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--ap-border); }
+.oc-rate-row span { font-size: 13px; font-weight: 600; color: var(--ap-navy); }
+.oc-rate-pills { display: inline-flex; gap: 4px; }
+.oc-rate-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--ap-border-dark); background: #fff; font: 700 13px var(--ap-sans); color: var(--ap-ink); cursor: pointer; }
+.oc-rate-btn.is-on { background: var(--ap-navy); border-color: var(--ap-navy); color: #fff; }
+
+.oc-live-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; border-radius: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; }
+.oc-live-mini span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #065f46; }
+.oc-live-mini b { font-size: 16px; color: var(--ap-navy); }
+
+/* Side-by-side matrix (desktop table + phone stacked cards) */
+.oc-matrix-card { margin-bottom: 18px; }
+.oc-table-wrap { display: none; overflow-x: auto; }
+.oc-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.oc-table th, .oc-table td { padding: 10px 8px; border-top: 1px solid var(--ap-border); text-align: left; vertical-align: top; }
+.oc-table thead th { border-top: 0; font-size: 13px; font-weight: 700; color: var(--ap-navy); background: var(--ap-bg); }
+.oc-table tbody th { font-weight: 600; color: var(--ap-muted); width: 22%; font-size: 13px; }
+.oc-best-cell { background: #ecfdf5; font-weight: 700; color: #065f46; }
+.oc-cell-sub { display: block; font-size: 12px; font-weight: 400; color: var(--ap-muted); margin-top: 2px; }
+
+.oc-stack { display: grid; gap: 10px; margin-top: 10px; }
+.oc-stack-row { padding: 10px 12px; border: 1px solid var(--ap-border); border-radius: 10px; background: var(--ap-bg); }
+.oc-stack-row h3 { margin: 0 0 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ap-muted); }
+.oc-stack-item { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 4px 0; border-top: 1px solid var(--ap-border); font-size: 13.5px; }
+.oc-stack-item:first-of-type { border-top: 0; }
+.oc-stack-item.is-best b { color: var(--ap-success); }
+.oc-stack-item span { color: var(--ap-ink); font-weight: 500; }
+.oc-stack-item b { text-align: right; color: var(--ap-navy); }
+
+/* Toast */
+.oc-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 90; background: var(--ap-navy); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(6,21,47,.3); }
+
+@media (min-width: 720px) {
+  .oc-hero { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .oc-scores { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .oc-w-grid { grid-template-columns: repeat(4, 1fr); }
+  .oc-offers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .oc-table-wrap { display: block; margin-top: 10px; }
+  .oc-stack { display: none; }
+}
+@media (min-width: 1100px) {
+  .oc-offers-grid.count-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media print {
+  .ap-topbar, .oc-hero-actions, .oc-scenarios, .oc-weights, .oc-offers-head, .oc-offers-grid, .oc-toast { display: none !important; }
+  .oc-table-wrap { display: block !important; }
+  .oc-stack { display: none !important; }
+  .oc-verdict { background: #06152F !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

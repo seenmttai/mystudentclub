@@ -1,0 +1,641 @@
+{
+  "id": "cr-1",
+  "domain": "cr",
+  "number": 1,
+  "title": "Credit appraisal: renewing a working-capital limit",
+  "minutes": 70,
+  "learn": [
+    "How to spread three years of audited borrower financials",
+    "How to compute lending ratios against bank benchmarks",
+    "How to assess working-capital limits via MPBF Method II"
+  ],
+  "do": [
+    "Compute six FY 2028–29 credit ratios from the audited spread",
+    "Assess MPBF Method II permissible finance on accepted estimates",
+    "Draft the Credit Appraisal Note with risks and covenants"
+  ],
+  "case": {
+    "role": "Credit analyst, Mid-Corporate Credit, Ambar Commercial Bank (a simulation)",
+    "client": "Tamhini Drivetech Private Limited (borrower renewal proposal, Chakan)",
+    "team": "Anupam Trivedi (Credit Manager), Shubhada Sathe (Regional Credit Head), Kedar Phatak (RM)",
+    "goal": "Spread audited financials, compute lending ratios, assess MPBF and draft the renewal appraisal note",
+    "period": "Renewal May–June 2029 (audited FY 2026–27 to FY 2028–29; sanction 18 June 2029)",
+    "where": "Ambar Commercial Bank Regional Office, Sangam Bridge Road, Pune"
+  },
+  "brief": {
+    "from": "anupam",
+    "time": "9:20 am",
+    "messages": [
+      "Kedar wants ₹28 crore for Tamhini’s CC renewal. Spread FY 2028–29 ratios yourself first and check where inventory and debtors moved.",
+      "Run MPBF Method II on our accepted ₹160 crore revenue estimate, then draft risks and covenants before this goes to Shubhada."
+    ]
+  },
+  "documents": [
+    {
+      "id": "mail-kedar",
+      "type": "letter",
+      "style": "email",
+      "title": "Renewal proposal from Kedar Phatak · Chakan Branch",
+      "tab": "RM proposal",
+      "from": "kedar",
+      "to": "anupam",
+      "date": "21-05-2029",
+      "subject": "Tamhini Drivetech Pvt Ltd · CC renewal & enhancement ₹20 cr -> ₹28 cr",
+      "body": [
+        "Anupam,",
+        "Tamhini Drivetech (account taken over from Vindhya Commercial Bank on 12 June 2028) has submitted audited FY 2028–29 financials and requested renewal of its Cash Credit limit with enhancement from ₹20.00 crore to ₹28.00 crore (alongside existing TL-II ₹0.43 crore and TL-III ₹12.00 crore for the new gear-grinding line).",
+        "Management projects FY 2029–30 revenue of ₹165.00 crore. Credit policy trims projections to realistic ₹160.00 crore revenue, holding other current liabilities at last year’s 14.9% of revenue (₹23.84 crore), net working capital at 13.0% of revenue (₹20.80 crore), and allowing current assets 2 points above last year’s 41.6% -> 43.6% of revenue (₹69.76 crore) for gear-grinding inventory.",
+        "Note: This simulation is set in May–June 2029 (FY 2029–30 renewal) and worked on banking credit appraisal standards in force today."
+      ],
+      "sign": {
+        "name": "Kedar Phatak",
+        "role": "Relationship Manager, Ambar Commercial Bank, Chakan"
+      }
+    },
+    {
+      "id": "tbl-spread",
+      "type": "table",
+      "style": "statement",
+      "title": "Tamhini Drivetech · 3-Year Audited Financial Spread (₹ crore)",
+      "tab": "3-Yr spread",
+      "company": {
+        "name": "Tamhini Drivetech Private Limited",
+        "cin": "U29301MH2004PTC942620"
+      },
+      "subtitle": "Audited FY 2026–27 to FY 2028–29 (figures in ₹ crore)",
+      "check": false,
+      "columns": [
+        {
+          "key": "line",
+          "label": "Financial Metric (₹ crore)"
+        },
+        {
+          "key": "y27",
+          "label": "FY 2026–27",
+          "format": "num"
+        },
+        {
+          "key": "y28",
+          "label": "FY 2027–28",
+          "format": "num"
+        },
+        {
+          "key": "y29",
+          "label": "FY 2028–29",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "line": "Revenue from operations",
+          "y27": 118.33,
+          "y28": 131.8,
+          "y29": 146.2
+        },
+        {
+          "line": "EBITDA",
+          "y27": 14.12,
+          "y28": 16.08,
+          "y29": 18.42
+        },
+        {
+          "line": "Finance costs (total)",
+          "y27": 1.68,
+          "y28": 1.61,
+          "y29": 2.33
+        },
+        {
+          "line": "Profit after tax (PAT)",
+          "y27": 7.01,
+          "y28": 8.42,
+          "y29": 9.11
+        },
+        {
+          "line": "Current assets",
+          "y27": 47.56,
+          "y28": 53.68,
+          "y29": 60.8
+        },
+        {
+          "line": "Current liabilities (incl. bank CC)",
+          "y27": 33.69,
+          "y28": 39.65,
+          "y29": 41.81
+        },
+        {
+          "line": "Tangible net worth (TNW)",
+          "y27": 39.2,
+          "y28": 46.4,
+          "y29": 53.62
+        },
+        {
+          "line": "Total outside liabilities (TOL)",
+          "y27": 39.97,
+          "y28": 42.96,
+          "y29": 55.04
+        },
+        {
+          "line": "Trade receivables (closing)",
+          "y27": 24.79,
+          "y28": 27.8,
+          "y29": 31.24
+        },
+        {
+          "line": "Inventories (closing)",
+          "y27": 18.57,
+          "y28": 21.3,
+          "y29": 24.51
+        },
+        {
+          "line": "DSCR numerator (PAT + Dep + TL interest)",
+          "y27": 10.92,
+          "y28": 12.2,
+          "y29": 13.84
+        },
+        {
+          "line": "DSCR denominator (TL principal + TL interest)",
+          "y27": 3.79,
+          "y28": 3.75,
+          "y29": 3.99
+        }
+      ],
+      "notes": [
+        "FY 2028–29 COGS (materials + manufacturing) = ₹87.71 crore (inventory days = 24.51 ÷ 87.71 × 365 = 102 days; receivable days = 31.24 ÷ 146.20 × 365 = 78 days).",
+        "Total debt rose from ₹18.15 cr (FY 2027–28) to ₹29.76 cr (FY 2028–29) on the ₹12.00 cr TL-III drawn for the gear-grinding line."
+      ]
+    },
+    {
+      "id": "policy-bank",
+      "type": "letter",
+      "style": "policy",
+      "title": "Ambar Commercial Bank · Mid-Corporate Credit Policy",
+      "tab": "Bank policy",
+      "letterhead": {
+        "name": "Ambar Commercial Bank Ltd",
+        "address": "Mid-Corporate Credit, Sangam Bridge Road, Pune 411001"
+      },
+      "subject": "Financial Benchmarks and MPBF Method II Assessment Rules",
+      "body": [
+        "## Internal financial benchmarks",
+        "- Current Ratio: at least 1.25×",
+        "- Total Outside Liabilities / Tangible Net Worth (TOL/TNW): at most 3.00×",
+        "- Debt Service Coverage Ratio (DSCR): at least 1.50×",
+        "- Interest Coverage Ratio (EBITDA ÷ Finance costs): at least 2.50×",
+        "## Permissible Working-Capital Finance (limits above ₹5 crore)",
+        "1. Working-Capital Gap (WCG) = Accepted Current Assets − Accepted Current Liabilities other than bank borrowings.",
+        "2. Minimum borrower margin = 25% of Accepted Current Assets.",
+        "3. Permissible Bank Finance (MPBF) = WCG minus the HIGHER of (a) 25% of Accepted Current Assets and (b) Projected Net Working Capital (NWC).",
+        "4. Sanctioned limit is rounded down cleanly within permissible finance and subject to monthly stock statements due by the 10th of the next month (25% stock margin, 50% debtor margin, 90-day cover period)."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Compute Tamhini’s FY 2028–29 credit lending ratios",
+      "prompt": "Spread Tamhini Drivetech’s FY 2028–29 financial ratios from the audited spread and check them against Ambar Commercial Bank’s policy benchmarks.",
+      "hints": [
+        "Current ratio = 60.80 ÷ 41.81; TOL/TNW = 55.04 ÷ 53.62; Interest cover = 18.42 ÷ 2.33; DSCR = 13.84 ÷ 3.99.",
+        "Receivable days = 31.24 ÷ 146.20 × 365."
+      ],
+      "docs": [
+        "tbl-spread",
+        "policy-bank"
+      ],
+      "columns": [
+        {
+          "key": "ratio",
+          "label": "FY 2028–29 Lending Ratio"
+        },
+        {
+          "key": "val",
+          "label": "Computed",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "id": "cr",
+          "cells": {
+            "ratio": "Current ratio (×) [benchmark >= 1.25]",
+            "val": {
+              "input": true,
+              "answer": 1.45,
+              "tolerance": 0.02,
+              "working": "60.80 ÷ 41.81 = 1.454"
+            }
+          }
+        },
+        {
+          "id": "tol",
+          "cells": {
+            "ratio": "TOL / TNW (×) [benchmark <= 3.00]",
+            "val": {
+              "input": true,
+              "answer": 1.03,
+              "tolerance": 0.02,
+              "working": "55.04 ÷ 53.62 = 1.026"
+            }
+          }
+        },
+        {
+          "id": "ebm",
+          "cells": {
+            "ratio": "EBITDA margin (%)",
+            "val": {
+              "input": true,
+              "answer": 12.6,
+              "tolerance": 0.05,
+              "format": "pct2",
+              "working": "18.42 ÷ 146.20 × 100 = 12.60%"
+            }
+          }
+        },
+        {
+          "id": "icr",
+          "cells": {
+            "ratio": "Interest cover (EBITDA ÷ Finance costs) (×) [>= 2.50]",
+            "val": {
+              "input": true,
+              "answer": 7.91,
+              "tolerance": 0.05,
+              "working": "18.42 ÷ 2.33 = 7.906"
+            }
+          }
+        },
+        {
+          "id": "dscr",
+          "cells": {
+            "ratio": "DSCR (×) [benchmark >= 1.50]",
+            "val": {
+              "input": true,
+              "answer": 3.47,
+              "tolerance": 0.03,
+              "working": "13.84 ÷ 3.99 = 3.469"
+            }
+          }
+        },
+        {
+          "id": "rdays",
+          "cells": {
+            "ratio": "Receivable days (days)",
+            "val": {
+              "input": true,
+              "answer": 78,
+              "tolerance": 1,
+              "working": "31.24 ÷ 146.20 × 365 = 78.0 days"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "cr.val": "1.45× exceeds the bank’s 1.25× minimum and improved from 1.35× in FY 2027–28.",
+        "icr.val": "7.91× comfortably beats the 2.50× floor, though lower than 9.98× a year earlier due to TL-III interest."
+      },
+      "weight": 5
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Assess Permissible Bank Finance (MPBF Method II)",
+      "prompt": "Using the bank-accepted FY 2029–30 estimates (₹160.00 crore revenue), compute the working-capital gap, 25% margin, permissible finance and recommended CC limit (₹ crore).",
+      "hints": [
+        "WCG = ₹69.76 cr − ₹23.84 cr = ₹45.92 cr. Compare 25% of ₹69.76 cr (₹17.44 cr) against projected NWC (₹20.80 cr) and deduct the higher figure."
+      ],
+      "docs": [
+        "mail-kedar",
+        "policy-bank"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "MPBF Assessment Step"
+        },
+        {
+          "key": "val",
+          "label": "Amount (₹ crore)",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "id": "wcg",
+          "cells": {
+            "line": "Working-capital gap (Accepted CA ₹69.76 − Other CL ₹23.84)",
+            "val": {
+              "input": true,
+              "answer": 45.92,
+              "tolerance": 0.05,
+              "working": "69.76 − 23.84 = 45.92"
+            }
+          }
+        },
+        {
+          "id": "m25",
+          "cells": {
+            "line": "25% minimum margin on Accepted Current Assets (₹69.76 cr)",
+            "val": {
+              "input": true,
+              "answer": 17.44,
+              "tolerance": 0.05,
+              "working": "25% × 69.76 = 17.44"
+            }
+          }
+        },
+        {
+          "id": "mpbf",
+          "cells": {
+            "line": "Permissible Bank Finance (WCG less higher of 25% CA or ₹20.80 NWC)",
+            "val": {
+              "input": true,
+              "answer": 25.12,
+              "tolerance": 0.05,
+              "follow": "{wcg.val} - 20.80",
+              "working": "45.92 − max(17.44, 20.80) = 45.92 − 20.80 = 25.12"
+            }
+          }
+        },
+        {
+          "id": "sanc",
+          "cells": {
+            "line": "Recommended sanctioned CC limit (rounded down cleanly)",
+            "val": {
+              "input": true,
+              "answer": 25.0,
+              "tolerance": 0.01,
+              "working": "Sanctioned at ₹25.00 crore (vs ₹28.00 cr requested)"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "mpbf.val": "Projected NWC of ₹20.80 cr exceeds the 25% minimum margin (₹17.44 cr), so MPBF = 45.92 − 20.80 = ₹25.12 crore.",
+        "sanc.val": "Cannot justify ₹28.00 crore requested; recommend renewing and enhancing CC from ₹20.00 crore to ₹25.00 crore."
+      },
+      "weight": 7
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Credit risk, working-capital stretch and covenant calls",
+      "prompt": "Answer Anupam Trivedi and Shubhada Sathe’s three credit-committee questions.",
+      "hints": [
+        "Shubhada reads risks before strengths and sends back any proposal without sharp covenants."
+      ],
+      "docs": [
+        "mail-kedar",
+        "tbl-spread",
+        "policy-bank"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why projected NWC rather than 25% of CA governs MPBF",
+          "text": "Under Ambar Commercial Bank’s MPBF formula, why did we deduct ₹20.80 crore (NWC) instead of ₹17.44 crore (25% of CA) from WCG?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Bank credit policy requires deducting the lower of 25% CA and projected NWC so borrowers maximise working-capital drawings",
+              "why": "Deducting the lower figure would over-lend and allow NWC diversion."
+            },
+            {
+              "id": "b",
+              "text": "Deducting the higher of 25% CA and NWC prevents over-lending where surplus long-term funds exist",
+              "correct": true,
+              "why": "Prevents excess bank financing where projected NWC already exceeds the 25% floor."
+            },
+            {
+              "id": "c",
+              "text": "Because 25% margin applies only to term loans",
+              "why": "25% CA margin is the Method II working-capital floor."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Key operating watch-item in Tamhini’s 3-year trend",
+          "text": "All four policy ratios pass comfortably, yet what balance-sheet stretch across FY 2026–27 to FY 2028–29 requires monitoring?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Inventory days crept up from 95 to 102 days and total debt jumped to ₹29.76 cr on TL-III, so stock movement and >90-day debtors must be tracked tightly",
+              "correct": true,
+              "why": "Gradual inventory build plus ₹12 cr TL-III repayments starting June 2029 require tight drawing-power discipline."
+            },
+            {
+              "id": "b",
+              "text": "EBITDA margin collapsed below 5%",
+              "why": "EBITDA margin actually expanded from 11.93% to 12.60%."
+            },
+            {
+              "id": "c",
+              "text": "Net worth declined every year",
+              "why": "Tangible net worth grew strongly from ₹39.20 cr to ₹53.62 cr."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Why Shubhada rejects an appraisal without covenants",
+          "text": "Which set of covenants belongs in the sanction letter for Tamhini’s ₹25.00 crore Cash Credit?",
+          "options": [
+            {
+              "id": "a",
+              "text": "No covenants needed because DSCR is 3.47×",
+              "why": "Shubhada sends back any recommendation without monitoring covenants."
+            },
+            {
+              "id": "b",
+              "text": "Require Tamhini to stop selling to OEMs",
+              "why": "OEM auto-component manufacturing is Tamhini’s core business."
+            },
+            {
+              "id": "c",
+              "text": "Monthly stock and debtor statements by the 10th (90-day debtor cover, 25%/50% margins), maintaining CR >= 1.25×, TOL/TNW <= 3.0× and DSCR >= 1.5×",
+              "correct": true,
+              "why": "Directly enforces bank policy benchmarks and drawing-power discipline."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the Credit Appraisal Note recommendation",
+      "prompt": "Assemble the concise appraisal summary for Regional Credit Head Shubhada Sathe.",
+      "hints": [
+        "State risks and covenants clearly alongside the ₹25.00 crore MPBF-backed sanction recommendation."
+      ],
+      "docs": [
+        "mail-kedar",
+        "tbl-spread",
+        "policy-bank"
+      ],
+      "slots": [
+        {
+          "id": "prop",
+          "label": "Facility & assessment call",
+          "options": [
+            {
+              "id": "a",
+              "text": "Recommend renewing and enhancing Tamhini Drivetech’s Cash Credit from ₹20.00 crore to ₹25.00 crore (declining the ₹28.00 crore request), supported by MPBF of ₹25.12 crore on bank-accepted FY 2029–30 revenue of ₹160.00 crore.",
+              "correct": true,
+              "why": "Clear sanction decision backed directly by Method II MPBF math."
+            },
+            {
+              "id": "b",
+              "text": "Sanction the full ₹28.00 crore requested to keep the relationship manager happy.",
+              "why": "Breaches the bank’s ₹25.12 crore MPBF ceiling."
+            }
+          ]
+        },
+        {
+          "id": "fin",
+          "label": "Financial & ratio strength",
+          "options": [
+            {
+              "id": "a",
+              "text": "Revenue expanded from ₹118.33 cr to ₹146.20 cr over three years with EBITDA margin improving to 12.60%; FY 2028–29 ratios clear all policy norms (CR 1.45×, TOL/TNW 1.03×, ICR 7.91×, DSCR 3.47×).",
+              "correct": true,
+              "why": "Summarises 3-year trajectory and all four policy ratios cleanly."
+            },
+            {
+              "id": "b",
+              "text": "Tamhini breached current ratio and DSCR norms in FY 2028–29.",
+              "why": "Every ratio comfortably exceeds bank benchmarks."
+            }
+          ]
+        },
+        {
+          "id": "risk",
+          "label": "Key risks & mitigants",
+          "options": [
+            {
+              "id": "a",
+              "text": "Key risks are rising inventory days (95 -> 102 days) and ₹12.00 cr TL-III repayments commencing June 2029 (₹60 lakh/quarter); mitigated by 3.47× DSCR, ₹13.09 cr cash accruals and conservative ₹160 cr revenue sizing.",
+              "correct": true,
+              "why": "Reads risks honestly and pairs each with a quantified mitigant."
+            },
+            {
+              "id": "b",
+              "text": "There are no credit risks in this borrower’s file.",
+              "why": "Shubhada reads risks first; no corporate credit is risk-free."
+            }
+          ]
+        },
+        {
+          "id": "cov",
+          "label": "Sanction covenants",
+          "options": [
+            {
+              "id": "a",
+              "text": "Subject to monthly stock/debtor statements by the 10th (excluding >90-day debtors and non-core stores/traded goods from DP), quarterly TL-III servicing, and maintaining CR >= 1.25×, TOL/TNW <= 3.0× and DSCR >= 1.5×.",
+              "correct": true,
+              "why": "Specific, enforceable drawing-power and financial covenants matching bank policy."
+            },
+            {
+              "id": "b",
+              "text": "Annual stock statement submission only, with no debtor ageing limit.",
+              "why": "Violates Ambar Commercial Bank’s monthly 10th and 90-day debtor cover rules."
+            }
+          ]
+        }
+      ],
+      "template": "{prop}\n\n{fin}\n\n{risk}\n\n{cov}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "anupam",
+    "text": "Re-spread FY 2028–29 carefully and re-read the bank’s Method II policy. WCG minus the higher of 25% CA and ₹20.80 crore NWC decides the permissible limit."
+  },
+  "wrapPartial": {
+    "from": "anupam",
+    "text": "Good progress, though check the MPBF deduction (higher of 25% CA or projected NWC) or one of the FY 2028–29 ratios before placing it before Shubhada."
+  },
+  "wrap": {
+    "from": "anupam",
+    "text": "Tight appraisal note. Ratios match my own spread, MPBF caps the limit cleanly at ₹25 crore against Kedar’s ₹28 crore ask, and Shubhada will like the debtor-ageing and stock-statement covenants."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.5,
+      "note": "Compute more FY 2028–29 credit ratios accurately before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Compute the MPBF working and recommended limit accurately, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "Tamhini clears all four policy ratios (CR 1.45×, TOL/TNW 1.03×, ICR 7.91×, DSCR 3.47×), but MPBF on ₹160 crore accepted revenue caps permissible finance at ₹25.12 crore -> sanction ₹25.00 crore CC.",
+    "blocks": [
+      {
+        "type": "list",
+        "label": "Sanction decision summary (18 June 2029)",
+        "items": [
+          "Cash Credit limit renewed and enhanced from ₹20.00 crore to ₹25.00 crore (not ₹28.00 crore).",
+          "Working-capital gap ₹45.92 crore minus projected NWC ₹20.80 crore (higher than 25% CA ₹17.44 crore) = ₹25.12 crore MPBF.",
+          "Mandatory monthly stock statements by the 10th with 90-day debtor cover."
+        ]
+      },
+      {
+        "type": "note",
+        "from": "shubhada",
+        "text": "Approved at ₹25.00 crore. Good discipline holding the limit to MPBF and flagging inventory build up front; keep Swati tight on monthly stock statements."
+      }
+    ]
+  },
+  "principles": [
+    "A credit analyst tests borrower projections conservatively before sizing working-capital limits.",
+    "Under MPBF Method II, deduct the higher of 25% of current assets and projected NWC from the working-capital gap.",
+    "Every sanction recommendation pairs financial strengths with honest risks and enforceable covenants."
+  ],
+  "earned": {
+    "clause": "computed three-year borrower lending ratios and MPBF Method II permissible finance of ₹{mpbf} crore in a credit simulation; drafted the renewal appraisal note with covenants",
+    "counts": {
+      "mpbf": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "mpbf",
+        "col": "val"
+      },
+      "dscr_v": {
+        "kind": "cell",
+        "task": "t1",
+        "row": "dscr",
+        "col": "val"
+      }
+    },
+    "fallback": "computed corporate lending ratios, assessed working-capital finance under MPBF Method II and drafted a renewal appraisal note with covenants in a credit simulation"
+  },
+  "interview": [
+    {
+      "q": "Walk me through how you assess a working-capital Cash Credit renewal using MPBF Method II.",
+      "checking": "whether you validate projections, compute WCG, compare 25% CA margin against NWC and tie limit to covenants",
+      "outline": [
+        "I spread three audited years first, checking CR, TOL/TNW, ICR, DSCR and working-capital days.",
+        "On bank-accepted revenue of ₹160 crore, WCG was ₹45.92 crore against ₹20.80 crore NWC.",
+        "Deducting ₹20.80 crore NWC (above 25% CA) gave ₹25.12 crore MPBF, capping sanction at ₹25 crore."
+      ]
+    },
+    {
+      "q": "What covenants do you pair with a working-capital enhancement even when historical ratios look strong?",
+      "checking": "whether you protect against drawing-power leakage and post-capex liquidity stretch",
+      "outline": [
+        "I require monthly stock and debtor statements by the 10th with strict 90-day debtor cover.",
+        "I exclude non-core stores and traded goods from drawing power and enforce 25%/50% margins.",
+        "I set ongoing financial covenants on CR (>=1.25×), TOL/TNW (<=3.0×) and DSCR (>=1.5×)."
+      ]
+    }
+  ]
+}

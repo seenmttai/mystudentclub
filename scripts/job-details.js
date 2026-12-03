@@ -586,7 +586,7 @@ async function prefetchEnrollmentStatus(userId, tableName = null) {
         if (hasAny) {
             const [r1, r2] = await Promise.all([
                 supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).eq('course', 'industrial-training-mastery'),
-                supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).eq('course', 'msc-ca-freshers-program')
+                supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).in('course', ['msc-ca-freshers-program', 'msc-ca-freshers-program-legacy'])
             ]);
             enrollmentStatusCache.industrialTraining = (r1.count || 0) > 0;
             enrollmentStatusCache.freshers = (r2.count || 0) > 0;
@@ -634,7 +634,7 @@ async function checkEnrollmentForTable(tableName, userId) {
     if (tableName === 'Industrial Training Job Portal') {
         return enrollments.includes('industrial-training-mastery');
     } else if (tableName === 'Fresher Jobs') {
-        return enrollments.includes('msc-ca-freshers-program');
+        return enrollments.includes('msc-ca-freshers-program') || enrollments.includes('msc-ca-freshers-program-legacy');
     } else {
         return enrollments.length > 0;
     }
