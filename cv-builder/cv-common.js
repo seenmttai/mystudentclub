@@ -612,6 +612,8 @@ function renderArticleshipBranding(data) {
     const footer = makeLine('CA Padam Bhansali | My Student Club', 'footer');
     footer.style.bottom = `${inset.bottom}px`;
     // Both lines go first: layouts that fit the page by measuring their last block must never measure the footer.
+    // The export asks for the CV without the programme lines; the page keeps the room they take.
+    if (data.omitProgramBrand) return;
     page.prepend(heading, footer);
 }
 

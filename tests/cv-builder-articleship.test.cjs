@@ -313,3 +313,24 @@ test('AI Enhance retains the Worker contract with applicant context', async () =
     assert.match(request.custom_prompt, /square-bracket placeholders unchanged/);
     assert.match(request.custom_prompt, /Keep it short\./);
 });
+
+test('the programme header and footer show in the preview and are left out when the export asks for no branding', () => {
+    const { JSDOM } = require('jsdom');
+    const start = renderer.indexOf('function renderArticleshipBranding');
+    const end = renderer.indexOf('function syncDocumentTitle', start);
+    assert.notEqual(start, -1);
+    assert.notEqual(end, -1);
+    const dom = new JSDOM('<!doctype html><body><div id="cv-page"><h1>Riya Shah</h1></div></body>', { runScripts: 'outside-only' });
+    dom.window.eval(`function getPageContainer() { return document.getElementById('cv-page') || document.querySelector('.cv-page'); }\n${renderer.slice(start, end)}`);
+    const brand = () => dom.window.document.querySelectorAll('[data-msc-program-brand]').length;
+
+    dom.window.renderArticleshipBranding({ articleshipApplicant: true, articleshipLayoutName: 'Design 1' });
+    assert.equal(brand(), 2, 'the preview keeps both lines');
+
+    dom.window.renderArticleshipBranding({ articleshipApplicant: true, articleshipLayoutName: 'Design 1', omitProgramBrand: true });
+    assert.equal(brand(), 0, 'the export carries neither line');
+    assert.ok(dom.window.document.body.classList.contains('msc-articleship-print'), 'the A4 print rules still apply');
+
+    dom.window.renderArticleshipBranding({ omitProgramBrand: true });
+    assert.equal(brand(), 0, 'a normal CV is untouched');
+});
