@@ -384,8 +384,8 @@
                     <div class="contact" id="contact-block">
                         <div class="contact-item" id="ci-email"><a id="ci-email-link" class="email" href="#"><span
                                     data-field="email"></span></a></div>
-                        <div class="contact-item" id="ci-linkedin"><span data-field="linkedin"></span></div>
-                        <div class="contact-item" id="ci-phone"><span data-field="phone"></span></div>
+                        <div class="contact-item" id="ci-linkedin"><a id="ci-linkedin-link" href="#" target="_blank" rel="noopener noreferrer"><span data-field="linkedin"></span></a></div>
+                        <div class="contact-item" id="ci-phone"><a id="ci-phone-link" href="#"><span data-field="phone"></span></a></div>
                     </div>
                 </div>
 
@@ -604,6 +604,15 @@
             if (ciLinkedin) ciLinkedin.style.display = linkedin ? '' : 'none';
             if (ciPhone) ciPhone.style.display = hasPhone ? '' : 'none';
             if (emailLink) emailLink.href = email ? 'mailto:' + email : '#';
+            // LinkedIn opens in a new tab; the phone number starts a call (digits and a leading + only).
+            const linkedinLink = document.getElementById('ci-linkedin-link');
+            const phoneLink = document.getElementById('ci-phone-link');
+            if (linkedinLink) linkedinLink.href = linkedin ? (/^https?:\/\//i.test(linkedin) ? linkedin : 'https://' + linkedin) : '#';
+            if (phoneLink) {
+                const phoneText = (document.querySelector('#ci-phone [data-field="phone"]')?.textContent || '').trim();
+                const dial = phoneText.replace(/[^\d+]/g, '');
+                phoneLink.href = dial ? 'tel:' + dial : '#';
+            }
 
             const block = document.getElementById('contact-block');
             if (block) block.style.display = (email || linkedin || hasPhone) ? '' : 'none';

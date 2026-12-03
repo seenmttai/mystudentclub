@@ -234,8 +234,11 @@ function renderCV(data) {
             html += `</div>`;
         });
         groupedEduContainer.innerHTML = html;
+        toggleSectionElement(groupedEduContainer, true);
     } else if (groupedEduContainer) {
         groupedEduContainer.innerHTML = '';
+        // No education entries: hide the whole section, not just its list, so no empty heading bar is left behind
+        toggleSectionElement(groupedEduContainer, false);
     }
 
     // 4. Experience
