@@ -121,3 +121,17 @@ test('Classic centres the name on the photo instead of sitting at the bottom of 
     const classic = fs.readFileSync(path.join(root, 'cv-builder', 'classic.html'), 'utf8');
     assert.match(classic, /\.cv-has-photo \.header\s*\{[^}]*align-items:\s*center/);
 });
+
+test('Bold Modern hides the whole Education section when there are no entries', () => {
+    const common = fs.readFileSync(path.join(root, 'cv-builder', 'cv-common.js'), 'utf8');
+    assert.match(common, /groupedEduContainer\.innerHTML = '';\s*(\/\/[^\n]*\n\s*)?toggleSectionElement\(groupedEduContainer, false\)/);
+    assert.match(common, /groupedEduContainer\.innerHTML = html;\s*toggleSectionElement\(groupedEduContainer, true\)/);
+});
+
+test('Inset Frame LinkedIn and phone are links, like the email', () => {
+    const inset = fs.readFileSync(path.join(root, 'cv-builder', 'inset-frame.html'), 'utf8');
+    assert.match(inset, /id="ci-linkedin-link" href="#" target="_blank" rel="noopener noreferrer"/);
+    assert.match(inset, /id="ci-phone-link" href="#"/);
+    assert.match(inset, /phoneLink\.href = dial \? 'tel:' \+ dial : '#'/);
+    assert.match(inset, /linkedinLink\.href = linkedin \?/);
+});
