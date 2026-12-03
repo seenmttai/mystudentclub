@@ -854,9 +854,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `${dayMatchCount} ${dayMatchCount === 1 ? 'Match' : 'Matches'}`
                 : (isFresherCockpit() && dayDoneCount > 0
                     ? `${dayDoneCount}/${dayResourceCount} Done`
-                    : (isCompactResourceCourse() && day.videos.length === 1 && dayResourceCount > 0
-                        ? `${dayResourceCount} ${dayResourceCount === 1 ? 'Item' : 'Items'}`
-                        : `${day.videos.length} Session${day.videos.length !== 1 ? 's' : ''}`));
+                    : (isFresherCockpit() && day.videos.length > 1
+                        ? `${day.videos.length} Videos · ${dayResourceCount} Items`
+                        : (isCompactResourceCourse() && day.videos.length === 1 && dayResourceCount > 0
+                            ? `${dayResourceCount} ${dayResourceCount === 1 ? 'Item' : 'Items'}`
+                            : `${day.videos.length} Session${day.videos.length !== 1 ? 's' : ''}`)));
 
             const moduleDiv = document.createElement('div');
             moduleDiv.className = 'course-module';
@@ -892,11 +894,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const dayIndex = parseInt(el.dataset.dayIndex);
                 if (!isNaN(dayIndex)) {
                     const dayObj = state.courseSections[dayIndex];
-                    if (isFresherCockpit() && dayObj && dayObj.videos.length === 1) {
-                        const targetVid = dayObj.videos[0].id;
-                        if (state.currentVideoId !== targetVid) {
+                    if (isFresherCockpit() && dayObj && dayObj.videos.length >= 1) {
+                        const isInsideDay = dayObj.videos.some(v => v.id === state.currentVideoId);
+                        if (!isInsideDay) {
                             dayObj.expanded = true;
-                            selectVideo(targetVid);
+                            selectVideo(dayObj.videos[0].id);
                         } else {
                             dayObj.expanded = !dayObj.expanded;
                             renderCourseModules();
@@ -1944,8 +1946,14 @@ document.addEventListener('DOMContentLoaded', () => {
             DOMElements.videoLoadingOverlay.style.display = 'none';
         }
 
-        const resourceSession = isCompactResourceCourse() && currentVideo?.resources?.length &&
-            !currentVideo.hlsPath && !currentVideo.fileName;
+        const currentDayObjForTab = state.courseSections.find(s => s.videos.some(v => v.id === currentVideo?.id));
+        const fresherDayHasResources = isFresherCockpit() && Boolean(
+            currentDayObjForTab && currentDayObjForTab.videos.some(v => Array.isArray(v.resources) && v.resources.length > 0)
+        );
+        const resourceSession = fresherDayHasResources || (
+            isCompactResourceCourse() && currentVideo?.resources?.length &&
+            !currentVideo.hlsPath && !currentVideo.fileName
+        );
         if (isFresherCockpit()) {
             fresherCockpitState.filter = 'all';
             fresherCockpitState.scope = 'day';
@@ -1967,6 +1975,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const currentVideo = findVideoById(state.currentVideoId);
         if (!currentVideo) return;
 
+        const currentDayObj = state.courseSections.find(s => s.videos.some(v => v.id === currentVideo.id));
+        const fresherDayResources = isFresherCockpit() && currentDayObj
+            ? currentDayObj.videos.flatMap(v => (v.resources || []).map(r => ({ resource: r, videoId: v.id })))
+            : (currentVideo.resources || []).map(r => ({ resource: r, videoId: currentVideo.id }));
+        const hasResourcesForTab = fresherDayResources.length > 0;
+
         DOMElements.courseTabsContainer.innerHTML = '';
         const tabs = ['overview', 'resources', 'discussion', 'report'];
         tabs.forEach(tabId => {
@@ -1975,7 +1989,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.textContent = tabId === 'report' ? (isCompactResourceCourse() ? 'Report issue' : 'Report an Issue') : tabId.charAt(0).toUpperCase() + tabId.slice(1);
             btn.dataset.tab = tabId;
 
-            if (tabId === 'resources' && (!currentVideo.resources || currentVideo.resources.length === 0)) {
+            if (tabId === 'resources' && !hasResourcesForTab) {
                 return;
             }
 
@@ -1987,19 +2001,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         DOMElements.tabContents.overview.innerHTML = currentVideo.description
-            ? `<h3>Day Summary</h3><p>${currentVideo.description.replace(/\n/g, '<br>')}</p>${isFresherCockpit() ? '<p style="margin-top:1rem;"><button type="button" class="fresher-next-btn" id="overview-go-resources-btn"><i class="fas fa-folder-open"></i> Open Day Resources</button></p>' : ''}`
+            ? `<h3>Day Summary</h3><p>${currentVideo.description.replace(/\n/g, '<br>')}</p>${isFresherCockpit() && hasResourcesForTab ? '<p style="margin-top:1rem;"><button type="button" class="fresher-next-btn" id="overview-go-resources-btn"><i class="fas fa-folder-open"></i> Open Day Resources</button></p>' : ''}`
             : '<p>No description available for this session.</p>';
         const goResBtn = document.getElementById('overview-go-resources-btn');
         if (goResBtn) goResBtn.addEventListener('click', () => setActiveTab('resources'));
 
         DOMElements.tabContents.resources.innerHTML = '';
-        if (currentVideo.resources && currentVideo.resources.length > 0) {
+        if (hasResourcesForTab) {
             if (isFresherCockpit()) {
-                const currentDayObj = state.courseSections.find(s => s.videos.some(v => v.id === currentVideo.id));
                 const currentDayNum = currentDayObj ? currentDayObj.day_number : 0;
                 const currentDayTitle = currentDayObj ? currentDayObj.title : currentVideo.title;
 
-                const dayResList = currentVideo.resources.map(r => ({ resource: r, dayNum: currentDayNum, dayTitle: currentDayTitle, videoId: currentVideo.id }));
+                const dayResList = fresherDayResources.map(x => ({ resource: x.resource, dayNum: currentDayNum, dayTitle: currentDayTitle, videoId: x.videoId }));
                 const allResList = [];
                 state.courseSections.forEach(sec => {
                     sec.videos.forEach(v => {
@@ -2045,15 +2058,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     `<option value="${code}"${activeDomain === code ? ' selected' : ''}>${escapeHtml(label)}</option>`
                 ).join('');
 
+                const multiRecBar = (currentDayObj && currentDayObj.videos.length > 1)
+                    ? `<div class="fresher-recording-switcher" role="group" aria-label="Session recordings for this Day">
+                            <span class="fresher-ctrl-label"><i class="fas fa-play-circle"></i> Recordings</span>
+                            ${currentDayObj.videos.map((v, idx) => `<button type="button" class="fresher-rec-btn${v.id === currentVideo.id ? ' active' : ''}" data-rec-video="${v.id}">${idx + 1}. ${escapeHtml(v.title)}</button>`).join('')}
+                       </div>`
+                    : '';
+
                 let cockpitHTML = `
                     <div class="fresher-day-banner" id="fresher-day-banner">
                         <div class="fresher-day-banner-top">
                             <div class="fresher-day-title-row">
-                                <span class="fresher-day-kicker">${escapeHtml(currentDayTitle)}</span>
+                                <span class="fresher-day-kicker">${escapeHtml(currentDayTitle)}${currentVideo.fileName ? ' · <span class="fresher-rec-pill"><i class="fas fa-video"></i> Previous Batch Recording</span>' : ''}</span>
                                 ${currentVideo.description ? `<p class="fresher-day-goal">${escapeHtml(currentVideo.description)}</p>` : ''}
                             </div>
                             ${nextUnfinished ? `<button type="button" class="fresher-next-btn" id="fresher-next-up-btn" data-next-day="${nextUnfinished.dayNum}" data-next-video="${nextUnfinished.videoId}" data-next-title="${escapeHtml(nextUnfinished.resource.title)}"><i class="fas fa-arrow-right"></i> <span>Next: ${escapeHtml(nextUnfinished.resource.title.length > 34 ? nextUnfinished.resource.title.slice(0, 33) + '…' : nextUnfinished.resource.title)}</span></button>` : `<span class="fresher-stat-pill" style="background:#dcfce7;border-color:#86efac;color:#166534;"><i class="fas fa-check-circle"></i> All ${allResList.length} done</span>`}
                         </div>
+                        ${multiRecBar}
                         <div class="fresher-day-stats">
                             ${statPills.join('')}
                             <span class="fresher-stat-pill"><i class="fas fa-check-circle" style="color:#16a34a;"></i> ${dayDone}/${dayResList.length} Done (${dayPct}%)</span>
@@ -2147,6 +2168,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 DOMElements.tabContents.resources.innerHTML = resourcesHTML;
+
+                DOMElements.tabContents.resources.querySelectorAll('.fresher-rec-btn[data-rec-video]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const targetVid = parseInt(btn.dataset.recVideo);
+                        if (!isNaN(targetVid) && targetVid !== state.currentVideoId) {
+                            await selectVideo(targetVid);
+                        }
+                    });
+                });
 
                 const nextBtn = document.getElementById('fresher-next-up-btn');
                 if (nextBtn) {
@@ -2297,7 +2327,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // open its Overview instead of an empty panel with no tab selected.
         if (tabId === 'resources') {
             const current = typeof findVideoById === 'function' ? findVideoById(state.currentVideoId) : null;
-            if (current && (!Array.isArray(current.resources) || current.resources.length === 0)) tabId = 'overview';
+            const currentDay = isFresherCockpit() && current
+                ? state.courseSections.find(s => s.videos.some(v => v.id === current.id))
+                : null;
+            const hasAnyDayRes = currentDay
+                ? currentDay.videos.some(v => Array.isArray(v.resources) && v.resources.length > 0)
+                : Boolean(current && Array.isArray(current.resources) && current.resources.length > 0);
+            if (current && !hasAnyDayRes) tabId = 'overview';
         }
         state.activeTab = tabId;
         DOMElements.courseTabsContainer.querySelectorAll('.tab-btn').forEach(btn => {
