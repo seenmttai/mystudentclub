@@ -577,7 +577,7 @@
             { type: 'script', src: '/scripts/articleship-progress.js?v=20261110-r1' },
             { type: 'script', src: '/scripts/articleship-cv-builder.js?v=20261110-r1' },
             { type: 'style', src: '/articleship-program/cv-builder/stage.css?v=20261110-r1' },
-            { type: 'script', src: '/articleship-program/cv-builder/stage.js?v=20261110-r1' }
+            { type: 'script', src: '/articleship-program/cv-builder/stage.js?v=20261203-r1' }
         ];
         const loadedAssets = new Set();
         let articleshipFeaturePromise = null;
@@ -3250,6 +3250,10 @@
             }
         }
 
+        // Bold Modern, Inset Frame and Clean Rule are the free templates; the export Worker exports any other template
+        // only for an enrolled student. The list lives in scripts/program-access.js and must equal the Worker's.
+        const FREE_TEMPLATES = window.MSCProgramAccess?.FREE_TEMPLATES || ['bold-modern.html', 'inset-frame.html', 'clean-rule.html'];
+
         function renderTemplateCards() {
             const grid = document.getElementById('template-grid');
             const currentTemplate = document.getElementById('template-select').value;
@@ -3259,15 +3263,24 @@
             }
             
             const templates = TEMPLATES.filter(t => isArticleshipTemplate(t.file) === IS_ARTICLESHIP_MODE);
-            grid.innerHTML = templates.map(t => `
+            // The free templates come first, in the order FREE_TEMPLATES lists them; the rest keep their order.
+            const freeRank = t => { const i = FREE_TEMPLATES.indexOf(getTemplateRenderFile(t.file)); return i === -1 ? FREE_TEMPLATES.length : i; };
+            templates.sort((a, b) => freeRank(a) - freeRank(b));
+            const groupTitle = t => IS_ARTICLESHIP_MODE ? '' : (freeRank(t) < FREE_TEMPLATES.length ? 'Free templates' : 'Premium templates');
+            let lastGroup = '';
+            grid.innerHTML = templates.map(t => {
+                const group = groupTitle(t);
+                const heading = group && group !== lastGroup ? `<div class="template-group-title">${group}</div>` : '';
+                lastGroup = group || lastGroup;
+                return `${heading}
                 <div class="template-card ${t.file === currentTemplate ? 'active' : ''}" onclick="selectTemplate('${t.file}', '${t.name}')">
                     <div class="template-card-preview">
                         <iframe data-src="${getTemplateRenderFile(t.file)}" data-template="${t.file}"></iframe>
                         <div class="template-loading" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12px;color:#9ca3af;">Loading...</div>
                     </div>
                     <div class="template-card-name">${t.name}${t.file === 'articleship-classic-academic' ? ' <span class="articleship-pick">My pick</span>' : ''}</div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
             
             // Initialize lazy loading after rendering
             initLazyLoading();
@@ -3628,23 +3641,46 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// On a phone the preview is hidden while the student is on the Edit tab. A hidden page has no layout, so parts placed by
-// measuring (the photo, the one-page fit) are missing. Lay the preview out unseen, re-render it, and let it settle first.
-async function layOutHiddenPreviewForExport(frame) {
-    if (!frame || frame.getClientRects().length) return;
-    const pane = frame.closest('.preview');
-    if (!pane) return;
-    const saved = { display: pane.style.display, opacity: pane.style.opacity, pointerEvents: pane.style.pointerEvents };
-    pane.style.display = 'flex';
-    pane.style.opacity = '0';
-    pane.style.pointerEvents = 'none';
+// The export Worker renders the chosen template itself and checks the student's enrollment, so the browser sends the
+// template file and the CV data (the same payload the preview gets), plus the signed-in session token. It never
+// sends HTML. Premium templates are refused by the Worker unless the token belongs to an enrolled student. This page
+// loads the site's shared client only for a signed-in student (whenSyncClient), so a signed-out student sends no token.
+async function getExportAccessToken() {
+    // Wait long enough for the login client on a slow phone. A signed-out student has no client and no token (fine for
+    // the free templates). A signed-in student whose client did not load in time must retry, not be told to enrol.
+    const client = await whenSyncClient(8000);
+    if (!client) {
+        if (typeof CV_SYNC !== 'undefined' && CV_SYNC.sessionUserId && CV_SYNC.sessionUserId()) {
+            throw new Error('We could not check your login. Check your internet connection and try again.');
+        }
+        return '';
+    }
     try {
-        postToFrame({ skipHistory: true, skipSave: true });
-        await new Promise(resolve => setTimeout(resolve, 400));
-    } finally {
-        pane.style.display = saved.display;
-        pane.style.opacity = saved.opacity;
-        pane.style.pointerEvents = saved.pointerEvents;
+        const { data } = await client.auth.getSession();
+        return data?.session?.access_token || '';
+    } catch (_) {
+        return '';
+    }
+}
+
+// A failed export tells the student what to do next in the page's own notice popup, never in a browser alert.
+// 403 = the template is premium and this account has no eligible program; 401 = the login expired.
+function showExportError(error, extension) {
+    const kind = extension === 'docx' ? 'Word' : 'PDF';
+    const status = error && error.status;
+    const message = String((error && error.message) || '').trim();
+    if (status === 403) {
+        // Closing the notice opens the template picker, where the free templates are listed first.
+        showNoticeModal('Premium template', 'This template is part of our premium collection. Enrol in an MSC program to download it, or switch to a free template: Bold Modern, Inset Frame or Clean Rule.', true,
+            () => { if (typeof toggleTemplateSidebar === 'function') toggleTemplateSidebar(true); });
+    } else if (status === 401) {
+        showNoticeModal('Please log in again', 'Your login has expired. Log in again to download your CV.');
+    } else if (status === 429) {
+        showNoticeModal(`Could not download your ${kind}`, 'Our servers are busy right now. Please try again in a minute.');
+    } else {
+        showNoticeModal(`Could not download your ${kind}`, message && !/^Failed to fetch$|^Load failed$|^NetworkError/i.test(message)
+            ? message
+            : 'We could not reach the download service. Check your internet connection and try again.');
     }
 }
 
@@ -3653,15 +3689,6 @@ async function downloadCvFile(format = 'pdf') {
     const menu = document.getElementById('download-menu-popover');
     if (menu) menu.classList.remove('active');
     
-    const frame = document.getElementById('cv-frame');
-    const doc = frame?.contentDocument || frame?.contentWindow?.document;
-
-    // Safety check: make sure the iframe preview is loaded
-    if (!frame || !doc) {
-        alert('Preview not ready yet. Please wait a moment and try again.');
-        return;
-    }
-
     // Build a clean filename from user's name
     const extension = format === 'docx' ? 'docx' : 'pdf';
     const route = format === 'docx' ? 'docx' : 'pdf';
@@ -3672,29 +3699,36 @@ async function downloadCvFile(format = 'pdf') {
     overlay?.classList.add('active');
 
     try {
-        // ── Step 1: Extract the FULL HTML from the iframe ─────────────
-        // We grab the entire <html>...</html> including <head> (styles/fonts)
-        // and <body> (content). This way the Worker's Chromium renders it
-        // with the exact same styling the user sees in the preview.
-        await layOutHiddenPreviewForExport(frame);
-        const fullHTML = '<!DOCTYPE html>' + (window.MSCArticleshipStage?.exportHtml?.(doc) || doc.documentElement.outerHTML);
+        // ── Step 1: Say which template and which data to render ──────
+        const template = getTemplateRenderFile(getSelectedTemplateFile());
+        const data = buildPreviewPayload({ useDemoFallback: false });
+        // The Articleship stage asks for the CV without its programme header and footer; the preview keeps them.
+        window.MSCArticleshipStage?.exportData?.(data);
+        const headers = { 'Content-Type': 'application/json' };
+        const token = await getExportAccessToken();
+        if (token) headers.Authorization = `Bearer ${token}`;
+        // A premium template cannot succeed without a session token, and the Worker would answer 403 ("enrol in a
+        // program") for an enrolled student whose login expired. Ask them to log in instead.
+        if (!token && typeof FREE_TEMPLATES !== 'undefined' && !FREE_TEMPLATES.includes(template)) {
+            throw Object.assign(new Error('Your login has expired.'), { status: 401 });
+        }
 
-        // ── Step 2: POST the HTML to our Cloudflare Worker ───────────
+        // ── Step 2: POST it to our Cloudflare Worker ─────────────────
         // Includes a retry mechanism to gracefully handle high traffic (429 errors).
         let res;
         let retries = 3;
-        
+
         while (retries > 0) {
             res = await fetch(`${FILE_WORKER_URL}/${route}`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ html: fullHTML, filename }),
+                headers,
+                body: JSON.stringify({ template, data, filename }),
             });
 
             if (res.status === 429) {
                 retries--;
                 if (retries === 0) {
-                    throw new Error("Servers are currently experiencing high traffic. Please try again in a minute.");
+                    throw Object.assign(new Error("Servers are currently experiencing high traffic. Please try again in a minute."), { status: 429 });
                 }
                 // Wait 3 seconds before retrying
                 await new Promise(r => setTimeout(r, 3000));
@@ -3710,7 +3744,7 @@ async function downloadCvFile(format = 'pdf') {
                 const errJSON = await res.json();
                 errMsg = errJSON.error || errMsg;
             } catch (_) {}
-            throw new Error(errMsg);
+            throw Object.assign(new Error(errMsg), { status: res.status });
         }
 
         // ── Step 4: Deliver to Flutter or the browser ────────────────
@@ -3720,7 +3754,7 @@ async function downloadCvFile(format = 'pdf') {
         showToast(`${extension.toUpperCase()} downloaded!`);
     } catch (e) {
         console.error(`${extension.toUpperCase()} generation error:`, e);
-        alert(`${extension.toUpperCase()} download failed: ` + e.message);
+        showExportError(e, extension);
     } finally {
         // Always hide the spinner, even on error
         overlay?.classList.remove('active');
@@ -4850,11 +4884,14 @@ async function deliverDownloadedBlob(blob, filename) {
                 document.body.appendChild(overlay);
             }
 
-            const titleEl = document.getElementById('cbNoticeModalTitle');
-            const textEl = document.getElementById('cbNoticeModalText');
-            const btnEl = document.getElementById('cbNoticeModalBtn');
-            const closeEl = document.getElementById('cbNoticeModalClose');
-            const emblem = document.getElementById('cbNoticeModalEmblem');
+            // The page's own notice markup (index.html, shared with the CV reviewer) uses the noticeModal* ids; the copy
+            // built above uses cbNoticeModal*. Fill whichever one is on the page.
+            const byId = (name) => document.getElementById('cb' + name[0].toUpperCase() + name.slice(1)) || document.getElementById(name);
+            const titleEl = byId('noticeModalTitle');
+            const textEl = byId('noticeModalText');
+            const btnEl = byId('noticeModalBtn');
+            const closeEl = byId('noticeModalClose');
+            const emblem = byId('noticeModalEmblem');
 
             if (titleEl) titleEl.textContent = title;
             if (textEl) textEl.textContent = message;
