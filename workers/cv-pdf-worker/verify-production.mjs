@@ -11,7 +11,7 @@ const args=process.argv.slice(2),index=args.indexOf('--evidence-dir');
 const evidenceDir=args[index+1];
 if(index<0||!path.isAbsolute(evidenceDir||''))throw new Error('Supply --evidence-dir /absolute/work/directory');
 const origin='https://cv-pdf-worker.bhansalimanan55.workers.dev';
-const version='2026-09-27-template-entitlements-v2';
+const version='2026-12-03-free-templates-match-builder-v3';
 const data={personal:{name:'MSC Release Check',email:'qa@example.invalid',tagline:'Export verification'},summary:'Verified canonical CV content.',skills:'Excel, Accounting',education:[{degree:'CA',institution:'Example Institute',year:'2025'}],experience:[],projects:[],certifications:[],achievements:[],leadership:[],interests:[],customSections:[]};
 const results=[];
 await fs.mkdir(evidenceDir,{recursive:true});
@@ -23,10 +23,10 @@ async function send(route,body,headers={}) {
  return {response,elapsedMs:Date.now()-started};
 }
 for(const [name,route,body,headers,expected] of [
- ['Anonymous premium PDF','/pdf',{template:'classic.html',data},{},403],
- ['Anonymous premium DOCX','/docx',{template:'classic.html',data},{},403],
- ['Forged premium flag','/pdf',{template:'classic.html',data,isPremium:true,courses:['industrial-training-mastery']},{},403],
- ['Invalid bearer token','/pdf',{template:'classic.html',data},{Authorization:'Bearer invalid-release-test-token'},401],
+ ['Anonymous premium PDF','/pdf',{template:'professional.html',data},{},403],
+ ['Anonymous premium DOCX','/docx',{template:'professional.html',data},{},403],
+ ['Forged premium flag','/pdf',{template:'professional.html',data,isPremium:true,courses:['industrial-training-mastery']},{},403],
+ ['Invalid bearer token','/pdf',{template:'professional.html',data},{Authorization:'Bearer invalid-release-test-token'},401],
  ['Template traversal','/pdf',{template:'../admin.html',data},{},400],
  ['Legacy arbitrary HTML','/pdf',{html:'<html>unauthorized raw HTML export</html>',filename:'old.pdf'},{},400]
 ]) {
@@ -35,7 +35,7 @@ for(const [name,route,body,headers,expected] of [
  await fs.writeFile(path.join(evidenceDir,'production-checks.json'),JSON.stringify(results,null,2));
  assert.equal(response.status,expected,name);
 }
-for(const template of ['bold-modern.html','inset-frame.html','clean-rule.html']) {
+for(const template of ['classic.html','ledger-layout.html','structured-grid.html']) {
  const filename=template.replace('.html','.pdf');
  const {response,elapsedMs}=await send('/pdf',{template,data,filename,html:'<html>FORBIDDEN RAW HTML SENTINEL</html>'});
  if(!response.ok)throw new Error(`${template}: ${response.status} ${await response.text()}`);
@@ -52,10 +52,10 @@ for(const template of ['bold-modern.html','inset-frame.html','clean-rule.html'])
  await fs.writeFile(path.join(evidenceDir,'production-checks.json'),JSON.stringify(results,null,2));
 }
 if(args.includes('--include-docx')) {
- const {response,elapsedMs}=await send('/docx',{template:'bold-modern.html',data,filename:'free-bold-modern.docx'});
+ const {response,elapsedMs}=await send('/docx',{template:'classic.html',data,filename:'free-classic.docx'});
  if(!response.ok)throw new Error(`Free DOCX: ${response.status} ${await response.text()}`);
  const bytes=Buffer.from(await response.arrayBuffer());assert.equal(bytes.subarray(0,2).toString(),'PK','DOCX is not a ZIP Office document');
- const file=path.join(evidenceDir,'free-bold-modern.docx');await fs.writeFile(file,bytes);
+ const file=path.join(evidenceDir,'free-classic.docx');await fs.writeFile(file,bytes);
  const checked=spawnSync('python3',['-c','import json,sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);s=z.read("word/document.xml").decode();print(json.dumps({"documentXml":True,"hasName":"MSC" in s and "Release" in s}))',file],{encoding:'utf8'});
  if(checked.status!==0)throw new Error('DOCX validation failed: '+checked.stderr);
  const docx=JSON.parse(checked.stdout);assert.ok(docx.documentXml);assert.ok(docx.hasName);

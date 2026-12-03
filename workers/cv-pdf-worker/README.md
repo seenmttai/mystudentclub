@@ -4,7 +4,7 @@ Recovered from the deployed `cv-pdf-worker` on 2026-09-27. `runtime.mjs` preserv
 
 Deploy as ES modules with `index.mjs` as main module, compatibility date `2024-09-23`, `nodejs_compat`, the existing `BROWSER` browser binding, and the existing `FREECONVERT_API_KEY` secret retained. Never replace or print that secret. Deploy after the matching frontend that sends `{template, data, filename}`.
 
-Both PDF and DOCX require a server-verified eligible enrollment for all templates other than Bold Modern, Inset Frame and Clean Rule. Canonical template HTML is selected by the server; caller HTML is never rendered. The existing PDF-to-DOCX conversion provider remains unchanged. Browser print and screenshots of visible previews cannot be prevented by an export endpoint.
+Both PDF and DOCX require a server-verified eligible enrollment for all templates other than Classic, Ledger Layout and Structured Grid (the same three the builder offers free). Canonical template HTML is selected by the server; caller HTML is never rendered. The existing PDF-to-DOCX conversion provider remains unchanged. Browser print and screenshots of visible previews cannot be prevented by an export endpoint.
 
 ## Coordinated production release
 

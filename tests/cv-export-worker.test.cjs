@@ -24,7 +24,7 @@ function harness(options={}) {
     return {context,requests,pages,request};
 }
 test('every designated free template exports without a login or enrollment lookup',async()=>{
-    for(const template of ['bold-modern.html','inset-frame.html','clean-rule.html']) {
+    for(const template of ['classic.html','ledger-layout.html','structured-grid.html']) {
         const h=harness();const response=await h.context.worker.fetch(h.request(template),{});
         assert.equal(response.status,200);assert.equal(response.headers.get('Content-Type'),'application/pdf');
         assert.equal(h.requests.length,0);assert.equal(h.pages[0],'https://www.mystudentclub.com/cv-builder/'+template);
@@ -32,33 +32,33 @@ test('every designated free template exports without a login or enrollment looku
 });
 test('premium PDF and Word both reject anonymous export before rendering',async()=>{
     for(const route of ['/pdf','/docx']) {
-        const h=harness();const response=await h.context.worker.fetch(h.request('classic.html',{},route),{FREECONVERT_API_KEY:'test'});
+        const h=harness();const response=await h.context.worker.fetch(h.request('professional.html',{},route),{FREECONVERT_API_KEY:'test'});
         assert.equal(response.status,403);assert.equal(h.pages.length,0);
     }
 });
 test('forged user metadata and a caller-supplied premium flag do not unlock a premium export',async()=>{
     const h=harness({user:{id:userId,user_metadata:{premium:true}},courses:[]});
-    const response=await h.context.worker.fetch(h.request('classic.html',{isPremium:true,userId:'other'},'/pdf','token'),{});
+    const response=await h.context.worker.fetch(h.request('professional.html',{isPremium:true,userId:'other'},'/pdf','token'),{});
     assert.equal(response.status,403);assert.equal(h.pages.length,0);
     assert.ok(h.requests[1].url.endsWith('uuid=eq.'+userId));
 });
 test('valid token and eligible server enrollment unlock premium export',async()=>{
     const h=harness({courses:['msc-ca-freshers-program']});
-    const response=await h.context.worker.fetch(h.request('classic.html',{},'/pdf','verified-token'),{});
+    const response=await h.context.worker.fetch(h.request('professional.html',{},'/pdf','verified-token'),{});
     assert.equal(response.status,200);assert.equal(h.pages.length,1);assert.equal(h.requests[1].init.headers.Authorization,'Bearer verified-token');
 });
 test('invalid tokens, revoked enrollment and verification outages fail closed',async()=>{
     for(const options of [{authStatus:401},{courses:[]},{courses:['unrelated-free-course']},{enrollmentStatus:500},{networkError:true}]) {
-        const h=harness(options);const response=await h.context.worker.fetch(h.request('classic.html',{},'/pdf','token'),{});
+        const h=harness(options);const response=await h.context.worker.fetch(h.request('professional.html',{},'/pdf','token'),{});
         assert.ok([401,403,503].includes(response.status));assert.equal(h.pages.length,0);
     }
 });
 test('premium HTML cannot be exported by relabelling it as a free template',async()=>{
     const h=harness();const maliciousHtml='<html>premium custom design</html>';
-    const result=await h.context.authorizeExport(h.request('bold-modern.html',{html:maliciousHtml}));
+    const result=await h.context.authorizeExport(h.request('classic.html',{html:maliciousHtml}));
     assert.equal(result.html,undefined);
-    const response=await h.context.worker.fetch(h.request('bold-modern.html',{html:maliciousHtml}),{});
-    assert.equal(response.status,200);assert.equal(h.pages[0],'https://www.mystudentclub.com/cv-builder/bold-modern.html');
+    const response=await h.context.worker.fetch(h.request('classic.html',{html:maliciousHtml}),{});
+    assert.equal(response.status,200);assert.equal(h.pages[0],'https://www.mystudentclub.com/cv-builder/classic.html');
 });
 test('template traversal, unknown templates and legacy HTML-only exports are rejected',async()=>{
     for(const template of ['../admin.html','made-up.html',undefined]) {
@@ -72,7 +72,15 @@ test('frontend and server recognize the same canonical and legacy purchase slugs
     const aliases=Object.keys(context.window.MSCProgramAccess.COURSE_ALIASES);
     for(const course of [...aliases,' MSC-CA-FRESHERS-PROGRAM ','msc-articleship-program']) {
         const h=harness({courses:[course]});
-        const response=await h.context.worker.fetch(h.request('classic.html',{},'/pdf','verified-token'),{});
+        const response=await h.context.worker.fetch(h.request('professional.html',{},'/pdf','verified-token'),{});
         assert.equal(response.status,200,course);
     }
+});
+test('the Worker and the builder agree on which templates are free',()=>{
+    const builder=fs.readFileSync(require('node:path').join(__dirname,'../cv-builder/cv-script.js'),'utf8');
+    const listed=builder.match(/const FREE_TEMPLATES = \[([^\]]+)\]/);
+    assert.ok(listed,'the builder lists its free templates');
+    const builderFree=[...listed[1].matchAll(/'([^']+)'/g)].map(match=>match[1]).sort();
+    const workerFree=[...source.match(/const FREE_TEMPLATES = new Set\(\[([^\]]+)\]\)/)[1].matchAll(/'([^']+)'/g)].map(match=>match[1]).sort();
+    assert.deepEqual(workerFree,builderFree);
 });

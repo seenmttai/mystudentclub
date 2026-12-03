@@ -23,7 +23,7 @@ const account = '8642f7dfe24d2fa5858c168ac4d46fec';
 const workerName = 'cv-pdf-worker';
 const api = `https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts/${workerName}`;
 const workerOrigin = 'https://cv-pdf-worker.bhansalimanan55.workers.dev';
-const expectedVersion = '2026-09-27-template-entitlements-v2';
+const expectedVersion = '2026-12-03-free-templates-match-builder-v3';
 const configFile = path.join(os.homedir(), '.wrangler/config/default.toml');
 const config = await fs.readFile(configFile, 'utf8');
 const token = config.match(/^oauth_token\s*=\s*"([^"]+)"/m)?.[1];
