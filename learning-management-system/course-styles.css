@@ -1208,7 +1208,9 @@
         transition: left 0.3s ease;
     }
 
-    .course-sidebar.open {
+    /* course-script.js opens the drawer with `active` (as on www); `open` is the older name. Keep both. */
+    .course-sidebar.open,
+    .course-sidebar.active {
         left: 0;
     }
 
