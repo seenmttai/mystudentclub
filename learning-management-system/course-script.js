@@ -757,8 +757,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const totalResCount = state.courseSections.reduce((acc, d) =>
             acc + d.videos.reduce((s, v) => s + (Array.isArray(v.resources) ? v.resources.length : 0), 0), 0);
-        const searchWrap = document.getElementById('sidebar-search-wrap');
-        const searchInput = document.getElementById('lms-resource-search');
+        const getEl = (id) => (typeof document !== 'undefined' && typeof document.getElementById === 'function') ? document.getElementById(id) : null;
+        const _isFresher = typeof isFresherCockpit === 'function' && isFresherCockpit();
+        const searchWrap = getEl('sidebar-search-wrap');
+        const searchInput = getEl('lms-resource-search');
         if (searchWrap) {
             searchWrap.style.display = totalResCount >= 25 ? 'block' : 'none';
             if (searchInput && !searchInput._mscWired) {
@@ -771,10 +773,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         state.courseSections.forEach((day, dayIndex) => {
             const dayResourceCount = day.videos.reduce((s, v) => s + (Array.isArray(v.resources) ? v.resources.length : 0), 0);
-            const dayDoneCount = isFresherCockpit()
+            const dayDoneCount = _isFresher
                 ? day.videos.reduce((s, v) => s + (Array.isArray(v.resources) ? v.resources.filter(r => isResDone(day.day_number, r.title)).length : 0), 0)
                 : 0;
-            const isDayCompleted = isFresherCockpit()
+            const isDayCompleted = _isFresher
                 ? (dayResourceCount > 0 && dayDoneCount === dayResourceCount)
                 : day.videos.every(v => v.completed);
             const isDaySelected = day.videos.some(v => v.id === state.currentVideoId);
@@ -814,7 +816,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                             groups[groupName].forEach(resource => {
                                 const safeResourceStr = encodeURIComponent(JSON.stringify(resource));
-                                const doneCls = isFresherCockpit() && isResDone(day.day_number, resource.title) ? ' is-done' : '';
+                                const doneCls = _isFresher && isResDone(day.day_number, resource.title) ? ' is-done' : '';
                                 const iconCls = doneCls ? 'fas fa-check-circle' : getResourceIcon(resource.type);
                                 resourcesHTML += `
                                     <div class="resource-item-sidebar${doneCls}" data-resource="${safeResourceStr}">
@@ -829,7 +831,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // On the Fresher Study Cockpit (1 session per Day), clicking the Day header directly selects & opens it,
                 // so omit the redundant "Open Day N" sub-row.
-                const omitRedundantSubRow = isFresherCockpit() && day.videos.length === 1;
+                const omitRedundantSubRow = _isFresher && day.videos.length === 1;
                 if (omitRedundantSubRow) {
                     sessionsHTML += resourcesHTML;
                 } else {
@@ -852,9 +854,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const isExpanded = query ? true : day.expanded;
             const infoLabel = (query && !dayMatches && dayMatchCount > 0)
                 ? `${dayMatchCount} ${dayMatchCount === 1 ? 'Match' : 'Matches'}`
-                : (isFresherCockpit() && dayDoneCount > 0
+                : (_isFresher && dayDoneCount > 0
                     ? `${dayDoneCount}/${dayResourceCount} Done`
-                    : (isFresherCockpit() && day.videos.length > 1
+                    : (_isFresher && day.videos.length > 1
                         ? `${day.videos.length} Videos · ${dayResourceCount} Items`
                         : (isCompactResourceCourse() && day.videos.length === 1 && dayResourceCount > 0
                             ? `${dayResourceCount} ${dayResourceCount === 1 ? 'Item' : 'Items'}`
@@ -1070,7 +1072,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const totalVideos = videoMetadata ? videoMetadata.length : 0;
             if (totalVideos > 0) {
-                if (isFresherCockpit()) {
+                if (typeof isFresherCockpit === 'function' && isFresherCockpit()) {
                     const totalRes = state.courseSections.reduce((acc, s) => acc + s.videos.reduce((a, v) => a + (v.resources ? v.resources.length : 0), 0), 0);
                     DOMElements.totalVideosCount.textContent = `${state.courseSections.length} Days · ${totalRes} Resources`;
                     document.title = 'MSC CA Fresher Program | My Student Club LMS';
@@ -1946,15 +1948,18 @@ document.addEventListener('DOMContentLoaded', () => {
             DOMElements.videoLoadingOverlay.style.display = 'none';
         }
 
-        const currentDayObjForTab = state.courseSections.find(s => s.videos.some(v => v.id === currentVideo?.id));
-        const fresherDayHasResources = isFresherCockpit() && Boolean(
+        const _isFresherSel = typeof isFresherCockpit === 'function' && isFresherCockpit();
+        const currentDayObjForTab = Array.isArray(state.courseSections)
+            ? state.courseSections.find(s => Array.isArray(s.videos) && s.videos.some(v => v.id === currentVideo?.id))
+            : null;
+        const fresherDayHasResources = _isFresherSel && Boolean(
             currentDayObjForTab && currentDayObjForTab.videos.some(v => Array.isArray(v.resources) && v.resources.length > 0)
         );
         const resourceSession = fresherDayHasResources || (
             isCompactResourceCourse() && currentVideo?.resources?.length &&
             !currentVideo.hlsPath && !currentVideo.fileName
         );
-        if (isFresherCockpit()) {
+        if (_isFresherSel) {
             fresherCockpitState.filter = 'all';
             fresherCockpitState.scope = 'day';
         }
@@ -2327,8 +2332,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // open its Overview instead of an empty panel with no tab selected.
         if (tabId === 'resources') {
             const current = typeof findVideoById === 'function' ? findVideoById(state.currentVideoId) : null;
-            const currentDay = isFresherCockpit() && current
-                ? state.courseSections.find(s => s.videos.some(v => v.id === current.id))
+            const currentDay = typeof isFresherCockpit === 'function' && isFresherCockpit() && current && Array.isArray(state.courseSections)
+                ? state.courseSections.find(s => Array.isArray(s.videos) && s.videos.some(v => v.id === current.id))
                 : null;
             const hasAnyDayRes = currentDay
                 ? currentDay.videos.some(v => Array.isArray(v.resources) && v.resources.length > 0)
