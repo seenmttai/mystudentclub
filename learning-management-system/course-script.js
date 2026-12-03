@@ -252,6 +252,15 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const articleshipLms = () => (typeof window !== 'undefined' && window.MSCArticleshipLms) || null;
+    // The new-style course this page is on (Articleship or the relaunched CA Fresher), else null. A phone can keep an
+    // older /scripts/articleship-lms.js in its cache (it had no programmeFor): then only the Articleship course counts,
+    // as before the CA Fresher relaunch, and every other course (Industrial Training) still gets its Days list.
+    const lmsProgramme = (slug) => {
+        const lms = articleshipLms();
+        if (!lms) return null;
+        if (typeof lms.programmeFor === 'function') return lms.programmeFor(slug);
+        return slug === 'msc-articleship-program' ? {} : null;
+    };
 
     const getResourceDownloadLabel = (resource) => {
         const isGSheet = typeof isGoogleSheetResource === 'function' && isGoogleSheetResource(resource);
@@ -937,7 +946,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Resolve a title from enrolled course rows; query strings never supply a bucket path or PDF URL.
     const getArticleshipResourceTarget = () => {
         const lms = articleshipLms();
-        if (!lms || !lms.programmeFor(state.courseSlug) || !state.user || !state.isEnrolled) return null;
+        if (!lms || !lmsProgramme(state.courseSlug) || !state.user || !state.isEnrolled) return null;
         const params = new URLSearchParams(window.location.search);
         const rawSession = params.get('session') || '';
         if (!/^[1-9]\d{0,5}$/.test(rawSession)) return null;
@@ -1086,7 +1095,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 DOMElements.totalVideosMeta.style.display = 'flex';
             }
-            await loadVideoProgress();
+            try {
+                await loadVideoProgress();
+            } catch (progressError) {
+                // Progress, watch time or opening the last session failed: the Days list must still show.
+                logFrontendError(progressError.message, progressError.stack, 'loadCourseVideos:progress');
+            }
             renderCourseModules();
         } catch (error) {
             logFrontendError(error.message, error.stack, 'loadCourseVideos');
@@ -3112,7 +3126,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openResourceViewer = async (resource, type, initialPage = 1) => {
-        if (articleshipLms()?.programmeFor(state.courseSlug) && (!state.user || !state.isEnrolled)) return;
+        if (lmsProgramme(state.courseSlug) && (!state.user || !state.isEnrolled)) return;
         state.pdfDoc = null; state.csvData = null; state.pdfCurrentPage = 1; state.pdfTotalPages = 1;
         const ctx = DOMElements.pdfCanvas.getContext('2d');
         ctx.clearRect(0, 0, DOMElements.pdfCanvas.width, DOMElements.pdfCanvas.height);
