@@ -98,7 +98,7 @@ test('cleans up immediately if starting the download throws', () => {
 
 // ---- export request: the Worker renders the template itself, so the browser sends a template name and the CV data ----
 
-function loadDownloadCvFile({ stage, status = 200, loggedIn = true, session = { access_token: 'token-123' }, body = 'PDFDATA', errorBody } = {}) {
+function loadDownloadCvFile({ stage, selected = 'chosen.html', status = 200, loggedIn = true, session = { access_token: 'token-123' }, body = 'PDFDATA', errorBody } = {}) {
     const scriptPath = path.join(__dirname, '..', 'cv-builder', 'cv-script.js');
     const source = fs.readFileSync(scriptPath, 'utf8');
     const start = source.indexOf('async function getExportAccessToken');
@@ -131,7 +131,8 @@ function loadDownloadCvFile({ stage, status = 200, loggedIn = true, session = { 
         openTemplateLoginModal(options) { popups.push(`login:${options.title}`); },
         toSafeFilename: (name) => name.replace(/\s+/g, '-'),
         getTemplateRenderFile: (file) => `render-${file}`,
-        getSelectedTemplateFile: () => 'chosen.html',
+        getSelectedTemplateFile: () => selected,
+        isFreeTemplate: (file) => file === 'free.html',
         buildPreviewPayload: (options) => {
             requests.push({ previewOptions: options });
             return { personal: { name: 'Riya Shah' }, themeAccent: '' };
@@ -140,7 +141,7 @@ function loadDownloadCvFile({ stage, status = 200, loggedIn = true, session = { 
         showToast() {},
         alert: (message) => alerts.push(message),
         console: { error() {} },
-        setTimeout,
+        setTimeout: (fn) => { fn(); return 0; },
         fetch: async (url, init) => {
             requests.push({ url, init });
             if (status === 'offline') throw new TypeError('Failed to fetch');
@@ -150,7 +151,7 @@ function loadDownloadCvFile({ stage, status = 200, loggedIn = true, session = { 
         TypeError,
     };
     vm.runInNewContext(`${source.slice(start, end)}
-this.downloadCvFile = downloadCvFile;`, sandbox);
+this.downloadCvFile = downloadCvFile; this.retryExport = retryExport;`, sandbox);
     return { sandbox, requests, alerts, popups, overlay, title, text };
 }
 
@@ -189,10 +190,18 @@ test('export asks for no programme header and footer only when the Articleship s
     assert.equal(JSON.parse(withoutStage.requests.find((r) => r.url).init.body).data.omitProgramBrand, undefined);
 });
 
-test('a missing session sends no Authorization header', async () => {
-    const { sandbox, requests } = loadDownloadCvFile({ session: null, status: 403 });
+test('a free template without a session token still goes to the Worker, with no Authorization header', async () => {
+    const { sandbox, requests } = loadDownloadCvFile({ session: null, selected: 'free.html' });
     await sandbox.downloadCvFile('pdf');
     assert.equal(requests.find((r) => r.url).init.headers.Authorization, undefined);
+});
+
+test('a premium template with no usable session asks the student to log in again instead of "buy this course"', async () => {
+    const { sandbox, alerts, popups, requests } = loadDownloadCvFile({ session: null, status: 403 });
+    await sandbox.downloadCvFile('pdf');
+    assert.equal(requests.some((r) => r.url), false, 'nothing is sent without a token');
+    assert.deepEqual(alerts, []);
+    assert.deepEqual(popups, ['docx-notice-closed', 'login:Please log in again']);
 });
 
 test('a premium template for an account without an eligible program opens the program popup, not a browser alert', async () => {
@@ -231,4 +240,25 @@ test('nothing is sent when the student is not logged in', async () => {
     const { sandbox, requests } = loadDownloadCvFile({ loggedIn: false });
     await sandbox.downloadCvFile('pdf');
     assert.equal(requests.length, 0);
+});
+
+test('when the servers stay busy (429) it retries three times, then says so in the page popup', async () => {
+    const { sandbox, requests, alerts, overlay, text } = loadDownloadCvFile({ status: 429, errorBody: { ok: false, error: 'busy' } });
+    await sandbox.downloadCvFile('pdf');
+    assert.equal(requests.filter((r) => r.url).length, 3);
+    assert.deepEqual(alerts, []);
+    assert.equal(overlay.open, true);
+    assert.match(text.textContent, /servers are busy/i);
+});
+
+test('Try again closes the popup and downloads the same format again', async () => {
+    const { sandbox, requests, overlay } = loadDownloadCvFile({ status: 500, errorBody: { ok: false, error: 'Browser session limit reached' } });
+    await sandbox.downloadCvFile('docx');
+    assert.equal(overlay.open, true);
+    sandbox.retryExport();
+    assert.equal(overlay.open, false, 'the popup closes at once');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const calls = requests.filter((r) => r.url);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1].url, 'https://worker.example/docx');
 });

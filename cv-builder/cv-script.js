@@ -4539,6 +4539,11 @@ async function downloadCvFile(format = 'pdf') {
         const headers = { 'Content-Type': 'application/json' };
         const token = await getExportAccessToken();
         if (token) headers.Authorization = `Bearer ${token}`;
+        // A premium template cannot succeed without a session token, and the Worker would answer 403 ("buy this
+        // course") for an enrolled student whose login simply expired. Say "log in again" here instead.
+        if (!token && typeof isFreeTemplate === 'function' && !isFreeTemplate(getSelectedTemplateFile())) {
+            throw Object.assign(new Error('Your login has expired.'), { status: 401 });
+        }
 
         // ── Step 2: POST it to our Cloudflare Worker ─────────────────
         // Includes a retry mechanism to gracefully handle high traffic (429 errors).
