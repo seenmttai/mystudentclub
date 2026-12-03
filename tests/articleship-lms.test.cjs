@@ -312,6 +312,7 @@ test('deep links select only an enrolled Articleship session and a programme PDF
     const state = { courseSlug: 'msc-articleship-program', user: { id: 'student' }, isEnrolled: true };
     const window = { location: { search: '' } };
     const target = courseFunction('getArticleshipResourceTarget', { state, window, URLSearchParams, articleshipLms: () => LMS,
+        lmsProgramme: courseFunction('lmsProgramme', { articleshipLms: () => LMS }),
         findVideoById: id => rows.find(row => row.video_number === id) });
     window.location.search = '?course=msc-articleship-program&session=2&resource=Choose%20your%20CV&page=5';
     let result = target();
@@ -351,7 +352,8 @@ test('deep links select only an enrolled Articleship session and a programme PDF
     assert.equal(target(), null);
     // v2 paths (rows not yet replaced) still pass; a path that climbs out never does
     state.courseSlug = 'msc-articleship-program';
-    const v2 = courseFunction('getArticleshipResourceTarget', { state, window, URLSearchParams, articleshipLms: () => LMS, findVideoById: () => ({ id: 6, resources: [
+    const v2 = courseFunction('getArticleshipResourceTarget', { state, window, URLSearchParams, articleshipLms: () => LMS,
+        lmsProgramme: courseFunction('lmsProgramme', { articleshipLms: () => LMS }), findVideoById: () => ({ id: 6, resources: [
         { title: 'Old', view_storage_path: 'articleship-program-v2/day-5/domain-roadmaps/MSC Domain Roadmaps.pdf' },
         { title: 'Climb', view_storage_path: 'articleship-program-v3/day-1/../../secret.pdf' }] }) });
     window.location.search = '?session=6&resource=Old';
@@ -603,4 +605,85 @@ test('the sidebar names a one-session Day by its action, not the Day title again
     });
     run();
     assert.match(container.nodes[0].innerHTML, /<span>Open Day 1<\/span>/);
+});
+
+// 3 Dec 2026: an enrolled Industrial Training student on an iPhone saw "11% Complete" and the certificate button but an
+// empty "Course Content" list. The CA Fresher relaunch (#302) changed /scripts/articleship-lms.js (new programmeFor) but
+// kept the page's "?v=3", so a phone that had the old copy cached ran the new course script against the old module:
+// "lms.programmeFor is not a function" was thrown before the Days list was drawn, for every course.
+// The module as it was before the CA Fresher relaunch: no programmeFor, isProgrammePdfPath(path) only.
+const OLD_LMS = Object.freeze({
+    bucketFor: () => 'industrial-training-mastery-resources', copyMode: () => null, downloadLabel: () => 'Download',
+    isProgrammePdfPath: p => /^articleship-program-v\d+\/day-[0-6]\//.test(String(p || '')) && String(p).endsWith('.pdf')
+});
+
+test('lmsProgramme works with the current and with a cached older routing module', () => {
+    const current = courseFunction('lmsProgramme', { articleshipLms: () => LMS });
+    assert.ok(current('msc-articleship-program'));
+    assert.ok(current('msc-ca-freshers-program'));
+    assert.equal(current('industrial-training-mastery'), null);
+    const cached = courseFunction('lmsProgramme', { articleshipLms: () => OLD_LMS });
+    assert.equal(cached('industrial-training-mastery'), null);
+    assert.ok(cached('msc-articleship-program'), 'Articleship keeps its deep links, as before the relaunch');
+    const none = courseFunction('lmsProgramme', { articleshipLms: () => null });
+    assert.equal(none('msc-articleship-program'), null);
+});
+
+test('an Industrial Training deep-link check does not throw with a cached older routing module', () => {
+    const state = { courseSlug: 'industrial-training-mastery', user: { id: 'student' }, isEnrolled: true };
+    const window = { location: { search: '?course=industrial-training-mastery' } };
+    const target = courseFunction('getArticleshipResourceTarget', { state, window, URLSearchParams,
+        articleshipLms: () => OLD_LMS, lmsProgramme: courseFunction('lmsProgramme', { articleshipLms: () => OLD_LMS }),
+        findVideoById: () => null });
+    assert.equal(target(), null);
+});
+
+test('the Days list is drawn even when loading progress or opening the last session fails', async () => {
+    const rows = Array.from({ length: 9 }, (_, i) => ({ video_number: i + 1, title: `Session ${i + 1}`, description: '',
+        day_number: i + 1, resources: [], industrial_training_path: null }));
+    const query = {
+        select() { return this; }, eq() { return this; }, order() { return this; },
+        then(resolve) { return Promise.resolve({ data: rows, error: null }).then(resolve); }
+    };
+    const state = { courseSlug: 'industrial-training-mastery', courseSections: [] };
+    const DOMElements = Object.fromEntries(['loadingVideosMeta', 'loadingVideosSidebar', 'totalVideosCount', 'totalVideosMeta']
+        .map(key => [key, { style: {} }]));
+    let rendered = 0;
+    const logged = [];
+    const loadCourseVideos = courseFunction('loadCourseVideos', {
+        state, DOMElements,
+        supabase: { from: () => query },
+        loadVideoProgress: async () => { throw new TypeError('lms.programmeFor is not a function'); },
+        renderCourseModules() { rendered++; },
+        logFrontendError(message, stack, source) { logged.push(source + ': ' + message); }
+    });
+    await loadCourseVideos();
+    assert.equal(rendered, 1, 'the sidebar list is rendered');
+    assert.equal(state.courseSections.length, 9);
+    assert.equal(DOMElements.totalVideosCount.textContent, '9 Sessions');
+    assert.deepEqual(logged, ['loadCourseVideos:progress: lms.programmeFor is not a function']);
+    assert.equal(DOMElements.loadingVideosSidebar.style.display, 'none');
+});
+
+test('every LMS page that loads a shared LMS/programme script names its version, so a changed file is fetched again', () => {
+    const shared = /<script[^>]+src="\/scripts\/(articleship-lms|articleship-progress|fresher-programme)\.js(\?v=[^"]+)?"/g;
+    const pages = [];
+    const walk = dir => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) walk(full);
+            else if (entry.name.endsWith('.html')) pages.push(full);
+        }
+    };
+    walk(path.join(root, 'learning-management-system'));
+    let seen = 0;
+    for (const page of pages) {
+        const html = fs.readFileSync(page, 'utf8');
+        for (const match of html.matchAll(shared)) {
+            seen++;
+            assert.ok(match[2] && match[2] !== '?v=3', `${path.relative(root, page)} loads /scripts/${match[1]}.js with a current ?v=`);
+        }
+    }
+    assert.ok(seen >= 4);
 });
