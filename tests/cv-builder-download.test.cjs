@@ -65,7 +65,7 @@ test('hands the file to the Flutter bridge when running in the app', async () =>
 
 // ---- export request: the Worker renders the template itself, so the browser sends a template name and the CV data ----
 
-function loadDownloadCvFile({ stage, status = 200, signedOut = false, session = { access_token: 'token-123' }, body = 'PDFDATA' } = {}) {
+function loadDownloadCvFile({ stage, status = 200, signedOut = false, session = { access_token: 'token-123' }, body = 'PDFDATA', errorBody } = {}) {
     const scriptPath = path.join(__dirname, '..', 'cv-builder', 'cv-script.js');
     const source = fs.readFileSync(scriptPath, 'utf8');
     const start = source.indexOf('async function getExportAccessToken');
@@ -75,6 +75,7 @@ function loadDownloadCvFile({ stage, status = 200, signedOut = false, session = 
 
     const requests = [];
     const alerts = [];
+    const notices = [];
     const sandbox = {
         FILE_WORKER_URL: 'https://worker.example',
         cvData: { personal: { name: 'Riya Shah' } },
@@ -91,17 +92,22 @@ function loadDownloadCvFile({ stage, status = 200, signedOut = false, session = 
         },
         deliverDownloadedBlob: async () => {},
         showToast() {},
+        showNoticeModal: (title, message, isError, onDismiss) => notices.push({ title, message, isError, onDismiss }),
+        toggleTemplateSidebar: (open) => notices.push({ sidebar: open }),
         alert: (message) => alerts.push(message),
         console: { error() {} },
         setTimeout,
         fetch: async (url, init) => {
             requests.push({ url, init });
-            return new Response(status === 200 ? body : JSON.stringify({ ok: false, error: 'Enroll in an MSC program to export premium templates' }), { status });
+            if (status === 'offline') throw new TypeError('Failed to fetch');
+            return new Response(status === 200 ? body : JSON.stringify(errorBody || { ok: false, error: 'Enroll in an MSC program to export premium templates' }), { status });
         },
         Response,
+        TypeError,
     };
-    vm.runInNewContext(`${source.slice(start, end)}\nthis.downloadCvFile = downloadCvFile;`, sandbox);
-    return { sandbox, requests, alerts };
+    vm.runInNewContext(`${source.slice(start, end)}
+this.downloadCvFile = downloadCvFile;`, sandbox);
+    return { sandbox, requests, alerts, notices };
 }
 
 test('export sends the chosen template, the CV data and the session token, never HTML', async () => {
@@ -139,12 +145,43 @@ test('export asks for no programme header and footer only when the Articleship s
     assert.equal(JSON.parse(withoutStage.requests.find((r) => r.url).init.body).data.omitProgramBrand, undefined);
 });
 
-test('a missing session sends no Authorization header, and a refusal reaches the student as the Worker\'s message', async () => {
-    const { sandbox, requests, alerts } = loadDownloadCvFile({ session: null, status: 403 });
+test('a missing session sends no Authorization header', async () => {
+    const { sandbox, requests } = loadDownloadCvFile({ session: null, status: 403 });
     await sandbox.downloadCvFile('pdf');
     assert.equal(requests.find((r) => r.url).init.headers.Authorization, undefined);
-    assert.equal(alerts.length, 1);
-    assert.match(alerts[0], /Enroll in an MSC program to export premium templates/);
+});
+
+test('a premium template for an account without an eligible program shows a notice, then opens the template picker', async () => {
+    const { sandbox, alerts, notices } = loadDownloadCvFile({ status: 403 });
+    await sandbox.downloadCvFile('pdf');
+    assert.deepEqual(alerts, []);
+    assert.equal(notices.length, 1);
+    assert.equal(notices[0].title, 'Premium template');
+    assert.match(notices[0].message, /Bold Modern, Inset Frame or Clean Rule/);
+    notices[0].onDismiss();
+    assert.deepEqual(notices[1], { sidebar: true });
+});
+
+test('an expired login shows a log-in notice', async () => {
+    const { sandbox, alerts, notices } = loadDownloadCvFile({ status: 401, errorBody: { ok: false, error: 'Please sign in again' } });
+    await sandbox.downloadCvFile('pdf');
+    assert.deepEqual(alerts, []);
+    assert.equal(notices[0].title, 'Please log in again');
+});
+
+test("any other failure shows the Worker's message in the page notice, not a browser alert", async () => {
+    const { sandbox, alerts, notices } = loadDownloadCvFile({ status: 500, errorBody: { ok: false, error: 'Browser session limit reached' } });
+    await sandbox.downloadCvFile('docx');
+    assert.deepEqual(alerts, []);
+    assert.equal(notices[0].title, 'Could not download your Word');
+    assert.equal(notices[0].message, 'Browser session limit reached');
+    assert.equal(notices[0].isError, undefined, 'the notice defaults to the error look');
+});
+
+test('a network failure says so in plain words instead of "Failed to fetch"', async () => {
+    const { sandbox, notices } = loadDownloadCvFile({ status: 'offline' });
+    await sandbox.downloadCvFile('pdf');
+    assert.match(notices[0].message, /internet connection/);
 });
 
 test('a signed-out student sends the request without a token', async () => {

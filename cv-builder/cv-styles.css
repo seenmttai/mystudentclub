@@ -5487,3 +5487,20 @@ html.cv-gating body > :not(#ap-gate):not(#cv-mode-shell):not(script) { visibilit
             color: #b91c1c;
         }
 
+/* Template picker: the free templates come first, under their own heading. */
+.template-group-title {
+    grid-column: 1 / -1;
+    flex-shrink: 0;
+    margin: 2px 2px 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted, #6b7280);
+    scroll-snap-align: start;
+}
+.template-group-title:not(:first-child) {
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color, #e5e7eb);
+}

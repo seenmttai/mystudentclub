@@ -3250,6 +3250,10 @@
             }
         }
 
+        // Bold Modern, Inset Frame and Clean Rule are the free templates; the export Worker exports any other template
+        // only for an enrolled student. The list lives in scripts/program-access.js and must equal the Worker's.
+        const FREE_TEMPLATES = window.MSCProgramAccess?.FREE_TEMPLATES || ['bold-modern.html', 'inset-frame.html', 'clean-rule.html'];
+
         function renderTemplateCards() {
             const grid = document.getElementById('template-grid');
             const currentTemplate = document.getElementById('template-select').value;
@@ -3259,15 +3263,24 @@
             }
             
             const templates = TEMPLATES.filter(t => isArticleshipTemplate(t.file) === IS_ARTICLESHIP_MODE);
-            grid.innerHTML = templates.map(t => `
+            // The free templates come first, in the order FREE_TEMPLATES lists them; the rest keep their order.
+            const freeRank = t => { const i = FREE_TEMPLATES.indexOf(getTemplateRenderFile(t.file)); return i === -1 ? FREE_TEMPLATES.length : i; };
+            templates.sort((a, b) => freeRank(a) - freeRank(b));
+            const groupTitle = t => IS_ARTICLESHIP_MODE ? '' : (freeRank(t) < FREE_TEMPLATES.length ? 'Free templates' : 'Premium templates');
+            let lastGroup = '';
+            grid.innerHTML = templates.map(t => {
+                const group = groupTitle(t);
+                const heading = group && group !== lastGroup ? `<div class="template-group-title">${group}</div>` : '';
+                lastGroup = group || lastGroup;
+                return `${heading}
                 <div class="template-card ${t.file === currentTemplate ? 'active' : ''}" onclick="selectTemplate('${t.file}', '${t.name}')">
                     <div class="template-card-preview">
                         <iframe data-src="${getTemplateRenderFile(t.file)}" data-template="${t.file}"></iframe>
                         <div class="template-loading" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12px;color:#9ca3af;">Loading...</div>
                     </div>
                     <div class="template-card-name">${t.name}${t.file === 'articleship-classic-academic' ? ' <span class="articleship-pick">My pick</span>' : ''}</div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
             
             // Initialize lazy loading after rendering
             initLazyLoading();
@@ -3642,6 +3655,27 @@ async function getExportAccessToken() {
     }
 }
 
+// A failed export tells the student what to do next in the page's own notice popup, never in a browser alert.
+// 403 = the template is premium and this account has no eligible program; 401 = the login expired.
+function showExportError(error, extension) {
+    const kind = extension === 'docx' ? 'Word' : 'PDF';
+    const status = error && error.status;
+    const message = String((error && error.message) || '').trim();
+    if (status === 403) {
+        // Closing the notice opens the template picker, where the free templates are listed first.
+        showNoticeModal('Premium template', 'This template is part of our premium collection. Enrol in an MSC program to download it, or switch to a free template: Bold Modern, Inset Frame or Clean Rule.', true,
+            () => { if (typeof toggleTemplateSidebar === 'function') toggleTemplateSidebar(true); });
+    } else if (status === 401) {
+        showNoticeModal('Please log in again', 'Your login has expired. Log in again to download your CV.');
+    } else if (status === 429) {
+        showNoticeModal(`Could not download your ${kind}`, 'Our servers are busy right now. Please try again in a minute.');
+    } else {
+        showNoticeModal(`Could not download your ${kind}`, message && !/^Failed to fetch$|^Load failed$|^NetworkError/i.test(message)
+            ? message
+            : 'We could not reach the download service. Check your internet connection and try again.');
+    }
+}
+
 async function downloadCvFile(format = 'pdf') {
     // Hide the dropdown after selection
     const menu = document.getElementById('download-menu-popover');
@@ -3681,7 +3715,7 @@ async function downloadCvFile(format = 'pdf') {
             if (res.status === 429) {
                 retries--;
                 if (retries === 0) {
-                    throw new Error("Servers are currently experiencing high traffic. Please try again in a minute.");
+                    throw Object.assign(new Error("Servers are currently experiencing high traffic. Please try again in a minute."), { status: 429 });
                 }
                 // Wait 3 seconds before retrying
                 await new Promise(r => setTimeout(r, 3000));
@@ -3697,7 +3731,7 @@ async function downloadCvFile(format = 'pdf') {
                 const errJSON = await res.json();
                 errMsg = errJSON.error || errMsg;
             } catch (_) {}
-            throw new Error(errMsg);
+            throw Object.assign(new Error(errMsg), { status: res.status });
         }
 
         // ── Step 4: Deliver to Flutter or the browser ────────────────
@@ -3707,7 +3741,7 @@ async function downloadCvFile(format = 'pdf') {
         showToast(`${extension.toUpperCase()} downloaded!`);
     } catch (e) {
         console.error(`${extension.toUpperCase()} generation error:`, e);
-        alert(`${extension.toUpperCase()} download failed: ` + e.message);
+        showExportError(e, extension);
     } finally {
         // Always hide the spinner, even on error
         overlay?.classList.remove('active');
@@ -4837,11 +4871,14 @@ async function deliverDownloadedBlob(blob, filename) {
                 document.body.appendChild(overlay);
             }
 
-            const titleEl = document.getElementById('cbNoticeModalTitle');
-            const textEl = document.getElementById('cbNoticeModalText');
-            const btnEl = document.getElementById('cbNoticeModalBtn');
-            const closeEl = document.getElementById('cbNoticeModalClose');
-            const emblem = document.getElementById('cbNoticeModalEmblem');
+            // The page's own notice markup (index.html, shared with the CV reviewer) uses the noticeModal* ids; the copy
+            // built above uses cbNoticeModal*. Fill whichever one is on the page.
+            const byId = (name) => document.getElementById('cb' + name[0].toUpperCase() + name.slice(1)) || document.getElementById(name);
+            const titleEl = byId('noticeModalTitle');
+            const textEl = byId('noticeModalText');
+            const btnEl = byId('noticeModalBtn');
+            const closeEl = byId('noticeModalClose');
+            const emblem = byId('noticeModalEmblem');
 
             if (titleEl) titleEl.textContent = title;
             if (textEl) textEl.textContent = message;
