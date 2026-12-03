@@ -3638,10 +3638,11 @@
         const TEMPLATE_COLOR_PRESETS = ['#2b2b2b', '#0f6cbd', '#155e95', '#1f8f63', '#c0392b', '#7b4db3'];
 
         // ── Template paywall ──────────────────────────────────────────────
-        // First 3 templates are free for everyone; the rest are premium.
-        // Any paid enrollment (a row in the `enrollment` table) unlocks all.
-        const FREE_TEMPLATES = ['classic.html', 'ledger-layout.html', 'structured-grid.html'];
-        const FREE_FALLBACK_TEMPLATE = 'classic.html';
+        // Bold Modern, Inset Frame and Clean Rule are free for everyone; the rest are premium. The list lives in
+        // scripts/program-access.js, the one the export Worker's list must equal (tests/cv-export-worker.test.cjs).
+        // An enrollment in an eligible MSC program (not any row in `enrollment`) unlocks all.
+        const FREE_TEMPLATES = window.MSCProgramAccess?.FREE_TEMPLATES || ['bold-modern.html', 'inset-frame.html', 'clean-rule.html'];
+        const FREE_FALLBACK_TEMPLATE = FREE_TEMPLATES[0];
 
         // Courses shown in the "unlock" popup. Add the 3rd entry here later.
         const PREMIUM_COURSES = [
@@ -3684,12 +3685,14 @@
                     // Session is local/fast — mark logged-in right away so the
                     // feature gates don't misfire during the enrollment lookup.
                     templateAccess = { checked: true, loggedIn: true, hasAccess: false };
-                    const { count, error } = await sb
+                    const { data: rows, error } = await sb
                         .from('enrollment')
-                        .select('course', { count: 'exact', head: true })
+                        .select('course')
                         .eq('uuid', session.user.id);
                     if (error) throw error;
-                    templateAccess.hasAccess = (count || 0) > 0;
+                    // The export Worker only honours these programs, so the lock icons must agree with it.
+                    const eligible = window.MSCProgramAccess?.isEligibleCourse;
+                    templateAccess.hasAccess = (rows || []).some(row => eligible ? eligible(row.course) : Boolean(row.course));
                 }
             } catch (e) {
                 console.error('Template access check failed:', e);
@@ -4005,9 +4008,17 @@
             }
             
             const templates = TEMPLATES.filter(t => isArticleshipTemplate(t.file) === IS_ARTICLESHIP_MODE);
+            // The free templates come first, in the order FREE_TEMPLATES lists them; the rest keep their order.
+            const freeRank = t => { const i = FREE_TEMPLATES.indexOf(getTemplateRenderFile(t.file)); return i === -1 ? FREE_TEMPLATES.length : i; };
+            templates.sort((a, b) => freeRank(a) - freeRank(b));
+            const groupTitle = t => IS_ARTICLESHIP_MODE ? '' : (isFreeTemplate(t.file) ? 'Free templates' : 'Premium templates');
+            let lastGroup = '';
             grid.innerHTML = templates.map(t => {
                 const locked = isTemplateLocked(t.file);
-                return `
+                const group = groupTitle(t);
+                const heading = group && group !== lastGroup ? `<div class="template-group-title">${group}</div>` : '';
+                lastGroup = group || lastGroup;
+                return `${heading}
                 <div class="template-card ${t.file === currentTemplate ? 'active' : ''} ${locked ? 'locked' : ''}" onclick="selectTemplate('${t.file}', '${t.name}')">
                     <div class="template-card-preview">
                         <iframe data-src="${getTemplateRenderFile(t.file)}" data-template="${t.file}"></iframe>
@@ -4457,6 +4468,47 @@ async function getExportAccessToken() {
     }
 }
 
+// A failed export tells the student what to do next in the page's own popups, never in a browser alert.
+// 403 = the template is premium and this account has no eligible program; 401 = the login expired.
+function showExportError(error, extension) {
+    const kind = extension === 'docx' ? 'Word' : 'PDF';
+    try { closeDocxInfoModal(); } catch (_) { /* the notice is only a courtesy */ }
+    const status = error && error.status;
+    if (status === 403) { openTemplateBuyModal(); return; }
+    if (status === 401) {
+        openTemplateLoginModal({ title: 'Please log in again', text: 'Your login has expired. Log in again to download your CV.' });
+        return;
+    }
+    const overlay = document.getElementById('export-error-overlay');
+    const title = document.getElementById('export-error-title');
+    const text = document.getElementById('export-error-text');
+    const message = String((error && error.message) || '').trim();
+    if (!overlay || !title || !text) { console.error('Export error popup is missing from the page.'); return; }
+    title.textContent = `Could not download your ${kind}`;
+    text.textContent = status === 429
+        ? 'Our servers are busy right now. Please try again in a minute.'
+        : (message && !/^Failed to fetch$|^Load failed$|^NetworkError/i.test(message)
+            ? message
+            : 'We could not reach the download service. Check your internet connection and try again.');
+    overlay.dataset.format = extension;
+    overlay.classList.add('active');
+    overlay.setAttribute('aria-hidden', 'false');
+}
+
+function closeExportErrorModal() {
+    const overlay = document.getElementById('export-error-overlay');
+    if (!overlay) return;
+    overlay.classList.remove('active');
+    overlay.setAttribute('aria-hidden', 'true');
+}
+
+function retryExport() {
+    const overlay = document.getElementById('export-error-overlay');
+    const format = overlay && overlay.dataset.format === 'docx' ? 'docx' : 'pdf';
+    closeExportErrorModal();
+    downloadCvFile(format);
+}
+
 async function downloadCvFile(format = 'pdf') {
     // Hide the dropdown after selection
     const menu = document.getElementById('download-menu-popover');
@@ -4503,7 +4555,7 @@ async function downloadCvFile(format = 'pdf') {
             if (res.status === 429) {
                 retries--;
                 if (retries === 0) {
-                    throw new Error("Servers are currently experiencing high traffic. Please try again in a minute.");
+                    throw Object.assign(new Error("Servers are currently experiencing high traffic. Please try again in a minute."), { status: 429 });
                 }
                 // Wait 3 seconds before retrying
                 await new Promise(r => setTimeout(r, 3000));
@@ -4519,7 +4571,7 @@ async function downloadCvFile(format = 'pdf') {
                 const errJSON = await res.json();
                 errMsg = errJSON.error || errMsg;
             } catch (_) {}
-            throw new Error(errMsg);
+            throw Object.assign(new Error(errMsg), { status: res.status });
         }
 
         // ── Step 4: Trigger the download ─────────────────────────────
@@ -4544,7 +4596,7 @@ async function downloadCvFile(format = 'pdf') {
         showToast(`${extension.toUpperCase()} downloaded!`);
     } catch (e) {
         console.error(`${extension.toUpperCase()} generation error:`, e);
-        alert(`${extension.toUpperCase()} download failed: ` + e.message);
+        showExportError(e, extension);
     } finally {
         // Always hide the spinner, even on error
         overlay?.classList.remove('active');

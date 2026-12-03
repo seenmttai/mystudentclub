@@ -32,3 +32,74 @@ test('a saved template preference wins over the Classic default', () => {
     assert.equal(getPreferredTemplateFile('ledger-layout.html', available), 'ledger-layout.html');
     assert.equal(getPreferredTemplateFile('missing.html', available), 'classic.html');
 });
+
+// ---- free templates first, and who counts as enrolled ----
+
+function loadPicker({ access = { hasAccess: false }, current = 'classic.html' } = {}) {
+    const start = script.indexOf('function renderTemplateCards()');
+    const end = script.indexOf('function initLazyLoading', start);
+    assert.notEqual(start, -1, 'template picker should exist');
+    const grid = { innerHTML: '' };
+    const templates = ['classic.html', 'ledger-layout.html', 'bold-modern.html', 'professional.html', 'inset-frame.html', 'clean-rule.html']
+        .map(file => ({ file, name: file.replace('.html', ''), accent: '#000', style: 'x' }));
+    const isFree = file => ['bold-modern.html', 'inset-frame.html', 'clean-rule.html'].includes(file);
+    const sandbox = {
+        TEMPLATES: templates,
+        FREE_TEMPLATES: ['bold-modern.html', 'inset-frame.html', 'clean-rule.html'],
+        IS_ARTICLESHIP_MODE: false,
+        window: {},
+        document: { getElementById: id => (id === 'template-grid' ? grid : { value: current }) },
+        isArticleshipTemplate: () => false,
+        getTemplateRenderFile: file => file,
+        initLazyLoading() {},
+        isFreeTemplate: isFree,
+        isTemplateLocked: file => !isFree(file) && !access.hasAccess,
+    };
+    vm.runInNewContext(`${script.slice(start, end)}\nthis.renderTemplateCards = renderTemplateCards;`, sandbox);
+    sandbox.renderTemplateCards();
+    return grid.innerHTML;
+}
+
+test('the three free templates come first under a Free heading, then the premium ones', () => {
+    const html = loadPicker();
+    const order = [...html.matchAll(/selectTemplate\('([^']+)'|class="template-group-title">([^<]+)</g)].map(m => m[1] || m[2]);
+    assert.deepEqual(order, ['Free templates', 'bold-modern.html', 'inset-frame.html', 'clean-rule.html',
+        'Premium templates', 'classic.html', 'ledger-layout.html', 'professional.html']);
+});
+
+test('only premium cards are locked for a student without an eligible program, and none for an enrolled one', () => {
+    const locked = html => [...html.matchAll(/class="template-card [^"]*?(locked)?" onclick="selectTemplate\('([^']+)'/g)]
+        .filter(m => /locked/.test(m[0].split('onclick')[0])).map(m => m[2]);
+    assert.deepEqual(locked(loadPicker()), ['classic.html', 'ledger-layout.html', 'professional.html']);
+    assert.deepEqual(locked(loadPicker({ access: { hasAccess: true } })), []);
+});
+
+test('the builder unlocks premium only for the programs the export Worker accepts', async () => {
+    const access = fs.readFileSync(path.join(root, 'scripts', 'program-access.js'), 'utf8');
+    const start = script.indexOf('async function refreshTemplateAccess()');
+    const end = script.indexOf('// If the active template is premium', start);
+    assert.notEqual(start, -1);
+    const run = async courses => {
+        const window = {};
+        vm.runInNewContext(access, { window });
+        const sandbox = {
+            window: Object.assign(window, {
+                mscSupabase: {
+                    auth: { getSession: async () => ({ data: { session: { user: { id: 'u1' } } } }) },
+                    from: () => ({ select: () => ({ eq: async () => ({ data: courses.map(course => ({ course })), error: null }) }) }),
+                },
+            }),
+            templateAccess: {}, landingLoginPromptShown: true, IS_ARTICLESHIP_MODE: false,
+            enforceTemplateAccess() {}, document: { getElementById: () => null },
+            console: { error() {} }, openTemplateLoginModal() {},
+        };
+        vm.runInNewContext(`${script.slice(start, end)}\nthis.refreshTemplateAccess = refreshTemplateAccess;`, sandbox);
+        await sandbox.refreshTemplateAccess();
+        return sandbox.templateAccess.hasAccess;
+    };
+    assert.equal(await run(['some-unrelated-course']), false, 'an unrelated enrollment does not unlock premium');
+    assert.equal(await run([]), false);
+    assert.equal(await run(['msc-ca-freshers-program']), true);
+    assert.equal(await run(['msc-ca-freshers-program-legacy']), true, 'the legacy Fresher batch has the same access');
+    assert.equal(await run(['industrial-training']), true, 'a legacy purchase slug still counts');
+});

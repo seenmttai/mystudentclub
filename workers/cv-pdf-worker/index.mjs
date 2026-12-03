@@ -1,7 +1,6 @@
 import puppeteer_cloudflare_default from "./runtime.mjs";
 
-// Must match FREE_TEMPLATES in cv-builder/cv-script.js: what the builder offers free, the Worker exports free.
-const FREE_TEMPLATES = new Set(['classic.html','ledger-layout.html','structured-grid.html']);
+const FREE_TEMPLATES = new Set(['bold-modern.html','inset-frame.html','clean-rule.html']);
 const TEMPLATES = new Set(["bold-modern.html", "inset-frame.html", "clean-rule.html", "classic.html", "ledger-layout.html", "structured-grid.html", "pill-corporate.html", "hybrid-grid.html", "corporate-box.html", "bordered-grid.html", "split-ledger.html", "academic-ledger.html", "modern-elegant.html", "grid-layout.html", "professional.html", "corporate.html", "minimalist.html", "refined-classic.html", "modern-bold.html", "executive.html", "merit-layout.html", "clean-ledger.html", "modern-split.html", "horizon-split.html", "professional-banner.html", "executive-professional.html", "corporate-grid.html", "banner-resume.html", "elegant-grid.html", "structured-ledger.html", "classic-ledger.html", "formal-ledger.html", "smart-ledger.html", "modern-ledger.html", "standard-ledger.html", "classic-grid.html", "profile-sidebar.html", "compact-banner.html", "dual-columns.html", "continuous-outline.html", "formal-docket.html", "open-panel.html", "executive-docket.html", "tabular-ledger.html", "grid-docket.html", "split-banner.html", "wave-grid.html", "side-panel.html", "classic-docket.html", "composite-ledger.html", "dotted-split.html", "pill-header-split.html", "banner-executive-split.html", "sidebar-panel-split.html", "timeline-flow-split.html", "executive-header-split.html", "bordered-box-ledger.html", "matrix-grid-ledger.html", "clean-line-executive.html", "minimalist-executive.html", "accent-split-summary.html"]);
 const SUPABASE_URL = 'https://auth.mystudentclub.com';
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0";
@@ -73,7 +72,7 @@ const worker = {
       return handleDocxRequest(request, env2);
     }
     if (url.pathname === "/health") {
-      return jsonResponse({ ok: true, routes: ["/pdf", "/docx"], version: "2026-12-03-free-templates-match-builder-v3", exportProtocol: "template-data-v1" });
+      return jsonResponse({ ok: true, routes: ["/pdf", "/docx"], version: "2026-09-27-template-entitlements-v2", exportProtocol: "template-data-v1" });
     }
     return jsonResponse({ ok: false, error: "Not found" }, 404);
   }

@@ -98,7 +98,7 @@ test('cleans up immediately if starting the download throws', () => {
 
 // ---- export request: the Worker renders the template itself, so the browser sends a template name and the CV data ----
 
-function loadDownloadCvFile({ stage, status = 200, loggedIn = true, session = { access_token: 'token-123' }, body = 'PDFDATA' } = {}) {
+function loadDownloadCvFile({ stage, status = 200, loggedIn = true, session = { access_token: 'token-123' }, body = 'PDFDATA', errorBody } = {}) {
     const scriptPath = path.join(__dirname, '..', 'cv-builder', 'cv-script.js');
     const source = fs.readFileSync(scriptPath, 'utf8');
     const start = source.indexOf('async function getExportAccessToken');
@@ -108,13 +108,27 @@ function loadDownloadCvFile({ stage, status = 200, loggedIn = true, session = { 
 
     const requests = [];
     const alerts = [];
+    const popups = [];
+    const element = () => ({
+        textContent: '', dataset: {}, attrs: {},
+        classList: { add() { this.owner.open = true; }, remove() { this.owner.open = false; } },
+        setAttribute(name, value) { this.attrs[name] = value; },
+    });
+    const overlay = element(); overlay.classList.owner = overlay;
+    const title = element(); const text = element();
     const sandbox = {
         FILE_WORKER_URL: 'https://worker.example',
         cvData: { personal: { name: 'Riya Shah' } },
         window: { mscSupabase: { auth: { getSession: async () => ({ data: { session } }) } }, MSCArticleshipStage: stage },
-        document: { getElementById: () => null, querySelector: () => null },
+        document: {
+            getElementById: (id) => ({ 'export-error-overlay': overlay, 'export-error-title': title, 'export-error-text': text }[id] || null),
+            querySelector: () => null,
+        },
         requireLogin: () => loggedIn,
         openDocxInfoModal() {},
+        closeDocxInfoModal() { popups.push('docx-notice-closed'); },
+        openTemplateBuyModal() { popups.push('buy'); },
+        openTemplateLoginModal(options) { popups.push(`login:${options.title}`); },
         toSafeFilename: (name) => name.replace(/\s+/g, '-'),
         getTemplateRenderFile: (file) => `render-${file}`,
         getSelectedTemplateFile: () => 'chosen.html',
@@ -129,12 +143,15 @@ function loadDownloadCvFile({ stage, status = 200, loggedIn = true, session = { 
         setTimeout,
         fetch: async (url, init) => {
             requests.push({ url, init });
-            return new Response(status === 200 ? body : JSON.stringify({ ok: false, error: 'Enroll in an MSC program to export premium templates' }), { status });
+            if (status === 'offline') throw new TypeError('Failed to fetch');
+            return new Response(status === 200 ? body : JSON.stringify(errorBody || { ok: false, error: 'Enroll in an MSC program to export premium templates' }), { status });
         },
         Response,
+        TypeError,
     };
-    vm.runInNewContext(`${source.slice(start, end)}\nthis.downloadCvFile = downloadCvFile;`, sandbox);
-    return { sandbox, requests, alerts };
+    vm.runInNewContext(`${source.slice(start, end)}
+this.downloadCvFile = downloadCvFile;`, sandbox);
+    return { sandbox, requests, alerts, popups, overlay, title, text };
 }
 
 test('export sends the chosen template, the CV data and the session token, never HTML', async () => {
@@ -172,12 +189,42 @@ test('export asks for no programme header and footer only when the Articleship s
     assert.equal(JSON.parse(withoutStage.requests.find((r) => r.url).init.body).data.omitProgramBrand, undefined);
 });
 
-test('a missing session sends no Authorization header, and a refusal reaches the student as the Worker\'s message', async () => {
-    const { sandbox, requests, alerts } = loadDownloadCvFile({ session: null, status: 403 });
+test('a missing session sends no Authorization header', async () => {
+    const { sandbox, requests } = loadDownloadCvFile({ session: null, status: 403 });
     await sandbox.downloadCvFile('pdf');
     assert.equal(requests.find((r) => r.url).init.headers.Authorization, undefined);
-    assert.equal(alerts.length, 1);
-    assert.match(alerts[0], /Enroll in an MSC program to export premium templates/);
+});
+
+test('a premium template for an account without an eligible program opens the program popup, not a browser alert', async () => {
+    const { sandbox, alerts, popups, overlay } = loadDownloadCvFile({ status: 403 });
+    await sandbox.downloadCvFile('pdf');
+    assert.deepEqual(alerts, []);
+    assert.deepEqual(popups, ['docx-notice-closed', 'buy']);
+    assert.notEqual(overlay.open, true, 'the generic error popup stays closed');
+});
+
+test('an expired login opens the log-in popup', async () => {
+    const { sandbox, alerts, popups } = loadDownloadCvFile({ status: 401, errorBody: { ok: false, error: 'Please sign in again' } });
+    await sandbox.downloadCvFile('pdf');
+    assert.deepEqual(alerts, []);
+    assert.deepEqual(popups, ['docx-notice-closed', 'login:Please log in again']);
+});
+
+test("any other failure shows the Worker's message in the page popup, with a retry for the same format", async () => {
+    const { sandbox, alerts, overlay, title, text } = loadDownloadCvFile({ status: 500, errorBody: { ok: false, error: 'Browser session limit reached' } });
+    await sandbox.downloadCvFile('docx');
+    assert.deepEqual(alerts, []);
+    assert.equal(overlay.open, true);
+    assert.equal(overlay.dataset.format, 'docx');
+    assert.equal(title.textContent, 'Could not download your Word');
+    assert.equal(text.textContent, 'Browser session limit reached');
+});
+
+test('a network failure says so in plain words instead of "Failed to fetch"', async () => {
+    const { sandbox, overlay, text } = loadDownloadCvFile({ status: 'offline' });
+    await sandbox.downloadCvFile('pdf');
+    assert.equal(overlay.open, true);
+    assert.match(text.textContent, /internet connection/);
 });
 
 test('nothing is sent when the student is not logged in', async () => {
