@@ -1980,8 +1980,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const currentVideo = findVideoById(state.currentVideoId);
         if (!currentVideo) return;
 
-        const currentDayObj = state.courseSections.find(s => s.videos.some(v => v.id === currentVideo.id));
-        const fresherDayResources = isFresherCockpit() && currentDayObj
+        const _isFresherTab = typeof isFresherCockpit === 'function' && isFresherCockpit();
+        const currentDayObj = Array.isArray(state.courseSections)
+            ? state.courseSections.find(s => Array.isArray(s.videos) && s.videos.some(v => v.id === currentVideo.id))
+            : null;
+        const fresherDayResources = _isFresherTab && currentDayObj
             ? currentDayObj.videos.flatMap(v => (v.resources || []).map(r => ({ resource: r, videoId: v.id })))
             : (currentVideo.resources || []).map(r => ({ resource: r, videoId: currentVideo.id }));
         const hasResourcesForTab = fresherDayResources.length > 0;
@@ -2006,14 +2009,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         DOMElements.tabContents.overview.innerHTML = currentVideo.description
-            ? `<h3>Day Summary</h3><p>${currentVideo.description.replace(/\n/g, '<br>')}</p>${isFresherCockpit() && hasResourcesForTab ? '<p style="margin-top:1rem;"><button type="button" class="fresher-next-btn" id="overview-go-resources-btn"><i class="fas fa-folder-open"></i> Open Day Resources</button></p>' : ''}`
+            ? `<h3>Day Summary</h3><p>${currentVideo.description.replace(/\n/g, '<br>')}</p>${_isFresherTab && hasResourcesForTab ? '<p style="margin-top:1rem;"><button type="button" class="fresher-next-btn" id="overview-go-resources-btn"><i class="fas fa-folder-open"></i> Open Day Resources</button></p>' : ''}`
             : '<p>No description available for this session.</p>';
-        const goResBtn = document.getElementById('overview-go-resources-btn');
+        const goResBtn = (typeof document !== 'undefined' && typeof document.getElementById === 'function') ? document.getElementById('overview-go-resources-btn') : null;
         if (goResBtn) goResBtn.addEventListener('click', () => setActiveTab('resources'));
 
         DOMElements.tabContents.resources.innerHTML = '';
         if (hasResourcesForTab) {
-            if (isFresherCockpit()) {
+            if (_isFresherTab) {
                 const currentDayNum = currentDayObj ? currentDayObj.day_number : 0;
                 const currentDayTitle = currentDayObj ? currentDayObj.title : currentVideo.title;
 
