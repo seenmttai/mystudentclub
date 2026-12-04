@@ -2776,36 +2776,80 @@
 /* === MSC CA Fresher Study Cockpit & Multi-Recording Switcher (ported from master) === */
 .sidebar-search-wrap {
     position: relative;
-    padding: 0.5rem 1rem 0.75rem;
+    flex-shrink: 0;
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid #e2e8f0;
-    background: #f8fafc;
+    background: #ffffff;
 }
 
 .sidebar-search-icon {
     position: absolute;
-    left: 1.75rem;
+    left: 1.9rem;
     top: 50%;
-    transform: translateY(-60%);
-    color: #94a3b8;
-    font-size: 0.85rem;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 0.95rem;
     pointer-events: none;
 }
 
 .sidebar-search-input {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
     width: 100%;
-    padding: 0.55rem 0.75rem 0.55rem 2.2rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 0.88rem;
+    height: 44px;
+    margin: 0;
+    padding: 0 2.25rem 0 2.7rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 16px; /* 16px stops iOS zooming the page when the field is focused */
     color: #0f172a;
-    background: #ffffff;
+    background: #f1f5f9;
     outline: none;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.sidebar-search-input::placeholder {
+    color: #94a3b8;
+    opacity: 1;
 }
 
 .sidebar-search-input:focus {
+    background: #ffffff;
     border-color: #1d4ed8;
-    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+
+.sidebar-search-input::-webkit-search-decoration,
+.sidebar-search-input::-webkit-search-results-button,
+.sidebar-search-input::-webkit-search-results-decoration {
+    display: none;
+}
+
+[data-theme="dark"] .sidebar-search-wrap {
+    background: #111827;
+    border-bottom-color: #1f2937;
+}
+
+[data-theme="dark"] .sidebar-search-icon {
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .sidebar-search-input {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .sidebar-search-input::placeholder {
+    color: #64748b;
+}
+
+[data-theme="dark"] .sidebar-search-input:focus {
+    background: #0f172a;
+    border-color: #4a8bff;
+    box-shadow: 0 0 0 3px rgba(74, 139, 255, 0.22);
 }
 
 /* =========================================
