@@ -60,7 +60,13 @@ function hasScore(text) {
 function isCompleteReport(text) {
   const report = String(text || '');
   if (report.includes('<<<OUT_OF_CONTEXT>>>')) return true;
-  return REPORT_SECTIONS.every(section => report.includes(`<<<${section}>>>`) && report.includes(`<<<END_${section}>>>`));
+  return REPORT_SECTIONS.every(section => {
+    const startMarker = `<<<${section}>>>`, endMarker = `<<<END_${section}>>>`;
+    const start = report.indexOf(startMarker);
+    if (start < 0) return false;
+    const end = report.indexOf(endMarker, start + startMarker.length);
+    return end > start && Boolean(report.slice(start + startMarker.length, end).replace(/[\s*`_]/g, ''));
+  });
 }
 function indiaDate(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'}).format(now);
@@ -589,11 +595,17 @@ export default {
       const premiumKey = `cv-review-cache:v2:${cvHash}:premium`, freeKey = `cv-review-cache:v2:${cvHash}:free`;
       for (const key of access.premium ? [premiumKey] : [premiumKey,freeKey]) {
         const cached = await kvJson(env,key);
-        if (typeof cached?.response === 'string' && cached.response) return reply(cached.response,cached.modelUsed,true);
+        if (typeof cached?.response === 'string' && cached.response && (!access.premium || isCompleteReport(cached.response))) {
+          return reply(cached.response,cached.modelUsed,true);
+        }
       }
       const plan = await choosePlan(access,env);
-      const result = await processCV(body.images,body.pdf_text,domain,specialization,env,plan);
-      if (!result.ok) return json({ok:false,error:'Unable to process your CV. Please try again.'},result.status || 502);
+      const result = await processCV(body.images,body.pdf_text,domain,specialization,env,plan,access.premium);
+      if (!result.ok) {
+        const bookkeeping = recordReview(env,access,plan,{...result,cacheable:false},null);
+        if (ctx?.waitUntil) ctx.waitUntil(bookkeeping); else await bookkeeping;
+        return json({ok:false,error:'Unable to process your CV. Please try again.'},result.status || 502);
+      }
       // A review without its score would be saved as 0/100 in the student's history: ask for a retry instead.
       if (!hasScore(result.response)) {
         console.warn('CV review had no score section; model', result.modelUsed);
@@ -611,7 +623,7 @@ export default {
   }
 };
 
-async function processCV(images, pdfText, domain, specialization, env, plan = CLAUDE.haiku) {
+async function processCV(images, pdfText, domain, specialization, env, plan = CLAUDE.haiku, requireComplete = false) {
   let ocrTextPrefix = "";
   if (pdfText && pdfText.trim().length > 0) {
       ocrTextPrefix = `**Extracted PDF Text (OCR). The ocr might be inaccurate, as in it might have spelling mistakes, ignore those spelling mistakes. Trust the image sent to you more.:**\n${pdfText}\n\n---\n\n`;
@@ -750,7 +762,7 @@ Justification: [2-3 sentence summary explaining the calculated score based on al
         const claude = await callClaude(plan, systemPrompt, images, userTextPrompt, env);
         claudeCostUsd += costOf(claude);
         const complete = isCompleteReport(claude.text);
-        if (complete || (attempt === 2 && hasScore(claude.text))) {
+        if (hasScore(claude.text) && (complete || (!requireComplete && attempt === 2))) {
           return {ok: true, response: claude.text, status: 200, modelUsed: claude.model, cacheable: complete,
             usage: {input: claude.inputTokens, output: claude.outputTokens},
             costUsd: claudeCostUsd};
@@ -816,9 +828,12 @@ Justification: [2-3 sentence summary explaining the calculated score based on al
     }
 
     if (responseText) {
+      const report = normalizeReport(responseText);
+      if (!hasScore(report)) throw new Error('Gemini report had no score section');
+      if (requireComplete && !isCompleteReport(report)) throw new Error('Gemini report was incomplete');
       return {
         ok: true,
-        response: normalizeReport(responseText),
+        response: report,
         status: 200,
         modelUsed: secondaryModel, costUsd: claudeCostUsd,
         debug_errors: { claude: claudeErrorMessage }
@@ -859,9 +874,12 @@ Justification: [2-3 sentence summary explaining the calculated score based on al
     const replyText = gemmaResponse.response || (gemmaResponse.choices && gemmaResponse.choices[0]?.message?.content);
 
     if (replyText) {
+      const report = normalizeReport(replyText);
+      if (!hasScore(report)) throw new Error('Gemma report had no score section');
+      if (requireComplete && !isCompleteReport(report)) throw new Error('Gemma report was incomplete');
       return {
         ok: true,
-        response: normalizeReport(replyText),
+        response: report,
         status: 200,
         modelUsed: tertiaryModel, costUsd: claudeCostUsd,
         debug_errors: { claude: claudeErrorMessage, gemini: geminiErrorMessage } // THIS TELLS YOU WHY IT FELL BACK TO GEMMA
@@ -879,6 +897,8 @@ Justification: [2-3 sentence summary explaining the calculated score based on al
     ok: false,
     status: 500,
     error: "Failed to process CV across all AI models (Claude, Gemini, and Gemma).",
+    modelUsed: claudeCostUsd > 0 ? plan.model : null,
+    costUsd: claudeCostUsd,
     debug_errors: {
       claude: claudeErrorMessage,
       gemini: geminiErrorMessage,
