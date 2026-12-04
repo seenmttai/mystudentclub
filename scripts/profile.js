@@ -1635,6 +1635,13 @@ function refreshHeader() {
       filled: !!(d.current_location || "").trim(),
       boost: 2,
     },
+    // Gender counts towards 100% here too, as on www, where it gates Easy Apply (Padam, 22 Nov 2026).
+    {
+      label: "Add gender",
+      icon: "fa-venus-mars",
+      filled: !!String(d.gender || "").trim(),
+      boost: 3,
+    },
     {
       // A CV that never reached storage is no CV (scripts/cv-on-file.js, 25 Nov 2026): recruiters cannot see it.
       label: cvKnownMissing() ? "Upload your resume again" : "Add resume",
