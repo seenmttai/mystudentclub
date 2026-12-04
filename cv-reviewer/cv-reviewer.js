@@ -17,9 +17,9 @@ const FREE_USER_LIFETIME_LIMIT = 3;
 const IP_REVIEW_COUNT_KEY = 'msc_cv_ip_review_count';
 
 const PREMIUM_COURSES = [
-    { title: "CA Articleship Mastery (ITM)", url: "https://mystudentclub.com/courses/industrial-training-mastery", desc: "Complete guide to landing top Big4 & industrial training articleships." },
-    { title: "CA Fresher Mastery", url: "https://mystudentclub.com/courses/ca-fresher-mastery", desc: "A-Z placement preparation for newly qualified Chartered Accountants." },
-    { title: "Finance & Accounting Mastery", url: "https://mystudentclub.com/courses/finance-mastery", desc: "Core financial modeling, statutory audit, and tax consulting skills." }
+    { title: "MSC Industrial Training Program", url: "https://www.mystudentclub.com/ca-industrial-training-program/", desc: "Prepare for CA industrial training opportunities." },
+    { title: "MSC CA Fresher Program", url: "https://www.mystudentclub.com/msc-ca-fresher-program/", desc: "Placement preparation for newly qualified Chartered Accountants." },
+    { title: "MSC Articleship Program", url: "https://www.mystudentclub.com/articleship-program/", desc: "Practical preparation for CA articleship opportunities." }
 ];
 
 const LOCKED_SECTION_IDS = [
@@ -469,6 +469,26 @@ function initializeSupabase() {
     supabase = createClient(supabaseUrl, supabaseKey, { auth: { storageKey: 'sb-izsggdtdiacxdsjjncdq-auth-token' }, global: { headers } });
 }
 
+// Match the CV Reviewer worker's eligible course rules.
+const CV_REVIEWER_COURSE_ALIASES = {
+    'industrial-training': 'industrial-training-mastery',
+    'ca-industrial-training': 'industrial-training-mastery',
+    'msc-industrial-training-program': 'industrial-training-mastery',
+    'industrial-training-program': 'industrial-training-mastery',
+    'msc-ca-industrial-training': 'industrial-training-mastery',
+    'ca-freshers': 'msc-ca-freshers-program',
+    'freshers': 'msc-ca-freshers-program',
+    'ca-freshers-program': 'msc-ca-freshers-program',
+    'msc-ca-freshers': 'msc-ca-freshers-program',
+    'msc-ca-fresher-program': 'msc-ca-freshers-program'
+};
+function isCvReviewerPremiumCourse(course) {
+    const value = String(course || '').trim().toLowerCase();
+    const canonical = CV_REVIEWER_COURSE_ALIASES[value] || value;
+    return ['industrial-training-mastery', 'msc-ca-freshers-program', 'msc-ca-freshers-program-legacy'].includes(canonical) ||
+        /^(?:msc-)?(?:ca-)?articleship(?:-mastery|-program)?$/.test(canonical);
+}
+
 async function refreshAuthUser() {
     if (!supabase) initializeSupabase();
     const { data } = await supabase.auth.getUser();
@@ -477,12 +497,12 @@ async function refreshAuthUser() {
 
     if (authUser) {
         try {
-            const { count, error } = await supabase
+            const { data: enrollments, error } = await supabase
                 .from('enrollment')
-                .select('course', { count: 'exact', head: true })
+                .select('course')
                 .eq('uuid', authUser.id);
-            if (!error && count > 0) {
-                isPremiumEnrolled = true;
+            if (!error && Array.isArray(enrollments)) {
+                isPremiumEnrolled = enrollments.some(row => isCvReviewerPremiumCourse(row.course));
             }
         } catch (e) {
             console.warn('Error checking premium enrollment:', e);
@@ -544,13 +564,18 @@ async function analyzeCv() {
     clearResultsContent();
 
     try {
+        const sessionData = authUser ? (await supabase.auth.getSession()).data : null;
+        const accessToken = sessionData?.session?.access_token || null;
+        if (authUser && !accessToken) throw new Error('Your session expired. Please sign in again.');
+
         const response = await fetch('https://cv-reviewer.bhansalimanan55.workers.dev/', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-Domain': 'Financing',
                 'X-Specialization': 'Accounting',
-                'Origin': window.location.origin
+                'Origin': window.location.origin,
+                ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {})
             },
             body: JSON.stringify({ images: pdfImages })
         });
@@ -923,7 +948,7 @@ function lockPanelHTML() {
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="28" height="28"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
         </span>
         <h4>Unlock the full report</h4>
-        <p>Enroll in any MSC course to unlock complete detailed recommendations, phrasing rewrites, and skill gap analyses.</p>
+        <p>Enroll in an eligible MSC program to unlock complete detailed recommendations, phrasing rewrites, and skill gap analyses.</p>
         <button type="button" class="lock-cta open-buy-modal-btn">Enroll to Unlock Full Report
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </button>
@@ -947,7 +972,23 @@ function freeUpsellHTML() {
 
 function applyRoleLocks() {
     clearRoleLocks();
-    if (isPremiumEnrolled) return;
+    if (isPremiumEnrolled) {
+        // Saved guest reviews and incomplete model responses may have no detailed sections.
+        // Signing in later cannot reveal sections that were never saved.
+        const hasDetailedSections = /<<<(?:PHRASES_SUGGESTIONS|HARD_SKILLS|SOFT_SKILLS|ACTION_VERBS|GRAMMAR_CHECK|FORMATTING_READABILITY|INTERVIEW_QUESTIONS|FINAL_RECOMMENDATIONS)>>>/.test(analysisResultText || '');
+        if (!hasDetailedSections && resultsSection) {
+            const notice = `<div class="free-review-upsell" id="partialReviewNotice" role="status">
+              <div class="free-review-upsell-text">
+                <strong>This saved report has no detailed suggestions.</strong>
+                <span>The missing sections were not saved. Upload your CV again while signed in to generate a new full review.</span>
+              </div>
+            </div>`;
+            const header = resultsSection.querySelector('.results-header-wrapper');
+            if (header) header.insertAdjacentHTML('afterend', notice);
+            else resultsSection.insertAdjacentHTML('afterbegin', notice);
+        }
+        return;
+    }
 
     if (resultsSection && !document.getElementById('freeReviewUpsell')) {
         const header = resultsSection.querySelector('.results-header-wrapper');
@@ -983,6 +1024,7 @@ function applyRoleLocks() {
 
 function clearRoleLocks() {
     document.getElementById('freeReviewUpsell')?.remove();
+    document.getElementById('partialReviewNotice')?.remove();
     LOCKED_SECTION_IDS.forEach(id => {
         const section = document.getElementById(id);
         if (!section) return;
@@ -1495,10 +1537,15 @@ async function loadHistory() {
     }
 
     const historyUserId = authUser ? authUser.id : userId;
-    const { data, error } = await supabase
+    let query = supabase
         .from('msc_cv_ai_resume_reviews')
-        .select('id, score, created_at, file_name, review_data')
-        .eq('user_id', historyUserId)
+        .select('id, score, created_at, file_name, review_data');
+    if (authUser && authUser.id && userId) {
+        query = query.or(`user_id.eq.${authUser.id},user_id.eq.${userId}`);
+    } else {
+        query = query.eq('user_id', historyUserId);
+    }
+    const { data, error } = await query
         .order('created_at', { ascending: false })
         .limit(20);
 
