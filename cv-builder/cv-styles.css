@@ -2210,6 +2210,27 @@ body.ai-busy .loading-overlay-text {
     display: none;
 }
 
+/* The preview card never grows past the screen: title, notes and buttons stay in view, the before/after panes scroll. */
+.ai-preview-card {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.ai-preview-card > .ai-preview-header,
+.ai-preview-card > .ai-prompt-actions,
+.ai-preview-card > .ai-preview-notes {
+    flex: none;
+}
+
+.ai-preview-card > .ai-preview-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
 .ai-preview-notes {
     margin-top: 12px;
     padding: 12px 14px;
@@ -2827,9 +2848,18 @@ body.ai-busy .loading-overlay-text {
     }
 
     .ai-preview-notes {
-        max-height: 18vh;
+        max-height: 16vh;
         font-size: 12px;
         padding: 10px 12px;
+    }
+
+    .ai-preview-card > .ai-preview-grid .ai-preview-content {
+        max-height: 26vh;
+    }
+
+    .ai-preview-card {
+        max-height: calc(100vh - 20px);
+        max-height: calc(100dvh - 20px);
     }
 }
 
