@@ -4731,6 +4731,13 @@ async function downloadCvFile(format = 'pdf') {
             else alert(message);
         }
 
+        // Something the student has to add before the AI can help: no AI call was made, so it is not an AI failure.
+        function aiNeedsInput(message) {
+            const error = new Error(message);
+            error.aiTitle = 'Add a little more first';
+            return error;
+        }
+
         const AI_CHANGED_WHILE_WORKING = 'Your CV changed while the AI was working, so nothing was changed. Please run it again.';
 
         async function refineSection(fieldType, text, customPrompt = '', options = {}) {
@@ -5090,7 +5097,7 @@ async function downloadCvFile(format = 'pdf') {
 
         async function aiRefineSummary() {
             try {
-                if (!(getSummaryPlainText() || getPlainTextFromHTML(cvData.summary || ''))) throw new Error('Write a line or two about yourself first (your qualification, firm and the work you do), then use AI to improve it.');
+                if (!(getSummaryPlainText() || getPlainTextFromHTML(cvData.summary || ''))) throw aiNeedsInput('Write a line or two about yourself first (your qualification, firm and the work you do), then use AI to improve it.');
                 const customPrompt = await getCustomPrompt('Summary');
                 if (customPrompt === null) return;
                 setAiBusy(true, 'Improving your summary and checking it…');
@@ -5110,7 +5117,7 @@ async function downloadCvFile(format = 'pdf') {
                 updateCV();
                 showToast('Summary refined');
             } catch (e) {
-                showAiError('AI could not finish', e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
                 setAiBusy(false);
             }
@@ -5118,7 +5125,7 @@ async function downloadCvFile(format = 'pdf') {
 
         async function aiRefineSkills() {
             try {
-                if (!(getSkillsPlainText() || getPlainTextFromHTML(cvData.skills || ''))) throw new Error('List a few of your skills first (for example Tally, GST, Excel), then use AI to tidy them.');
+                if (!(getSkillsPlainText() || getPlainTextFromHTML(cvData.skills || ''))) throw aiNeedsInput('List a few of your skills first (for example Tally, GST, Excel), then use AI to tidy them.');
                 const customPrompt = await getCustomPrompt('Skills');
                 if (customPrompt === null) return;
                 setAiBusy(true, 'Tidying your skills and checking nothing is lost…');
@@ -5138,7 +5145,7 @@ async function downloadCvFile(format = 'pdf') {
                 updateCV();
                 showToast('Skills refined');
             } catch (e) {
-                showAiError('AI could not finish', e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
                 setAiBusy(false);
             }
@@ -5161,7 +5168,7 @@ async function downloadCvFile(format = 'pdf') {
             try {
                 if (!cvData.experience || !cvData.experience[index]) throw new Error('Experience not found');
                 const source = aiSourceLines(cvData.experience[index].bullets);
-                if (!source.text.length) throw new Error('Add a few points about this role first, then use AI.');
+                if (!source.text.length) throw aiNeedsInput('Add a few points about this role first, then use AI.');
                 const customPrompt = await getCustomPrompt('Experience');
                 if (customPrompt === null) return;
                 setAiBusy(true, 'Improving these points and checking each one…');
@@ -5185,7 +5192,7 @@ async function downloadCvFile(format = 'pdf') {
                 postToFrame();
                 showToast('Experience refined');
             } catch (e) {
-                showAiError('AI could not finish', e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
                 setAiBusy(false);
             }
@@ -5193,7 +5200,7 @@ async function downloadCvFile(format = 'pdf') {
 
         async function aiRefineProjects() {
             try {
-                if (!cvData.projects || !cvData.projects.length) throw new Error('No projects found');
+                if (!cvData.projects || !cvData.projects.length) throw aiNeedsInput('Add a project with a few points first, then use AI.');
                 const customPrompt = await getCustomPrompt('Projects');
                 if (customPrompt === null) return;
                 setAiBusy(true, 'Improving your project points and checking each one…');
@@ -5215,7 +5222,7 @@ async function downloadCvFile(format = 'pdf') {
                     tips.push(...lastAiTips);
                 }
                 setAiBusy(false);
-                if (!pending.size) throw new Error('Add a few points to a project first, then use AI.');
+                if (!pending.size) throw aiNeedsInput('Add a few points to a project first, then use AI.');
                 if (beforePreview.join('\n\n') !== cvData.projects.map((proj, i) => pending.has(i) ? `${getPlainTextFromHTML(proj.title || '') || `Project ${i + 1}`}\n${listToPreviewText(aiSourceLines(proj.bullets).text)}` : null).filter(Boolean).join('\n\n')) throw new Error(AI_CHANGED_WHILE_WORKING);
                 if (beforePreview.join('\n\n') === afterPreview.join('\n\n')) return showToast('Your project points already pass every check: no changes needed');
                 const approved = await openAiPreviewModal({
@@ -5233,7 +5240,7 @@ async function downloadCvFile(format = 'pdf') {
                 postToFrame();
                 showToast('Projects refined');
             } catch (e) {
-                showAiError('AI could not finish', e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
                 setAiBusy(false);
             }
@@ -5242,7 +5249,7 @@ async function downloadCvFile(format = 'pdf') {
         async function aiRefineList(key, fieldType, sectionLabel, containerId, itemLabel) {
             try {
                 const source = aiSourceLines(cvData[key]);
-                if (!source.text.length) throw new Error(`No ${sectionLabel.toLowerCase()} found`);
+                if (!source.text.length) throw aiNeedsInput(`Add your ${sectionLabel.toLowerCase()} first, one per line, then use AI.`);
                 const customPrompt = await getCustomPrompt(sectionLabel);
                 if (customPrompt === null) return;
                 setAiBusy(true, `Improving your ${sectionLabel.toLowerCase()} and checking each line…`);
@@ -5266,7 +5273,7 @@ async function downloadCvFile(format = 'pdf') {
                 postToFrame();
                 showToast(`${sectionLabel} refined`);
             } catch (e) {
-                showAiError('AI could not finish', e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
                 setAiBusy(false);
             }
