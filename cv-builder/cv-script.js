@@ -772,7 +772,7 @@
                         <span id="notice-modal-emblem" style="display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; margin-bottom: 1.25rem; font-size: 1.5rem;">
                         </span>
                         <h3 id="notice-modal-title" style="color: #0f172a; font-size: 1.25rem; font-weight: 800; margin: 0 0 0.5rem 0; letter-spacing: -0.02em;"></h3>
-                        <p id="notice-modal-text" style="color: #64748b; font-size: 0.9rem; line-height: 1.6; margin: 0; word-break: break-word; text-align: center;"></p>
+                        <p id="notice-modal-text" style="color: #64748b; font-size: 0.9rem; line-height: 1.6; margin: 0; word-break: break-word; text-align: center; white-space: pre-line; max-height: 50vh; overflow: auto;"></p>
                         <button type="button" id="notice-modal-btn" style="margin-top: 1.5rem; background: #0f172a; width: 100%; border-radius: 12px; font-weight: 600; padding: 0.85rem; color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; transition: background 0.2s;">
                             Dismiss
                         </button>
@@ -1662,15 +1662,20 @@
             return normalized;
         }
 
-        async function safeRefineSection(fieldType, text, customPrompt = '') {
-            const trimmed = normalizeImportedString(text);
-            if (!trimmed) return null;
-            try {
-                return await refineSection(fieldType, trimmed, customPrompt);
-            } catch (error) {
-                console.warn(`Refine failed for ${fieldType}:`, error);
-                return null;
-            }
+        // AI text → safe CV HTML. A line that already carries the AI's bold keywords is only sanitised (nothing is
+        // bolded twice). A plain line gets the builder's keyword bolding in AI Enhance (as before) and stays plain in
+        // the per-section buttons (as before).
+        function aiLineToHtml(value, sectionType = 'general', autoBold = true) {
+            const raw = String(value || '').trim();
+            if (!raw) return '';
+            if (!autoBold || /<strong>|\*\*/i.test(raw)) return sanitizeSummaryHTML(convertMarkdownBoldToHTML(raw));
+            return normalizeImportedRichText(raw, sectionType);
+        }
+
+        // A line the AI kept word for word keeps the student's own formatting.
+        function aiKeepOrReplace(aiValue, originalHtml, sectionType, autoBold = true) {
+            if (getPlainTextFromHTML(aiValue) === getPlainTextFromHTML(originalHtml)) return originalHtml;
+            return aiLineToHtml(aiValue, sectionType, autoBold);
         }
 
         function buildAiEnhancePreview(data) {
@@ -1693,9 +1698,11 @@
                 const projLines = [];
                 data.projects.forEach((proj, idx) => {
                     const bullets = (proj.bullets || []).map(b => getPlainTextFromHTML(b)).filter(Boolean);
-                    if (!bullets.length) return;
+                    const description = getPlainTextFromHTML(proj.description || '');
+                    if (!bullets.length && !description) return;
                     const heading = getPlainTextFromHTML(proj.title || `Project ${idx + 1}`);
-                    projLines.push(`${heading}\n${bullets.map((b, i) => `${i + 1}. ${b}`).join('\n')}`);
+                    const body = [description, ...bullets.map((b, i) => `${i + 1}. ${b}`)].filter(Boolean);
+                    projLines.push(`${heading}\n${body.join('\n')}`);
                 });
                 if (projLines.length) lines.push(`Projects:\n${projLines.join('\n\n')}`);
             }
@@ -4609,26 +4616,144 @@ async function downloadCvFile(format = 'pdf') {
 }
 
         // AI & Import Logic
-        async function refineSection(fieldType, text, customPrompt = '') {
+        // ── AI (cv-maker Worker) ─────────────────────────────────────────────────────────────────────────────
+        // The Worker checks every line before answering: complete, finished, truthful and clearly better. If any
+        // line fails it answers with an error and NOTHING changes here. Never a half-improved CV.
+        const AI_REQUEST_TIMEOUT_MS = 200000;
+        let lastAiTips = [];
+
+        function currentAiTemplateFile() {
+            return document.getElementById('template-select')?.value || 'classic.html';
+        }
+
+        function currentAiTemplateId() {
+            const renderFile = getTemplateRenderFile(currentAiTemplateFile());
+            return 'template_' + renderFile.replace('cv', '').replace('-', '').replace('.html', '');
+        }
+
+        function currentAiPrompt(customPrompt = '') {
+            return isArticleshipTemplate(currentAiTemplateFile())
+                ? window.MSCArticleship.buildAiPrompt(customPrompt || '')
+                : (customPrompt || '');
+        }
+
+        // What the AI may read: the CV's text only. No phone, email, links or photo.
+        function aiCvContext(data = cvData) {
+            const text = value => getPlainTextFromHTML(value || '');
+            const list = items => (Array.isArray(items) ? items : []).map(text).filter(Boolean);
+            return {
+                personal: { name: text(data.personal?.name), tagline: text(data.personal?.tagline) },
+                summary: text(data.summary),
+                education: (data.education || []).map(e => ({ degree: text(e?.degree), institute: text(e?.institute), year: text(e?.year), marks: text(e?.marks), remarks: text(e?.remarks) })),
+                experience: (data.experience || []).map(e => ({ role: text(e?.role), company: text(e?.company), dates: text(e?.dates), category: text(e?.category), intro: text(e?.intro), bullets: list(e?.bullets) })),
+                projects: (data.projects || []).map(p => ({ title: text(p?.title), description: text(p?.description), bullets: list(p?.bullets) })),
+                certifications: (data.certifications || []).map(c => ({ name: text(c?.name), issuer: text(c?.issuer) })).filter(c => c.name),
+                achievements: list(data.achievements),
+                leadership: list(data.leadership),
+                interests: list(data.interests),
+                skills: text(data.skills)
+            };
+        }
+
+        async function callCvWorker(path, payload) {
+            // Old WebViews without AbortController still work, just without the time limit.
+            const controller = typeof AbortController === 'function' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS) : null;
+            try {
+                const response = await fetch(`${WORKER_URL}${path}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    ...(controller ? { signal: controller.signal } : {})
+                });
+                let res = null;
+                try { res = await response.json(); } catch (_) { res = null; }
+                if (!res || typeof res !== 'object') {
+                    throw new Error(response.ok
+                        ? 'The AI answer could not be read, so nothing was changed. Please try again.'
+                        : `The AI is not answering right now (${response.status}), so nothing was changed. Please try again in a minute.`);
+                }
+                return res;
+            } catch (error) {
+                if (error?.name === 'AbortError') throw new Error('The AI took too long, so nothing was changed. Please try again.');
+                if (error instanceof TypeError) throw new Error('Could not reach the AI. Check your internet connection and try again. Nothing was changed.');
+                throw error;
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+
+        function aiFailureMessage(res, fallback = 'The AI could not finish, so nothing was changed. Please try again.') {
+            let message = String(res?.error || fallback);
+            const lines = Array.isArray(res?.failed_lines) ? res.failed_lines.filter(Boolean) : [];
+            if (lines.length) {
+                message += `\n\nAdd a little detail to these lines (what you did, for whom, how many), then try again:\n• ${lines.slice(0, 6).join('\n• ')}`;
+                if (lines.length > 6) message += `\n• …and ${lines.length - 6} more`;
+            }
+            return message;
+        }
+
+        function setAiBusy(active, message = '', title = 'AI is improving your CV') {
+            const overlay = document.querySelector('.loading-overlay');
+            const text = document.getElementById('ai-spinner-text');
+            if (text) text.textContent = active ? message : '';
+            overlay?.classList.toggle('active', !!active);
+            const busy = document.getElementById('ai-busy-overlay');
+            if (busy) {
+                const titleEl = document.getElementById('ai-busy-title');
+                const subEl = document.getElementById('ai-busy-sub');
+                if (active && titleEl) titleEl.textContent = title;
+                if (active && subEl) subEl.textContent = message;
+                busy.classList.toggle('open', !!active);
+                busy.setAttribute('aria-hidden', active ? 'false' : 'true');
+            }
+            // Nothing can be clicked, tabbed into or typed while the AI works: its answer is applied to the CV exactly as it
+            // was sent. `inert` covers the keyboard (Tab) as well as the mouse; the blur covers browsers without it.
+            if (active && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+            if (active) {
+                document.querySelectorAll('body > *:not(#ai-busy-overlay):not(script):not(style)').forEach(el => {
+                    if (el.inert) return;
+                    el.inert = true;
+                    el.setAttribute('data-ai-inert', '');
+                });
+            } else {
+                document.querySelectorAll('[data-ai-inert]').forEach(el => {
+                    el.inert = false;
+                    el.removeAttribute('data-ai-inert');
+                });
+            }
+            document.body.classList.toggle('ai-busy', !!active);
+        }
+
+        function showAiError(title, message) {
+            setAiBusy(false);
+            if (typeof showNoticeModal === 'function') showNoticeModal(title, message, true);
+            else alert(message);
+        }
+
+        // Something the student has to add before the AI can help: no AI call was made, so it is not an AI failure.
+        function aiNeedsInput(message) {
+            const error = new Error(message);
+            error.aiTitle = 'Add a little more first';
+            return error;
+        }
+
+        const AI_CHANGED_WHILE_WORKING = 'Your CV changed while the AI was working, so nothing was changed. Please run it again.';
+
+        async function refineSection(fieldType, text, customPrompt = '', options = {}) {
             const trimmed = (text || '').trim();
             if (!trimmed) throw new Error('Nothing to refine');
-
-            const templateFile = document.getElementById('template-select')?.value || 'classic.html';
-            const renderFile = getTemplateRenderFile(templateFile);
-            const templateId = 'template_' + renderFile.replace('cv', '').replace('-', '').replace('.html', '');
-            const prompt = isArticleshipTemplate(templateFile)
-                ? window.MSCArticleship.buildAiPrompt(customPrompt)
-                : (customPrompt || '');
-
-            const response = await fetch(`${WORKER_URL}/refine-section`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: trimmed, field_type: fieldType, template_id: templateId, custom_prompt: prompt })
-            });
-            const res = await response.json();
-            if (!res.ok || !res.refined_text) {
-                throw new Error(res.error || 'Refine failed');
-            }
+            const payload = {
+                text: trimmed,
+                field_type: fieldType,
+                template_id: currentAiTemplateId(),
+                custom_prompt: currentAiPrompt(customPrompt),
+                context: aiCvContext()
+            };
+            if (Number.isInteger(options.sectionIndex)) payload.section_index = options.sectionIndex;
+            const res = await callCvWorker('/refine-section', payload);
+            if (!res.ok || !res.refined_text) throw new Error(aiFailureMessage(res));
+            lastAiTips = Array.isArray(res.tips) ? res.tips : [];
             return res.refined_text;
         }
 
@@ -4848,7 +4973,32 @@ async function downloadCvFile(format = 'pdf') {
             if (event.target === overlay) closeAiPreview(false);
         }
 
-        function openAiPreviewModal({ title, before, after, beforeLabel = 'Before', afterLabel = 'After' }) {
+        // check: one line on what was verified; tips: [{ where, tip }] that only the student can act on (real numbers).
+        function renderAiPreviewNotes({ check = '', tips = [] } = {}) {
+            const el = document.getElementById('ai-preview-notes');
+            if (!el) return;
+            const list = (Array.isArray(tips) ? tips : []).filter(t => t && t.tip).slice(0, 8);
+            if (!check && !list.length) {
+                el.hidden = true;
+                el.innerHTML = '';
+                return;
+            }
+            el.innerHTML = [
+                check ? `<p class="ai-preview-check">${escapeHtml(check)}</p>` : '',
+                list.length ? `<p class="ai-preview-tips-title">Make it even stronger (only you can add these):</p><ul class="ai-preview-tips">${list.map(t => `<li>${t.where ? `<strong>${escapeHtml(t.where)}:</strong> ` : ''}${escapeHtml(t.tip)}</li>`).join('')}</ul>` : ''
+            ].join('');
+            el.hidden = false;
+        }
+
+        function aiCheckLine(quality) {
+            if (!quality || !quality.passed) return '';
+            const parts = [];
+            if (quality.improved) parts.push(`${quality.improved} line${quality.improved === 1 ? '' : 's'} rewritten`);
+            if (quality.kept_as_is) parts.push(`${quality.kept_as_is} already strong, kept as you wrote ${quality.kept_as_is === 1 ? 'it' : 'them'}`);
+            return `✓ Every line checked: ${parts.join(' · ') || 'all lines'}. Nothing invented, nothing dropped.`;
+        }
+
+        function openAiPreviewModal({ title, before, after, beforeLabel = 'Before', afterLabel = 'After', notes = null }) {
             const overlay = document.getElementById('ai-preview-overlay');
             const titleEl = document.getElementById('ai-preview-title');
             const beforeEl = document.getElementById('ai-preview-before');
@@ -4866,6 +5016,7 @@ async function downloadCvFile(format = 'pdf') {
             const diff = buildLineDiff(beforeText, afterText);
             renderDiffPanel(beforeEl, diff.before, '(empty)');
             renderDiffPanel(afterEl, diff.after, '(empty)');
+            renderAiPreviewNotes(notes || {});
 
             overlay.classList.add('open');
             overlay.setAttribute('aria-hidden', 'false');
@@ -4946,74 +5097,91 @@ async function downloadCvFile(format = 'pdf') {
 
         async function aiRefineSummary() {
             try {
+                if (!(getSummaryPlainText() || getPlainTextFromHTML(cvData.summary || ''))) throw aiNeedsInput('Write a line or two about yourself first (your qualification, firm and the work you do), then use AI to improve it.');
                 const customPrompt = await getCustomPrompt('Summary');
                 if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('summary', getSummaryPlainText() || cvData.summary, customPrompt);
-                overlay?.classList.remove('active');
+                setAiBusy(true, 'Improving your summary and checking it…');
                 const originalText = getSummaryPlainText() || getPlainTextFromHTML(cvData.summary || '');
-                const refinedText = getPlainTextFromHTML(sanitizeSummaryHTML(refined));
-                const approved = await openAiPreviewModal({ title: 'Apply AI changes to Summary?', before: originalText, after: refinedText });
+                const refined = await refineSection('summary', originalText, customPrompt);
+                const refinedHtml = sanitizeSummaryHTML(convertMarkdownBoldToHTML(refined));
+                setAiBusy(false);
+                if ((getSummaryPlainText() || getPlainTextFromHTML(cvData.summary || '')) !== originalText) throw new Error(AI_CHANGED_WHILE_WORKING);
+                if (getPlainTextFromHTML(refinedHtml) === originalText) return showToast('Your summary already passes every check: no changes needed');
+                const approved = await openAiPreviewModal({ title: 'Apply AI changes to Summary?', before: originalText, after: getPlainTextFromHTML(refinedHtml), notes: { tips: lastAiTips } });
                 if (!approved) {
                     showToast('AI changes discarded');
                     return;
                 }
-                cvData.summary = sanitizeSummaryHTML(refined);
+                cvData.summary = refinedHtml;
                 setSummaryEditorValue(cvData.summary);
                 updateCV();
-                showToast('Objective refined');
+                showToast('Summary refined');
             } catch (e) {
-                alert('AI refine failed: ' + e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
+                setAiBusy(false);
             }
         }
 
         async function aiRefineSkills() {
             try {
+                if (!(getSkillsPlainText() || getPlainTextFromHTML(cvData.skills || ''))) throw aiNeedsInput('List a few of your skills first (for example Tally, GST, Excel), then use AI to tidy them.');
                 const customPrompt = await getCustomPrompt('Skills');
                 if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('skills', getSkillsPlainText() || cvData.skills, customPrompt);
-                overlay?.classList.remove('active');
+                setAiBusy(true, 'Tidying your skills and checking nothing is lost…');
                 const originalText = getSkillsPlainText() || getPlainTextFromHTML(cvData.skills || '');
-                const refinedText = getPlainTextFromHTML(sanitizeSummaryHTML(refined));
-                const approved = await openAiPreviewModal({ title: 'Apply AI changes to Skills?', before: originalText, after: refinedText });
+                const refined = await refineSection('skills', originalText, customPrompt);
+                const refinedHtml = sanitizeSummaryHTML(convertMarkdownBoldToHTML(refined));
+                setAiBusy(false);
+                if ((getSkillsPlainText() || getPlainTextFromHTML(cvData.skills || '')) !== originalText) throw new Error(AI_CHANGED_WHILE_WORKING);
+                if (getPlainTextFromHTML(refinedHtml) === originalText) return showToast('Your skills already pass every check: no changes needed');
+                const approved = await openAiPreviewModal({ title: 'Apply AI changes to Skills?', before: originalText, after: getPlainTextFromHTML(refinedHtml), notes: { tips: lastAiTips } });
                 if (!approved) {
                     showToast('AI changes discarded');
                     return;
                 }
-                cvData.skills = sanitizeSummaryHTML(refined);
+                cvData.skills = refinedHtml;
                 setSkillsEditorValue(cvData.skills);
                 updateCV();
                 showToast('Skills refined');
             } catch (e) {
-                alert('AI refine failed: ' + e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
+                setAiBusy(false);
             }
+        }
+
+        // The student's non-empty lines, as HTML (to keep) and as text (to send).
+        function aiSourceLines(items) {
+            const html = (Array.isArray(items) ? items : []).filter(item => getPlainTextFromHTML(item));
+            return { html, text: html.map(item => getPlainTextFromHTML(item)) };
+        }
+
+        function aiRefinedLines(refined, originalsHtml, sectionType) {
+            const lines = String(refined || '').split('\n').map(line => line.trim()).filter(line => getPlainTextFromHTML(line));
+            // Same count → line j replaces line j (and keeps the student's formatting if unchanged).
+            if (lines.length === originalsHtml.length) return lines.map((line, j) => aiKeepOrReplace(line, originalsHtml[j], sectionType, false));
+            return lines.map(line => aiLineToHtml(line, sectionType, false));
         }
 
         async function aiRefineExperience(index) {
             try {
                 if (!cvData.experience || !cvData.experience[index]) throw new Error('Experience not found');
-                const bullets = cvData.experience[index].bullets || [];
-                const raw = bullets.join('\n');
+                const source = aiSourceLines(cvData.experience[index].bullets);
+                if (!source.text.length) throw aiNeedsInput('Add a few points about this role first, then use AI.');
                 const customPrompt = await getCustomPrompt('Experience');
                 if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('experience_bullets', raw, customPrompt);
-                const refinedLines = refined.split('\n').map(l => l.trim()).filter(Boolean);
-                overlay?.classList.remove('active');
+                setAiBusy(true, 'Improving these points and checking each one…');
+                const refined = await refineSection('experience_bullets', source.text.join('\n'), customPrompt, { sectionIndex: index });
+                const refinedLines = aiRefinedLines(refined, source.html, 'experience');
+                setAiBusy(false);
+                if (JSON.stringify(aiSourceLines(cvData.experience[index]?.bullets).text) !== JSON.stringify(source.text)) throw new Error(AI_CHANGED_WHILE_WORKING);
+                if (JSON.stringify(refinedLines.map(line => getPlainTextFromHTML(line))) === JSON.stringify(source.text)) return showToast('These points already pass every check: no changes needed');
                 const approved = await openAiPreviewModal({
                     title: 'Apply AI changes to Experience?',
-                    before: listToPreviewText(bullets),
-                    after: listToPreviewText(refinedLines)
+                    before: listToPreviewText(source.text),
+                    after: listToPreviewText(refinedLines.map(line => getPlainTextFromHTML(line))),
+                    notes: { tips: lastAiTips }
                 });
                 if (!approved) {
                     showToast('AI changes discarded');
@@ -5024,269 +5192,216 @@ async function downloadCvFile(format = 'pdf') {
                 postToFrame();
                 showToast('Experience refined');
             } catch (e) {
-                alert('AI refine failed: ' + e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
+                setAiBusy(false);
             }
         }
 
         async function aiRefineProjects() {
             try {
-                if (!cvData.projects || !cvData.projects.length) throw new Error('No projects found');
+                if (!cvData.projects || !cvData.projects.length) throw aiNeedsInput('Add a project with a few points first, then use AI.');
                 const customPrompt = await getCustomPrompt('Projects');
                 if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
+                setAiBusy(true, 'Improving your project points and checking each one…');
                 const beforePreview = [];
                 const afterPreview = [];
+                const pending = new Map();
+                const tips = [];
+                // All projects or none: if one fails, the error stops here and nothing is applied.
                 for (let i = 0; i < cvData.projects.length; i++) {
                     const proj = cvData.projects[i];
-                    const bullets = Array.isArray(proj.bullets) ? proj.bullets : [];
-                    if (!bullets.length) continue;
-                    const raw = bullets.join('\n');
-                    const refined = await refineSection('project_bullets', raw, customPrompt);
-                    const refinedLines = refined.split('\n').map(l => l.trim()).filter(Boolean);
-                    beforePreview.push(`${proj.title || `Project ${i + 1}`}\n${listToPreviewText(bullets)}`);
-                    afterPreview.push(`${proj.title || `Project ${i + 1}`}\n${listToPreviewText(refinedLines)}`);
-                    proj.__pendingRefinedBullets = refinedLines;
+                    const source = aiSourceLines(proj.bullets);
+                    if (!source.text.length) continue;
+                    const refined = await refineSection('project_bullets', source.text.join('\n'), customPrompt, { sectionIndex: i });
+                    const refinedLines = aiRefinedLines(refined, source.html, 'projects');
+                    const heading = getPlainTextFromHTML(proj.title || '') || `Project ${i + 1}`;
+                    beforePreview.push(`${heading}\n${listToPreviewText(source.text)}`);
+                    afterPreview.push(`${heading}\n${listToPreviewText(refinedLines.map(line => getPlainTextFromHTML(line)))}`);
+                    pending.set(i, refinedLines);
+                    tips.push(...lastAiTips);
                 }
-                overlay?.classList.remove('active');
+                setAiBusy(false);
+                if (!pending.size) throw aiNeedsInput('Add a few points to a project first, then use AI.');
+                if (beforePreview.join('\n\n') !== cvData.projects.map((proj, i) => pending.has(i) ? `${getPlainTextFromHTML(proj.title || '') || `Project ${i + 1}`}\n${listToPreviewText(aiSourceLines(proj.bullets).text)}` : null).filter(Boolean).join('\n\n')) throw new Error(AI_CHANGED_WHILE_WORKING);
+                if (beforePreview.join('\n\n') === afterPreview.join('\n\n')) return showToast('Your project points already pass every check: no changes needed');
                 const approved = await openAiPreviewModal({
                     title: 'Apply AI changes to Projects?',
                     before: beforePreview.join('\n\n'),
-                    after: afterPreview.join('\n\n')
+                    after: afterPreview.join('\n\n'),
+                    notes: { tips }
                 });
                 if (!approved) {
-                    cvData.projects.forEach((proj) => delete proj.__pendingRefinedBullets);
                     showToast('AI changes discarded');
                     return;
                 }
-                cvData.projects.forEach((proj) => {
-                    if (Array.isArray(proj.__pendingRefinedBullets)) proj.bullets = proj.__pendingRefinedBullets;
-                    delete proj.__pendingRefinedBullets;
-                });
+                pending.forEach((lines, i) => { if (cvData.projects[i]) cvData.projects[i].bullets = lines; });
                 renderProjInputs();
                 postToFrame();
                 showToast('Projects refined');
             } catch (e) {
-                alert('AI refine failed: ' + e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
+                setAiBusy(false);
             }
         }
 
-        async function aiRefineAchievements() {
+        async function aiRefineList(key, fieldType, sectionLabel, containerId, itemLabel) {
             try {
-                const items = Array.isArray(cvData.achievements) ? cvData.achievements : [];
-                if (!items.length) throw new Error('No achievements found');
-                const customPrompt = await getCustomPrompt('Achievements');
+                const source = aiSourceLines(cvData[key]);
+                if (!source.text.length) throw aiNeedsInput(`Add your ${sectionLabel.toLowerCase()} first, one per line, then use AI.`);
+                const customPrompt = await getCustomPrompt(sectionLabel);
                 if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('achievements', items.join('\n'), customPrompt);
-                const refinedItems = refined.split('\n').map(l => l.trim()).filter(Boolean);
-                overlay?.classList.remove('active');
+                setAiBusy(true, `Improving your ${sectionLabel.toLowerCase()} and checking each line…`);
+                const refined = await refineSection(fieldType, source.text.join('\n'), customPrompt);
+                const refinedItems = aiRefinedLines(refined, source.html, fieldType);
+                setAiBusy(false);
+                if (JSON.stringify(aiSourceLines(cvData[key]).text) !== JSON.stringify(source.text)) throw new Error(AI_CHANGED_WHILE_WORKING);
+                if (JSON.stringify(refinedItems.map(line => getPlainTextFromHTML(line))) === JSON.stringify(source.text)) return showToast(`Your ${sectionLabel.toLowerCase()} already pass every check: no changes needed`);
                 const approved = await openAiPreviewModal({
-                    title: 'Apply AI changes to Achievements?',
-                    before: listToPreviewText(items),
-                    after: listToPreviewText(refinedItems)
+                    title: `Apply AI changes to ${sectionLabel}?`,
+                    before: listToPreviewText(source.text),
+                    after: listToPreviewText(refinedItems.map(line => getPlainTextFromHTML(line))),
+                    notes: { tips: lastAiTips }
                 });
                 if (!approved) {
                     showToast('AI changes discarded');
                     return;
                 }
-                cvData.achievements = refinedItems;
-                renderListInputs('achievements', 'ach-container', 'achievements');
+                cvData[key] = refinedItems;
+                renderListInputs(key, containerId, itemLabel);
                 postToFrame();
-                showToast('Achievements refined');
+                showToast(`${sectionLabel} refined`);
             } catch (e) {
-                alert('AI refine failed: ' + e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
+                setAiBusy(false);
             }
         }
 
-        async function aiRefineLeadership() {
-            try {
-                const items = Array.isArray(cvData.leadership) ? cvData.leadership : [];
-                if (!items.length) throw new Error('No leadership items found');
-                const customPrompt = await getCustomPrompt('Leadership');
-                if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('leadership', items.join('\n'), customPrompt);
-                const refinedItems = refined.split('\n').map(l => l.trim()).filter(Boolean);
-                overlay?.classList.remove('active');
-                const approved = await openAiPreviewModal({
-                    title: 'Apply AI changes to Leadership?',
-                    before: listToPreviewText(items),
-                    after: listToPreviewText(refinedItems)
-                });
-                if (!approved) {
-                    showToast('AI changes discarded');
-                    return;
-                }
-                cvData.leadership = refinedItems;
-                renderListInputs('leadership', 'lead-container', 'leadership');
-                postToFrame();
-                showToast('Leadership refined');
-            } catch (e) {
-                alert('AI refine failed: ' + e.message);
-            } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
-            }
-        }
+        function aiRefineAchievements() { return aiRefineList('achievements', 'achievements', 'Achievements', 'ach-container', 'Achievement'); }
+        function aiRefineLeadership() { return aiRefineList('leadership', 'leadership', 'Leadership', 'lead-container', 'Leadership Role'); }
+        function aiRefineInterests() { return aiRefineList('interests', 'interests', 'Interests', 'int-container', 'Interest'); }
 
-        async function aiRefineInterests() {
-            try {
-                const items = Array.isArray(cvData.interests) ? cvData.interests : [];
-                if (!items.length) throw new Error('No interests found');
-                const customPrompt = await getCustomPrompt('Interests');
-                if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('interests', items.join('\n'), customPrompt);
-                const refinedItems = refined.split('\n').map(l => l.trim()).filter(Boolean);
-                overlay?.classList.remove('active');
-                const approved = await openAiPreviewModal({
-                    title: 'Apply AI changes to Interests?',
-                    before: listToPreviewText(items),
-                    after: listToPreviewText(refinedItems)
-                });
-                if (!approved) {
-                    showToast('AI changes discarded');
+        // Puts a checked /enhance answer into a copy of the CV. Anything missing → throws, and nothing changes.
+        function applyEnhancedCv(base, data) {
+            const next = JSON.parse(JSON.stringify(base));
+            const drafted = [];
+            const missing = what => { throw new Error(`The AI answer was missing ${what}, so nothing was changed. Please try again.`); };
+            const text = value => getPlainTextFromHTML(value || '');
+            if (!data || typeof data !== 'object') missing('your CV');
+
+            if (typeof data.summary === 'string' && text(data.summary)) next.summary = aiKeepOrReplace(data.summary, base.summary || '', 'summary');
+            else if (text(base.summary)) missing('your summary');
+
+            // The Worker answers every role, project and list by position; each line the student wrote must come back.
+            const exps = Array.isArray(next.experience) ? next.experience : [];
+            if (exps.length && (!Array.isArray(data.experience) || data.experience.length !== exps.length)) missing('part of your experience');
+            exps.forEach((exp, i) => {
+                const got = data.experience?.[i];
+                const source = aiSourceLines(exp?.bullets);
+                const lines = (Array.isArray(got?.bullets) ? got.bullets : []).filter(line => text(line));
+                const where = [text(exp?.role), text(exp?.company)].filter(Boolean).join(', ') || `Experience ${i + 1}`;
+                if (source.text.length) {
+                    if (lines.length !== source.text.length) missing(`points for ${where}`);
+                    exp.bullets = lines.map((line, j) => aiKeepOrReplace(line, source.html[j], 'experience'));
+                } else if (got?.drafted) {
+                    if (!lines.length) missing(`points for ${where}`);
+                    exp.bullets = lines.map(line => aiLineToHtml(line, 'experience'));
+                    drafted.push(where);
+                }
+            });
+
+            const projs = Array.isArray(next.projects) ? next.projects : [];
+            if (projs.length && (!Array.isArray(data.projects) || data.projects.length !== projs.length)) missing('part of your projects');
+            projs.forEach((proj, i) => {
+                const where = text(proj?.title) || `Project ${i + 1}`;
+                const hasLines = text(proj?.description) || aiSourceLines(proj?.bullets).text.length;
+                const got = data.projects?.[i];
+                if (!got || typeof got !== 'object') {
+                    if (hasLines) missing(`points for ${where}`);
                     return;
                 }
-                cvData.interests = refinedItems;
-                renderListInputs('interests', 'int-container', 'interests');
-                postToFrame();
-                showToast('Interests refined');
-            } catch (e) {
-                alert('AI refine failed: ' + e.message);
-            } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
-            }
+                if (text(proj?.description)) {
+                    if (!text(got.description)) missing(`the description of ${where}`);
+                    proj.description = aiKeepOrReplace(got.description, proj.description, 'projects');
+                }
+                const source = aiSourceLines(proj?.bullets);
+                if (source.text.length) {
+                    const lines = (Array.isArray(got.bullets) ? got.bullets : []).filter(line => text(line));
+                    if (lines.length !== source.text.length) missing(`points for ${where}`);
+                    proj.bullets = lines.map((line, j) => aiKeepOrReplace(line, source.html[j], 'projects'));
+                }
+            });
+
+            [['achievements', 'your achievements'], ['leadership', 'your leadership points'], ['interests', 'your interests']].forEach(([key, label]) => {
+                const source = aiSourceLines(base[key]);
+                if (!source.text.length) return;
+                const lines = (Array.isArray(data[key]) ? data[key] : []).filter(line => text(line));
+                if (lines.length !== source.text.length) missing(label);
+                next[key] = lines.map((line, j) => aiKeepOrReplace(line, source.html[j], key));
+            });
+
+            if (typeof data.skills === 'string' && text(data.skills)) next.skills = aiKeepOrReplace(data.skills, base.skills || '', 'skills');
+            else if (text(base.skills)) missing('your skills');
+
+            return { next, drafted };
         }
 
         async function generateAI() {
             if (!requireLogin('AI Enhance')) return;
-            if (!cvData.personal.name && !getPlainTextFromHTML(cvData.summary || '')) return alert("Please fill basic info first.");
-
-            const overlay = document.querySelector('.loading-overlay');
-            overlay.classList.add('active');
+            const context = aiCvContext(cvData);
+            const hasContent = context.summary || context.skills || context.education.some(e => e.degree || e.institute)
+                || context.experience.some(e => e.bullets.length || e.role || e.company) || context.projects.some(p => p.description || p.bullets.length)
+                || context.certifications.length || context.achievements.length || context.leadership.length || context.interests.length;
+            if (!hasContent) return showAiError('Add some details first', 'Add your education, experience or skills first, then run AI Enhance.');
 
             try {
                 const customPrompt = await getCustomPrompt('AI Enhance');
                 if (customPrompt === null) return;
+                setAiBusy(true, 'Rewriting every line and checking each one: nothing invented, nothing dropped. This can take a minute or two.', 'AI is improving your whole CV');
 
-                const next = JSON.parse(JSON.stringify(cvData));
+                const res = await callCvWorker('/enhance', {
+                    cv: context,
+                    template_id: currentAiTemplateId(),
+                    custom_prompt: currentAiPrompt(customPrompt)
+                });
+                if (!res.ok || !res.data) throw new Error(aiFailureMessage(res));
+                if (JSON.stringify(aiCvContext(cvData)) !== JSON.stringify(context)) throw new Error(AI_CHANGED_WHILE_WORKING);
+
+                const { next, drafted } = applyEnhancedCv(cvData, res.data);
                 const beforePreview = buildAiEnhancePreview(cvData);
-                let hasChanges = false;
-
-                const refinedSummary = await safeRefineSection('summary', getPlainTextFromHTML(next.summary || ''), customPrompt || '');
-                if (refinedSummary) {
-                    next.summary = normalizeImportedRichText(refinedSummary, 'summary');
-                    hasChanges = true;
-                }
-
-                if (Array.isArray(next.experience)) {
-                    for (let i = 0; i < next.experience.length; i++) {
-                        const bullets = Array.isArray(next.experience[i]?.bullets) ? next.experience[i].bullets : [];
-                        if (!bullets.length) continue;
-                        const refined = await safeRefineSection('experience_bullets', bullets.map(b => getPlainTextFromHTML(b)).join('\n'), customPrompt || '');
-                        if (!refined) continue;
-                        const refinedLines = refined.split('\n').map(line => normalizeImportedRichText(line, 'experience')).filter(line => !!getPlainTextFromHTML(line));
-                        if (!refinedLines.length) continue;
-                        next.experience[i].bullets = refinedLines;
-                        hasChanges = true;
-                    }
-                }
-
-                if (Array.isArray(next.projects)) {
-                    for (let i = 0; i < next.projects.length; i++) {
-                        const bullets = Array.isArray(next.projects[i]?.bullets) ? next.projects[i].bullets : [];
-                        if (!bullets.length) continue;
-                        const refined = await safeRefineSection('project_bullets', bullets.map(b => getPlainTextFromHTML(b)).join('\n'), customPrompt || '');
-                        if (!refined) continue;
-                        const refinedLines = refined.split('\n').map(line => normalizeImportedRichText(line, 'projects')).filter(line => !!getPlainTextFromHTML(line));
-                        if (!refinedLines.length) continue;
-                        next.projects[i].bullets = refinedLines;
-                        hasChanges = true;
-                    }
-                }
-
-                const refinedCerts = await safeRefineSection('certifications',
-                    (next.certifications || []).map(c => `${getPlainTextFromHTML(c?.name || '')}${c?.issuer ? ` - ${getPlainTextFromHTML(c.issuer)}` : ''}`).filter(Boolean).join('\n'),
-                    customPrompt || ''
-                );
-                if (refinedCerts) {
-                    const lines = refinedCerts.split('\n').map(v => v.trim()).filter(Boolean);
-                    if (lines.length) {
-                        next.certifications = lines.map(line => {
-                            const [name, ...rest] = line.split(/\s+-\s+/);
-                            return {
-                                name: normalizeImportedRichText(name || line, 'certifications'),
-                                issuer: normalizeImportedRichText(rest.join(' - '), 'certifications')
-                            };
-                        });
-                        hasChanges = true;
-                    }
-                }
-
-                const simpleSections = [
-                    ['achievements', 'achievements'],
-                    ['leadership', 'leadership'],
-                    ['interests', 'interests']
-                ];
-                for (const [key, fieldType] of simpleSections) {
-                    const values = Array.isArray(next[key]) ? next[key].map(v => getPlainTextFromHTML(v)).filter(Boolean) : [];
-                    if (!values.length) continue;
-                    const refined = await safeRefineSection(fieldType, values.join('\n'), customPrompt || '');
-                    if (!refined) continue;
-                    const refinedLines = refined.split('\n').map(line => normalizeImportedRichText(line, fieldType)).filter(line => !!getPlainTextFromHTML(line));
-                    if (!refinedLines.length) continue;
-                    next[key] = refinedLines;
-                    hasChanges = true;
-                }
-
-                const refinedSkills = await safeRefineSection('skills', getPlainTextFromHTML(next.skills || ''), customPrompt || '');
-                if (refinedSkills) {
-                    next.skills = normalizeImportedRichText(refinedSkills, 'skills');
-                    hasChanges = true;
-                }
-
-                if (!hasChanges) {
-                    showToast("AI enhancement found no changes");
+                const afterPreview = buildAiEnhancePreview(next);
+                setAiBusy(false);
+                if (beforePreview === afterPreview) {
+                    showToast('Every line already passes the checks: no changes needed');
                     return;
                 }
 
                 const approved = await openAiPreviewModal({
-                    title: 'Apply AI enhancement to all sections?',
+                    title: 'Apply AI enhancement to your whole CV?',
                     before: beforePreview,
-                    after: buildAiEnhancePreview(next)
+                    after: afterPreview,
+                    notes: { check: aiCheckLine(res.quality), tips: res.tips }
                 });
-
                 if (!approved) {
                     showToast('AI changes discarded');
                     return;
                 }
 
+                // The CV as it was stays one tap away in History, even after more edits (Undo also works at once).
+                try { createSnapshot('manual'); } catch (_) { /* history is a convenience, never a blocker */ }
                 cvData = next;
                 ensureCvDataShape();
                 normalizeSectionOrder();
                 renderEditor();
                 updateProgress();
                 postToFrame();
-                showToast("AI Enhancement Applied!");
+                showToast(drafted.length ? 'AI Enhancement applied: check the drafted points' : 'AI Enhancement applied! (Undo or History brings back the old version)');
             } catch (e) {
-                alert("Error: " + e.message);
+                showAiError('AI Enhance could not finish', e.message);
             } finally {
-                overlay.classList.remove('active');
+                setAiBusy(false);
             }
         }
 
