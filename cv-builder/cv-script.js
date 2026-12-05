@@ -4707,12 +4707,26 @@ async function downloadCvFile(format = 'pdf') {
                 busy.classList.toggle('open', !!active);
                 busy.setAttribute('aria-hidden', active ? 'false' : 'true');
             }
-            // Nothing can be typed while the AI works: its answer is applied to the CV exactly as it was sent.
+            // Nothing can be clicked, tabbed into or typed while the AI works: its answer is applied to the CV exactly as it
+            // was sent. `inert` covers the keyboard (Tab) as well as the mouse; the blur covers browsers without it.
             if (active && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+            if (active) {
+                document.querySelectorAll('body > *:not(#ai-busy-overlay):not(script):not(style)').forEach(el => {
+                    if (el.inert) return;
+                    el.inert = true;
+                    el.setAttribute('data-ai-inert', '');
+                });
+            } else {
+                document.querySelectorAll('[data-ai-inert]').forEach(el => {
+                    el.inert = false;
+                    el.removeAttribute('data-ai-inert');
+                });
+            }
             document.body.classList.toggle('ai-busy', !!active);
         }
 
         function showAiError(title, message) {
+            setAiBusy(false);
             if (typeof showNoticeModal === 'function') showNoticeModal(title, message, true);
             else alert(message);
         }
@@ -5076,11 +5090,12 @@ async function downloadCvFile(format = 'pdf') {
 
         async function aiRefineSummary() {
             try {
+                if (!(getSummaryPlainText() || getPlainTextFromHTML(cvData.summary || ''))) throw new Error('Write a line or two about yourself first (your qualification, firm and the work you do), then use AI to improve it.');
                 const customPrompt = await getCustomPrompt('Summary');
                 if (customPrompt === null) return;
                 setAiBusy(true, 'Improving your summary and checking it…');
                 const originalText = getSummaryPlainText() || getPlainTextFromHTML(cvData.summary || '');
-                const refined = await refineSection('summary', originalText || cvData.summary, customPrompt);
+                const refined = await refineSection('summary', originalText, customPrompt);
                 const refinedHtml = sanitizeSummaryHTML(convertMarkdownBoldToHTML(refined));
                 setAiBusy(false);
                 if ((getSummaryPlainText() || getPlainTextFromHTML(cvData.summary || '')) !== originalText) throw new Error(AI_CHANGED_WHILE_WORKING);
@@ -5103,11 +5118,12 @@ async function downloadCvFile(format = 'pdf') {
 
         async function aiRefineSkills() {
             try {
+                if (!(getSkillsPlainText() || getPlainTextFromHTML(cvData.skills || ''))) throw new Error('List a few of your skills first (for example Tally, GST, Excel), then use AI to tidy them.');
                 const customPrompt = await getCustomPrompt('Skills');
                 if (customPrompt === null) return;
                 setAiBusy(true, 'Tidying your skills and checking nothing is lost…');
                 const originalText = getSkillsPlainText() || getPlainTextFromHTML(cvData.skills || '');
-                const refined = await refineSection('skills', originalText || cvData.skills, customPrompt);
+                const refined = await refineSection('skills', originalText, customPrompt);
                 const refinedHtml = sanitizeSummaryHTML(convertMarkdownBoldToHTML(refined));
                 setAiBusy(false);
                 if ((getSkillsPlainText() || getPlainTextFromHTML(cvData.skills || '')) !== originalText) throw new Error(AI_CHANGED_WHILE_WORKING);
@@ -5292,9 +5308,13 @@ async function downloadCvFile(format = 'pdf') {
             const projs = Array.isArray(next.projects) ? next.projects : [];
             if (projs.length && (!Array.isArray(data.projects) || data.projects.length !== projs.length)) missing('part of your projects');
             projs.forEach((proj, i) => {
-                const got = data.projects?.[i];
-                if (!got) return;
                 const where = text(proj?.title) || `Project ${i + 1}`;
+                const hasLines = text(proj?.description) || aiSourceLines(proj?.bullets).text.length;
+                const got = data.projects?.[i];
+                if (!got || typeof got !== 'object') {
+                    if (hasLines) missing(`points for ${where}`);
+                    return;
+                }
                 if (text(proj?.description)) {
                     if (!text(got.description)) missing(`the description of ${where}`);
                     proj.description = aiKeepOrReplace(got.description, proj.description, 'projects');
@@ -5326,13 +5346,13 @@ async function downloadCvFile(format = 'pdf') {
             const context = aiCvContext(cvData);
             const hasContent = context.summary || context.skills || context.education.some(e => e.degree || e.institute)
                 || context.experience.some(e => e.bullets.length || e.role || e.company) || context.projects.some(p => p.description || p.bullets.length)
-                || context.achievements.length || context.leadership.length;
+                || context.certifications.length || context.achievements.length || context.leadership.length || context.interests.length;
             if (!hasContent) return showAiError('Add some details first', 'Add your education, experience or skills first, then run AI Enhance.');
 
             try {
                 const customPrompt = await getCustomPrompt('AI Enhance');
                 if (customPrompt === null) return;
-                setAiBusy(true, 'Rewriting every line and checking each one: nothing invented, nothing dropped. This can take up to a minute.', 'AI is improving your whole CV');
+                setAiBusy(true, 'Rewriting every line and checking each one: nothing invented, nothing dropped. This can take a minute or two.', 'AI is improving your whole CV');
 
                 const res = await callCvWorker('/enhance', {
                     cv: context,
