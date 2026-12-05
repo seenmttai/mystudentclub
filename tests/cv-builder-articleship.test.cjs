@@ -346,13 +346,24 @@ test('AI Enhance retains the Worker contract with applicant context', async () =
         WORKER_URL: 'https://example.invalid',
         getTemplateRenderFile: file => catalog.resolveRenderFile(file),
         isArticleshipTemplate: file => Boolean(catalog.getTemplate(file)),
+        getPlainTextFromHTML: value => String(value || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+        cvData: {
+            personal: { name: 'Riya Shah', tagline: 'CA Intermediate', email: 'riya@example.com', phone: '+91 90000 00000', linkedin: 'linkedin.com/in/riya' },
+            summary: '<p>My own objective.</p>',
+            education: [{ degree: 'CA Intermediate', institute: 'ICAI', year: '2025', marks: '' }],
+            experience: [{ role: '[Role]', company: '[Organisation]', dates: '[Dates]', intro: '', bullets: ['Explained [topic] to [audience].', ''] }],
+            projects: [], certifications: [], achievements: [], leadership: [], interests: [], skills: 'GST, Excel'
+        },
+        setTimeout, clearTimeout, AbortController,
         fetch: async (url, options) => {
             request = { url, ...JSON.parse(options.body) };
-            return { json: async () => ({ ok: true, refined_text: 'Supplied facts, shortened.' }) };
+            return { ok: true, json: async () => ({ ok: true, refined_text: 'Supplied facts, shortened.' }) };
         }
     };
-    const start = builder.indexOf('async function refineSection');
+    // The Worker helpers (template id, Articleship prompt, CV context, timed fetch) live just above refineSection.
+    const start = builder.indexOf('// ── AI (cv-maker Worker)');
     const end = builder.indexOf('const AI_PROMPT_SUGGESTIONS', start);
+    assert.notEqual(start, -1);
     vm.runInNewContext(builder.slice(start, end), sandbox);
     assert.equal(await sandbox.refineSection('summary', 'My own objective.', 'Keep it short.'), 'Supplied facts, shortened.');
     assert.equal(request.url, 'https://example.invalid/refine-section');
@@ -363,6 +374,11 @@ test('AI Enhance retains the Worker contract with applicant context', async () =
     assert.match(request.custom_prompt, /Do not invent/);
     assert.match(request.custom_prompt, /square-bracket placeholders unchanged/);
     assert.match(request.custom_prompt, /Keep it short\./);
+    // The rest of the CV goes along as context (so the AI can use the student's facts), never their contact details.
+    assert.equal(request.context.personal.name, 'Riya Shah');
+    assert.equal(request.context.summary, 'My own objective.');
+    assert.deepEqual(request.context.experience[0].bullets, ['Explained [topic] to [audience].']);
+    for (const secret of ['riya@example.com', '90000', 'linkedin.com']) assert.ok(!JSON.stringify(request).includes(secret), secret);
 });
 test('separate group results preserve each group session, marks and attempt field', () => {
     const starter = catalog.createStarter('articleship-separate-group-results');
