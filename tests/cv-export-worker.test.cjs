@@ -76,3 +76,15 @@ test('frontend and server recognize the same canonical and legacy purchase slugs
         assert.equal(response.status,200,course);
     }
 });
+test('the Worker, the shared access script and the builder agree on which templates are free',()=>{
+    const root=require('node:path').join(__dirname,'..');
+    const names=text=>[...text.matchAll(/'([^']+\.html)'/g)].map(match=>match[1]).sort();
+    const workerFree=names(source.match(/const FREE_TEMPLATES = new Set\(\[([^\]]+)\]\)/)[1]);
+    const shared=fs.readFileSync(require('node:path').join(root,'scripts/program-access.js'),'utf8');
+    const sharedFree=names(shared.match(/const FREE_TEMPLATES = Object\.freeze\(\[([^\]]+)\]\)/)[1]);
+    const builder=fs.readFileSync(require('node:path').join(root,'cv-builder/cv-script.js'),'utf8');
+    const builderFree=names(builder.match(/const FREE_TEMPLATES = [^\[]*\[([^\]]+)\]/)[1]);
+    assert.deepEqual(workerFree,['bold-modern.html','clean-rule.html','inset-frame.html']);
+    assert.deepEqual(sharedFree,workerFree);
+    assert.deepEqual(builderFree,workerFree);
+});

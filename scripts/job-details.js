@@ -1,7 +1,9 @@
 
-import { getDaysAgo, isJobExpired } from './date-utils.js';
+import { getDaysAgo, isJobExpired, getPostedLabel } from './date-utils.js?v=20261118_1';
 import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
 import { ARTICLESHIP_TABLE, getExclusiveKind, isExclusiveLocked, renderCardNote, renderModalNote, showExclusiveLockPopup, showExclusiveAppliedPopup, fetchMyProgramRegistrations, ensureExclusiveStyles } from './exclusive-vacancy.js';
+import { assessmentGate, stoppedByCriteria } from './apply-assessment.js';
+import { getApplyUrls, openApplyLinks, openQueuedApplyLink } from './apply-links.js';
 
 function isSalaryDisclosed(val) {
     if (!val) return false;
@@ -62,6 +64,14 @@ async function recordRecruiterApplication(job, buttonElement, tableName) {
     const originalText = buttonElement.innerHTML;
     buttonElement.disabled = true;
     buttonElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Applying...';
+    // The recruiter's mandatory assessment, when the vacancy has one: taken before the application is saved.
+    if (!(await assessmentGate({ table: tableName, job, supabaseClient, session: currentSession }))) {
+        pendingApplications.delete(applicationKey);
+        buttonElement.disabled = false;
+        buttonElement.innerHTML = originalText;
+        if (!stoppedByCriteria()) showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
+        return false;
+    }
     try {
         const { error } = await supabaseClient.from('job_applications').insert({
             user_id: currentSession.user.id, job_id: job.id, job_table: tableName, applied_at: new Date().toISOString()
@@ -205,7 +215,8 @@ async function fetchJobDetails(id, tableName) {
         .single();
 
     if (error) throw error;
-    if (!data) throw new Error('Job not found');
+    // A hidden vacancy (third-party repost) reads as not found.
+    if (!data || data.hidden === true) throw new Error('Job not found');
 
     renderJob(data, tableName);
 }
@@ -269,7 +280,7 @@ function renderJob(job, tableName) {
                 ` : ''}
                 <div class="job-meta-item">
                     <i class="far fa-clock"></i>
-                    <span>${isExpired ? 'Expired' : `Posted ${postedDate}`}</span>
+                    <span>${getPostedLabel(job, 'Recently')}</span>
                 </div>
                 ${isExpired ? `<div class="job-meta-item job-expired-status"><i class="fas fa-hourglass-end"></i><span>Expired</span></div>` : ''}
                 <div class="job-meta-item">
@@ -356,6 +367,15 @@ function renderJob(job, tableName) {
         container.querySelectorAll('#simpleApplyBtn').forEach(applyButton => applyButton.addEventListener('click', () => recordRecruiterApplication(job, applyButton, tableName)));
     }
 
+    // Several comma-separated apply links: each opens in its own tab.
+    if (!requiresEnrollment && !recruiterPosted && !applyInfo.isEmail && getApplyUrls(job['Application ID']).length > 1) {
+        container.querySelectorAll('.js-external-apply').forEach(btn => btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (openQueuedApplyLink(btn)) return;
+            openApplyLinks(job['Application ID'], applyInfo.link, btn);
+        }));
+    }
+
     if (!recruiterPosted && applyInfo.isEmail) {
         const aiApplyButtons = container.querySelectorAll('.btn-ai-apply');
         aiApplyButtons.forEach(btn => {
@@ -405,7 +425,10 @@ function renderJob(job, tableName) {
 
 function getApplicationLink(id) {
     if (!id) return { link: '#', isEmail: false };
-    const trimmedId = id.trim();
+    let trimmedId = id.trim();
+    // Several comma-separated links: the button's own link is the first one.
+    const firstPart = trimmedId.split(/,\s*(?=https?:\/\/)/i)[0].trim();
+    if (trimmedId.includes(',') && /^https?:\/\//i.test(firstPart)) trimmedId = firstPart;
 
     if (trimmedId.toLowerCase().startsWith('http')) {
         try {
@@ -464,7 +487,7 @@ function generateApplyButtons(applyInfo, job) {
         `;
     } else {
         return `
-            <a href="${applyInfo.link}" target="_blank" class="btn-large btn-primary-large">
+            <a href="${applyInfo.link}" target="_blank" class="btn-large btn-primary-large js-external-apply">
                 <i class="fas fa-external-link-alt"></i> Apply Now
             </a>
         `;
@@ -563,7 +586,7 @@ async function prefetchEnrollmentStatus(userId, tableName = null) {
         if (hasAny) {
             const [r1, r2] = await Promise.all([
                 supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).eq('course', 'industrial-training-mastery'),
-                supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).eq('course', 'msc-ca-freshers-program')
+                supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).in('course', ['msc-ca-freshers-program', 'msc-ca-freshers-program-legacy'])
             ]);
             enrollmentStatusCache.industrialTraining = (r1.count || 0) > 0;
             enrollmentStatusCache.freshers = (r2.count || 0) > 0;
@@ -611,7 +634,7 @@ async function checkEnrollmentForTable(tableName, userId) {
     if (tableName === 'Industrial Training Job Portal') {
         return enrollments.includes('industrial-training-mastery');
     } else if (tableName === 'Fresher Jobs') {
-        return enrollments.includes('msc-ca-freshers-program');
+        return enrollments.includes('msc-ca-freshers-program') || enrollments.includes('msc-ca-freshers-program-legacy');
     } else {
         return enrollments.length > 0;
     }

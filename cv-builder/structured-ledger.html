@@ -311,12 +311,12 @@
             <!-- HEADER (Outside the sortable tables) -->
             <header class="hdr">
                 <p style="font-weight:800;letter-spacing:.3px;font-size:calc(29.17px * var(--content-scale));text-align:center;padding-left:calc(1.31px * var(--content-scale))">
-                    <span style="font-size:1em;" data-field="name">Padam Bhansali</span>
+                    <span style="font-size:1em;" data-field="name">[Your name]</span>
                 </p>
                 <p style="font-size:calc(20.59px * var(--content-scale));text-align:center;padding-left:calc(11.85px * var(--content-scale));padding-right:calc(6.78px * var(--content-scale))">
                     <span style="text-decoration:underline;font-size:1em;" data-field="location">Delhi</span>
                 </p>
-                <p style="font-size:calc(20.59px * var(--content-scale));text-align:center;padding-left:calc(11.85px * var(--content-scale));padding-right:calc(6.78px * var(--content-scale));margin-bottom:calc(12px * var(--content-scale))" data-field="tagline">&#8203;</p>
+                <p style="font-size:calc(20.59px * var(--content-scale));text-align:center;padding-left:calc(11.85px * var(--content-scale));padding-right:calc(6.78px * var(--content-scale));margin-bottom:calc(12px * var(--content-scale))" data-field="tagline"></p>
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:calc(15.44px * var(--content-scale));line-height:1.15;margin-top:calc(2px * var(--content-scale));" class="contact-block" data-field="contact">
                     <!-- Standard contact content is injected here by cv-common.js and customized by post-processing -->
                 </div>
@@ -895,16 +895,28 @@
 
                 const qualSection = document.getElementById('qualifications-section');
                 if (qualSection) {
+                    // Columns follow the hidden template row, which cv-common may have
+                    // reordered (Table format > column order). Header cells are tagged with
+                    // their field on first run, then moved into the same order.
+                    const fieldOrder = Array.from(template.children)
+                        .map(cell => cell.getAttribute('data-field'))
+                        .filter(field => ['degree', 'year', 'institution', 'marks', 'remarks'].includes(field));
+
                     // Update headers
                     const headerRow = qualSection.querySelector('tr:has(.qual-header)');
                     if (headerRow) {
                         const headers = Array.from(headerRow.children);
                         if (headers.length === 5) {
-                            headers[0].style.display = visibility['degree'] ? '' : 'none';
-                            headers[1].style.display = visibility['year'] ? '' : 'none';
-                            headers[2].style.display = visibility['institution'] ? '' : 'none';
-                            headers[3].style.display = visibility['marks'] ? '' : 'none';
-                            headers[4].style.display = visibility['remarks'] ? '' : 'none';
+                            if (!headers.every(th => th.dataset.qualCol)) {
+                                ['degree', 'year', 'institution', 'marks', 'remarks'].forEach((field, i) => { headers[i].dataset.qualCol = field; });
+                            }
+                            if (fieldOrder.length === 5) {
+                                fieldOrder.forEach(field => {
+                                    const th = headers.find(h => h.dataset.qualCol === field);
+                                    if (th) headerRow.appendChild(th);
+                                });
+                            }
+                            headers.forEach(th => { th.style.display = visibility[th.dataset.qualCol] ? '' : 'none'; });
                         }
                     }
 
@@ -912,7 +924,7 @@
                     const colgroup = qualSection.querySelector('colgroup');
                     if (colgroup) {
                         colgroup.innerHTML = '';
-                        
+
                         // Map hidden template cells
                         const templateCells = {};
                         Array.from(template.children).forEach(cell => {
@@ -935,37 +947,26 @@
                             }
                         });
 
-                        // Rebuild col elements with proportional pixel widths
-                        if (visibility['degree']) {
-                            const degTotal = (widths['degree'] / 100) * 940.0;
-                            const col1 = document.createElement('col');
-                            col1.style.width = (degTotal * (124.17 / 175.33)).toFixed(2) + 'px';
-                            colgroup.appendChild(col1);
+                        // Rebuild col elements with proportional pixel widths, in column order.
+                        // Course spans two cols (the template's original 124.17 + 51.16 split).
+                        const colOrder = fieldOrder.length === 5 ? fieldOrder : ['degree', 'year', 'institution', 'marks', 'remarks'];
+                        colOrder.forEach(field => {
+                            if (!visibility[field]) return;
+                            const total = (widths[field] / 100) * 940.0;
+                            if (field === 'degree') {
+                                const col1 = document.createElement('col');
+                                col1.style.width = (total * (124.17 / 175.33)).toFixed(2) + 'px';
+                                colgroup.appendChild(col1);
 
-                            const col2 = document.createElement('col');
-                            col2.style.width = (degTotal * (51.16 / 175.33)).toFixed(2) + 'px';
-                            colgroup.appendChild(col2);
-                        }
-                        if (visibility['year']) {
-                            const col = document.createElement('col');
-                            col.style.width = ((widths['year'] / 100) * 940.0).toFixed(2) + 'px';
-                            colgroup.appendChild(col);
-                        }
-                        if (visibility['institution']) {
-                            const col = document.createElement('col');
-                            col.style.width = ((widths['institution'] / 100) * 940.0).toFixed(2) + 'px';
-                            colgroup.appendChild(col);
-                        }
-                        if (visibility['marks']) {
-                            const col = document.createElement('col');
-                            col.style.width = ((widths['marks'] / 100) * 940.0).toFixed(2) + 'px';
-                            colgroup.appendChild(col);
-                        }
-                        if (visibility['remarks']) {
-                            const col = document.createElement('col');
-                            col.style.width = ((widths['remarks'] / 100) * 940.0).toFixed(2) + 'px';
-                            colgroup.appendChild(col);
-                        }
+                                const col2 = document.createElement('col');
+                                col2.style.width = (total * (51.16 / 175.33)).toFixed(2) + 'px';
+                                colgroup.appendChild(col2);
+                            } else {
+                                const col = document.createElement('col');
+                                col.style.width = total.toFixed(2) + 'px';
+                                colgroup.appendChild(col);
+                            }
+                        });
                     }
                 }
             }

@@ -27,12 +27,18 @@
   <meta name="twitter:image" content="https://www.mystudentclub.com/assets/og-cv-suite.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Driver.js for Guided Tour -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css" />
     <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css">
-    <link rel="stylesheet" href="cv-styles.css?v=2.6">
+    <link rel="stylesheet" href="cv-styles.css?v=20261206-r1">
+    <!-- The route's mode is resolved before first paint; an Articleship request hides the page behind the access gate. -->
+    <script src="cv-mode.js?v=20261028-r2"></script>
+    <script src="cv-sync.js?v=20261113-r1"></script>
+    <script>
+        if (window.MSCCvBuilderMode.resolve(window.location.search) === 'articleship') document.documentElement.classList.add('cv-gating');
+    </script>
     <!-- Promise.withResolvers polyfill for older browsers/devices -->
     <script>
         if (typeof Promise.withResolvers === 'undefined') {
@@ -62,6 +68,7 @@
     <link rel="icon" href="https://www.mystudentclub.com/favicon.png" sizes="192x192" type="image/png">
     <link rel="shortcut icon" href="https://www.mystudentclub.com/favicon.ico">
     <link rel="apple-touch-icon" href="https://www.mystudentclub.com/assets/icon-70x70.png">
+  <script src="/scripts/logo-dark.js?v=20261129" defer></script>
 </head>
 
 <body class="view-editor">
@@ -194,24 +201,45 @@
             <details open>
                 <summary>Personal Details</summary>
                 <div class="section-body">
+                    <div class="form-group cv-photo-field">
+                        <div class="form-label-heading">Photo <span class="cv-photo-optional">optional</span></div>
+                        <div class="cv-photo-picker">
+                            <button type="button" class="cv-photo-thumb" id="cv-photo-thumb" onclick="openCvPhotoPicker()"
+                                aria-label="Upload a photo">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                    <circle cx="12" cy="8" r="4"></circle>
+                                    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
+                                </svg>
+                            </button>
+                            <div class="cv-photo-side">
+                                <div class="cv-photo-buttons">
+                                    <button type="button" class="btn-mini" id="cv-photo-upload" onclick="openCvPhotoPicker()">Upload photo</button>
+                                    <button type="button" class="btn-mini" id="cv-photo-remove" onclick="removeCvPhoto()" hidden>Remove</button>
+                                </div>
+                                <p class="cv-photo-hint" id="cv-photo-hint">Skip it if you like. Every template makes room for it on its own.</p>
+                            </div>
+                        </div>
+                        <input type="file" id="inp-photo" name="inp-photo" accept="image/*" hidden
+                            onchange="handleCvPhotoFile(this)">
+                    </div>
                     <div class="form-group">
-                        <label for="inp-name">Full Name</label>
-                        <input type="text" class="form-control" id="inp-name" name="inp-name" placeholder="e.g. Padam Bhansali"
+                        <label for="inp-name">Name</label>
+                        <input type="text" class="form-control" id="inp-name" name="inp-name" placeholder="Your name"
                             oninput="updateCV()" spellcheck="false">
                     </div>
                     <div class="form-group" data-section="tagline">
-                        <label for="inp-tagline">Tagline / Current Role</label>
+                        <label for="inp-tagline">Headline</label>
                         <input type="text" class="form-control" id="inp-tagline" name="inp-tagline" placeholder="e.g. CA Final | Flipkart"
                             oninput="updateCV()">
                     </div>
                     <div class="form-group" data-section="phone">
                         <label for="inp-phone">Phone</label>
-                        <input type="text" class="form-control" id="inp-phone" name="inp-phone" placeholder="+91 98765 43210"
+                        <input type="text" class="form-control" id="inp-phone" name="inp-phone" placeholder="Your mobile number"
                             oninput="updateCV()" onblur="formatPhoneInput(this)">
                     </div>
                     <div class="form-group" data-section="email">
                         <label for="inp-email">Email</label>
-                        <input type="email" class="form-control" id="inp-email" name="inp-email" placeholder="yourname@email.com"
+                        <input type="email" class="form-control" id="inp-email" name="inp-email" placeholder="Your email address"
                             oninput="updateCV()">
                     </div>
                     <div class="form-group" data-section="linkedin">
@@ -220,14 +248,14 @@
                             oninput="updateCV()">
                     </div>
                     <div class="form-group" data-section="location">
-                        <label for="inp-location">Location (optional)</label>
+                        <label for="inp-location">City</label>
                         <input type="text" class="form-control" id="inp-location" name="inp-location" placeholder="e.g. Mumbai, India"
                             oninput="updateCV()">
                     </div>
 
                     <!-- Social Links Section -->
                     <div class="form-group" style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px;">
-                        <div class="form-label-heading">Social Links / Portfolio</div>
+                        <div class="form-label-heading">Work links</div>
                         <div id="social-links-container"></div>
                         <button class="btn-dashed" onclick="addSocialLink()">+ Add Link</button>
                     </div>
@@ -304,8 +332,8 @@
                         <div class="table-format-panel-head">
                             <div>
                                 <div class="table-format-title">Education Table Format</div>
-                                <div class="table-format-subtitle">Hide optional columns or rebalance widths for this
-                                    table.</div>
+                                <div class="table-format-subtitle">Use the arrows to reorder columns (top = leftmost),
+                                    hide optional ones or rebalance widths.</div>
                             </div>
                             <button class="btn-mini" type="button"
                                 onclick="resetEducationTableSettings()">Reset</button>
@@ -760,8 +788,9 @@
 
         <div class="preview-wrapper">
             <iframe id="cv-frame" src="classic.html"></iframe>
-            <div id="ai-spinner" class="loading-overlay">
+            <div id="ai-spinner" class="loading-overlay" role="status" aria-live="polite">
                 <div class="spinner"></div>
+                <p id="ai-spinner-text" class="loading-overlay-text"></p>
             </div>
         </div>
 
@@ -1585,7 +1614,7 @@
                     <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"></path>
                 </svg>
             </div>
-            <h3 id="tpl-login-title">Log in to unlock premium templates</h3>
+            <h3 id="tpl-login-title">Log in for premium templates</h3>
             <p class="tpl-gate-text" id="tpl-login-text">This template is part of MSC's premium collection. Sign in to
                 your MSC account to continue.</p>
             <div class="tpl-gate-actions">
@@ -1608,8 +1637,8 @@
                     <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"></path>
                 </svg>
             </div>
-            <h3 id="tpl-buy-title">Unlock all premium templates</h3>
-            <p class="tpl-gate-text">Enroll in any MSC program to instantly unlock every resume template.</p>
+            <h3 id="tpl-buy-title">All premium templates</h3>
+            <p class="tpl-gate-text">Enrol in an MSC program to use every CV template.</p>
             <div id="tpl-buy-course-list" class="tpl-course-list">
                 <!-- Course cards injected by JS from PREMIUM_COURSES -->
             </div>
@@ -1618,6 +1647,35 @@
             </div>
         </div>
     </div>
+    <!-- A download that failed: says what went wrong and offers a retry (replaces the browser alert) -->
+    <div id="export-error-overlay" class="tpl-gate-overlay" aria-hidden="true" onclick="closeExportErrorModal()">
+        <div class="tpl-gate-card export-error-card" role="alertdialog" aria-modal="true" aria-labelledby="export-error-title"
+            aria-describedby="export-error-text" onclick="event.stopPropagation()">
+            <button class="tpl-gate-close" type="button" onclick="closeExportErrorModal()" aria-label="Close">×</button>
+            <div class="tpl-gate-emblem export-error-emblem">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </div>
+            <h3 id="export-error-title">Could not download your CV</h3>
+            <p class="tpl-gate-text" id="export-error-text">Something went wrong. Please try again.</p>
+            <div class="tpl-gate-actions">
+                <button class="tpl-gate-btn-primary" type="button" onclick="retryExport()">Try again</button>
+                <button class="tpl-gate-btn-ghost" type="button" onclick="closeExportErrorModal()">Close</button>
+            </div>
+        </div>
+    </div>
+    <div id="ai-busy-overlay" class="ai-busy-overlay" aria-hidden="true" role="status" aria-live="polite">
+        <div class="ai-busy-card">
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="ai-busy-title" class="ai-busy-title">AI is improving your CV</p>
+            <p id="ai-busy-sub" class="ai-busy-sub"></p>
+        </div>
+    </div>
+
     <div id="ai-preview-overlay" class="ai-preview-overlay" aria-hidden="true"
         onclick="handleAiPreviewOverlayClick(event)">
         <div class="ai-preview-card" role="dialog" aria-modal="true" aria-labelledby="ai-preview-title"
@@ -1637,6 +1695,7 @@
                     <pre id="ai-preview-after" class="ai-preview-content"></pre>
                 </div>
             </div>
+            <div id="ai-preview-notes" class="ai-preview-notes" hidden></div>
             <div class="ai-prompt-actions">
                 <button class="btn-icon" type="button" onclick="closeAiPreview(false)">Discard</button>
                 <button class="btn-icon btn-primary" type="button" onclick="closeAiPreview(true)">Apply Changes</button>
@@ -1659,6 +1718,7 @@
     </div>
 </body>
 <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
-<script src="cv-script.js?v=2.7"></script>
+<script src="/scripts/program-access.js?v=20261203-r1"></script>
+<script src="cv-script.js?v=20261206-r1"></script>
 
 </html>

@@ -1,0 +1,798 @@
+{
+  "id": "ia-1",
+  "domain": "ia",
+  "number": 1,
+  "title": "Procure-to-pay testing at the plant",
+  "minutes": 70,
+  "learn": [
+    "How to test PO, GRN, invoice and payment trails",
+    "How to distinguish true breaches from policy carve-outs",
+    "How to write a root-cause internal audit observation"
+  ],
+  "do": [
+    "Test eight plant P2P packets against policy and DOA",
+    "Quantify exception exposure and direct cash recovery",
+    "Draft the internal audit observation for the CFO"
+  ],
+  "case": {
+    "role": "Internal audit associate, Risk Advisory (a simulation)",
+    "client": "Khamang Foods Private Limited, a packaged-snacks maker at Ranjangaon, Pune",
+    "team": "Imran Qazi (Internal Audit Manager)",
+    "goal": "Test Q3 procure-to-pay controls at Ranjangaon and log exceptions for CFO Ashwin Pradhan",
+    "period": "Quarter ended 31 December 2029 (FY 2029–30, fieldwork January 2030)",
+    "where": "Ranjangaon MIDC plant, Pune"
+  },
+  "brief": {
+    "from": "imran",
+    "time": "10:05 am",
+    "messages": [
+      "Walk the P2P policy before you open the register. First question on every order is always: who approved it, and when?",
+      "Eight transactions from the December quarter are in the testing extract. Log every real breach, leave policy carve-outs clean, and quantify cash to recover."
+    ]
+  },
+  "documents": [
+    {
+      "id": "policy-p2p",
+      "type": "letter",
+      "style": "policy",
+      "title": "Purchase policy & delegation of authority",
+      "tab": "Purchase policy",
+      "letterhead": {
+        "name": "Khamang Foods Private Limited",
+        "address": "Plot E-14, Ranjangaon MIDC, Taluka Shirur, Pune 412220"
+      },
+      "subject": "Procure-to-Pay Policy and Approval Matrix (Ranjangaon Plant)",
+      "meta": [
+        {
+          "label": "Effective",
+          "value": "FY 2029–30"
+        },
+        {
+          "label": "Owner",
+          "value": "Head, Supply Chain & CFO"
+        }
+      ],
+      "body": [
+        "This simulation is set in FY 2029–30 and worked on the controls and standards in force today.",
+        "## Delegation of Authority (per Purchase Order value, before GST)",
+        {
+          "table": {
+            "columns": [
+              {
+                "key": "slab",
+                "label": "PO value slab"
+              },
+              {
+                "key": "role",
+                "label": "Minimum approver"
+              },
+              {
+                "key": "who",
+                "label": "Designated officer"
+              }
+            ],
+            "rows": [
+              {
+                "slab": "Up to ₹1,00,000",
+                "role": "Purchase Manager",
+                "who": "Nitin Bhosale"
+              },
+              {
+                "slab": "₹1,00,001 to ₹5,00,000",
+                "role": "Head, Supply Chain",
+                "who": "Kavita Lokhande"
+              },
+              {
+                "slab": "₹5,00,001 to ₹25,00,000",
+                "role": "Chief Financial Officer",
+                "who": "Ashwin Pradhan"
+              },
+              {
+                "slab": "Above ₹25,00,000",
+                "role": "Managing Director",
+                "who": "Shrirang Ghaisas"
+              }
+            ]
+          }
+        },
+        "Approval by a higher authority than the minimum slab is always permitted.",
+        "## Key operational rules",
+        "1. A purchase order is required before placing any order, except for emergency plant repairs below ₹10,000.",
+        "2. Splitting one requirement into smaller POs to bypass approval limits is prohibited.",
+        "3. Payment is released only after a three-way match (PO, GRN and invoice agree within 2% rate tolerance and 1% quantity tolerance).",
+        "4. Accounts Payable must verify that each vendor invoice is paid once only during the Friday payment batch.",
+        "5. GRNs are entered in the stores system within 24 hours of physical receipt."
+      ]
+    },
+    {
+      "id": "reg-p2p",
+      "type": "table",
+      "style": "register",
+      "title": "Q3 FY 2029–30 P2P testing extract · Eight sampled transactions",
+      "tab": "P2P register",
+      "company": {
+        "name": "Khamang Foods Private Limited",
+        "address": "Plot E-14, Ranjangaon MIDC, Taluka Shirur, Pune 412220"
+      },
+      "subtitle": "Matched PO, GRN, Invoice and Payment details (Oct–Dec 2029 orders)",
+      "check": false,
+      "columns": [
+        {
+          "key": "po",
+          "label": "PO No. & Date"
+        },
+        {
+          "key": "vendor",
+          "label": "Supplier"
+        },
+        {
+          "key": "po_amt",
+          "label": "PO Value (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "approver",
+          "label": "Approved By"
+        },
+        {
+          "key": "grn",
+          "label": "GRN & Qty"
+        },
+        {
+          "key": "inv",
+          "label": "Invoice & Taxable"
+        },
+        {
+          "key": "pay",
+          "label": "Payment(s)",
+          "wrap": true
+        }
+      ],
+      "rows": [
+        {
+          "_id": "p1",
+          "po": "KF/PO/2930/3495 (22-11-2029)",
+          "vendor": "Sanaswadi Engineering Spares",
+          "po_amt": 45774,
+          "approver": "Purchase Manager",
+          "grn": "KF/GRN/2930/6338 (14-11-2029, qty 1)",
+          "inv": "SE/2930/627 (14-11-2029, taxable ₹45,774)",
+          "pay": "KF/PAY/2930/9364 (14-12-2029, ₹54,013)"
+        },
+        {
+          "_id": "p2",
+          "po": "KF/PO/2930/3535 (29-11-2029)",
+          "vendor": "Uruli Flexipack Private Limited",
+          "po_amt": 639893,
+          "approver": "Purchase Manager",
+          "grn": "KF/GRN/2930/6445 (03-12-2029, qty 2,960)",
+          "inv": "UF/2930/3333 (04-12-2029, taxable ₹6,39,893)",
+          "pay": "KF/PAY/2930/9518 (11-01-2030, ₹7,55,074)"
+        },
+        {
+          "_id": "p3",
+          "po": "No PO (Emergency repair)",
+          "vendor": "Sanaswadi Engineering Spares",
+          "po_amt": null,
+          "approver": "Plant Head (verbal, Sunday night)",
+          "grn": "No GRN (fryer belt fitted on line)",
+          "inv": "SE/2930/649 (19-11-2029, taxable ₹7,119; total ₹8,400)",
+          "pay": "KF/PAY/2930/9365 (14-12-2029, ₹8,400)"
+        },
+        {
+          "_id": "p4",
+          "po": "KF/PO/2930/3579 (08-12-2029)",
+          "vendor": "Kasari Labels and Prints",
+          "po_amt": 205862,
+          "approver": "Head, Supply Chain",
+          "grn": "KF/GRN/2930/6489 (12-12-2029, qty 3,26,765)",
+          "inv": "KL/2930/851 (12-12-2029, taxable ₹2,15,665)",
+          "pay": "KF/PAY/2930/9494 (04-01-2030, ₹2,54,485)"
+        },
+        {
+          "_id": "p5",
+          "po": "KF/PO/2930/3293 (19-10-2029)",
+          "vendor": "Kasari Labels and Prints",
+          "po_amt": 84000,
+          "approver": "Chief Financial Officer",
+          "grn": "KF/GRN/2930/6227 (29-10-2029, qty 1,37,705)",
+          "inv": "KL/2930/693 (29-10-2029, taxable ₹84,000)",
+          "pay": "KF/PAY/2930/9284 (30-11-2029, ₹99,120)"
+        },
+        {
+          "_id": "p6",
+          "po": "KF/PO/2930/3313 (23-10-2029)",
+          "vendor": "Kedgaon Edible Oils Private Limited",
+          "po_amt": 2860054,
+          "approver": "Head, Supply Chain",
+          "grn": "KF/GRN/2930/6215 (26-10-2029, qty 22,183)",
+          "inv": "KE/2930/4962 (25-10-2029, taxable ₹28,60,054)",
+          "pay": "KF/PAY/2930/9271 (30-11-2029, ₹30,03,057)"
+        },
+        {
+          "_id": "p7",
+          "po": "KF/PO/2930/3408 (06-11-2029)",
+          "vendor": "Inkpot Advertising LLP",
+          "po_amt": 242148,
+          "approver": "Head, Supply Chain",
+          "grn": "KF/GRN/2930/6261 (02-11-2029, qty 1)",
+          "inv": "IA/2930/4467 (02-11-2029, taxable ₹2,42,148)",
+          "pay": "KF/PAY/2930/9371 (14-12-2029, ₹2,85,735)"
+        },
+        {
+          "_id": "p8",
+          "po": "KF/PO/2930/3441 (13-11-2029)",
+          "vendor": "Karegaon Transport Company",
+          "po_amt": 200981,
+          "approver": "Head, Supply Chain",
+          "grn": "KF/GRN/2930/6363 (19-11-2029, qty 7)",
+          "inv": "KT/2930/536 (20-11-2029, total ₹2,11,030)",
+          "pay": "KF/PAY/2930/9487 (04-01-2030, ₹2,11,030); KF/PAY/2930/9559 (18-01-2030, ₹2,11,030)"
+        }
+      ],
+      "notes": [
+        "On KF/PO/2930/3579 (Kamshet Labels), PO rate is ₹0.63/unit for 3,26,765 labels (₹2,05,862); invoice KL/2930/851 billed ₹0.66/unit (₹2,15,665, +5% above PO).",
+        "Full quarter population: 430 orders worth ₹44.69 crore, 430 GRNs, 431 invoices and 433 payments."
+      ]
+    },
+    {
+      "id": "mail-walk",
+      "type": "letter",
+      "style": "email",
+      "title": "Walkthrough notes from Kavita Lokhande & Jyoti Pingle",
+      "tab": "Walkthrough mail",
+      "from": "kavita",
+      "to": "imran",
+      "date": "14-01-2030",
+      "subject": "Re: Ranjangaon plant P2P walkthrough notes",
+      "body": [
+        "Imran,",
+        "Sharing context on two items your team asked about during yesterday’s walkthrough:",
+        "- On Sunday 18 November night, the namkeen fryer belt snapped mid-shift. Maintenance called Sanaswadi Engineering Spares for an ₹8,400 replacement belt (bill SE/2930/649) without raising a PO so the shift could restart.",
+        "- On KF/PO/2930/3293 (₹84,000), Nitin was travelling, so Ashwin signed the PO himself.",
+        "- Because POs are still maintained on a shared spreadsheet and Tally Prime has no automated three-way match or duplicate invoice block, Jyoti checks bills manually every Friday."
+      ],
+      "sign": {
+        "name": "Kavita Lokhande",
+        "role": "Head, Supply Chain"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Test the eight procure-to-pay transactions against policy",
+      "prompt": "Match each sampled transaction across its PO, approval, GRN, invoice and payment in the register. Mark whether it complies with policy or is a control exception.",
+      "hints": [
+        "Check PO date vs invoice date, approver vs DOA slab, invoice rate vs PO rate (+2% limit) and number of payments.",
+        "Remember the two policy carve-outs: emergency repairs below ₹10,000 need no PO, and approval by a higher authority is compliant."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "policy-p2p",
+        "reg-p2p",
+        "mail-walk"
+      ],
+      "fields": [
+        {
+          "id": "verdict",
+          "kind": "choice",
+          "label": "Testing result",
+          "gate": true,
+          "options": [
+            {
+              "id": "ok",
+              "label": "Compliant"
+            },
+            {
+              "id": "exception",
+              "label": "Control exception"
+            }
+          ]
+        },
+        {
+          "id": "control",
+          "kind": "choice",
+          "label": "Control failed",
+          "showIf": {
+            "verdict": "exception"
+          },
+          "options": [
+            {
+              "id": "retro_po",
+              "label": "PO raised after invoice date",
+              "short": "retroactive PO"
+            },
+            {
+              "id": "doa",
+              "label": "Approved below DOA limit",
+              "short": "DOA breach"
+            },
+            {
+              "id": "match",
+              "label": "Three-way match rate breach (>2%)",
+              "short": "rate mismatch"
+            },
+            {
+              "id": "dup_pay",
+              "label": "Same invoice paid twice",
+              "short": "duplicate payment"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "k1",
+          "label": "KF/PO/2930/3495 · Sanaswadi Engineering",
+          "short": "PO 3495",
+          "amount": 45774,
+          "docRow": {
+            "reg-p2p": "p1"
+          },
+          "answer": {
+            "verdict": "exception",
+            "control": "retro_po"
+          },
+          "note": "PO dated 22 Nov 2029, eight days after invoice SE/2930/627 (14 Nov 2029). Retroactive PO defeats pre-commitment control."
+        },
+        {
+          "id": "k2",
+          "label": "KF/PO/2930/3535 · Uruli Flexipack",
+          "short": "PO 3535",
+          "amount": 639893,
+          "docRow": {
+            "reg-p2p": "p2"
+          },
+          "answer": {
+            "verdict": "exception",
+            "control": "doa"
+          },
+          "note": "PO value ₹6,39,893 falls in ₹5–25 lakh slab requiring CFO approval, but Purchase Manager approved it."
+        },
+        {
+          "id": "k3",
+          "label": "SE/2930/649 · Emergency fryer belt repair",
+          "short": "Bill SE/649",
+          "amount": 8400,
+          "docRow": {
+            "reg-p2p": "p3"
+          },
+          "answer": {
+            "verdict": "ok"
+          },
+          "note": "Policy permits emergency plant repairs below ₹10,000 without a PO. Compliant, not an exception."
+        },
+        {
+          "id": "k4",
+          "label": "KF/PO/2930/3579 · Kamshet Labels",
+          "short": "PO 3579",
+          "amount": 205862,
+          "docRow": {
+            "reg-p2p": "p4"
+          },
+          "answer": {
+            "verdict": "exception",
+            "control": "match"
+          },
+          "note": "Invoice rate ₹0.66 is 5% above PO rate ₹0.63 (exceeds 2% tolerance), overpaying ₹9,803 before GST."
+        },
+        {
+          "id": "k5",
+          "label": "KF/PO/2930/3293 · Kamshet Labels (CFO)",
+          "short": "PO 3293",
+          "amount": 84000,
+          "docRow": {
+            "reg-p2p": "p5"
+          },
+          "answer": {
+            "verdict": "ok"
+          },
+          "note": "PO of ₹84,000 required at least Purchase Manager approval; CFO approval is a higher authority and fully compliant."
+        },
+        {
+          "id": "k6",
+          "label": "KF/PO/2930/3313 · Kedgaon Edible Oils",
+          "short": "PO 3313",
+          "amount": 2860054,
+          "docRow": {
+            "reg-p2p": "p6"
+          },
+          "answer": {
+            "verdict": "exception",
+            "control": "doa"
+          },
+          "note": "PO value ₹28,60,054 exceeds ₹25 lakh and required MD approval, but Head of Supply Chain approved it."
+        },
+        {
+          "id": "k7",
+          "label": "KF/PO/2930/3408 · Indapur Agro Traders",
+          "short": "PO 3408",
+          "amount": 242148,
+          "docRow": {
+            "reg-p2p": "p7"
+          },
+          "answer": {
+            "verdict": "exception",
+            "control": "retro_po"
+          },
+          "note": "PO dated 6 Nov 2029, four days after invoice IA/2930/4467 (2 Nov 2029). Retroactive PO exception."
+        },
+        {
+          "id": "k8",
+          "label": "KT/2930/536 · Karegaon Transport",
+          "short": "Bill KT/536",
+          "amount": 211030,
+          "docRow": {
+            "reg-p2p": "p8"
+          },
+          "answer": {
+            "verdict": "exception",
+            "control": "dup_pay"
+          },
+          "note": "Same invoice KT/2930/536 for ₹2,11,030 paid twice: KF/PAY/2930/9487 (4 Jan) and KF/PAY/2930/9559 (18 Jan)."
+        }
+      ],
+      "weight": 4
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Review",
+      "title": "Quantify exception values and cash recovery",
+      "prompt": "Summing from the P2P testing extract, compute the rupee exposure across each exception category and the immediate cash recovery required.",
+      "hints": [
+        "Use PO values for retroactive POs and DOA breaches; use taxable excess (₹2,15,665 − ₹2,05,862) for the rate mismatch and the duplicate payment amount for recovery."
+      ],
+      "docs": [
+        "reg-p2p"
+      ],
+      "columns": [
+        {
+          "key": "item",
+          "label": "Exception summary line"
+        },
+        {
+          "key": "amt",
+          "label": "Amount (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "id": "r_retro",
+          "cells": {
+            "item": "Retroactive POs (PO dated after invoice; PO value)",
+            "amt": {
+              "input": true,
+              "answer": 287922,
+              "tolerance": 0,
+              "working": "45,774 + 2,42,148"
+            }
+          }
+        },
+        {
+          "id": "r_doa",
+          "cells": {
+            "item": "POs approved below DOA limit (PO value)",
+            "amt": {
+              "input": true,
+              "answer": 3499947,
+              "tolerance": 0,
+              "working": "6,39,893 + 28,60,054"
+            }
+          }
+        },
+        {
+          "id": "r_rate",
+          "cells": {
+            "item": "Rate-mismatch excess paid above PO (before GST)",
+            "amt": {
+              "input": true,
+              "answer": 9803,
+              "tolerance": 0,
+              "working": "2,15,665 − 2,05,862"
+            }
+          }
+        },
+        {
+          "id": "r_dup",
+          "cells": {
+            "item": "Duplicate payment to recover immediately",
+            "amt": {
+              "input": true,
+              "answer": 211030,
+              "tolerance": 0,
+              "working": "Second payment KF/PAY/2930/9559"
+            }
+          }
+        },
+        {
+          "id": "r_cash",
+          "cells": {
+            "item": "Direct cash leakage to recover (rate excess + duplicate)",
+            "amt": {
+              "input": true,
+              "answer": 220833,
+              "tolerance": 0,
+              "follow": "{r_rate.amt} + {r_dup.amt}",
+              "working": "9,803 + 2,11,030"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "r_doa.amt": "Both ₹6,39,893 (needed CFO) and ₹28,60,054 (needed MD) breached DOA slabs.",
+        "r_cash.amt": "Direct cash recovery of ₹2,20,833 (excluding GST on the rate excess) should be sought from the two suppliers."
+      },
+      "weight": 6
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Control design and root-cause judgement",
+      "prompt": "Answer the three questions Imran Qazi raises before drafting the management report.",
+      "hints": [
+        "Distinguish preventive system controls from manual detective checks in a Tally + spreadsheet environment."
+      ],
+      "docs": [
+        "policy-p2p",
+        "mail-walk"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Root cause behind DOA breaches and duplicate payments",
+          "text": "What is the primary control-design root cause behind the DOA breaches, rate over-billing and duplicate payment?",
+          "options": [
+            {
+              "id": "a",
+              "text": "POs sit in an unintegrated spreadsheet and Tally Prime lacks automated workflow, tolerance blocks and duplicate-bill checks",
+              "correct": true,
+              "why": "Manual spreadsheets and manual Friday verification cannot enforce approval slabs or block repeat payments reliably."
+            },
+            {
+              "id": "b",
+              "text": "The company does not have a written purchase policy",
+              "why": "The policy and DOA slabs exist clearly; the failure is lack of system enforcement."
+            },
+            {
+              "id": "c",
+              "text": "The statutory auditor did not approve the Friday payment batch",
+              "why": "Auditors never approve operational payments."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Why higher-authority approval is compliant",
+          "text": "Why did we treat the ₹84,000 PO approved by the CFO as compliant rather than a DOA exception?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Repeat label vendors on approved rate contracts are exempt from manager sign-off",
+              "why": "Repeat supplier status does not waive DOA rules."
+            },
+            {
+              "id": "b",
+              "text": "Approval by a higher officer satisfies the minimum DOA slab",
+              "correct": true,
+              "why": "The policy expressly allows approval by a higher authority when a junior approver is unavailable."
+            },
+            {
+              "id": "c",
+              "text": "Purchases below ₹1,00,000 are exempt from DOA",
+              "why": "POs up to ₹1,00,000 still require Purchase Manager approval."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Immediate action on the duplicate payment",
+          "text": "What is the right immediate action on the ₹2,11,030 duplicate payment to Karegaon Transport Company?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Write off the second payment as miscellaneous expense",
+              "why": "Duplicate payments are recoverable receivables from the vendor, not business expenses."
+            },
+            {
+              "id": "b",
+              "text": "Terminate the transport contract immediately before checking ledger balances",
+              "why": "Commercial recovery comes first; the error arose inside Khamang’s AP batch."
+            },
+            {
+              "id": "c",
+              "text": "Recover the ₹2,11,030 or adjust against open invoices, and enforce unique vendor-invoice-number validation",
+              "correct": true,
+              "why": "Recovers the cash and fixes the underlying AP control gap."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the procure-to-pay internal audit observation",
+      "prompt": "Build the internal audit observation for CFO Ashwin Pradhan using condition, criteria, root cause and recommendation.",
+      "hints": [
+        "Ashwin reads the root cause first and wants an actionable fix with a clear owner."
+      ],
+      "docs": [
+        "policy-p2p",
+        "reg-p2p"
+      ],
+      "slots": [
+        {
+          "id": "cond",
+          "label": "Condition (what testing found)",
+          "options": [
+            {
+              "id": "a",
+              "text": "In our sample of eight Q3 P2P transactions at Ranjangaon, six showed control breaches: two retroactive POs (₹2,87,922), two DOA breaches (₹34,99,947), one 5% rate excess (₹9,803) and one duplicate payment (₹2,11,030).",
+              "correct": true,
+              "why": "Specific counts, exact values and every tested control gap in one concise statement."
+            },
+            {
+              "id": "b",
+              "text": "All eight transactions tested at Ranjangaon breached purchase controls.",
+              "why": "Two items (emergency fryer belt ₹8,400 and CFO-approved ₹84,000 PO) complied with policy."
+            }
+          ]
+        },
+        {
+          "id": "crit",
+          "label": "Criteria (policy benchmark)",
+          "options": [
+            {
+              "id": "a",
+              "text": "Companies Act rules mandate CFO approval on every factory purchase.",
+              "why": "Criteria must cite Khamang’s own purchase policy and DOA matrix."
+            },
+            {
+              "id": "b",
+              "text": "Khamang’s purchase policy mandates pre-invoice POs, slab-based DOA approvals (CFO above ₹5 lakh, MD above ₹25 lakh), three-way match within 2% rate tolerance and single payment per invoice.",
+              "correct": true,
+              "why": "Cites the exact internal criteria from the approved purchase policy."
+            }
+          ]
+        },
+        {
+          "id": "cause",
+          "label": "Root cause and risk",
+          "options": [
+            {
+              "id": "a",
+              "text": "POs raised outside Tally in manual spreadsheets and manual Friday AP checks allow bypassed approvals and direct cash leakage of ₹2,20,833 in the sample alone.",
+              "correct": true,
+              "why": "Identifies the systemic root cause and ties it directly to quantified cash leakage."
+            },
+            {
+              "id": "b",
+              "text": "The accounts payable lead forgot to check one transport invoice.",
+              "why": "Blames an individual instead of diagnosing the structural lack of system controls."
+            }
+          ]
+        },
+        {
+          "id": "reco",
+          "label": "Recommendation and owner",
+          "options": [
+            {
+              "id": "a",
+              "text": "Ask vendors to monitor Khamang’s internal PO dates and approval slabs.",
+              "why": "Internal control enforcement belongs to management, not vendors."
+            },
+            {
+              "id": "b",
+              "text": "Recover ₹2,20,833 from the two suppliers; until the new finance system goes live on 1 April, AP Lead and Supply Chain Head should run a weekly DOA and duplicate-invoice exception check.",
+              "correct": true,
+              "why": "Combines immediate recovery, interim detective control and named owners ahead of ERP go-live."
+            }
+          ]
+        }
+      ],
+      "template": "{cond}\n\n{crit}\n\n{cause}\n\n{reco}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "imran",
+    "text": "Re-open the purchase policy first. Match PO date against invoice date, PO value against approver slab, and invoice rate against PO rate on every line."
+  },
+  "wrapPartial": {
+    "from": "imran",
+    "text": "Good start, but check the DOA slabs and policy carve-outs again. Every exception we put before Ashwin must stand up to Ramakant’s questions."
+  },
+  "wrap": {
+    "from": "imran",
+    "text": "Thorough testing sheet. You caught both DOA breaches, the retroactive POs, the rate excess and the duplicate payment while keeping the emergency repair clean. Ready for Ashwin’s closing meeting."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.6,
+      "note": "Classify more P2P transactions accurately against the purchase policy before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Get more exception and recovery figures right, or following your figures, before passing."
+    }
+  ],
+  "model": {
+    "intro": "Six of the eight sampled P2P packets breached controls (₹2,87,922 retroactive POs, ₹34,99,947 below-DOA POs, ₹9,803 rate excess, ₹2,11,030 duplicate payment); two policy carve-outs were compliant.",
+    "blocks": [
+      {
+        "type": "list",
+        "label": "Immediate management actions",
+        "items": [
+          "Recover ₹2,11,030 duplicate payment from Karegaon Transport Company and ₹9,803 rate excess from Kamshet Labels.",
+          "Obtain retrospective CFO and MD ratification for the two below-DOA orders.",
+          "Enforce automated DOA workflows, 2% rate tolerance blocks and duplicate-bill checks in the 1 April finance system go-live."
+        ]
+      },
+      {
+        "type": "note",
+        "from": "ashwin",
+        "text": "Fair report. The manual spreadsheet PO tracker is the real root cause; make sure Pavithra’s ERP team carries every one of these controls into April go-live."
+      }
+    ]
+  },
+  "principles": [
+    "Always verify who approved a purchase order and whether approval preceded the invoice.",
+    "Policy carve-outs and higher-authority sign-offs are compliant; never pad an observation with false exceptions.",
+    "Strong internal audit observations diagnose system root causes rather than blaming clerks."
+  ],
+  "earned": {
+    "clause": "tested {txns} procure-to-pay transactions against policy and DOA slabs in an internal audit simulation; identified {found} control {found|breach|breaches}, computed recoverable cash and drafted the CFO observation",
+    "counts": {
+      "txns": {
+        "kind": "items",
+        "task": "t1",
+        "answered": "gate"
+      },
+      "found": {
+        "kind": "itemsWhere",
+        "task": "t1",
+        "field": "verdict",
+        "equals": "exception",
+        "withRight": "control"
+      },
+      "cash_rec": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "r_cash",
+        "col": "amt",
+        "format": "inr0"
+      }
+    },
+    "fallback": "tested {txns} procure-to-pay transactions against policy and approval limits and drafted a root-cause observation in an internal audit simulation"
+  },
+  "interview": [
+    {
+      "q": "What exceptions do you look for when testing procure-to-pay controls?",
+      "checking": "whether you test the full P2P chain (pre-invoice PO, DOA, 3-way match, duplicate payment) without flagging valid carve-outs",
+      "outline": [
+        "I tested {txns} plant P2P packets across POs, GRNs, invoices and Friday payment batches.",
+        "[[I identified {found} exceptions: ]]retroactive POs, below-DOA approvals, a 5% rate mismatch and a duplicate payment.",
+        "I kept valid emergency repairs below ₹10,000 and higher-authority CFO approvals clean."
+      ]
+    },
+    {
+      "q": "How do you structure an internal audit observation for a CFO?",
+      "checking": "whether you use Condition, Criteria, Cause, Effect and an actionable Recommendation with an owner",
+      "outline": [
+        "I state the exact sample breaches and rupee leakage against the company’s own policy.",
+        "I diagnose the systemic root cause, here unintegrated spreadsheets and manual AP checks.",
+        "I pair immediate cash recovery with interim detective checks and automated ERP controls."
+      ]
+    }
+  ]
+}

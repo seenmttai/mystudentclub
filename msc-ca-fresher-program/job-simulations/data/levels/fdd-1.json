@@ -1,0 +1,780 @@
+{
+  "id": "fdd-1",
+  "domain": "fdd",
+  "number": 1,
+  "title": "Quality of earnings",
+  "minutes": 70,
+  "learn": [
+    "How to convert reported EBITDA to buyer-ready Adjusted EBITDA",
+    "Why related-party normalisations adjust earnings both up and down",
+    "How to distinguish verifiable one-offs from un-earned run-rate wishes"
+  ],
+  "do": [
+    "Evaluate eight data-room QoE adjustments with references",
+    "Build the 3-year Reported-to-Adjusted EBITDA schedule",
+    "Draft the Quality of Earnings summary for shortlisted buyers"
+  ],
+  "case": {
+    "role": "Transaction Services associate, Deals (a simulation)",
+    "client": "Savli Cookware Private Limited (Vendor Due Diligence; Vadodara)",
+    "team": "Siddharth Jhaveri (TS Manager), Dhananjay Shenoy (Deals Partner)",
+    "goal": "Build a data-room-referenced Quality of Earnings schedule for FY 2027–28 to FY 2029–30",
+    "period": "Three years ended 31 March 2030 (diligence May 2030)",
+    "where": "Pune office / virtual data room"
+  },
+  "brief": {
+    "from": "siddharth",
+    "time": "9:40 am",
+    "messages": [
+      "Dhruvatara Home Products is in Savli’s data room. Every QoE adjustment needs a page reference and a real run-rate basis.",
+      "Watch Hitesh’s generous ₹4,035 lakh adjusted EBITDA: strip out non-operating other income, normalise promoter rent downward, and keep un-earned contract wishes out of historical earnings."
+    ]
+  },
+  "documents": [
+    {
+      "id": "memo-vdd",
+      "type": "letter",
+      "style": "memo",
+      "title": "Vendor Due Diligence · Quality of Earnings scope memo",
+      "tab": "VDD scope",
+      "letterhead": "Gokarn Varadarajan & Co LLP · Transaction Services",
+      "from": "siddharth",
+      "to": "bhavin",
+      "date": "06-05-2030",
+      "ref": "GV/SAV/29-30/FDD-01",
+      "subject": "Savli Cookware · Quality of Earnings (FY 2027–28 to FY 2029–30)",
+      "body": [
+        "This simulation is set in May 2030 (reviewing FY 2027–28 to FY 2029–30) and worked on transaction-diligence practice in force today.",
+        "## Mandate & information barrier",
+        "Gokarn Varadarajan & Co LLP’s Corporate Finance team advises Savli Cookware on the sale; our Transaction Services team operates behind an information barrier to prepare the independent Vendor Due Diligence (VDD) report relied on by shortlisted buyers (including Dhruvatara Home Products Limited, now in the data room).",
+        "## Reported EBITDA definition check",
+        "- Management’s headline ‘reported EBITDA’ includes Other Income: FY 2027–28 ₹3,043 lakh · FY 2028–29 ₹3,317 lakh · FY 2029–30 ₹3,425 lakh (on revenues of ₹22,880 / ₹25,340 / ₹27,950 lakh).",
+        "- Management’s own ‘adjusted EBITDA’ table claims ₹3,139 lakh (FY 2027–28), ₹3,425 lakh (FY 2028–29) and ₹4,035 lakh (FY 2029–30); notably adding back ₹210 lakh for an un-earned ‘full-year run-rate’ on a private-label contract started in January 2030.",
+        "- Every accepted QoE adjustment must be strictly non-recurring, non-operating, out-of-period or related-party normalisation backed by a data-room document."
+      ],
+      "sign": {
+        "name": "Siddharth Jhaveri",
+        "role": "Manager, Transaction Services"
+      }
+    },
+    {
+      "id": "tbl-qoe",
+      "type": "table",
+      "style": "register",
+      "title": "Data Room Quality of Earnings Candidate Adjustments (₹ lakh)",
+      "tab": "Data room items",
+      "company": {
+        "name": "Savli Cookware Private Limited",
+        "address": "Plot 41, GIDC Savli, Vadodara 391770, Gujarat"
+      },
+      "subtitle": "Ten candidate adjustments identified across FY 2027–28 to FY 2029–30",
+      "check": false,
+      "columns": [
+        {
+          "key": "ref",
+          "label": "Ref",
+          "mono": true
+        },
+        {
+          "key": "what",
+          "label": "Item & data room evidence",
+          "wrap": true
+        },
+        {
+          "key": "y28",
+          "label": "FY28",
+          "format": "num"
+        },
+        {
+          "key": "y29",
+          "label": "FY29",
+          "format": "num"
+        },
+        {
+          "key": "y30",
+          "label": "FY30",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "_id": "q1",
+          "ref": "DR-2.1",
+          "what": "Profit on sale of old Halol godown land, inside other income (Sale deed 11 Sep & FAR)",
+          "y28": -264,
+          "y29": 0,
+          "y30": 0
+        },
+        {
+          "_id": "q2",
+          "ref": "DR-4.3",
+          "what": "Salary to promoter’s son Kunj Vasani above ₹36L market benchmark (paid 132 / 144 / 156L; recruiter study)",
+          "y28": 96,
+          "y29": 108,
+          "y30": 120
+        },
+        {
+          "_id": "q3",
+          "ref": "DR-5.1",
+          "what": "Warehouse leased from promoter at ₹2L/mo vs ₹6L/mo market rent (lease deed & broker letter)",
+          "y28": -48,
+          "y29": -48,
+          "y30": -48
+        },
+        {
+          "_id": "q4",
+          "ref": "DR-3.4",
+          "what": "Old warranty provision written back to other expenses (ledger & Mar board note)",
+          "y28": 0,
+          "y29": -118,
+          "y30": 0
+        },
+        {
+          "_id": "q5",
+          "ref": "DR-2.6",
+          "what": "Prior-year export incentive received, booked in other income (bank advice 14 Oct)",
+          "y28": 0,
+          "y29": -74,
+          "y30": 0
+        },
+        {
+          "_id": "q6",
+          "ref": "DR-3.8",
+          "what": "Dealer schemes shifted from claim to accrual basis: FY30 bears ₹86L belonging to FY29 (scheme register)",
+          "y28": 0,
+          "y29": -86,
+          "y30": 86
+        },
+        {
+          "_id": "q7",
+          "ref": "DR-6.2",
+          "what": "Sell-side legal & tax adviser fees preparing for sale (engagement letters & bills)",
+          "y28": 0,
+          "y29": 0,
+          "y30": 142
+        },
+        {
+          "_id": "q8",
+          "ref": "DR-7.1",
+          "what": "Uninsured stock destroyed in 6 Aug Vadodara depot fire in COGS; claim not yet admitted (surveyor report)",
+          "y28": 0,
+          "y29": 0,
+          "y30": 138
+        },
+        {
+          "_id": "q9",
+          "ref": "MGMT-1",
+          "what": "Management add-back: hypothetical ‘full-year run-rate’ for private-label contract started Jan 2030",
+          "y28": 0,
+          "y29": 0,
+          "y30": 210
+        },
+        {
+          "_id": "q10",
+          "ref": "DR-2.9",
+          "what": "Remaining non-operating other income (bank interest & scrap sales inside management EBITDA)",
+          "y28": -56,
+          "y29": -76,
+          "y30": -70
+        }
+      ],
+      "notes": [
+        "Signs show proposed impact on EBITDA (+ = add back to raise EBITDA; − = deduct to lower EBITDA).",
+        "Remember: DR-2.1 to DR-2.9 + DR-3..7 are evidence-backed; test whether MGMT-1 belongs in Adjusted EBITDA."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Evaluate eight Quality of Earnings adjustments from the data room",
+      "prompt": "For each candidate item, decide whether Transaction Services accepts or rejects the adjustment for Adjusted EBITDA, and whether it adds back or deducts earnings.",
+      "hints": [
+        "Related-party adjustments go BOTH ways: excess salary paid to the promoter’s son adds back (+), while below-market rent paid to the promoter deducts (−) because a buyer must pay market rent.",
+        "Unearned future run-rate profit from a new contract belongs in upside commentary, never in historical Adjusted EBITDA."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "memo-vdd",
+        "tbl-qoe"
+      ],
+      "fields": [
+        {
+          "id": "call",
+          "kind": "choice",
+          "label": "QoE treatment",
+          "gate": true,
+          "options": [
+            {
+              "id": "add",
+              "label": "Accept · Add back (+)"
+            },
+            {
+              "id": "deduct",
+              "label": "Accept · Deduct (−)"
+            },
+            {
+              "id": "reject",
+              "label": "Reject (keep out of Adj. EBITDA)"
+            }
+          ]
+        },
+        {
+          "id": "basis",
+          "kind": "choice",
+          "label": "Diligence rationale",
+          "options": [
+            {
+              "id": "oneoff",
+              "label": "One-off / non-recurring item",
+              "short": "one-off"
+            },
+            {
+              "id": "rpt",
+              "label": "Related-party normalisation",
+              "short": "related-party"
+            },
+            {
+              "id": "cutoff",
+              "label": "Out-of-period / accounting cut-off",
+              "short": "cut-off"
+            },
+            {
+              "id": "nonop",
+              "label": "Non-operating other income",
+              "short": "other income"
+            },
+            {
+              "id": "wish",
+              "label": "Un-earned run-rate upside (not historical)",
+              "short": "run-rate wish"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "e1",
+          "label": "DR-2.1 · Profit on sale of Halol godown land (₹264L)",
+          "short": "Halol land",
+          "docRow": {
+            "tbl-qoe": "q1"
+          },
+          "answer": {
+            "call": "deduct",
+            "basis": "oneoff"
+          },
+          "note": "One-off capital gain inside FY 2027–28 other income; deduct −₹264 lakh."
+        },
+        {
+          "id": "e2",
+          "label": "DR-4.3 · Excess salary to promoter’s son (₹96–120L)",
+          "short": "Son salary",
+          "docRow": {
+            "tbl-qoe": "q2"
+          },
+          "answer": {
+            "call": "add",
+            "basis": "rpt"
+          },
+          "note": "Paid ₹132–156 lakh against ₹36 lakh recruiter benchmark; add back excess (+₹96L / +₹108L / +₹120L)."
+        },
+        {
+          "id": "e3",
+          "label": "DR-5.1 · Below-market warehouse rent to promoter (₹48L/yr)",
+          "short": "Market rent",
+          "docRow": {
+            "tbl-qoe": "q3"
+          },
+          "answer": {
+            "call": "deduct",
+            "basis": "rpt"
+          },
+          "note": "Buyer will pay ₹6L/mo market rent instead of ₹2L/mo promoter rent; deduct −₹48 lakh every year."
+        },
+        {
+          "id": "e4",
+          "label": "DR-3.4 · Old warranty provision write-back (₹118L)",
+          "short": "Warranty w/b",
+          "docRow": {
+            "tbl-qoe": "q4"
+          },
+          "answer": {
+            "call": "deduct",
+            "basis": "oneoff"
+          },
+          "note": "Non-recurring credit to FY 2028–29 expenses; deduct −₹118 lakh."
+        },
+        {
+          "id": "e5",
+          "label": "DR-3.8 · FY 2028–29 dealer schemes booked in FY 2029–30 (₹86L)",
+          "short": "Dealer schemes",
+          "docRow": {
+            "tbl-qoe": "q6"
+          },
+          "answer": {
+            "call": "add",
+            "basis": "cutoff"
+          },
+          "note": "FY 2029–30 carries ₹86L of prior-year schemes after policy change: add +₹86L to FY30 (and deduct −₹86L from FY29)."
+        },
+        {
+          "id": "e6",
+          "label": "DR-7.1 · Vadodara depot fire stock loss (₹138L)",
+          "short": "Fire loss",
+          "docRow": {
+            "tbl-qoe": "q8"
+          },
+          "answer": {
+            "call": "add",
+            "basis": "oneoff"
+          },
+          "note": "Surveyor-backed one-off fire loss in FY 2029–30 COGS; add back +₹138 lakh."
+        },
+        {
+          "id": "e7",
+          "label": "MGMT-1 · Run-rate add-back on Jan private-label contract (₹210L)",
+          "short": "Run-rate wish",
+          "docRow": {
+            "tbl-qoe": "q9"
+          },
+          "answer": {
+            "call": "reject",
+            "basis": "wish"
+          },
+          "note": "Un-earned hypothetical revenue cannot enter historical Adjusted EBITDA; present separately as commercial upside."
+        },
+        {
+          "id": "e8",
+          "label": "DR-2.9 · Interest and scrap in other income (₹56–76L)",
+          "short": "Other income",
+          "docRow": {
+            "tbl-qoe": "q10"
+          },
+          "answer": {
+            "call": "deduct",
+            "basis": "nonop"
+          },
+          "note": "Management reported EBITDA including non-operating other income; strip out −₹56L / −₹76L / −₹70L."
+        }
+      ],
+      "weight": 4
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Build the multi-year Reported-to-Adjusted EBITDA schedule",
+      "prompt": "Compute net accepted QoE adjustments and Adjusted EBITDA for all three years, FY 2029–30 Adjusted EBITDA margin, and the gap versus management’s ₹4,035 lakh claim (₹ lakh).",
+      "hints": [
+        "Sum ONLY the nine accepted items (DR-2.1 through DR-7.1 plus DR-2.9); leave MGMT-1 (+₹210 lakh) out.",
+        "FY30 accepted adjustments = +120 − 48 + 86 + 142 + 138 − 70 = +368 lakh."
+      ],
+      "docs": [
+        "memo-vdd",
+        "tbl-qoe"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "Quality of Earnings Schedule"
+        },
+        {
+          "key": "val",
+          "label": "Figure (₹ lakh / %)",
+          "format": "num",
+          "signed": true
+        }
+      ],
+      "rows": [
+        {
+          "id": "adj28",
+          "cells": {
+            "line": "FY 2027–28 Net accepted QoE adjustments (signed)",
+            "val": {
+              "input": true,
+              "answer": -272,
+              "tolerance": 0,
+              "working": "−264 + 96 − 48 − 56 = −272"
+            }
+          }
+        },
+        {
+          "id": "eb28",
+          "cells": {
+            "line": "FY 2027–28 Adjusted EBITDA (Reported ₹3,043 + adj)",
+            "val": {
+              "input": true,
+              "answer": 2771,
+              "tolerance": 0,
+              "follow": "3043 + {adj28.val}",
+              "working": "3,043 − 272 = 2,771"
+            }
+          }
+        },
+        {
+          "id": "adj29",
+          "cells": {
+            "line": "FY 2028–29 Net accepted QoE adjustments (signed)",
+            "val": {
+              "input": true,
+              "answer": -294,
+              "tolerance": 0,
+              "working": "+108 − 48 − 118 − 74 − 86 − 76 = −294"
+            }
+          }
+        },
+        {
+          "id": "eb29",
+          "cells": {
+            "line": "FY 2028–29 Adjusted EBITDA (Reported ₹3,317 + adj)",
+            "val": {
+              "input": true,
+              "answer": 3023,
+              "tolerance": 0,
+              "follow": "3317 + {adj29.val}",
+              "working": "3,317 − 294 = 3,023"
+            }
+          }
+        },
+        {
+          "id": "adj30",
+          "cells": {
+            "line": "FY 2029–30 Net accepted QoE adjustments (signed)",
+            "val": {
+              "input": true,
+              "answer": 368,
+              "tolerance": 0,
+              "working": "+120 − 48 + 86 + 142 + 138 − 70 = +368"
+            }
+          }
+        },
+        {
+          "id": "eb30",
+          "cells": {
+            "line": "FY 2029–30 Adjusted EBITDA (Reported ₹3,425 + adj)",
+            "val": {
+              "input": true,
+              "answer": 3793,
+              "tolerance": 0,
+              "follow": "3425 + {adj30.val}",
+              "working": "3,425 + 368 = 3,793"
+            }
+          }
+        },
+        {
+          "id": "mgn30",
+          "cells": {
+            "line": "FY 2029–30 Adjusted EBITDA margin (% on ₹27,950 lakh rev)",
+            "val": {
+              "input": true,
+              "answer": 13.57,
+              "tolerance": 0.05,
+              "format": "pct2",
+              "follow": "{eb30.val} / 27950 * 100",
+              "working": "3,793 ÷ 27,950 × 100 = 13.57%"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "eb30.val": "Adjusted EBITDA of ₹3,793 lakh sits ₹242 lakh below management’s generous ₹4,035 lakh claim (mostly the rejected ₹210L run-rate wish plus other-income/rent normalisation)."
+      },
+      "weight": 4
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Buyer-lens diligence judgement calls",
+      "prompt": "Answer Siddharth Jhaveri’s three buyer-readiness questions before releasing the VDD schedule.",
+      "hints": [
+        "Think like Dhruvatara Home Products’ buy-side team reading every adjustment in the data room."
+      ],
+      "docs": [
+        "memo-vdd",
+        "tbl-qoe"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why VDD strips negative adjustments too",
+          "text": "Gokarn Varadarajan is engaged by the seller. Why do we still include negative adjustments like below-market promoter rent (−₹48L) and removing other income (−₹70L)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "VDD must stay independent and buyer-rely-able; hiding negative adjustments triggers price chips later",
+              "correct": true,
+              "why": "Buyers rely on VDD precisely because Transaction Services applies an independent, symmetrical lens."
+            },
+            {
+              "id": "b",
+              "text": "Because the promoter asked to lower the sale price",
+              "why": "Promoters want a higher price, yet an objective VDD preserves deal credibility."
+            },
+            {
+              "id": "c",
+              "text": "Indian Accounting Standards mandate restating historical audited profit and loss statements to market-benchmarked promoter rent",
+              "why": "QoE normalisations do not alter statutory financial statements."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Why the ₹86 lakh scheme shift affects two years",
+          "text": "Why does the dealer-scheme accounting shift appear as −₹86 lakh in FY 2028–29 and +₹86 lakh in FY 2029–30?",
+          "options": [
+            {
+              "id": "a",
+              "text": "To double-count the adjustment",
+              "why": "It is a zero-sum cut-off shift between the two years, not double-counting."
+            },
+            {
+              "id": "b",
+              "text": "Because moving ₹86 lakh of FY 2028–29 schemes out of FY 2029–30 requires placing that expense back into FY 2028–29 so the growth trend is comparable",
+              "correct": true,
+              "why": "Out-of-period cut-off adjustments must be reflected symmetrically in both affected years so the buyer sees true EBITDA growth."
+            },
+            {
+              "id": "c",
+              "text": "Because dealer schemes were banned in FY 2029–30",
+              "why": "Schemes continued; only the timing of accrual changed."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "How to treat the ₹210 lakh new contract upside",
+          "text": "Hitesh Vasani insists the January private-label contract adds ₹210 lakh of annual EBITDA. Where does it go in the VDD report?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Include ₹210 lakh directly inside FY 2029–30 Adjusted EBITDA",
+              "why": "Historical Adjusted EBITDA never includes un-earned hypothetical profit."
+            },
+            {
+              "id": "b",
+              "text": "Omit any mention of the new contract from the report",
+              "why": "Buyers still want to see signed contract momentum separately."
+            },
+            {
+              "id": "c",
+              "text": "Exclude from Adjusted EBITDA (₹3,793 lakh) and present separately in a commercial upside / pro-forma run-rate note with signed contract terms",
+              "correct": true,
+              "why": "Keeps historical QoE clean while giving the buyer verified data to price future upside."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the Quality of Earnings executive summary",
+      "prompt": "Write the opening Quality of Earnings page for the VDD report going to Dhruvatara Home Products’ deal team.",
+      "hints": [
+        "Siddharth wants every adjustment tied to its data-room reference, separating recurring run-rate from one-offs."
+      ],
+      "docs": [
+        "memo-vdd",
+        "tbl-qoe"
+      ],
+      "slots": [
+        {
+          "id": "head",
+          "label": "Headline Adjusted EBITDA trend",
+          "options": [
+            {
+              "id": "a",
+              "text": "Adjusted EBITDA rose consistently across three years from ₹2,771 lakh (12.11%) in FY 2027–28 to ₹3,023 lakh (11.93%) in FY 2028–29 and ₹3,793 lakh (13.57%) in FY 2029–30, versus ₹3,425 lakh reported.",
+              "correct": true,
+              "why": "Gives exact three-year Adjusted EBITDA, margins and FY30 bridge headline."
+            },
+            {
+              "id": "b",
+              "text": "Adjusted EBITDA reached ₹4,035 lakh in FY 2029–30 after accepting all management adjustments.",
+              "why": "Wrongly includes management’s un-earned ₹210 lakh run-rate add-back."
+            }
+          ]
+        },
+        {
+          "id": "pos",
+          "label": "Key FY 2029–30 positive add-backs",
+          "options": [
+            {
+              "id": "a",
+              "text": "FY 2029–30 add-backs (+₹486 lakh) comprise sell-side adviser fees (+₹142L, DR-6.2), surveyor-backed depot fire stock loss (+₹138L, DR-7.1), excess promoter-son salary above ₹36L benchmark (+₹120L, DR-4.3) and prior-year dealer schemes (+₹86L, DR-3.8).",
+              "correct": true,
+              "why": "Exact rupees and data-room page references for every add-back."
+            },
+            {
+              "id": "b",
+              "text": "Major add-backs included one-off costs and management’s contract run-rate estimates.",
+              "why": "Missing data-room references and wrongly cites un-earned run-rate."
+            }
+          ]
+        },
+        {
+          "id": "neg",
+          "label": "Recurring negative normalisations",
+          "options": [
+            {
+              "id": "a",
+              "text": "Negative adjustments (−₹118 lakh in FY 2029–30) deduct non-operating interest and scrap income (−₹70L, DR-2.9) and normalise promoter warehouse rent from ₹2L to ₹6L/month (−₹48L/yr, DR-5.1).",
+              "correct": true,
+              "why": "Shows disciplined, symmetrical VDD normalisation with exact references."
+            },
+            {
+              "id": "b",
+              "text": "No negative adjustments applied in FY 2029–30.",
+              "why": "Misses −₹70L non-operating other income and −₹48L market rent normalisation."
+            }
+          ]
+        },
+        {
+          "id": "rej",
+          "label": "Rejected management adjustment",
+          "options": [
+            {
+              "id": "a",
+              "text": "We excluded management’s ₹210 lakh ‘full-year run-rate’ add-back on the January private-label contract from historical Adjusted EBITDA (₹242 lakh below management’s ₹4,035 lakh view); signed contract details are disclosed separately as upside.",
+              "correct": true,
+              "why": "Protects buyer trust while clearly explaining the gap vs management’s deck."
+            },
+            {
+              "id": "b",
+              "text": "Management’s ₹210 lakh contract adjustment was accepted because the promoter signed a letter.",
+              "why": "Promoter assurances never replace earned historical revenue."
+            }
+          ]
+        }
+      ],
+      "template": "{head}\n\n{pos}\n\n{neg}\n\n{rej}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "siddharth",
+    "text": "Re-work the bridge from reported EBITDA (which includes other income). Strip out other income and below-market rent, add back verified one-offs and excess salary, and exclude MGMT-1."
+  },
+  "wrapPartial": {
+    "from": "siddharth",
+    "text": "Good foundation, though check the sign on promoter warehouse rent, the symmetric FY29/FY30 dealer-scheme shift or the rejected run-rate add-back."
+  },
+  "wrap": {
+    "from": "siddharth",
+    "text": "Clean QoE bridge. Every number ties to its data-room reference, FY 2029–30 Adjusted EBITDA lands solidly at ₹3,793 lakh (13.57%), and the rejected ₹210 lakh run-rate claim is explained clearly."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.6,
+      "note": "Evaluate more QoE data-room adjustments accurately before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Compute the three-year Adjusted EBITDA bridge accurately, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "Accepted QoE adjustments move Savli Cookware’s reported EBITDA to Adjusted EBITDA of ₹2,771L (FY28), ₹3,023L (FY29) and ₹3,793L (FY30, 13.57% margin), rejecting management’s ₹210L un-earned run-rate add-back.",
+    "blocks": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "key": "yr",
+            "label": "Year (₹ lakh)"
+          },
+          {
+            "key": "rep",
+            "label": "Reported",
+            "format": "num"
+          },
+          {
+            "key": "adj",
+            "label": "Net QoE Adj",
+            "format": "num"
+          },
+          {
+            "key": "fin",
+            "label": "Adjusted EBITDA",
+            "format": "num"
+          }
+        ],
+        "rows": [
+          {
+            "yr": "FY 2027–28",
+            "rep": 3043,
+            "adj": -272,
+            "fin": 2771
+          },
+          {
+            "yr": "FY 2028–29",
+            "rep": 3317,
+            "adj": -294,
+            "fin": 3023
+          },
+          {
+            "yr": "FY 2029–30",
+            "rep": 3425,
+            "adj": 368,
+            "fin": 3793
+          }
+        ]
+      },
+      {
+        "type": "note",
+        "from": "dhananjay",
+        "text": "Good discipline holding the line on the ₹210 lakh run-rate claim; hiding promoter rent or padding EBITDA is exactly what makes a listed buyer walk away."
+      }
+    ]
+  },
+  "principles": [
+    "Every QoE adjustment requires documentary evidence in the data room and a clear recurring vs one-off rationale.",
+    "Normalise related-party costs symmetrically (both excess salaries up and below-market rents down).",
+    "Keep un-earned forward run-rate upside outside historical Adjusted EBITDA."
+  ],
+  "earned": {
+    "clause": "prepared a three-year Quality of Earnings schedule in a due diligence simulation; tested {items} data-room adjustments and computed FY 2029–30 Adjusted EBITDA of ₹{eb30} lakh",
+    "counts": {
+      "items": {
+        "kind": "items",
+        "task": "t1",
+        "answered": "gate"
+      },
+      "eb30": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "eb30",
+        "col": "val"
+      }
+    },
+    "fallback": "prepared a three-year Quality of Earnings schedule, tested {items} data-room adjustments and drafted the executive summary in a due diligence simulation"
+  },
+  "interview": [
+    {
+      "q": "How do you decide whether a management-proposed EBITDA add-back belongs in Quality of Earnings?",
+      "checking": "whether you require documentary evidence, check non-recurring nature and reject un-earned run-rate wishes",
+      "outline": [
+        "I tested {items} data-room items, keeping only evidence-backed one-offs, cut-off shifts and related-party normalisations.",
+        "I included negative normalisations symmetrically, like below-market promoter rent and non-operating other income.",
+        "I rejected management’s un-earned ₹210 lakh run-rate add-back and disclosed it separately as upside."
+      ]
+    },
+    {
+      "q": "Why must an out-of-period expense shift be adjusted in both affected years?",
+      "checking": "whether you preserve comparability of historical EBITDA growth across deal periods",
+      "outline": [
+        "Adding ₹86 lakh back to FY 2029–30 removes the prior-year dealer scheme burden from this year.",
+        "Deducting ₹86 lakh from FY 2028–29 places the cost in the year it truly belonged to.",
+        "Without both sides, the buyer sees an overstated two-year EBITDA growth rate."
+      ]
+    }
+  ]
+}

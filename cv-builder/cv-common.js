@@ -234,8 +234,11 @@ function renderCV(data) {
             html += `</div>`;
         });
         groupedEduContainer.innerHTML = html;
+        toggleSectionElement(groupedEduContainer, true);
     } else if (groupedEduContainer) {
         groupedEduContainer.innerHTML = '';
+        // No education entries: hide the whole section, not just its list, so no empty heading bar is left behind
+        toggleSectionElement(groupedEduContainer, false);
     }
 
     // 4. Experience
@@ -443,12 +446,17 @@ function renderCV(data) {
     enforceExperienceOnlyLeftLabels();
     stabilizeSectionLayouts();
     applyTableFormatSettings(data.tableSettings || {});
+    try {
+        window.parent.postMessage({ type: 'education-columns-capability', ...(window.__educationColumnInfo || { reorderable: false, nativeOrder: null }) }, '*');
+    } catch (e) { /* cross-origin — ignore */ }
 
     // 12. Configurable section labels (rename / hide the grey left-label cells)
     applySectionLabels(data.sectionLabels || {});
 
     // 13. Configurable section titles (rename section headings, or fall back to template default)
     applySectionTitles(data.sectionTitles || {});
+    renderArticleshipAcademicResults(data);
+    renderArticleshipBranding(data);
 
     // 14. Recalculate Layout (Scale/Shrink)
     // These functions exist in the templates script block
@@ -457,6 +465,7 @@ function renderCV(data) {
         applySectionTitles(data.sectionTitles || {});
         applyTemplateAccent(data.themeAccent || '');
         applyTemplateFont(data.themeFont || '');
+        renderCvPhoto(data);
         if (typeof window.shrinkContentToFit === 'function') {
             window.shrinkContentToFit();
         }
@@ -468,6 +477,147 @@ function renderCV(data) {
             window.__clContactFix(data);
         }
     });
+}
+
+function renderArticleshipAcademicResults(data) {
+    document.querySelectorAll('[data-msc-academic-results]').forEach(element => element.remove());
+    if (!data.articleshipApplicant && !data.articleshipGallery) return;
+    const education = document.querySelector('.sortable-section[data-section-id="education"]');
+    if (!education) return;
+    education.querySelectorAll('th').forEach(header => {
+        const text = header.textContent.trim();
+        if (/^(?:%\/?CGPA|marks(?:\s*\/\s*(?:score|CGPA|percentage))?|percentage(?:\s*\/\s*CGPA)?|score(?:\s*\(%\)|\s*\/\s*result)?|performance|grade|results?)$/i.test(text)) header.textContent = 'Marks';
+        // The Guidebook's columns (ch 3): Qualification · Year · Institute · Marks · Remarks.
+        if (/^(?:year(?: of passing)?|session \/ year|session)$/i.test(text)) header.textContent = 'Year';
+        if (/^(?:remarks?|attempt)$/i.test(text)) header.textContent = 'Remarks';
+    });
+    education.querySelectorAll('table').forEach(table => {
+        const template = table.querySelector('tbody tr');
+        if (!template) return;
+        const labels = { marks: 'Marks', remarks: 'Remarks', year: 'Year', degree: 'Qualification', institute: 'Institute' };
+        const columns = new Map();
+        Object.keys(labels).forEach(field => {
+            const host = template.querySelector(`[data-field="${field}"]`);
+            const cell = host?.closest('td');
+            if (!cell) return;
+            const index = Array.from(cell.parentElement.children).indexOf(cell);
+            if (!columns.has(index)) columns.set(index, []);
+            columns.get(index).push(labels[field]);
+        });
+        columns.forEach((labels, index) => {
+            const header = table.querySelectorAll('thead th')[index];
+            if (header) header.textContent = labels.join(' / ');
+        });
+    });
+    const text = value => stripTags(String(value || '')).replace(/\s+/g, ' ').trim();
+    const visibleValue = (field, value) => Array.from(education.querySelectorAll(`[data-field="${field}"]`))
+        .some(element => element.getClientRects().length > 0 && text(element.textContent) === text(value));
+    const lines = [];
+    (data.education || []).filter(item => /\bCA\s+Inter(?:mediate)?\b/i.test(text(item.degree))).forEach(item => {
+        const marks = item.marks || item.score || item.result || item.percentage || item.gpa || '';
+        const attempt = item.remarks || '';
+        const missing = [];
+        if (text(marks) && !visibleValue('marks', marks)) missing.push(`Marks: ${text(marks)}`);
+        if (text(attempt) && !visibleValue('remarks', attempt)) missing.push(`Remarks: ${text(attempt)}`);
+        if (missing.length) lines.push(`${text(item.degree)} | ${missing.join(' | ')}`);
+    });
+    if (!lines.length) return;
+    const block = document.createElement('div');
+    block.setAttribute('data-msc-academic-results', '');
+    block.style.cssText = 'font-size:.9em;line-height:1.35;margin-top:6px;';
+    lines.forEach(line => {
+        const row = document.createElement('div');
+        row.textContent = line;
+        block.appendChild(row);
+    });
+    education.appendChild(block);
+}
+
+function renderArticleshipBranding(data) {
+    document.querySelectorAll('[data-msc-program-brand]').forEach(element => element.remove());
+    const page = getPageContainer();
+    if (!page) return;
+    const active = Boolean(data.articleshipApplicant || data.articleshipGallery);
+    page.classList.toggle('msc-articleship-template', active);
+    document.body.classList.toggle('msc-articleship-print', active);
+    if (active && !document.getElementById('msc-articleship-print-style')) {
+        const style = document.createElement('style');
+        style.id = 'msc-articleship-print-style';
+        style.textContent = `@media print {
+            html:has(body.msc-articleship-print), body.msc-articleship-print {
+                width:210mm!important;height:297mm!important;min-height:0!important;
+                margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important;
+            }
+            body.msc-articleship-print #zoom-wrapper {
+                width:210mm!important;height:297mm!important;min-height:0!important;
+                margin:0!important;padding:0!important;display:block!important;overflow:hidden!important;
+            }
+            #cv-page.msc-articleship-template {
+                width:1000px!important;min-width:1000px!important;height:1412px!important;
+                min-height:1412px!important;max-height:1412px!important;position:relative!important;
+                transform:none!important;zoom:.7937!important;margin:0!important;box-shadow:none!important;
+                padding-top:var(--msc-pad-top)!important;padding-bottom:var(--msc-pad-bottom)!important;
+                padding-left:var(--msc-pad-left)!important;padding-right:var(--msc-pad-right)!important;
+            }
+        }`;
+        document.head.appendChild(style);
+    }
+    if (!active) {
+        if (page.__mscBrandPadding) {
+            page.style.paddingTop = page.__mscBrandPadding.inlineTop;
+            page.style.paddingBottom = page.__mscBrandPadding.inlineBottom;
+            delete page.__mscBrandPadding;
+        }
+        Array.from(page.children).forEach(child => {
+            if (!child.__mscMinHeight) return;
+            child.style.minHeight = child.__mscMinHeight.inline;
+            delete child.__mscMinHeight;
+        });
+        return;
+    }
+    // Keep the brand lines out of row-based CV layouts; extra flex items squeeze their columns.
+    if (!page.__mscBrandPadding) {
+        const style = getComputedStyle(page);
+        page.__mscBrandPadding = {
+            inlineTop: page.style.paddingTop, inlineBottom: page.style.paddingBottom,
+            top: parseFloat(style.paddingTop) || 0, bottom: parseFloat(style.paddingBottom) || 0,
+            left: parseFloat(style.paddingLeft) || 24, right: parseFloat(style.paddingRight) || 24,
+            padLeft: parseFloat(style.paddingLeft) || 0, padRight: parseFloat(style.paddingRight) || 0
+        };
+    }
+    const inset = page.__mscBrandPadding;
+    page.style.setProperty('--msc-pad-top', `${inset.top + 18}px`);
+    page.style.setProperty('--msc-pad-bottom', `${inset.bottom + 18}px`);
+    page.style.setProperty('--msc-pad-left', `${inset.padLeft}px`);
+    page.style.setProperty('--msc-pad-right', `${inset.padRight}px`);
+    page.style.paddingTop = `${inset.top + 18}px`;
+    page.style.paddingBottom = `${inset.bottom + 18}px`;
+    // A block sized to fill the page inside its own padding (a framed sheet) gives the brand lines their room, or the
+    // page runs past A4 and the layout shrinks its text to the floor.
+    Array.from(page.children).forEach(child => {
+        if (child.hasAttribute('data-msc-program-brand')) return;
+        if (!child.__mscMinHeight) {
+            const value = parseFloat(getComputedStyle(child).minHeight) || 0;
+            if (value < 900) return;
+            child.__mscMinHeight = { inline: child.style.minHeight, value };
+        }
+        child.style.minHeight = `${child.__mscMinHeight.value - 36}px`;
+    });
+    const makeLine = (text, position) => {
+        const line = document.createElement('div');
+        line.setAttribute('data-msc-program-brand', position);
+        line.textContent = text;
+        line.style.cssText = `position:absolute;left:${inset.left}px;right:${inset.right}px;font:10px Arial,sans-serif;color:#475569;background:#fff;line-height:1.4;height:14px;z-index:1;`;
+        return line;
+    };
+    const heading = makeLine(`MSC Articleship Program | ${data.articleshipLayoutName || 'CV template'}`, 'header');
+    heading.style.top = `${inset.top}px`;
+    const footer = makeLine('CA Padam Bhansali | My Student Club', 'footer');
+    footer.style.bottom = `${inset.bottom}px`;
+    // Both lines go first: layouts that fit the page by measuring their last block must never measure the footer.
+    // The export asks for the CV without the programme lines; the page keeps the room they take.
+    if (data.omitProgramBrand) return;
+    page.prepend(heading, footer);
 }
 
 function syncDocumentTitle(data) {
@@ -981,9 +1131,129 @@ function applySectionTitles(sectionTitles) {
     });
 }
 
+// --- Education column order -------------------------------------------------
+// tableSettings.education.order (e.g. ['year', 'degree', 'institution', 'marks', 'remarks'])
+// lets the user move education columns left/right. Without it each template keeps its own
+// column order. Header cells, data cells and <col> widths move together, so widths and
+// visibility (applied by field below) stay with their column.
+const EDUCATION_COLUMN_FIELDS = ['degree', 'year', 'institution', 'marks', 'remarks'];
+
+function normalizeEducationColumnOrder(order) {
+    if (!Array.isArray(order)) return null;
+    const seen = new Set();
+    const result = [];
+    order.forEach((key) => {
+        const field = key === 'institute' ? 'institution' : key;
+        if (EDUCATION_COLUMN_FIELDS.includes(field) && !seen.has(field)) {
+            seen.add(field);
+            result.push(field);
+        }
+    });
+    if (!result.length) return null;
+    EDUCATION_COLUMN_FIELDS.forEach((field) => {
+        if (!seen.has(field)) result.push(field);
+    });
+    return result;
+}
+
+function getEducationCellFields(cell) {
+    const tagged = cell.getAttribute('data-edu-col');
+    if (tagged) return tagged.split(' ').filter(Boolean);
+    const fields = [];
+    if (cell.hasAttribute('data-field')) fields.push(cell.getAttribute('data-field'));
+    cell.querySelectorAll('[data-field]').forEach(el => fields.push(el.getAttribute('data-field')));
+    const result = [];
+    fields.forEach((raw) => {
+        const field = raw === 'institute' ? 'institution' : raw;
+        if (EDUCATION_COLUMN_FIELDS.includes(field) && !result.includes(field)) result.push(field);
+    });
+    return result;
+}
+
+function getEducationRowCells(row) {
+    return Array.from(row.children).filter(el => /^(TD|TH)$/i.test(el.tagName));
+}
+
+function getCellSpan(cell) {
+    return Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
+}
+
+function reorderEducationCells(cells, rankOf) {
+    if (cells.length < 2) return;
+    const ranked = cells.map((cell, index) => ({ cell, index, rank: rankOf(cell) }));
+    if (ranked.some(item => item.rank === null)) return;
+    const sorted = ranked.slice().sort((a, b) => (a.rank - b.rank) || (a.index - b.index));
+    if (sorted.every((item, i) => item.cell === cells[i])) return;
+    const parent = cells[0].parentNode;
+    const anchor = cells[cells.length - 1].nextSibling;
+    sorted.forEach(item => parent.insertBefore(item.cell, anchor));
+}
+
+// Returns { reorderable, nativeOrder } so the editor can show the template's own order.
+function applyEducationColumnOrder(section, customOrder) {
+    const listEl = document.getElementById('education-list');
+    if (!listEl || listEl.tagName !== 'TBODY' || !section.contains(listEl)) return { reorderable: false, nativeOrder: null, layout: 'cards' };
+    const table = listEl.closest('table');
+    const templateRow = listEl.querySelector(':scope > tr.template') || listEl.querySelector(':scope > tr');
+    if (!table || !templateRow) return { reorderable: false, nativeOrder: null, layout: 'table' };
+
+    // First render of this template: remember its own column order and tag the header row
+    // and <col>s with the field each one belongs to (they carry no data-field of their own).
+    if (!table.hasAttribute('data-edu-native-order')) {
+        let native = '';
+        const cells = getEducationRowCells(templateRow);
+        const cellFields = cells.map(getEducationCellFields);
+        if (cells.length > 1 && cellFields.every(fields => fields.length)) {
+            const matchesTemplate = (row) => {
+                const rowCells = getEducationRowCells(row);
+                return rowCells.length === cells.length && rowCells.every((cell, i) => getCellSpan(cell) === getCellSpan(cells[i]));
+            };
+            const otherRows = Array.from(table.rows).filter(row => row.parentNode !== listEl && getEducationRowCells(row).length > 1);
+            const headerRows = otherRows.filter(matchesTemplate);
+            // Any other multi-cell row (unknown layout) would fall out of line: leave this table alone.
+            if (headerRows.length === otherRows.length) {
+                cells.forEach((cell, i) => cell.setAttribute('data-edu-col', cellFields[i].join(' ')));
+                headerRows.forEach(row => getEducationRowCells(row).forEach((cell, i) => cell.setAttribute('data-edu-col', cellFields[i].join(' '))));
+                const cols = Array.from(table.querySelectorAll(':scope > colgroup > col'));
+                const totalSpan = cells.reduce((sum, cell) => sum + getCellSpan(cell), 0);
+                if (cols.length === cells.length && totalSpan === cells.length) {
+                    cols.forEach((col, i) => col.setAttribute('data-edu-col', cellFields[i].join(' ')));
+                }
+                native = normalizeEducationColumnOrder(cellFields.map(fields => fields[0])).join(' ');
+            }
+        }
+        table.setAttribute('data-edu-native-order', native);
+    }
+
+    const nativeOrder = table.getAttribute('data-edu-native-order').split(' ').filter(Boolean);
+    if (!nativeOrder.length) return { reorderable: false, nativeOrder: null, layout: 'table' };
+
+    const order = normalizeEducationColumnOrder(customOrder) || nativeOrder;
+    const rank = new Map(order.map((field, index) => [field, index]));
+    const rankOf = (cell) => {
+        const fields = getEducationCellFields(cell);
+        if (!fields.length) return null;
+        return Math.min(...fields.map(field => (rank.has(field) ? rank.get(field) : EDUCATION_COLUMN_FIELDS.length)));
+    };
+
+    Array.from(table.rows).forEach((row) => {
+        const cells = getEducationRowCells(row);
+        if (row.parentNode !== listEl && !cells.every(cell => cell.hasAttribute('data-edu-col'))) return;
+        reorderEducationCells(cells, rankOf);
+    });
+    const taggedCols = Array.from(table.querySelectorAll(':scope > colgroup > col[data-edu-col]'));
+    if (taggedCols.length) reorderEducationCells(taggedCols, rankOf);
+
+    return { reorderable: true, nativeOrder };
+}
+
 function applyEducationTableFormat(columns) {
     const section = document.querySelector('.sortable-section[data-section-id="education"]');
-    if (!section) return;
+    if (!section) {
+        window.__educationColumnInfo = { reorderable: false, nativeOrder: null, layout: 'none' };
+        return;
+    }
+    window.__educationColumnInfo = applyEducationColumnOrder(section, window.__currentCVData?.tableSettings?.education?.order);
 
     const defaults = {
         degree: { visible: true, width: 22 },
@@ -3115,4 +3385,267 @@ function applySectionOrder(sectionOrder) {
 
         items.forEach(item => item.wrapper.parentElement.appendChild(item.wrapper));
     });
+}
+
+// ---------- Optional profile photo ----------
+// A student may add a photo in the editor (personal.photo, a small JPEG data URL). Every template gets it through
+// this one layer: the photo sits beside the name inside the template's own header, or above the name in sidebar
+// layouts, and the header makes room for it. With no photo the template renders exactly as before.
+
+const CV_PHOTO_PATTERN = /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/]+=*$/i;
+const CV_PHOTO_HOST_PROPS = ['position', 'paddingLeft', 'paddingRight', 'minHeight', 'flexShrink'];
+const CV_PHOTO_SECTION_SELECTOR = '.sortable-section, [data-section-id], [data-universal-section], section';
+
+// Per-template placement. Anything not listed is placed automatically.
+//   mode:  'beside' (photo next to the header text) or 'stack' (photo above the name, for sidebars)
+//   side:  'left' | 'right'      shape: 'rect' (passport 3:4) | 'circle'
+//   host:  selector of the block the photo belongs to (default: the largest block around the name with no sections)
+const CV_PHOTO_LAYOUTS = {
+    'standard-ledger.html': { name: '#template32-name' },
+    // The three free templates: a wider gap between the photo and the header text, and (Bold Modern)
+    // a photo that stops short of the first section heading.
+    'bold-modern.html': { size: 96, gap: 30 },
+    'inset-frame.html': { gap: 30 },
+    'clean-rule.html': { gap: 30 },
+    'banner-executive-split.html': { shape: 'circle' },
+    'dotted-split.html': { shape: 'circle' },
+    'dual-columns.html': { shape: 'circle' },
+    'executive-header-split.html': { shape: 'circle' },
+    'horizon-split.html': { shape: 'circle' },
+    'modern-bold.html': { shape: 'circle' },
+    'modern-split.html': { shape: 'circle' },
+    'pill-header-split.html': { shape: 'circle' },
+    'profile-sidebar.html': { shape: 'circle' },
+    'side-panel.html': { shape: 'circle' },
+    'sidebar-panel-split.html': { shape: 'circle' },
+    'split-banner.html': { shape: 'circle' },
+    'timeline-flow-split.html': { shape: 'circle' },
+    'wave-grid.html': { shape: 'circle' },
+};
+
+function getCvTemplateFile() {
+    // Cloudflare Pages serves /cv-builder/x.html as /cv-builder/x (308), so the page may have no .html in its path.
+    const file = (window.location.pathname.split('/').pop() || '').toLowerCase();
+    return file && !file.endsWith('.html') ? `${file}.html` : file;
+}
+
+function ensureCvPhotoStyles() {
+    if (document.getElementById('cv-photo-style')) return;
+    const style = document.createElement('style');
+    style.id = 'cv-photo-style';
+    style.textContent = `
+        .cv-photo { position:absolute; top:50%; transform:translateY(-50%); overflow:hidden; box-sizing:border-box;
+            background:#e5e7eb; z-index:2; margin:0; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+        .cv-photo img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 25%; border:0; }
+        .cv-photo--rect { border-radius:4px; }
+        .cv-photo--circle { border-radius:50%; }
+        .cv-photo--light { border:1px solid rgba(15,23,42,.18); }
+        .cv-photo--dark { border:3px solid rgba(255,255,255,.92); }
+        .cv-photo--stack { position:relative; top:auto; transform:none; }
+    `;
+    document.head.appendChild(style);
+}
+
+function isValidCvPhoto(value) {
+    return typeof value === 'string' && value.length < 400000 && CV_PHOTO_PATTERN.test(value);
+}
+
+function clearCvPhoto() {
+    document.querySelectorAll('[data-cv-photo]').forEach(el => el.remove());
+    document.querySelectorAll('[data-cv-photo-host]').forEach(host => {
+        // Put back only what this layer changed: the template may have set other inline styles since (accent colours).
+        const saved = host.__cvPhotoStyle || {};
+        CV_PHOTO_HOST_PROPS.forEach(key => { host.style[key] = saved[key] || ''; });
+        if (saved.hadStyle === false && !host.getAttribute('style')) host.removeAttribute('style');
+        delete host.__cvPhotoStyle;
+        host.removeAttribute('data-cv-photo-host');
+    });
+    // Undo any wrapper this layer added around loose header lines.
+    document.querySelectorAll('[data-cv-photo-wrap]').forEach(wrap => {
+        while (wrap.firstChild) wrap.parentNode.insertBefore(wrap.firstChild, wrap);
+        wrap.remove();
+    });
+    const page = getPageContainer();
+    if (page) page.classList.remove('cv-has-photo');
+    document.body.classList.remove('cv-has-photo');
+}
+
+function isCvElementVisible(el) {
+    return !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+}
+
+function findCvPhotoNameElement(selector) {
+    const names = Array.from(document.querySelectorAll(selector || '[data-field="name"]'));
+    return names.find(isCvElementVisible) || null;
+}
+
+function cvNodeHasSections(node) {
+    return node.nodeType === 1 && (node.matches(CV_PHOTO_SECTION_SELECTOR) || !!node.querySelector(CV_PHOTO_SECTION_SELECTOR));
+}
+
+function wrapCvPhotoNodes(nodes) {
+    const wrap = document.createElement('div');
+    wrap.setAttribute('data-cv-photo-wrap', '');
+    // flow-root keeps the lines' own margins inside the block, so its measured height is the height you see.
+    wrap.style.display = 'flow-root';
+    nodes[0].parentNode.insertBefore(wrap, nodes[0]);
+    nodes.forEach(node => wrap.appendChild(node));
+    return wrap;
+}
+
+// The header block the photo belongs to: the largest block around the name that holds no CV sections. When the name
+// stands alone (its tagline and contact lines are loose siblings) those lines are wrapped into one block first.
+function findCvPhotoHost(nameEl, page) {
+    let host = nameEl;
+    let el = nameEl.parentElement;
+    while (el && el !== page && page.contains(el) && !cvNodeHasSections(el)) {
+        host = el;
+        el = el.parentElement;
+    }
+    if (['TABLE', 'TBODY', 'THEAD', 'TR', 'TD', 'TH'].includes(host.tagName)) {
+        const table = host.tagName === 'TABLE' ? host : host.closest('table');
+        return table ? wrapCvPhotoNodes([table]) : host;
+    }
+    const holdsHeaderLines = host !== nameEl && host.querySelector('[data-field="tagline"], [data-field="contact"], [data-field="email"], [data-field="phone"]');
+    if (holdsHeaderLines) return host;
+    const nodes = [host];
+    let next = host.nextSibling;
+    while (next && !(next.nodeType === 1 && (cvNodeHasSections(next) || next.tagName === 'TABLE' || next.hasAttribute('data-section-append-host')))) {
+        if (next.nodeType === 1 && next.matches('[data-msc-program-brand], script, style')) break;
+        nodes.push(next);
+        next = next.nextSibling;
+    }
+    while (nodes.length > 1 && nodes[nodes.length - 1].nodeType !== 1) nodes.pop();
+    return wrapCvPhotoNodes(nodes);
+}
+
+function cvColourIsDark(colour) {
+    const m = String(colour || '').match(/rgba?\(([^)]+)\)/);
+    if (!m) return false;
+    const [r, g, b, a = 1] = m[1].split(',').map(v => parseFloat(v));
+    if (a < 0.5) return false;
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.5;
+}
+
+function cvEffectiveBackground(el) {
+    let node = el;
+    while (node && node !== document.documentElement) {
+        const bg = getComputedStyle(node).backgroundColor;
+        const m = String(bg).match(/rgba?\(([^)]+)\)/);
+        if (m && (m[1].split(',')[3] === undefined || parseFloat(m[1].split(',')[3]) >= 0.5)) return bg;
+        node = node.parentElement;
+    }
+    return 'rgb(255,255,255)';
+}
+
+// Templates shrink their text to fit one page through a CSS variable (--content-scale or --cs). Sizes given here follow
+// that variable, so the photo and the room kept for it shrink together with the header text.
+function cvPhotoScaledSize() {
+    const root = document.documentElement;
+    const name = ['--content-scale', '--cs'].find(v => root.style.getPropertyValue(v) || getComputedStyle(root).getPropertyValue(v));
+    if (!name) return px => `${Math.round(px)}px`;
+    const current = parseFloat(root.style.getPropertyValue(name) || getComputedStyle(root).getPropertyValue(name)) || 1;
+    return px => `calc(${(px / current).toFixed(2)}px * var(${name}, 1))`;
+}
+
+function renderCvPhoto(data) {
+    clearCvPhoto();
+    const src = data?.personal?.photo;
+    if (!isValidCvPhoto(src)) return;
+    const page = getPageContainer();
+    const layout = CV_PHOTO_LAYOUTS[getCvTemplateFile()] || {};
+    const nameEl = findCvPhotoNameElement(layout.name);
+    if (!page || !nameEl) return;
+    ensureCvPhotoStyles();
+
+    let host = layout.host ? page.querySelector(layout.host) : null;
+    if (!host) host = findCvPhotoHost(nameEl, page);
+    if (!host) return;
+
+    // Measure in layout pixels: the preview page is visually scaled with a CSS transform.
+    const pageRect = page.getBoundingClientRect();
+    const scale = page.offsetWidth ? (pageRect.width / page.offsetWidth) || 1 : 1;
+    const hostRect = host.getBoundingClientRect();
+    const nameRect = nameEl.getBoundingClientRect();
+    const hostStyle = getComputedStyle(host);
+    const hostWidth = hostRect.width / scale;
+    const pageWidth = pageRect.width / scale;
+    const nameAlign = getComputedStyle(nameEl.closest('h1,h2,div,p,td,header') || nameEl).textAlign;
+    const centred = nameAlign === 'center' || nameAlign === '-webkit-center';
+
+    const mode = layout.mode || (hostWidth < pageWidth * 0.5 ? 'stack' : 'beside');
+    const shape = layout.shape || 'rect';
+    const dark = cvColourIsDark(cvEffectiveBackground(host));
+
+    const photo = document.createElement('div');
+    photo.setAttribute('data-cv-photo', '');
+    photo.className = `cv-photo cv-photo--${shape} ${dark ? 'cv-photo--dark' : 'cv-photo--light'}`;
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = src;
+    photo.appendChild(img);
+
+    host.__cvPhotoStyle = { hadStyle: host.hasAttribute('style') };
+    CV_PHOTO_HOST_PROPS.forEach(key => { host.__cvPhotoStyle[key] = host.style[key]; });
+    host.setAttribute('data-cv-photo-host', '');
+    page.classList.add('cv-has-photo');
+    document.body.classList.add('cv-has-photo');
+
+    if (mode === 'stack') {
+        const size = layout.size || (shape === 'circle' ? 120 : 112);
+        photo.classList.add('cv-photo--stack');
+        const sized = cvPhotoScaledSize();
+        photo.style.width = sized(shape === 'circle' ? size : Math.round(size * 0.78));
+        photo.style.height = sized(size);
+        const align = layout.align || (centred ? 'center' : 'left');
+        photo.style.margin = align === 'center' ? '0 auto 14px' : '0 0 14px 0';
+        host.parentElement.insertBefore(photo, host);
+        return;
+    }
+
+    const padTop = parseFloat(hostStyle.paddingTop) || 0;
+    const padBottom = parseFloat(hostStyle.paddingBottom) || 0;
+    const padLeft = parseFloat(hostStyle.paddingLeft) || 0;
+    const padRight = parseFloat(hostStyle.paddingRight) || 0;
+    // Use the header's own height (its text plus some of its padding) so the header grows as little as possible:
+    // many templates size their body to the page minus a fixed header height.
+    const contentHeight = hostRect.height / scale - padTop - padBottom;
+    const hostHeight = hostRect.height / scale;
+    const usable = Math.min(contentHeight + Math.min(padTop, 14) + Math.min(padBottom, 14), hostHeight - 12);
+    const height = layout.size || Math.round(Math.min(128, Math.max(shape === 'circle' ? 92 : 100, usable)));
+    const width = shape === 'circle' ? height : Math.round(height * 0.78);
+    const gap = layout.gap || 20;
+    const side = layout.side || 'left';
+
+    if (hostStyle.position === 'static') host.style.position = 'relative';
+    const sized = cvPhotoScaledSize();
+    photo.style.width = sized(width);
+    photo.style.height = sized(height);
+
+    // A header with its own background or frame needs the photo kept off its edge; a bare block lines up with the page.
+    const boxed = !/rgba\(0, 0, 0, 0\)|transparent/.test(hostStyle.backgroundColor) || parseFloat(hostStyle.borderLeftWidth) > 0;
+    const edge = (pad) => (pad >= 12 || !boxed ? pad : 24);
+    if (side === 'right') {
+        const inset = layout.inset !== undefined ? layout.inset : edge(padRight);
+        photo.style.right = `${inset}px`;
+        host.style.paddingRight = `calc(${padRight}px + ${sized(width + gap)})`;
+        if (centred) host.style.paddingLeft = `calc(${padLeft}px + ${sized(width + gap)})`;
+    } else {
+        const nameOffset = (nameRect.left - hostRect.left) / scale;
+        let inset = layout.inset;
+        if (inset === undefined) inset = centred ? edge(padLeft) : Math.max(nameOffset, edge(padLeft));
+        photo.style.left = `${inset}px`;
+        const extra = centred ? 0 : Math.max(0, inset - Math.max(nameOffset, padLeft));
+        host.style.paddingLeft = `calc(${padLeft + extra}px + ${sized(width + gap)})`;
+        if (centred) host.style.paddingRight = `calc(${padRight}px + ${sized(width + gap)})`;
+    }
+
+    host.appendChild(photo);
+    // Always reserve the photo's height: templates shrink their text to fit the page after this runs.
+    const needed = height + 12;
+    // An explicit min-height replaces a flex item's own "never smaller than my text" floor; keep that floor.
+    host.style.flexShrink = '0';
+    host.style.minHeight = hostStyle.boxSizing === 'border-box'
+        ? sized(needed)
+        : sized(Math.max(height, needed - padTop - padBottom));
 }

@@ -1,9 +1,13 @@
-import { getDaysAgo, isJobExpired, JOB_EXPIRATION_DAYS } from './date-utils.js';
+import { getDaysAgo, isJobExpired, getPostedLabel, JOB_EXPIRATION_DAYS } from './date-utils.js?v=20261118_1';
+import './job-seo.js';
 import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
 import { unlockJobDetails, getCachedUnlockedJob } from './browser-guard.js';
+import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
 import { calculateProfileCompletion as calculateSharedProfileCompletion, readCachedProfile } from './profile-completion.js';
+import { checkCvOnFile } from './cv-on-file.js?v=20261125_1';
 import { ARTICLESHIP_TABLE, getExclusiveKind, isExclusiveLocked, renderCardNote, renderModalNote, renderLockScreen, showExclusiveAppliedPopup, fetchMyProgramRegistrations, applyExclusiveDemo, ensureExclusiveStyles } from './exclusive-vacancy.js';
 import { portalFor, extraSelectColumns, companyTypeFilter, applyJobFilters, describeJobFilters, withoutFilterValue, renderJobFilters, syncJobFilters, formatPayRange, formatDeadline, FIRM_TIERS } from './job-filters.js';
+import { assessmentGate, stoppedByCriteria, pendingAssessmentAfterApply } from './apply-assessment.js';
 
 function isSalaryDisclosed(val) {
     if (!val) return false;
@@ -17,6 +21,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
             window.location.href = '/login.html';
             return;
         }
+        await confirmCvOnFile();
         if (!isProfileComplete()) {
             showRecruiterProfileWarningPopup(job, calculateProfileCompletion());
             return;
@@ -29,6 +34,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
         return;
     }
 
+    await confirmCvOnFile();
     if (!isProfileComplete()) {
         showResumeRedirectModal();
         return;
@@ -197,53 +203,65 @@ function getPublicJobSelectColumns(tableName) {
     // Keep recruiter metadata available for shared /job.html links.  The
     // Application ID remains protected, but without these fields a shared
     // Easy Apply vacancy is incorrectly rendered as an ordinary vacancy.
-    let columns = 'id, Company, Location, Salary, Description, Created_At, Category, application_count, posts_link, "Primary Domain", posted_by, hirer_email';
+    let columns = 'id, Company, Location, Salary, Description, Created_At, Category, application_count, posts_link, "Primary Domain", posted_by, hirer_email, reposted_at';
     if (tableName === 'Fresher Jobs') {
         columns += ', Experience, yoe, "Secondary Domain", Tags, "Company Type", "Industry Type", "CTC Range"';
     } else if (tableName === 'Semi Qualified Jobs') {
         columns += ', Experience, "Secondary Domain", Tags, "Company Type", "Industry Type"';
     } else if (tableName === 'Industrial Training Job Portal') {
-        columns += ', "Company Type", "Industry Type", "Stipend Range", "Functional Tags", "Technology Tags", is_exclusive';
+        columns += ', "Company Type", "Industry Type", "Stipend Range", "Functional Tags", "Technology Tags", is_exclusive, joining_label';
     } else if (tableName === 'Articleship Jobs') {
         columns += ', "Exposure Tags", "Firm Type", "Client Exposure Tags", "Stipend Range", is_exclusive';
     }
     return columns;
 }
 
-// Runs a public job select. If is_exclusive isn't in the database yet (before its migration runs),
-// retries without it, so shared links and lists keep working.
+// Hidden vacancies (third-party reposts and the like) stay in the table but never show on the site.
+// hiddenFilterOff covers the time before the `hidden` column exists (or can't be read): show everything rather
+// than nothing.
+let hiddenFilterOff = false;
+
+function excludeHidden(query) {
+    return hiddenFilterOff ? query : query.not('hidden', 'is', true);
+}
+
+// Only an error about the `hidden` column itself turns the filter off (missing, or not readable for this visitor).
+function isHiddenColumnError(error) {
+    const message = (error && error.message) || '';
+    return /\bhidden\b/i.test(message) && /does not exist|could not find|permission denied/i.test(message);
+}
+
+// Runs a public job select. Callers wrap their query in excludeHidden(). If a newer column isn't in the database yet
+// (or can't be read), retries without it, so shared links and lists keep working.
 async function runPublicJobSelect(build) {
-    const cols = getPublicJobSelectColumns(currentTable);
+    let cols = getPublicJobSelectColumns(currentTable);
     let result = await build(cols);
-    if (result && result.error && /is_exclusive/.test(result.error.message || '') && cols.includes(', is_exclusive')) {
-        result = await build(cols.replace(', is_exclusive', ''));
+    // reposted_at arrives with migration 202611170001; until then, drop it like is_exclusive.
+    for (let retry = 0; retry < 4 && result && result.error; retry++) {
+        const message = result.error.message || '';
+        // Retry on the error itself, not on the flag: another query may already have turned the filter off
+        // while this one was in flight with the filter on.
+        if (isHiddenColumnError(result.error)) {
+            console.warn('hidden column not available; showing all vacancies.', message);
+            hiddenFilterOff = true;
+        } else if (/reposted_at/.test(message) && cols.includes(', reposted_at')) {
+            cols = cols.replace(', reposted_at', '');
+        } else if (/joining_label/.test(message) && cols.includes(', joining_label')) {
+            // joining_label (migration 202611060002) missing or not readable: show the list without the pill.
+            cols = cols.replace(', joining_label', '');
+        } else if (/is_exclusive/.test(message) && cols.includes(', is_exclusive')) {
+            cols = cols.replace(', is_exclusive', '');
+        } else {
+            break;
+        }
+        result = await build(cols);
     }
     return result;
 }
 
-function slugifyText(text) {
-    if (text === null || text === undefined || text === '') return '';
-    return String(text)
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 50);
-}
-
-function generateJobSlug(job) {
-    const company = slugifyText(job.Company || 'job');
-    const role = slugifyText(job.Role || job.Category || '');
-    const rawLocation = String(job.Location || '').split(',')[0].trim();
-    const location = slugifyText(rawLocation || 'india');
-    const id = String(job.id || '');
-
-    const parts = [company];
-    if (role && role !== company) parts.push(role);
-    if (location) parts.push(location);
-    if (id) parts.push(id);
-
-    return parts.filter(Boolean).join('-');
-}
+// Job page URLs ("/jobs/industrial/dbs-hiring-ca-industrial-trainee-finance-pune-10651")
+// come from scripts/job-seo.js, the same code that builds the static job pages.
+const jobSeo = globalThis.MSCJobSeo;
 let currentSession = null;
 const pendingRecruiterApplications = new Set();
 const completedRecruiterApplications = new Set();
@@ -275,7 +293,8 @@ const JOB_TYPES_NOTIF = [
     { value: "industrial", label: "Industrial Training" },
     { value: "semi", label: "Semi Qualified" },
     { value: "fresher", label: "Fresher" },
-    { value: "articleship", label: "Articleship" }
+    { value: "articleship", label: "Articleship" },
+    { value: "experienced", label: "Experienced CA" }
 ];
 const LOCATIONS_NOTIF = ["mumbai", "bangalore", "gurgaon", "pune", "kolkata", "delhi", "noida", "hyderabad", "ahmedabad", "chennai", "jaipur"];
 
@@ -286,6 +305,7 @@ function getTypeWideTopicForJobType(jobType) {
     if (jobType === 'industrial') return 'Industrial-all';
     if (jobType === 'fresher') return 'fresher-all';
     if (jobType === 'semi') return 'semi-all';
+    if (jobType === 'experienced') return 'experienced-all';
     if (jobType === 'articleship') return 'articleship-all';
     return null;
 }
@@ -597,7 +617,6 @@ function renderJobCard(job) {
 
     const companyInitial = companyName ? companyName.charAt(0).toUpperCase() : '?';
     const isExpired = isJobExpired(job.Created_At);
-    const postedDate = isExpired ? 'Expired' : (job.Created_At ? getDaysAgo(job.Created_At) : 'N/A');
     const isApplied = appliedJobIds.has(job.id);
     const isPopular = (job.application_count || 0) > 50;
     const buttonClass = isApplied ? 'applied' : '';
@@ -647,6 +666,7 @@ function renderJobCard(job) {
             </div>`);
     const infoRowHtml = infoRowItems.length ? `<div class="job-card-info-row">${infoRowItems.join('')}</div>` : '';
     const descriptionText = job.Description ? job.Description.replace(/[#*_`\[\]]/g, '').trim() : '';
+    const joiningLabel = currentTable === 'Industrial Training Job Portal' ? (job.joining_label || '') : '';
     const isLocked = isExclusiveLocked(job, currentTable, isEnrolledSync(currentTable));
     const exclusiveNoteHtml = renderCardNote(job, currentTable, isEnrolledSync(currentTable));
     let applyButtonHtml = '';
@@ -666,17 +686,16 @@ function renderJobCard(job) {
         `;
     }
 
-    const jobSlug = generateJobSlug(job);
-    const jobCategorySlug = TABLE_SLUG_MAP[currentTable] || 'industrial';
+    const jobPagePath = jobSeo.jobPath(job, TABLE_SLUG_MAP[currentTable] || 'industrial');
 
     jobCard.classList.toggle('job-card-expired', isExpired);
     jobCard.innerHTML = `
         <div class="job-card-top-row">
             <div class="job-card-logo">${companyInitial}</div>
             <div class="job-card-header">
-                <h3 class="job-card-role-title">${roleLabel} <span class="job-card-role-posted ${postedClass}" style="color: var(--text-muted); font-weight: 400; margin-left: 4px;">| ${isExpired ? 'Expired' : `Posted ${postedDate}`}</span></h3>
+                <h3 class="job-card-role-title">${roleLabel} <span class="job-card-role-posted ${postedClass}" style="color: var(--text-muted); font-weight: 400; margin-left: 4px;">| ${getPostedLabel(job)}</span></h3>
                 <h3 class="job-card-company" style="display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;"><span>${job.Company || "N/A"}</span>${ratingHtml}</h3>
-                <p class="job-card-posted ${postedClass}">${isExpired ? 'Expired' : `Posted ${postedDate}`}</p>
+                <p class="job-card-posted ${postedClass}">${getPostedLabel(job)}</p>
             </div>
             <button class="job-card-bookmark" title="Save job" aria-label="Bookmark job">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
@@ -696,6 +715,7 @@ function renderJobCard(job) {
             </span>
             ${job.Experience ? `<span class="job-tag job-tag-exp"><i class="far fa-clock"></i> ${job.Experience}</span>` : ""}
             <span class="job-tag tag-primary"><i class="fas fa-briefcase"></i> ${primaryDomain}</span>
+            ${joiningLabel ? `<span class="job-tag tag-joining"><i class="far fa-calendar-check"></i> ${joiningLabel}</span>` : ""}
             ${companyType ? `<span class="job-tag"><i class="fas fa-building"></i> ${companyType}</span>` : ""}
             ${firmType ? `<span class="job-tag"><i class="fas fa-file-alt"></i> ${firmType}</span>` : ""}
             ${job.transfer_accepted === true ? `<span class="job-tag"><i class="fas fa-exchange-alt"></i> Transfer cases welcome</span>` : ""}
@@ -706,7 +726,7 @@ function renderJobCard(job) {
         ${descriptionText ? `<p class="job-card-description">${descriptionText.slice(0, 120)}${descriptionText.length > 120 ? "…" : ""}</p>` : ""}
         <div class="job-card-actions">
             ${applyButtonHtml}
-            <a href="/jobs/${jobCategorySlug}/${jobSlug}.html" class="view-details-card-btn secondary" onclick="event.preventDefault();">View Details ›</a>
+            <a href="${jobPagePath}" class="view-details-card-btn secondary" onclick="event.preventDefault();">View Details ›</a>
         </div>
         ${exclusiveNoteHtml}`;
 
@@ -811,10 +831,9 @@ function generateApplicationLinks(applicationId) {
 
 // Share job using Web Share API or fallback to copy link
 function shareJob(job, btnElement) {
-    const jobType = currentTable === 'Industrial Training Job Portal' ? 'industrial' :
-        currentTable === 'Fresher Jobs' ? 'fresher' :
-            currentTable === 'Semi Qualified Jobs' ? 'semi' : 'articleship';
-    const jobUrl = `${window.location.origin}/job.html?id=${job.id}&type=${jobType}`;
+    // Readable job page URL ("…/jobs/industrial/dbs-hiring-ca-industrial-trainee-finance-pune-10651");
+    // jobs posted in the last few hours, whose page isn't built yet, keep the job.html link.
+    const jobUrl = jobSeo.shareUrl(job, TABLE_SLUG_MAP[currentTable] || 'industrial');
 
     const shareText = `Check out this job at *${job.Company}* for *${job.Location}*
 URL - ${jobUrl}
@@ -822,10 +841,10 @@ URL - ${jobUrl}
 Do turn on notifications to stay updated with all such opportunites and ensure joining the whatsapp group below
 mystudentclub.com/links`;
 
+    // No separate url: the link is already in the text, and WhatsApp & co. would add it again at the end.
     const shareData = {
         title: `Job at ${job.Company}`,
-        text: shareText,
-        url: jobUrl
+        text: shareText
     };
 
     // Simple mobile detection
@@ -880,13 +899,24 @@ async function recordApplication(job, btnElement) {
     }
 
     const recruiterPosted = isRecruiterPostedJob(job);
+    if (recruiterPosted) await confirmCvOnFile();
     if (recruiterPosted && !isProfileComplete()) {
         showRecruiterProfileWarningPopup(job, calculateProfileCompletion());
         return false;
     }
     const applicationKey = `${currentTable}:${job.id}`;
     if (recruiterPosted && (pendingRecruiterApplications.has(applicationKey) || completedRecruiterApplications.has(applicationKey) || appliedJobIds.has(job.id))) {
-        showToast('Already applied to this vacancy.', 'info');
+        if (pendingRecruiterApplications.has(applicationKey)) return false;
+        // Already applied: if the recruiter's mandatory assessment is still pending (applied from an app build without
+        // the gate, or hire was unreachable), open it now instead of a dead "Already applied".
+        pendingRecruiterApplications.add(applicationKey);
+        try {
+            const late = await pendingAssessmentAfterApply({ table: currentTable, job, supabaseClient, session: currentSession });
+            const ok = late === 'submitted';
+            showToast(ok ? 'Assessment submitted. The recruiter now sees your score with your application.' : late === 'left' ? 'Your assessment is not submitted yet. Tap Easy Apply again to finish it.' : 'Already applied to this vacancy.', ok ? 'success' : 'info');
+        } finally {
+            pendingRecruiterApplications.delete(applicationKey);
+        }
         return false;
     }
 
@@ -897,6 +927,16 @@ async function recordApplication(job, btnElement) {
         if ('disabled' in btnElement) btnElement.disabled = true;
     }
     btnElement.innerHTML = '<div class="loader-spinner" style="width: 20px; height: 20px; border-width: 2px;"></div>';
+
+    // The recruiter's mandatory assessment, when the vacancy has one: taken before the application is saved.
+    if (recruiterPosted && !(await assessmentGate({ table: currentTable, job, supabaseClient, session: currentSession }))) {
+        pendingRecruiterApplications.delete(applicationKey);
+        btnElement.style.pointerEvents = '';
+        if ('disabled' in btnElement) btnElement.disabled = false;
+        btnElement.innerHTML = originalText;
+        if (!stoppedByCriteria()) showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
+        return false;
+    }
 
     try {
         let dbJobId = job.id;
@@ -1284,8 +1324,9 @@ function showModal(job) {
         <div class="modal-meta-tags" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
             ${isExpired ? '<span class="job-tag tag-expired"><i class="fas fa-hourglass-end"></i> Expired</span>' : ''}
             ${isSalaryDisclosed(compDisplay) ? `<span class="job-tag">${compLabel}: ${compDisplay}</span>` : ''}
-            <span class="job-tag">Posted: ${postedDate}</span>
+            <span class="job-tag">${job.reposted_at && !isExpired ? 'Reposted' : 'Posted'}: ${postedDate}</span>
             <span class="job-tag" style="background-color: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; font-weight: 600;">Category: ${primaryDomain}</span>
+            ${currentTable === 'Industrial Training Job Portal' && job.joining_label ? `<span class="job-tag tag-joining"><i class="far fa-calendar-check" style="margin-right: 4px;"></i>${job.joining_label}</span>` : ''}
             ${job['Secondary Domain'] ? `<span class="job-tag" style="background-color: #e0f2fe; color: #0369a1; border-color: #bae6fd;">Secondary: ${job['Secondary Domain']}</span>` : ''}
             ${job['Company Type'] ? `<span class="job-tag"><i class="fas fa-building" style="margin-right: 4px;"></i>${job['Company Type']}</span>` : ''}
             ${(job['Firm Type'] || (job.firm_size && job.firm_size !== 'Other' ? job.firm_size : '')) ? `<span class="job-tag"><i class="fas fa-briefcase" style="margin-right: 4px;"></i>${job['Firm Type'] || job.firm_size}</span>` : ''}
@@ -1357,7 +1398,7 @@ function showModal(job) {
                 if (targetApplyLink.startsWith('mailto:')) {
                     window.location.href = targetApplyLink;
                 } else {
-                    window.open(targetApplyLink, '_blank');
+                    openApplyLinks(unlocked.applicationId, targetApplyLink, document.getElementById('modalExternalApplyBtn'));
                 }
             }
         } catch (error) {
@@ -1466,11 +1507,15 @@ function showModal(job) {
         if (modalExternalApplyBtn) {
             modalExternalApplyBtn.addEventListener('click', async (e) => {
                 e.preventDefault();
+                const button = e.currentTarget;
+                // A 2nd/3rd link the browser held back: this click only opens it.
+                if (openQueuedApplyLink(button)) return;
                 if (recruiterPosted) {
-                    await recordApplication(job, e.currentTarget);
+                    await recordApplication(job, button);
                 } else {
-                    if (currentSession) await recordApplication(job, e.currentTarget);
-                    if (applyLink && applyLink !== '#') window.open(applyLink, '_blank');
+                    if (currentSession) await recordApplication(job, button);
+                    // Several links go through master's opener; a job with no link never opens a blank "#" tab.
+                    if (applyLink && applyLink !== '#') openApplyLinks(effectiveApplicationId, applyLink, button);
                 }
             });
         }
@@ -1755,13 +1800,13 @@ async function fetchJobs() {
     }
 
     try {
-        let selectColumns = 'id, Company, Location, Salary, Created_At, Category, application_count, posts_link, "Primary Domain", posted_by, hirer_email';
+        let selectColumns = 'id, Company, Location, Salary, Created_At, Category, application_count, posts_link, "Primary Domain", posted_by, hirer_email, reposted_at';
         if (currentTable === "Fresher Jobs") {
             selectColumns += ', Experience, yoe, "Secondary Domain", Tags, "Company Type", "Industry Type", "CTC Range"';
         } else if (currentTable === "Semi Qualified Jobs") {
             selectColumns += ', Experience, "Secondary Domain", Tags, "Company Type", "Industry Type"';
         } else if (currentTable === "Industrial Training Job Portal") {
-            selectColumns += ', "Company Type", "Industry Type", "Stipend Range", "Functional Tags", "Technology Tags", is_exclusive';
+            selectColumns += ', "Company Type", "Industry Type", "Stipend Range", "Functional Tags", "Technology Tags", is_exclusive, joining_label';
         } else if (currentTable === "Articleship Jobs") {
             selectColumns += ', "Exposure Tags", "Firm Type", "Client Exposure Tags", "Stipend Range", is_exclusive';
         }
@@ -1770,7 +1815,7 @@ async function fetchJobs() {
         }
 
         const buildQuery = (cols, useFilterColumns = jobFilterColumnsAvailable) => {
-            let q = supabaseClient.from(currentTable).select(cols);
+            let q = excludeHidden(supabaseClient.from(currentTable).select(cols));
 
             // Optimize keyword query building - pre-process terms once
             if (state.keywords.length > 0) {
@@ -1923,8 +1968,19 @@ async function fetchJobs() {
 
         // Failsafes for columns the database does not have yet. Either can come first, so retry
         // until neither applies.
-        for (let retry = 0; retry < 2 && error; retry++) {
-            if (jobFilterColumnsAvailable && isMissingFilterColumnError(error)) {
+        for (let retry = 0; retry < 5 && error; retry++) {
+            if (isHiddenColumnError(error)) {
+                // The hidden column is missing or not readable: show every vacancy rather than none. (Retry on the
+                // error, not the flag: trending may have turned the filter off while this query was in flight.)
+                console.warn('hidden column not available; showing all vacancies.', error.message);
+                hiddenFilterOff = true;
+            } else if (error.message && error.message.includes('reposted_at') && selectColumns.includes(', reposted_at')) {
+                // The repost column is not in the database yet (migration 202611170001).
+                selectColumns = selectColumns.replace(', reposted_at', '');
+            } else if (error.message && error.message.includes('joining_label') && selectColumns.includes(', joining_label')) {
+                // joining_label (migration 202611060002) missing or not readable: list without the joining pill.
+                selectColumns = selectColumns.replace(', joining_label', '');
+            } else if (jobFilterColumnsAvailable && isMissingFilterColumnError(error)) {
                 // The filter columns are not in the database yet (migration 202611060003): use the older filters.
                 console.warn('Structured filter columns are not available yet; using the basic filters.', error.message);
                 disableStructuredFilters();
@@ -2890,7 +2946,7 @@ async function fetchUserEnrollmentsOnce(userId) {
     enrollmentStatusCache = {
         any: hasAny,
         industrialTraining: userEnrollmentsCache.includes('industrial-training-mastery'),
-        freshers: userEnrollmentsCache.includes('msc-ca-freshers-program'),
+        freshers: userEnrollmentsCache.includes('msc-ca-freshers-program') || userEnrollmentsCache.includes('msc-ca-freshers-program-legacy'),
         articleship: userEnrollmentsCache.includes('msc-articleship-program') || programRegistrations.includes('msc-articleship-program')
     };
     return userEnrollmentsCache;
@@ -3135,6 +3191,7 @@ async function handleApplyClick(job, buttonElement, isAiApply = false) {
             return;
         }
 
+        await confirmCvOnFile();
         const percent = calculateProfileCompletion();
         if (percent < 100) {
             showRecruiterProfileWarningPopup(job, percent);
@@ -3157,7 +3214,7 @@ async function executeActualApply(job, buttonElement, isAiApply = false) {
     if (!isAiApply) {
         const applyLink = getApplicationLink(job['Application ID']);
         if (applyLink.startsWith('mailto:')) openMailtoLink(constructMailto(job, generateFallbackEmail(job, currentTable)));
-        else if (applyLink && applyLink !== '#') window.open(applyLink, '_blank');
+        else if (applyLink && applyLink !== '#') openApplyLinks(job['Application ID'], applyLink, document.getElementById('modalExternalApplyBtn'));
         return true;
     }
     const emailBody = await generateEmailBody(job, currentTable, supabaseClient, currentSession.user);
@@ -3257,7 +3314,11 @@ function openMailtoLink(mailtoUrl) {
 
 function getApplicationLink(id, companyName = 'the company') {
     if (!id) return '#';
-    const trimmedId = id.trim();
+    let trimmedId = id.trim();
+    // Several comma-separated links: the button's own link is the first one
+    // (openApplyLinks opens all of them on click).
+    const firstPart = trimmedId.split(/,\s*(?=https?:\/\/)/i)[0].trim();
+    if (trimmedId.includes(',') && /^https?:\/\//i.test(firstPart)) trimmedId = firstPart;
     if (trimmedId.startsWith('http')) {
         try {
             new URL(trimmedId);
@@ -3298,7 +3359,8 @@ async function loadBanners() {
         if (error) throw error;
         const banners = data;
         carousel.innerHTML = '';
-        const currentType = currentTable === "Semi Qualified Jobs" ? "Semi-Qualified" : currentTable === "Fresher Jobs" ? "Freshers" : currentTable.split(' ')[0];
+        // Banner Type per page. Experienced CA shares the Fresher table but gets its own Type, so CA Fresher banners stay off it.
+        const currentType = currentTable === "Semi Qualified Jobs" ? "Semi-Qualified" : currentTable === "Fresher Jobs" ? (isExperiencedFresherPortal() ? "Experienced" : "Freshers") : currentTable.split(' ')[0];
 
         // Determine if current user is enrolled in any course
         let isEnrolled = false;
@@ -3428,6 +3490,7 @@ function formatTopicForDisplay(topic) {
     if (topic === 'fresher-all') return { location: 'All India', jobType: 'Fresher' };
     if (topic === 'semi-all') return { location: 'All India', jobType: 'Semi Qualified' };
     if (topic === 'articleship-all') return { location: 'All India', jobType: 'Articleship' };
+    if (topic === 'experienced-all') return { location: 'All India', jobType: 'Experienced CA' };
 
     const parts = topic.split('-');
     if (parts.length < 2) return { location: topic, jobType: '' };
@@ -4229,11 +4292,24 @@ function checkAndOpenSharedJob() {
 // Fetch a specific shared job and open modal
 async function fetchSharedJob(jobId) {
     try {
-        const { data, error } = await runPublicJobSelect(cols => supabaseClient
-            .from(currentTable)
-            .select(cols)
-            .eq('id', jobId)
-            .maybeSingle());
+        // A shared link to a hidden vacancy opens nothing.
+        const { data, error } = await runPublicJobSelect(cols => {
+            let query = excludeHidden(supabaseClient
+                .from(currentTable)
+                .select(cols));
+            // Semi-qualified job URLs carry only the first 8 characters of the job's UUID.
+            if (currentTable === 'Semi Qualified Jobs' && /^[0-9a-f]{8}$/i.test(jobId)) {
+                const prefix = jobId.toLowerCase();
+                query = query
+                    .gte('id', `${prefix}-0000-0000-0000-000000000000`)
+                    .lte('id', `${prefix}-ffff-ffff-ffff-ffffffffffff`)
+                    .order('Created_At', { ascending: false })
+                    .limit(1);
+            } else {
+                query = query.eq('id', jobId);
+            }
+            return query.maybeSingle();
+        });
 
         if (!error && data) {
             setTimeout(() => showModal(data), 300);
@@ -5139,6 +5215,15 @@ function initOnboardingSegmentForm() {
     });
 }
 
+// An MSC-posted job needs a CV that really reached storage (scripts/cv-on-file.js, Padam 25 Nov 2026). The answer is
+// cached, so this is instant after the first check; unknown (offline) never blocks.
+async function confirmCvOnFile() {
+    try {
+        const { data: { session } } = await supabaseClient.auth.getSession();   // fresh token, not the page-load one
+        await checkCvOnFile(session || currentSession);
+    } catch (_) { /* unknown is never "missing" */ }
+}
+
 function calculateProfileCompletion() {
     if (!currentSession) return 0;
     return calculateSharedProfileCompletion(readCachedProfile(localStorage), localStorage);
@@ -5270,9 +5355,9 @@ async function dv2PopulateTrending() {
     const list = document.getElementById('dv2TrendingList');
     if (!card || !list) return;
     try {
-        const { data, error } = await runPublicJobSelect(cols => supabaseClient
+        const { data, error } = await runPublicJobSelect(cols => excludeHidden(supabaseClient
             .from(currentTable)
-            .select(cols)
+            .select(cols))
             .order('Created_At', { ascending: false, nullsFirst: false })
             .limit(5));
         if (error || !data || data.length === 0) return;

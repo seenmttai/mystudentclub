@@ -1,0 +1,3042 @@
+{
+  "title": "ICAI Campus Consent & JD Strategy Planner",
+  "roundLabel": "66th ICAI Campus Placement (Nov 2026 Batch · Jan–Feb 2027)",
+  "dayFloors": [
+    {
+      "slot": "Day Premier",
+      "label": "Day Premier (Slot 1)",
+      "standardFloor": 20,
+      "bulkFloor": 17,
+      "typical": "ITC, Goldman Sachs, IOCL, Airtel, NaBFID, Accenture S&C"
+    },
+    {
+      "slot": "Day 1",
+      "label": "Day 1 (Slot 2)",
+      "standardFloor": 14,
+      "bulkFloor": 12,
+      "typical": "Big 4 India & Global, ICICI Bank, Axis Bank, Reliance, Hindalco, SIDBI"
+    },
+    {
+      "slot": "Day 2",
+      "label": "Day 2 (Slot 3)",
+      "standardFloor": 12,
+      "bulkFloor": 11,
+      "typical": "Infosys, BDO/MSKA, RSM, DLF, Polycab, Anand Rathi"
+    },
+    {
+      "slot": "Day 3",
+      "label": "Day 3 (Slot 4)",
+      "standardFloor": 11,
+      "bulkFloor": 10,
+      "typical": "TCS, Genpact, EIL, Biocon, V. Singhi, Mid-market corporates"
+    },
+    {
+      "slot": "Day 4",
+      "label": "Day 4 (Slot 5)",
+      "standardFloor": 10,
+      "bulkFloor": 9,
+      "typical": "Capgemini, Regional corporates, Mid-size CA firms"
+    }
+  ],
+  "icaiRules": [
+    "You get at most 4 consents TOTAL across Round 1 (17–19 Jan) and Round 2 (23–25 Jan) at your bigger centre. Once submitted on the portal, consent cannot be undone.",
+    "Split smartly: lock 2–3 strong Round 1 shortlists and hold 1–2 slots for Round 2 unless you already hold 4 clear high-fit offers to interview for.",
+    "Portal offer lock: you may accept at most ONE offer. The instant you click Accept, all remaining bigger-centre interviews and your smaller-centre eligibility lock shut.",
+    "Back-out penalty: failing to join after accepting a campus offer attracts ₹5,000 Commitment Charges to ICAI and may be treated as unethical conduct. Skipping interviews after consenting is also treated seriously by ICAI."
+  ],
+  "companies": [
+    {
+      "name": "ITC",
+      "type": "Corporates and listed groups",
+      "totalCtc": 24.7,
+      "fixedCtc": 21.0,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 6,
+      "tests": [
+        "Psychometric",
+        "GD"
+      ],
+      "jdWatch": "High-pay Day Premier track; prepare sharp commercials, ratios, and GD articulation."
+    },
+    {
+      "name": "S J Chirania & Associates",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 15.0,
+      "fixedCtc": 13.2,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 1",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 6,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 70%, 2nd 20%, 3rd+ 10%; Final 60%+ 20%"
+    },
+    {
+      "name": "PwC Acceleration Centres (incl. Service Delivery Center, Kolkata)",
+      "type": "Big 4 global delivery centres",
+      "totalCtc": 13.0,
+      "fixedCtc": 11.2,
+      "domain": "Global Audit / US-UK Tax / Advisory",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 6,
+      "tests": [
+        "GD"
+      ],
+      "shortlistHint": "Past shortlists: 1st attempt 44%, 2nd 28%, 3rd+ 27%; Final 60%+ 17%",
+      "jdWatch": "Confirm service line preference (US Audit, Tax, Advisory) and peak-season shift hours."
+    },
+    {
+      "name": "RSM India (incl. Suresh Surana & Associates)",
+      "type": "Next-tier firms",
+      "totalCtc": 9.5,
+      "fixedCtc": 8.4,
+      "domain": "Statutory / Internal Audit / Tax",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 6,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 43%, 2nd 39%, 3rd+ 18%; Final 60%+ 21%"
+    },
+    {
+      "name": "EY India (incl. S.R. Batliboi & Co LLP)",
+      "type": "Big 4, India practice",
+      "totalCtc": 12.2,
+      "fixedCtc": 10.7,
+      "domain": "Statutory Audit / Tax / Risk Advisory",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 6,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 80%, 2nd 16%, 3rd+ 4%; Final 60%+ 32%",
+      "jdWatch": "Check exact service line allotment (Stat Audit, Tax, Risk) on the role preference pop-up."
+    },
+    {
+      "name": "Axis Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 16.8,
+      "fixedCtc": 13.4,
+      "domain": "Credit / Corporate Banking / RM",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 6,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 97%, 2nd 3%, 3rd+ 0%; Final 60%+ 56%",
+      "jdWatch": "Check exact fixed in-hand vs performance bonus split in the portal CTC breakdown."
+    },
+    {
+      "name": "Anand Rathi group",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 12.8,
+      "fixedCtc": 10.2,
+      "domain": "Financial Services / Credit / Treasury",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 6,
+      "tests": [
+        "Aptitude"
+      ],
+      "shortlistHint": "Past shortlists: 1st attempt 47%, 2nd 33%, 3rd+ 20%; Final 60%+ 22%",
+      "jdWatch": "Ask during PPT whether role is wealth/RM client acquisition or core corporate finance."
+    },
+    {
+      "name": "ICICI Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 12.5,
+      "fixedCtc": 10.0,
+      "domain": "Credit / Corporate Banking / RM",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 6,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 51%, 2nd 30%, 3rd+ 19%; Final 60%+ 21%",
+      "jdWatch": "Confirm whether the role is branch/RM sales targets vs Credit, Treasury, or Wholesale Banking."
+    },
+    {
+      "name": "V. Singhi & Associates",
+      "type": "Next-tier firms",
+      "totalCtc": 12.1,
+      "fixedCtc": 10.6,
+      "domain": "Statutory / Internal Audit / Tax",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 6,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 54%, 2nd 17%, 3rd+ 29%; Final 60%+ 17%"
+    },
+    {
+      "name": "KPMG Global Services (KGS)",
+      "type": "Big 4 global delivery centres",
+      "totalCtc": 12.5,
+      "fixedCtc": 10.8,
+      "domain": "Global Audit / US-UK Tax / Advisory",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 6,
+      "tests": [
+        "Aptitude"
+      ],
+      "shortlistHint": "Past shortlists: 1st attempt 35%, 2nd 41%, 3rd+ 24%; Final 60%+ 17%",
+      "jdWatch": "Check exact service line (audit vs mid-office FDD) and shift timings during PPT."
+    },
+    {
+      "name": "BDO India (incl. MSKA & Associates)",
+      "type": "Next-tier firms",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.9,
+      "domain": "Statutory / Internal Audit / Tax",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 6,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 40%, 2nd 34%, 3rd+ 27%; Final 60%+ 19%"
+    },
+    {
+      "name": "EXIM Bank",
+      "type": "PSUs and development institutions",
+      "totalCtc": 14.3,
+      "fixedCtc": 12.9,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day 1",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 6,
+      "tests": []
+    },
+    {
+      "name": "PwC India (incl. Price Waterhouse & Co)",
+      "type": "Big 4, India practice",
+      "totalCtc": 13.2,
+      "fixedCtc": 11.6,
+      "domain": "Statutory Audit / Tax / Risk Advisory",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 5,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 59%, 2nd 26%, 3rd+ 15%; Final 60%+ 23%",
+      "jdWatch": "Confirm whether shortlist is Assurance, Tax, or TRAS/IT Audit before consenting."
+    },
+    {
+      "name": "Reliance Industries",
+      "type": "Corporates and listed groups",
+      "totalCtc": 18.0,
+      "fixedCtc": 15.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 5,
+      "tests": [
+        "Psychometric",
+        "Aptitude"
+      ],
+      "jdWatch": "Often assigns exact business unit/role post-interview; clarify posting location during PPT."
+    },
+    {
+      "name": "Accenture (operations and finance)",
+      "type": "GCCs and shared services",
+      "totalCtc": 10.7,
+      "fixedCtc": 9.1,
+      "domain": "FP&A / Finance Ops / ERP Consulting",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 5,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 87%, 2nd 10%, 3rd+ 3%; Final 60%+ 53%"
+    },
+    {
+      "name": "Hindalco Industries",
+      "type": "Corporates and listed groups",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 5,
+      "tests": [
+        "Psychometric",
+        "GD"
+      ],
+      "shortlistHint": "Past shortlists: 1st attempt 21%, 2nd 62%, 3rd+ 17%; Final 60%+ 17%",
+      "jdWatch": "Verify whether posting is a remote manufacturing plant or corporate head office."
+    },
+    {
+      "name": "EY Global Delivery Services (EY GDS)",
+      "type": "Big 4 global delivery centres",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.3,
+      "domain": "Global Audit / US-UK Tax / Advisory",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 5,
+      "tests": [
+        "Aptitude"
+      ],
+      "shortlistHint": "Past shortlists: 1st attempt 44%, 2nd 39%, 3rd+ 17%; Final 60%+ 17%",
+      "jdWatch": "Verify global audit/tax busy-season timings and internal transfer rules."
+    },
+    {
+      "name": "EisnerAmper India",
+      "type": "GCCs and shared services",
+      "totalCtc": 11.9,
+      "fixedCtc": 10.1,
+      "domain": "Global Controllership / FP&A / Audit",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 5,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 63%, 2nd 23%, 3rd+ 13%; Final 60%+ 23%"
+    },
+    {
+      "name": "BPCL",
+      "type": "PSUs and development institutions",
+      "totalCtc": 21.0,
+      "fixedCtc": 18.9,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 5,
+      "tests": [],
+      "jdWatch": "Check service bond period, medical requirements, and pan-India transferable posting rules."
+    },
+    {
+      "name": "Bhuta Shah & Co LLP | Chartered Accountants",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 11.0,
+      "fixedCtc": 9.7,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 5,
+      "tests": []
+    },
+    {
+      "name": "Sharp & Tannan",
+      "type": "Next-tier firms",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.6,
+      "domain": "Statutory / Internal Audit / Tax",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 5,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Infosys",
+      "type": "GCCs and shared services",
+      "totalCtc": 10.0,
+      "fixedCtc": 8.5,
+      "domain": "FP&A / Finance Ops / ERP Consulting",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 4,
+      "tests": [
+        "Psychometric",
+        "GD"
+      ],
+      "jdWatch": "Check if the analyst/consultant role is SAP/ERP implementation rather than core finance."
+    },
+    {
+      "name": "Deloitte India (incl. Deloitte Haskins & Sells LLP)",
+      "type": "Big 4, India practice",
+      "totalCtc": 13.0,
+      "fixedCtc": 11.4,
+      "domain": "Statutory Audit / Tax / Risk Advisory",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 4,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 58%, 2nd 37%, 3rd+ 5%; Final 60%+ 37%",
+      "jdWatch": "Confirm India practice vs USI entity and exact service line on the portal JD."
+    },
+    {
+      "name": "Airtel",
+      "type": "Corporates and listed groups",
+      "totalCtc": 23.0,
+      "fixedCtc": 19.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 4,
+      "tests": [
+        "GD"
+      ]
+    },
+    {
+      "name": "NTT DATA",
+      "type": "GCCs and shared services",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.2,
+      "domain": "FP&A / Finance Ops / ERP Consulting",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 4,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 96%, 2nd 4%, 3rd+ 0%; Final 60%+ 29%"
+    },
+    {
+      "name": "Capgemini",
+      "type": "GCCs and shared services",
+      "totalCtc": 10.0,
+      "fixedCtc": 8.5,
+      "domain": "FP&A / Finance Ops / ERP Consulting",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 4,
+      "tests": [],
+      "jdWatch": "Verify SAP/ERP functional track vs core accounting/FP&A before locking consent."
+    },
+    {
+      "name": "Grant Thornton Bharat (incl. Walker Chandiok & Co LLP)",
+      "type": "Next-tier firms",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.6,
+      "domain": "Statutory / Internal Audit / Tax",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 4,
+      "tests": [
+        "Aptitude",
+        "GD"
+      ],
+      "shortlistHint": "Past shortlists: 1st attempt 71%, 2nd 18%, 3rd+ 12%; Final 60%+ 18%"
+    },
+    {
+      "name": "Navi",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 18.0,
+      "fixedCtc": 14.0,
+      "domain": "Financial Services / Credit / Treasury",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 4,
+      "tests": [
+        "Psychometric"
+      ]
+    },
+    {
+      "name": "D. E. Shaw India",
+      "type": "Global banks and funds, India centres",
+      "totalCtc": 25.5,
+      "fixedCtc": 21.7,
+      "domain": "Controllers / Global Finance / Risk",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 4,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 78%, 2nd 22%, 3rd+ 0%; Final 60%+ 35%"
+    },
+    {
+      "name": "National Securities Depository Limited",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 12.2,
+      "fixedCtc": 10.4,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 4,
+      "tests": []
+    },
+    {
+      "name": "R Bhargava & Associates",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.6,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 4,
+      "tests": [
+        "Aptitude",
+        "GD"
+      ]
+    },
+    {
+      "name": "SIDBI",
+      "type": "PSUs and development institutions",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.8,
+      "domain": "Credit / Corporate Banking / RM",
+      "defaultDay": "Day 2",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 4,
+      "tests": [
+        "Psychometric"
+      ],
+      "shortlistHint": "Past shortlists: 1st attempt 79%, 2nd 14%, 3rd+ 7%; Final 60%+ 50%",
+      "jdWatch": "Check whether appointment is permanent officer roll or fixed-term contract."
+    },
+    {
+      "name": "Chhapolika & Company",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.9,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 4,
+      "tests": []
+    },
+    {
+      "name": "Australian Audit India",
+      "type": "GCCs and shared services",
+      "totalCtc": 7.2,
+      "fixedCtc": 6.1,
+      "domain": "Global Controllership / FP&A / Audit",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 4,
+      "tests": []
+    },
+    {
+      "name": "Tata Consultancy Services",
+      "type": "GCCs and shared services",
+      "totalCtc": 10.0,
+      "fixedCtc": 8.5,
+      "domain": "FP&A / Finance Ops / ERP Consulting",
+      "defaultDay": "Day 4",
+      "brandScore": 5,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Indian Oil",
+      "type": "PSUs and development institutions",
+      "totalCtc": 17.2,
+      "fixedCtc": 15.5,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day 1",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 3,
+      "tests": [
+        "Psychometric",
+        "GD"
+      ],
+      "jdWatch": "Verify multi-year service bond duration, posting flexibility, and take-home allowances."
+    },
+    {
+      "name": "Genpact",
+      "type": "GCCs and shared services",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.2,
+      "domain": "FP&A / Finance Ops / ERP Consulting",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": [
+        "Psychometric",
+        "Aptitude",
+        "GD"
+      ]
+    },
+    {
+      "name": "IDFC FIRST Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 15.0,
+      "fixedCtc": 12.0,
+      "domain": "Credit / Corporate Banking / RM",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "Accenture Strategy & Consulting",
+      "type": "GCCs and shared services",
+      "totalCtc": 21.0,
+      "fixedCtc": 17.8,
+      "domain": "FP&A / Finance Ops / ERP Consulting",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 87%, 2nd 10%, 3rd+ 3%; Final 60%+ 53%"
+    },
+    {
+      "name": "Wipro",
+      "type": "GCCs and shared services",
+      "totalCtc": 11.0,
+      "fixedCtc": 9.3,
+      "domain": "FP&A / Finance Ops / ERP Consulting",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 78%, 2nd 22%, 3rd+ 0%; Final 60%+ 74%",
+      "jdWatch": "Confirm Finance Cohorts rotation structure and city allotment during PPT."
+    },
+    {
+      "name": "Bharat Electronics Limited",
+      "type": "PSUs and development institutions",
+      "totalCtc": 12.8,
+      "fixedCtc": 11.5,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "Capital Fortunes Pvt Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 10.0,
+      "fixedCtc": 8.5,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "Petronet LNG",
+      "type": "PSUs and development institutions",
+      "totalCtc": 18.9,
+      "fixedCtc": 17.0,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day 1",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 3,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Ford Motor Company",
+      "type": "Corporates and listed groups",
+      "totalCtc": 10.5,
+      "fixedCtc": 8.9,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "Shridhar & Associates",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.9,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "Goldman Sachs",
+      "type": "Global banks and funds, India centres",
+      "totalCtc": 20.0,
+      "fixedCtc": 17.0,
+      "domain": "Controllers / Global Finance / Risk",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 3,
+      "tests": [],
+      "jdWatch": "Campus package is often higher than off-campus entry; prep accounting standards and controllers work."
+    },
+    {
+      "name": "JSW Energy Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 15.0,
+      "fixedCtc": 12.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "Aarti Industries Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 11.0,
+      "fixedCtc": 9.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "Engineers India",
+      "type": "PSUs and development institutions",
+      "totalCtc": 14.2,
+      "fixedCtc": 12.8,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day 1",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "Capital One",
+      "type": "Global banks and funds, India centres",
+      "totalCtc": 27.5,
+      "fixedCtc": 23.4,
+      "domain": "Controllers / Global Finance / Risk",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 3,
+      "tests": [
+        "Psychometric",
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Unison Hotels Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 15.0,
+      "fixedCtc": 12.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "Gallagher Service Center LLP",
+      "type": "Corporates and listed groups",
+      "totalCtc": 13.0,
+      "fixedCtc": 11.0,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 100%, 2nd 0%, 3rd+ 0%; Final 60%+ 58%"
+    },
+    {
+      "name": "Cognizant",
+      "type": "GCCs and shared services",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.2,
+      "domain": "FP&A / Finance Ops / ERP Consulting",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "Aon",
+      "type": "Corporates and listed groups",
+      "totalCtc": 11.0,
+      "fixedCtc": 9.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "M M Nissim & Co LLP",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.9,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 3,
+      "tests": []
+    },
+    {
+      "name": "KPMG India (incl. B S R & Co. LLP)",
+      "type": "Big 4, India practice",
+      "totalCtc": 11.1,
+      "fixedCtc": 9.8,
+      "domain": "Statutory Audit / Tax / Risk Advisory",
+      "defaultDay": "Day 3",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Aptitude"
+      ],
+      "jdWatch": "Check whether the campus JD is core Audit/Tax or IT Audit / Risk."
+    },
+    {
+      "name": "Vedanta",
+      "type": "Corporates and listed groups",
+      "totalCtc": 20.5,
+      "fixedCtc": 17.4,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Barclays",
+      "type": "Global banks and funds, India centres",
+      "totalCtc": 11.8,
+      "fixedCtc": 10.0,
+      "domain": "Controllers / Global Finance / Risk",
+      "defaultDay": "Day 3",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 90%, 2nd 0%, 3rd+ 10%; Final 60%+ 55%"
+    },
+    {
+      "name": "Prism Johnson Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 11.0,
+      "fixedCtc": 9.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Hero Motocorp",
+      "type": "Corporates and listed groups",
+      "totalCtc": 22.0,
+      "fixedCtc": 18.7,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Psychometric",
+        "GD"
+      ]
+    },
+    {
+      "name": "Adani Group",
+      "type": "Corporates and listed groups",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "GD"
+      ],
+      "shortlistHint": "Past shortlists: 1st attempt 35%, 2nd 29%, 3rd+ 35%; Final 60%+ 6%",
+      "jdWatch": "Clarify group entity, posting location (Ahmedabad/site), and role track during PPT."
+    },
+    {
+      "name": "Kotak Life",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 8.0,
+      "fixedCtc": 6.4,
+      "domain": "Credit / Corporate Banking / RM",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [],
+      "jdWatch": "Check exact banking vertical (Credit, Wholesale, Treasury vs Retail RM) and fixed split."
+    },
+    {
+      "name": "Dell International Services India Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 14.6,
+      "fixedCtc": 12.4,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Bajaj Finserv",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 14.4,
+      "fixedCtc": 12.2,
+      "domain": "Financial Services / Credit / Treasury",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Psychometric",
+        "GD"
+      ]
+    },
+    {
+      "name": "IDBI Bank Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 13.4,
+      "fixedCtc": 11.4,
+      "domain": "Credit / Corporate Banking / RM",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Tata Power",
+      "type": "Corporates and listed groups",
+      "totalCtc": 10.5,
+      "fixedCtc": 8.9,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 5,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Psychometric",
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Power Finance Corporation",
+      "type": "PSUs and development institutions",
+      "totalCtc": 26.5,
+      "fixedCtc": 23.9,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "GAIL",
+      "type": "PSUs and development institutions",
+      "totalCtc": 20.6,
+      "fixedCtc": 18.5,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Dr. Reddy's Laboratories",
+      "type": "Corporates and listed groups",
+      "totalCtc": 20.5,
+      "fixedCtc": 17.4,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Psychometric",
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Tata Motors Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 18.0,
+      "fixedCtc": 15.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 5,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Atria Convergence Technologies Ltd",
+      "type": "GCCs and shared services",
+      "totalCtc": 15.0,
+      "fixedCtc": 12.8,
+      "domain": "Global Controllership / FP&A / Audit",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "GD"
+      ]
+    },
+    {
+      "name": "TVS Motor Company Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Psychometric"
+      ]
+    },
+    {
+      "name": "Amazon",
+      "type": "GCCs and shared services",
+      "totalCtc": 17.0,
+      "fixedCtc": 14.4,
+      "domain": "Global Controllership / FP&A / Audit",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "The Indian Hotels Company Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 14.0,
+      "fixedCtc": 11.9,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "GD"
+      ]
+    },
+    {
+      "name": "Wells Fargo",
+      "type": "Global banks and funds, India centres",
+      "totalCtc": 14.0,
+      "fixedCtc": 11.9,
+      "domain": "Controllers / Global Finance / Risk",
+      "defaultDay": "Day 1",
+      "brandScore": 5,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Aditya Birla Capital",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 13.5,
+      "fixedCtc": 11.5,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 100%, 2nd 0%, 3rd+ 0%; Final 60%+ 44%"
+    },
+    {
+      "name": "R.m. Rajapurkar And Company",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 12.2,
+      "fixedCtc": 10.7,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "United Spirits (Diageo India)",
+      "type": "Corporates and listed groups",
+      "totalCtc": 23.8,
+      "fixedCtc": 20.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 2,
+      "tests": [
+        "Psychometric",
+        "GD"
+      ]
+    },
+    {
+      "name": "Myntra Jabong India Pvt Ltd",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 22.5,
+      "fixedCtc": 17.6,
+      "domain": "Business Finance / FP&A / Controllership",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "DBS Bank",
+      "type": "Global banks and funds, India centres",
+      "totalCtc": 19.3,
+      "fixedCtc": 16.4,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 5,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "HSBC",
+      "type": "Global banks and funds, India centres",
+      "totalCtc": 17.0,
+      "fixedCtc": 14.4,
+      "domain": "Controllers / Global Finance / Risk",
+      "defaultDay": "Day 1",
+      "brandScore": 5,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Psychometric"
+      ]
+    },
+    {
+      "name": "Alstom Transport India Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 16.0,
+      "fixedCtc": 13.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "TresVista",
+      "type": "Boutiques",
+      "totalCtc": 16.0,
+      "fixedCtc": 13.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "ArcelorMittal Nippon Steel India",
+      "type": "Corporates and listed groups",
+      "totalCtc": 14.3,
+      "fixedCtc": 12.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Psychometric",
+        "Aptitude",
+        "GD"
+      ],
+      "jdWatch": "Generic umbrella finance JD — clarify exact FP&A vs plant accounting seat in PPT."
+    },
+    {
+      "name": "Standard Chartered",
+      "type": "Global banks and funds, India centres",
+      "totalCtc": 13.2,
+      "fixedCtc": 11.2,
+      "domain": "Controllers / Global Finance / Risk",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Berger Paints India",
+      "type": "Corporates and listed groups",
+      "totalCtc": 12.3,
+      "fixedCtc": 10.5,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Eide Bailly Shared Services",
+      "type": "GCCs and shared services",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.2,
+      "domain": "Global Controllership / FP&A / Audit",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "SAEL Industries Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Jain V. & Co",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 9.7,
+      "fixedCtc": 8.5,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Meesho",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 22.6,
+      "fixedCtc": 17.6,
+      "domain": "Business Finance / FP&A / Controllership",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Alvarez & Marsal",
+      "type": "Boutiques",
+      "totalCtc": 15.5,
+      "fixedCtc": 13.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Godrej & Boyce Mfg Co Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 15.1,
+      "fixedCtc": 12.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Mastek",
+      "type": "GCCs and shared services",
+      "totalCtc": 12.1,
+      "fixedCtc": 10.3,
+      "domain": "Global Controllership / FP&A / Audit",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "GD"
+      ]
+    },
+    {
+      "name": "Tech Mahindra",
+      "type": "GCCs and shared services",
+      "totalCtc": 12.1,
+      "fixedCtc": 10.3,
+      "domain": "FP&A / Finance Ops / ERP Consulting",
+      "defaultDay": "Day 2",
+      "brandScore": 5,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Psychometric",
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Indian Farmers Fertiliser Cooperative (IFFCO) Limited",
+      "type": "PSUs and development institutions",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.8,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 2,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "RailTel",
+      "type": "PSUs and development institutions",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.8,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Metayb",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 11.0,
+      "fixedCtc": 8.6,
+      "domain": "Business Finance / FP&A / Controllership",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "K Raheja Corp Real Estate Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 10.0,
+      "fixedCtc": 8.5,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "GD"
+      ]
+    },
+    {
+      "name": "Pernod Ricard India",
+      "type": "Corporates and listed groups",
+      "totalCtc": 15.2,
+      "fixedCtc": 12.9,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Psychometric",
+        "GD"
+      ]
+    },
+    {
+      "name": "Bristol Myers Squibb",
+      "type": "Corporates and listed groups",
+      "totalCtc": 14.5,
+      "fixedCtc": 12.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "TVS Automobile solutions Pvt Ltd",
+      "type": "GCCs and shared services",
+      "totalCtc": 13.0,
+      "fixedCtc": 11.0,
+      "domain": "Global Controllership / FP&A / Audit",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Ashwin K Shah and Co LLP",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 12.2,
+      "fixedCtc": 10.7,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "GD"
+      ]
+    },
+    {
+      "name": "GMDC",
+      "type": "PSUs and development institutions",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.8,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Indraprastha Gas Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Quess Corp",
+      "type": "Corporates and listed groups",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Kalpataru Projects International Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 10.7,
+      "fixedCtc": 9.1,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "NTF India Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 10.2,
+      "fixedCtc": 8.7,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "ACAIPL Investment and Financial Services Pvt Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 10.0,
+      "fixedCtc": 8.5,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Psychometric"
+      ]
+    },
+    {
+      "name": "Tickmarks",
+      "type": "GCCs and shared services",
+      "totalCtc": 10.0,
+      "fixedCtc": 8.5,
+      "domain": "Global Controllership / FP&A / Audit",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Syama Prasad Mookerjee Port Kolkata",
+      "type": "Corporates and listed groups",
+      "totalCtc": 9.5,
+      "fixedCtc": 8.1,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Ankit Aerospace Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Century Real Estate Holdings Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Krishna Maruti Group",
+      "type": "Corporates and listed groups",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Noida Power Company Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "The Zoroastrian Cooperative Bank Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Agarwal Vishwanath & Associates",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 8.0,
+      "fixedCtc": 7.0,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "ABB & Associates",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 6.0,
+      "fixedCtc": 5.3,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 2,
+      "tests": []
+    },
+    {
+      "name": "Larsen & Toubro",
+      "type": "Corporates and listed groups",
+      "totalCtc": 11.5,
+      "fixedCtc": 9.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 3",
+      "brandScore": 5,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 72%, 2nd 28%, 3rd+ 0%; Final 60%+ 44%",
+      "jdWatch": "Large umbrella JD across multiple finance verticals; clarify exact division during PPT."
+    },
+    {
+      "name": "Shell India Markets Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 15.4,
+      "fixedCtc": 13.1,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Cipla",
+      "type": "Corporates and listed groups",
+      "totalCtc": 13.5,
+      "fixedCtc": 11.5,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "The Federal Bank Limited",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 12.2,
+      "fixedCtc": 10.4,
+      "domain": "Credit / Corporate Banking / RM",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Tata Steel Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 11.9,
+      "fixedCtc": 10.1,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 3",
+      "brandScore": 5,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Flipkart Internet Pvt Ltd",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 17.7,
+      "fixedCtc": 13.8,
+      "domain": "Business Finance / FP&A / Controllership",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Ba Continumm India Pvt",
+      "type": "Corporates and listed groups",
+      "totalCtc": 10.0,
+      "fixedCtc": 8.5,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Jsp",
+      "type": "Corporates and listed groups",
+      "totalCtc": 18.0,
+      "fixedCtc": 15.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "JSW Steel",
+      "type": "Corporates and listed groups",
+      "totalCtc": 16.5,
+      "fixedCtc": 14.0,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Titan Company Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 15.5,
+      "fixedCtc": 13.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "NBCC",
+      "type": "PSUs and development institutions",
+      "totalCtc": 9.2,
+      "fixedCtc": 8.3,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day 4",
+      "brandScore": 4,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "GMR Group",
+      "type": "Corporates and listed groups",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [
+        "Psychometric"
+      ]
+    },
+    {
+      "name": "ONGC",
+      "type": "PSUs and development institutions",
+      "totalCtc": 24.3,
+      "fixedCtc": 21.9,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Godrej Properties Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 15.0,
+      "fixedCtc": 12.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "NLC India Limited",
+      "type": "PSUs and development institutions",
+      "totalCtc": 14.7,
+      "fixedCtc": 13.2,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day 1",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Minda Corporation",
+      "type": "Corporates and listed groups",
+      "totalCtc": 11.5,
+      "fixedCtc": 9.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Oracle India Pvt Ltd Bangalore",
+      "type": "Corporates and listed groups",
+      "totalCtc": 11.5,
+      "fixedCtc": 9.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "IndusInd Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 10.5,
+      "fixedCtc": 8.9,
+      "domain": "Credit / Corporate Banking / RM",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "HPCL (incl. Rajasthan Refinery)",
+      "type": "PSUs and development institutions",
+      "totalCtc": 10.0,
+      "fixedCtc": 9.0,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day 4",
+      "brandScore": 4,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 1,
+      "tests": [
+        "Psychometric",
+        "GD"
+      ]
+    },
+    {
+      "name": "Britannia Industries LTD",
+      "type": "Corporates and listed groups",
+      "totalCtc": 24.0,
+      "fixedCtc": 20.4,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 1,
+      "tests": [
+        "GD"
+      ]
+    },
+    {
+      "name": "Vodafone Idea Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 21.0,
+      "fixedCtc": 17.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "More Retail Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 18.0,
+      "fixedCtc": 15.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Trident Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 18.0,
+      "fixedCtc": 15.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Axxela Research & Analytics",
+      "type": "Boutiques",
+      "totalCtc": 14.0,
+      "fixedCtc": 11.9,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "InterGlobe Aviation Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 14.0,
+      "fixedCtc": 11.9,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Avery Dennison 6B",
+      "type": "Corporates and listed groups",
+      "totalCtc": 13.0,
+      "fixedCtc": 11.0,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Indus Towers Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 12.0,
+      "fixedCtc": 10.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Epsilon Carbon Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 11.5,
+      "fixedCtc": 9.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Care Health Insurance",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 11.0,
+      "fixedCtc": 9.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "TVS Credit",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 11.0,
+      "fixedCtc": 9.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [
+        "Psychometric"
+      ]
+    },
+    {
+      "name": "Rashmi Metaliks Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 10.5,
+      "fixedCtc": 8.9,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Viraj Profiles",
+      "type": "Corporates and listed groups",
+      "totalCtc": 10.5,
+      "fixedCtc": 8.9,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Niif Infrastructure Finance Limited",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 10.0,
+      "fixedCtc": 8.5,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "VS Lignite Power Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 10.0,
+      "fixedCtc": 8.5,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "ICICI Home Finance",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 9.6,
+      "fixedCtc": 7.7,
+      "domain": "Credit / Corporate Banking / RM",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "N J Suresh and Associates",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.9,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Kotak Mahindra Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 8.0,
+      "fixedCtc": 6.4,
+      "domain": "Credit / Corporate Banking / RM",
+      "defaultDay": "Day 4",
+      "brandScore": 5,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [],
+      "shortlistHint": "Past shortlists: 1st attempt 72%, 2nd 17%, 3rd+ 11%; Final 60%+ 39%",
+      "jdWatch": "Check exact banking vertical (Credit, Wholesale, Treasury vs Retail RM) and fixed split."
+    },
+    {
+      "name": "Shah & Mantri",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 7.2,
+      "fixedCtc": 6.3,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "IREDA",
+      "type": "PSUs and development institutions",
+      "totalCtc": 21.2,
+      "fixedCtc": 19.1,
+      "domain": "Finance Officer / Accounts (PSU)",
+      "defaultDay": "Day Premier",
+      "brandScore": 5,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Jio Financial Services",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 18.0,
+      "fixedCtc": 15.3,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [
+        "Psychometric"
+      ]
+    },
+    {
+      "name": "Zomato",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 14.0,
+      "fixedCtc": 10.9,
+      "domain": "Business Finance / FP&A / Controllership",
+      "defaultDay": "Day 1",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Nayara Energy Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 13.2,
+      "fixedCtc": 11.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Girnar Insurance Brokers Pvt Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 13.0,
+      "fixedCtc": 11.0,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 2",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Constellation Blu",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 12.0,
+      "fixedCtc": 9.4,
+      "domain": "Business Finance / FP&A / Controllership",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Olam Agri",
+      "type": "Corporates and listed groups",
+      "totalCtc": 11.7,
+      "fixedCtc": 9.9,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Oracle",
+      "type": "GCCs and shared services",
+      "totalCtc": 11.0,
+      "fixedCtc": 9.3,
+      "domain": "Global Controllership / FP&A / Audit",
+      "defaultDay": "Day 3",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Tube Investments of India",
+      "type": "Corporates and listed groups",
+      "totalCtc": 9.9,
+      "fixedCtc": 8.4,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Megawide Infrastructure India Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 9.5,
+      "fixedCtc": 8.1,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Torrent Power",
+      "type": "Corporates and listed groups",
+      "totalCtc": 9.0,
+      "fixedCtc": 7.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Sati Exports India Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 6.0,
+      "fixedCtc": 5.1,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 4",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Trualt Bioenergy Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 24.0,
+      "fixedCtc": 20.4,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Lodha Developers (Lodha Group)",
+      "type": "Corporates and listed groups",
+      "totalCtc": 23.8,
+      "fixedCtc": 20.2,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Campus-primary",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Carborundum Universal Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 23.5,
+      "fixedCtc": 20.0,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Dezerv Distribution Services Pvt Ltd",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 22.6,
+      "fixedCtc": 17.6,
+      "domain": "Financial Services / Credit / Treasury",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Bharat Aluminium Company LTD",
+      "type": "Corporates and listed groups",
+      "totalCtc": 21.0,
+      "fixedCtc": 17.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [
+        "Psychometric",
+        "GD"
+      ]
+    },
+    {
+      "name": "Bharath Aluminium Company Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 21.0,
+      "fixedCtc": 17.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Wakefit Innovation Pvt Ltd",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 21.0,
+      "fixedCtc": 16.4,
+      "domain": "Business Finance / FP&A / Controllership",
+      "defaultDay": "Day Premier",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Jindal Steel",
+      "type": "Corporates and listed groups",
+      "totalCtc": 17.0,
+      "fixedCtc": 14.4,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [
+        "Psychometric",
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "AWL Agri Business Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 16.0,
+      "fixedCtc": 13.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Nomura",
+      "type": "Global banks and funds, India centres",
+      "totalCtc": 16.0,
+      "fixedCtc": 13.6,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 5,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [
+        "Aptitude"
+      ]
+    },
+    {
+      "name": "Evren",
+      "type": "Corporates and listed groups",
+      "totalCtc": 15.3,
+      "fixedCtc": 13.0,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "La Renon Healthcare Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "totalCtc": 15.0,
+      "fixedCtc": 12.8,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Air India Express Limited",
+      "type": "Corporates and listed groups",
+      "totalCtc": 14.0,
+      "fixedCtc": 11.9,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Centrum Wealth Limited",
+      "type": "Banks, NBFCs and rating agencies",
+      "totalCtc": 14.0,
+      "fixedCtc": 11.9,
+      "domain": "Corporate Finance / FP&A / Accounts",
+      "defaultDay": "Day 1",
+      "brandScore": 4,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Swiggy",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 14.0,
+      "fixedCtc": 10.9,
+      "domain": "Business Finance / FP&A / Controllership",
+      "defaultDay": "Day 1",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": [
+        "GD"
+      ]
+    },
+    {
+      "name": "VerSe Innovation",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 14.0,
+      "fixedCtc": 10.9,
+      "domain": "Business Finance / FP&A / Controllership",
+      "defaultDay": "Day 1",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Zetwerk Manufacturing Businesses Pvt Ltd",
+      "type": "Start-ups and new-age companies",
+      "totalCtc": 14.0,
+      "fixedCtc": 10.9,
+      "domain": "Business Finance / FP&A / Controllership",
+      "defaultDay": "Day 1",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    },
+    {
+      "name": "Suresh Kannan & Co. LLP",
+      "type": "Mid-size and small CA firms",
+      "totalCtc": 13.2,
+      "fixedCtc": 11.6,
+      "domain": "Audit / Tax / Advisory",
+      "defaultDay": "Day 2",
+      "brandScore": 3,
+      "offCampus": "Also hires off-campus",
+      "roundsLast6": 1,
+      "tests": []
+    }
+  ],
+  "sampleShortlists": [
+    {
+      "name": "ITC",
+      "daySlot": "Day Premier",
+      "date": "",
+      "fixedCtc": 21.0,
+      "totalCtc": 24.7,
+      "roleFit": 4,
+      "brandScore": 5,
+      "confidence": "Reach",
+      "round": "Round 1",
+      "consented": false
+    },
+    {
+      "name": "EY India (incl. S.R. Batliboi & Co LLP)",
+      "daySlot": "Day 1",
+      "date": "",
+      "fixedCtc": 10.8,
+      "totalCtc": 12.2,
+      "roleFit": 5,
+      "brandScore": 5,
+      "confidence": "Target",
+      "round": "Round 1",
+      "consented": false
+    },
+    {
+      "name": "Axis Bank",
+      "daySlot": "Day 1",
+      "date": "",
+      "fixedCtc": 13.4,
+      "totalCtc": 16.8,
+      "roleFit": 3,
+      "brandScore": 4,
+      "confidence": "Reach",
+      "round": "Round 1",
+      "consented": false
+    },
+    {
+      "name": "Hindalco Industries",
+      "daySlot": "Day 2",
+      "date": "",
+      "fixedCtc": 10.5,
+      "totalCtc": 12.0,
+      "roleFit": 4,
+      "brandScore": 4,
+      "confidence": "Target",
+      "round": "Round 1",
+      "consented": false
+    },
+    {
+      "name": "ICICI Bank",
+      "daySlot": "Day 2",
+      "date": "",
+      "fixedCtc": 10.0,
+      "totalCtc": 12.5,
+      "roleFit": 3,
+      "brandScore": 4,
+      "confidence": "Safe",
+      "round": "Round 2",
+      "consented": false
+    },
+    {
+      "name": "BDO India (incl. MSKA & Associates)",
+      "daySlot": "Day 3",
+      "date": "",
+      "fixedCtc": 8.2,
+      "totalCtc": 9.0,
+      "roleFit": 4,
+      "brandScore": 3,
+      "confidence": "Safe",
+      "round": "Round 2",
+      "consented": false
+    }
+  ],
+  "jdRedFlags": [
+    {
+      "id": "jd-variable-ctc",
+      "title": "High variable pay, ESOPs, joining bonus, or insurance padding (>22% non-fixed)",
+      "severity": "high",
+      "points": 3,
+      "why": "A ₹15L headline CTC with ₹4L in deferred bonus, retention payout, or ESOPs delivers far less monthly cash in-hand than a ₹12.5L mostly-fixed package.",
+      "pptQuestion": "What percentage of the stated CTC is fixed monthly cash gross, and what historical payout percentage did the last fresher batch receive on the variable component?"
+    },
+    {
+      "id": "jd-pan-india",
+      "title": "\"Pan-India transferable\" or remote plant / factory / branch posting",
+      "severity": "high",
+      "points": 3,
+      "why": "Manufacturing groups, PSUs, and banks frequently assign freshers to remote plants or Tier-3 branches where accommodation and future domain switches can be tough.",
+      "pptQuestion": "Will exact posting city (head office vs plant or branch) be confirmed in the offer letter before portal acceptance, and is location preference respected?"
+    },
+    {
+      "id": "jd-service-bond",
+      "title": "Service bond or liquidated damages clawback (1.5 to 3 years)",
+      "severity": "high",
+      "points": 3,
+      "why": "A 2-to-3-year bond (₹2L–₹5L clawback) locks you into one team even if the actual work turns out misaligned with your career track.",
+      "pptQuestion": "What is the exact bond duration and buyout amount, and does it apply if an employee exits during probation?"
+    },
+    {
+      "id": "jd-sales-rm",
+      "title": "Relationship Manager (RM) / Business Development / Sales quota under a \"Finance\" title",
+      "severity": "high",
+      "points": 3,
+      "why": "Several private banks and wealth firms hire CAs under Finance Manager or Corporate Credit titles where 70%+ of the day is fee/CASA sales targets rather than financial analysis.",
+      "pptQuestion": "What share of a fresher's KPI scorecard is sales or client-acquisition targets versus core credit underwriting, treasury, or financial reporting?"
+    },
+    {
+      "id": "jd-vague-umbrella",
+      "title": "Vague \"all areas of finance\" JD — exact role decided only after induction",
+      "severity": "high",
+      "points": 2,
+      "why": "Umbrella JDs let companies place you into accounts payable, vendor reconciliation, or branch operations instead of the FP&A or treasury track you hoped for.",
+      "pptQuestion": "How are specific sub-roles (FP&A, Controllership, Tax, Plant Finance) allocated — during the interview panel itself or randomly after joining?"
+    },
+    {
+      "id": "jd-night-shift",
+      "title": "Rotational or US / UK night shifts (offshore delivery or global tax hours)",
+      "severity": "medium",
+      "points": 2,
+      "why": "Global delivery centres and offshore tax practices often mandate 2 PM–11 PM or 5 PM–2 AM shifts during busy seasons; confirm allowance and cab safety upfront.",
+      "pptQuestion": "What are the regular and busy-season working hours for this team, and do late shifts include shift allowance and door-to-door cab drop?"
+    },
+    {
+      "id": "jd-erp-support",
+      "title": "SAP / ERP functional testing or IT support disguised as \"Finance Analyst\"",
+      "severity": "medium",
+      "points": 2,
+      "why": "IT services firms often place CA freshers into ERP ticketing, master-data migration, or IT general controls testing — great only if you intentionally want an ERP consulting career.",
+      "pptQuestion": "Will day-to-day work sit inside core internal finance/FP&A or inside client-facing ERP implementation and IT support?"
+    },
+    {
+      "id": "jd-backoffice-label",
+      "title": "Back-office data processing mislabelled as FDD, Investment Banking, or Consulting",
+      "severity": "high",
+      "points": 3,
+      "why": "Some offshore support roles carry attractive titles like Deals Associate or Research Analyst while spending 85% of time formatting decks or updating template trackers.",
+      "pptQuestion": "Could you walk through a typical week for a newly qualified CA in this team — specifically how much work involves client calls and modelling versus data-pack support?"
+    },
+    {
+      "id": "jd-probation-notice",
+      "title": "Extended probation (>6 months) or strict 90-day notice period lock-in",
+      "severity": "medium",
+      "points": 1,
+      "why": "A 90-day non-negotiable notice period makes lateral switches much harder at Year 1–2 because most fast-moving recruiters prefer 30–60 day joiners.",
+      "pptQuestion": "What is the probation duration and post-confirmation notice period, and is notice-period buyout allowed if needed?"
+    },
+    {
+      "id": "jd-reporting-line",
+      "title": "Unclear reporting hierarchy or non-finance / pure-operations reporting manager",
+      "severity": "medium",
+      "points": 2,
+      "why": "Your first 18 months of learning depend heavily on whether a seasoned CA, Controller, or Finance Manager actively reviews your schedules and memos.",
+      "pptQuestion": "Who will I directly report to (designation and background), and how large is the immediate CA finance team I will work with?"
+    },
+    {
+      "id": "jd-contract-roll",
+      "title": "Fixed-term contract (1–3 years) or third-party payroll instead of permanent roll",
+      "severity": "high",
+      "points": 3,
+      "why": "Some institutions and startups recruit freshers on fixed-term contracts with no automatic absorption into permanent officer cadres.",
+      "pptQuestion": "Is this role on the company's permanent full-time payroll from Day 1, or on a fixed-term contract — and what is the historical conversion rate?"
+    },
+    {
+      "id": "jd-no-relocation",
+      "title": "Immediate joining or mandatory city relocation with zero relocation support",
+      "severity": "medium",
+      "points": 1,
+      "why": "Relocating to Mumbai, Bengaluru, or Gurgaon within 10 days requires ₹40,000–₹80,000 upfront in brokerage and deposit if no transit stay is offered.",
+      "pptQuestion": "What is the expected joining date window, and does the company provide initial guest-house stay or relocation reimbursement?"
+    }
+  ],
+  "checklistSections": [
+    {
+      "id": "sec-form",
+      "title": "1. Portal Form-Filling (Recruiter Excel Rules)",
+      "subtitle": "ICAI shares a structured Excel sheet — NOT your CV, phone, or email — when companies shortlist.",
+      "items": [
+        {
+          "id": "chk-correspondence-city",
+          "text": "Set Correspondence Address to a Tier-1 or chosen centre city",
+          "why": "Location is one of the very first Excel columns recruiters filter on before checking marks or articleship."
+        },
+        {
+          "id": "chk-academics-pct",
+          "text": "Fill 10th, 12th, and B.Com / Graduation percentages accurately (convert CGPA cleanly)",
+          "why": "Several corporates and PSUs run a straight 60% filter on graduation or school marks."
+        },
+        {
+          "id": "chk-attempts-honest",
+          "text": "Log Foundation, Inter, and Final attempts & months honestly — zero fudging",
+          "why": "Attempts are the #1 shortlisting column, and PSUs/corporates verify every single mark sheet during BGV."
+        },
+        {
+          "id": "chk-articleship-brand",
+          "text": "List articleship in reverse chronological order with firm brand name, partner count & sector exposure",
+          "why": "Highlight Industrial Training or recognised firm name clearly; describe client sectors (never name real clients)."
+        },
+        {
+          "id": "chk-gmcs-membership",
+          "text": "Enter GMCS certificate number and Membership number (or expected-date undertaking)",
+          "why": "Missing compliance fields can stall portal verification right before shortlisting opens."
+        },
+        {
+          "id": "chk-prefs-salary",
+          "text": "Tick 'Anywhere in India' plus broad industries/work areas, and double-check Expected Salary zeros",
+          "why": "Narrow preferences or an accidental extra zero in expected salary silently filters your row out of recruiter Excel downloads."
+        },
+        {
+          "id": "chk-submit-backup",
+          "text": "Submit & pay (₹1,500 non-refundable) 1–2 days before deadline and save 3 PDFs",
+          "why": "Avoid Day-1 bugs and final-hour payment timeouts; immediately save Application Form PDF, Payment Receipt, and Centre Code."
+        }
+      ]
+    },
+    {
+      "id": "sec-centre",
+      "title": "2. Bigger vs Smaller Centre Selection",
+      "subtitle": "Choose by real recruiter depth — saving ₹6,000 in train fare at a thin centre can cost you 30+ recruiters.",
+      "items": [
+        {
+          "id": "chk-bigger-depth",
+          "text": "Pick your 1 Bigger Centre (from 9 cities) using past recruiter depth & domain fit",
+          "why": "Mumbai, Delhi, and Bengaluru alone drive over half of bigger-centre volume; Jaipur had only 4 recruiters in the 65th round."
+        },
+        {
+          "id": "chk-day-floors",
+          "text": "Check the 66th Day-slot pay floors before evaluating shortlists",
+          "why": "Bigger-centre floors: Day Premier ₹20L (₹17L bulk), Day 1 ₹14L (₹12L), Day 2 ₹12L (₹11L), Day 3 ₹11L (₹10L), Day 4 ₹10L (₹9L)."
+        },
+        {
+          "id": "chk-smaller-11",
+          "text": "Select your backup from the 11 active 66th Smaller Centres (all ₹9L floor)",
+          "why": "Active 11: Thane, Noida, GIFT City, Coimbatore, Indore, Bhubaneswar, Visakhapatnam, Ernakulam, Chandigarh, Guwahati, Lucknow."
+        },
+        {
+          "id": "chk-smaller-change",
+          "text": "Pin 11 February 2027 on your calendar as last date to switch Smaller Centre",
+          "why": "If bigger centre does not convert by 10 Feb, mail cajob@icai.in by 11 Feb to pivot into the strongest active smaller centre (e.g. Noida, Thane, GIFT City)."
+        },
+        {
+          "id": "chk-offcampus-parallel",
+          "text": "Run the Off-Campus Parallel Rule the day ICAI publishes the company list",
+          "why": "Every company on the campus list has live CA fresher headcount right now — apply directly to them off-campus too!"
+        }
+      ]
+    },
+    {
+      "id": "sec-consent-ppt",
+      "title": "3. Shortlisting, Consent Lock & Pre-Placement Talks (PPT)",
+      "subtitle": "Slow down before clicking Consent — once submitted on the portal, there is zero undo.",
+      "items": [
+        {
+          "id": "chk-save-jds",
+          "text": "Print-to-PDF every shortlisted company's JD and CTC sheet immediately",
+          "why": "Portal JD screens disappear once the consent window closes, and you need exact fixed-pay figures for interviews."
+        },
+        {
+          "id": "chk-split-rounds",
+          "text": "Run the 4-Consent Optimiser & keep 1–2 slots for Round 2 unless Round 1 has 4 clear winners",
+          "why": "You get 4 consents total across Round 1 (17–19 Jan) and Round 2 (23–25 Jan); balance 1 Reach + 2 Target + 1 Safe."
+        },
+        {
+          "id": "chk-attend-ppts",
+          "text": "Attend every consented company's PPT (27–29 Jan) and note 2 specific business points",
+          "why": "Ask your decoded JD red-flag questions live and quote 2 PPT insights inside 'Why this company?'."
+        },
+        {
+          "id": "chk-spam-tests",
+          "text": "Check Gmail Primary + Spam twice daily during virtual test window (27–29 Jan)",
+          "why": "Psychometric, aptitude, and Versant links often expire in 24–48 hours and frequently land in Promotions or Spam."
+        },
+        {
+          "id": "chk-orientation",
+          "text": "Attend mandatory Pre-Interview Orientation at 8:00 AM sharp in business formals",
+          "why": "Physical Interview ID cards are distributed at orientation — plus you scout the hotel rooms and meet co-interviewees."
+        }
+      ]
+    },
+    {
+      "id": "sec-day",
+      "title": "4. Campus Interview-Day Kit & Portal Acceptance",
+      "subtitle": "Treat interview day like a calm operation — logistics glitches rattle freshers far more than technical questions.",
+      "items": [
+        {
+          "id": "chk-doc-folder",
+          "text": "Pack folder the night before: 6+ printed CVs, ICAI ID, Centre Code, mark sheets, GMCS & photos",
+          "why": "On interview day, your printed CV may carry a sharper 2-line domain header tailored to each consented company."
+        },
+        {
+          "id": "chk-tech-charge",
+          "text": "Pack charged laptop, power bank, black pen, notepad, water bottle & light fruit",
+          "why": "Campus hotel lobbies run from 8:30 AM to 7:00 PM with unpredictable wait times and occasional virtual panel rooms."
+        },
+        {
+          "id": "chk-clash-protocol",
+          "text": "If two consents land on the same day, inform BOTH room coordinators at 9:15 AM sharp",
+          "why": "Politely tell both volunteers your slot order so neither panel marks you absent while you sit inside the first interview."
+        },
+        {
+          "id": "chk-finish-all-accept",
+          "text": "Finish all interviews scheduled that day BEFORE logging in to click Accept",
+          "why": "Stay strictly inside each company's acceptance deadline, but never lock your portal while a stronger same-day panel is still pending."
+        },
+        {
+          "id": "chk-no-casual-accept",
+          "text": "Click Accept only when you genuinely plan to join (respect ₹5,000 back-out rule)",
+          "why": "Accepting locks all future campus days and smaller centres, and backing out triggers ₹5,000 Commitment Charges + ICAI ethics action."
+        }
+      ]
+    }
+  ],
+  "centres": [
+    {
+      "city": "Mumbai",
+      "tier": "Bigger",
+      "dates": "1–5 Feb 2027",
+      "roundsLast6Companies": 147,
+      "ctcBand": "₹10.0–15.1L (median ₹12.0L)",
+      "topRecruiters": "Axis Bank, EY India (incl. S.R. Batliboi & Co LLP), ICICI Bank, RSM India (incl. Suresh Surana & Associates), S J Chiran"
+    },
+    {
+      "city": "Delhi",
+      "tier": "Bigger",
+      "dates": "3–8 Feb 2027",
+      "roundsLast6Companies": 111,
+      "ctcBand": "₹10.5–15.2L (median ₹12.1L)",
+      "topRecruiters": "PwC Acceleration Centres (incl. Service Delivery Center, Kolkata), Accenture (operations and finance), EY India (incl. S"
+    },
+    {
+      "city": "Bengaluru",
+      "tier": "Bigger",
+      "dates": "5–10 Feb 2027",
+      "roundsLast6Companies": 94,
+      "ctcBand": "₹12.0–20.0L (median ₹13.2L)",
+      "topRecruiters": "ICICI Bank, ITC, KPMG Global Services (KGS), PwC Acceleration Centres (incl. Service Delivery Center, Kolkata), RSM Indi"
+    },
+    {
+      "city": "Chennai",
+      "tier": "Bigger",
+      "dates": "4–9 Feb 2027",
+      "roundsLast6Companies": 70,
+      "ctcBand": "₹11.0–15.4L (median ₹12.5L)",
+      "topRecruiters": "ICICI Bank, PwC Acceleration Centres (incl. Service Delivery Center, Kolkata), Sharp & Tannan, BPCL, Cognizant, EY Globa"
+    },
+    {
+      "city": "Kolkata",
+      "tier": "Bigger",
+      "dates": "3–8 Feb 2027",
+      "roundsLast6Companies": 48,
+      "ctcBand": "₹10.7–17.2L (median ₹12.1L)",
+      "topRecruiters": "ICICI Bank, PwC Acceleration Centres (incl. Service Delivery Center, Kolkata), EY Global Delivery Services (EY GDS), Hin"
+    },
+    {
+      "city": "Hyderabad",
+      "tier": "Bigger",
+      "dates": "4–9 Feb 2027",
+      "roundsLast6Companies": 45,
+      "ctcBand": "₹12.0–16.5L (median ₹12.5L)",
+      "topRecruiters": "ICICI Bank, EY Global Delivery Services (EY GDS), EisnerAmper India, PwC Acceleration Centres (incl. Service Delivery Ce"
+    },
+    {
+      "city": "Pune",
+      "tier": "Bigger",
+      "dates": "3–8 Feb 2027",
+      "roundsLast6Companies": 52,
+      "ctcBand": "₹12.0–13.2L (median ₹12.2L)",
+      "topRecruiters": "EY India (incl. S.R. Batliboi & Co LLP), PwC Acceleration Centres (incl. Service Delivery Center, Kolkata), EY Global De"
+    },
+    {
+      "city": "Ahmedabad",
+      "tier": "Bigger",
+      "dates": "3–8 Feb 2027",
+      "roundsLast6Companies": 48,
+      "ctcBand": "₹10.7–14.0L (median ₹12.0L)",
+      "topRecruiters": "ICICI Bank, Hindalco Industries, PwC Acceleration Centres (incl. Service Delivery Center, Kolkata), Tata Consultancy Ser"
+    },
+    {
+      "city": "Jaipur",
+      "tier": "Bigger",
+      "dates": "5–10 Feb 2027",
+      "roundsLast6Companies": 35,
+      "ctcBand": "₹11.0–14.3L (median ₹12.3L)",
+      "topRecruiters": "V. Singhi & Associates, ICICI Bank, EXIM Bank, Genpact, Hindalco Industries, PwC Acceleration Centres (incl. Service Del"
+    },
+    {
+      "city": "Thane",
+      "tier": "Smaller",
+      "dates": "23–24 Feb 2027",
+      "roundsLast6Companies": 49,
+      "ctcBand": "₹10.7–13.0L (median ₹11.2L)",
+      "topRecruiters": "ICICI Bank, Prism Johnson Limited, Shridhar & Associates, Tata Power, Accenture (operations and finance), Allcargo Termi"
+    },
+    {
+      "city": "Noida",
+      "tier": "Smaller",
+      "dates": "23–24 Feb 2027",
+      "roundsLast6Companies": 36,
+      "ctcBand": "₹9.0–12.0L (median ₹10.7L)",
+      "topRecruiters": "Greenlam Industries, ICICI Bank, Accenture (operations and finance), Ace Insurance Brokers Pvt Ltd, Advance India Projec"
+    },
+    {
+      "city": "GIFT City",
+      "tier": "Smaller",
+      "dates": "23–24 Feb 2027 (New)",
+      "roundsLast6Companies": 0,
+      "ctcBand": "₹9.0L+ floor",
+      "topRecruiters": "Watch icaiplacements.icai.org for 66th participating list"
+    },
+    {
+      "city": "Bhubaneswar",
+      "tier": "Smaller",
+      "dates": "25–26 Feb 2027",
+      "roundsLast6Companies": 19,
+      "ctcBand": "₹11.9–16.5L (median ₹12.2L)",
+      "topRecruiters": "ICICI Bank, Tata Power, ABB & Associates, Bajaj Finserv, Bharat Aluminium Company LTD, Cohance Lifesciences Limited, GMD"
+    },
+    {
+      "city": "Coimbatore",
+      "tier": "Smaller",
+      "dates": "25–26 Feb 2027",
+      "roundsLast6Companies": 41,
+      "ctcBand": "₹10.7–12.2L (median ₹12.0L)",
+      "topRecruiters": "Ankit Aerospace Pvt Ltd, EY Global Delivery Services (EY GDS), ICICI Bank, Royal Enfield (Unit Of Eicher Motors Ltd), So"
+    },
+    {
+      "city": "Ernakulam",
+      "tier": "Smaller",
+      "dates": "25–26 Feb 2027",
+      "roundsLast6Companies": 12,
+      "ctcBand": "₹12.0–12.5L (median ₹12.2L)",
+      "topRecruiters": "EY Global Delivery Services (EY GDS), KPMG Global Services (KGS), Accenture (operations and finance), Bajaj Finserv, ICI"
+    },
+    {
+      "city": "Visakhapatnam",
+      "tier": "Smaller",
+      "dates": "25–26 Feb 2027",
+      "roundsLast6Companies": 18,
+      "ctcBand": "₹10.7–20.5L (median ₹12.2L)",
+      "topRecruiters": "ICICI Bank, Amara Raja Energy & Mobility Limited, Bharat Aluminium Company LTD, CavinKare Pvt Ltd, Cohance Lifesciences "
+    },
+    {
+      "city": "Indore",
+      "tier": "Smaller",
+      "dates": "25–26 Feb 2027",
+      "roundsLast6Companies": 24,
+      "ctcBand": "₹10.5–14.3L (median ₹12.2L)",
+      "topRecruiters": "ICICI Bank, Milind Nyati & Co LLP, BPCL, Bajaj Finserv, Tata Power, pankaj Somaiya and Associates LLP, AAIS Global"
+    },
+    {
+      "city": "Chandigarh",
+      "tier": "Smaller",
+      "dates": "27 Feb 2027",
+      "roundsLast6Companies": 13,
+      "ctcBand": "₹12.0–13.2L (median ₹12.2L)",
+      "topRecruiters": "ICICI Bank, R Bhargava & Associates, SAEL Industries Limited, Amartex Industries Limited, Apcos Naturals Pvt Ltd, HBK Of"
+    },
+    {
+      "city": "Guwahati",
+      "tier": "Smaller",
+      "dates": "27 Feb 2027",
+      "roundsLast6Companies": 7,
+      "ctcBand": "₹12.0–12.5L (median ₹12.1L)",
+      "topRecruiters": "Ajmal Fragrances & Fashions Pvt Ltd, CavinKare Pvt Ltd, Hindalco Industries, ICICI Bank, Milind Nyati & Co LLP, SIDBI Ve"
+    },
+    {
+      "city": "Lucknow",
+      "tier": "Smaller",
+      "dates": "27 Feb 2027",
+      "roundsLast6Companies": 11,
+      "ctcBand": "₹9.1–12.3L (median ₹11.8L)",
+      "topRecruiters": "ICICI Bank, Anaptyss India Pvt Lmt, Asija & Associates LLP, Banas Dairy ((Banaskantha District Cooperative Milk Producer"
+    }
+  ],
+  "recoveryDiagnostics": [
+    {
+      "id": "diag-shortlist",
+      "label": "Zero / Very Few Shortlists",
+      "headline": "Paper-Filter & Outreach Volume Fix",
+      "advice": "Your interviews are not the bottleneck — visibility is. Fix your CV top third for 2–3 realistic domains, switch Naukri keywords to exact JD language, expand beyond Big 4 to Top-30 CA firms & GCCs, and commit to 10 targeted outreach touchpoints daily (remember the 100-5-2-1 funnel)."
+    },
+    {
+      "id": "diag-interview",
+      "label": "Got Shortlists, Missed Conversions",
+      "headline": "Interview Delivery & Technical Depth Fix",
+      "advice": "Your profile already clears filters! Pause blind mass applying for 48 hours. Run two timed 20-minute mock interviews, fix your 60-second 'Walk me through your articleship' pitch, log every past question asked, and rehearse crisp 3-line answers on Ind AS, Tax, GST, and your own CV bullets."
+    },
+    {
+      "id": "diag-offer",
+      "label": "Holding an Offer I Do Not Want",
+      "headline": "Psychological Floor + Targeted Upgrade Sprint",
+      "advice": "Holding one offer gives you calm confidence — use it as your floor while running a sharp 14-day targeted sprint strictly toward your preferred domain and city. Prioritise warm alumni referrals, hiring-manager cold mails, and direct walk-ins rather than random portal clicks."
+    }
+  ],
+  "recoverySprint": [
+    {
+      "day": 1,
+      "phase": "Reset & Re-Position",
+      "title": "One-Evening Reset + Honest Funnel Diagnosis",
+      "action": "Give yourself one evening to vent, then write down on one sheet: (a) how many quality applications you actually sent, (b) exact stage where you dropped off, and (c) your target offer date 14 days out. Stop comparing timelines with peers."
+    },
+    {
+      "day": 2,
+      "phase": "Reset & Re-Position",
+      "title": "Smaller Centre Pivot + 60-Company Target Sheet",
+      "action": "If bigger centre closed by 10 Feb, mail cajob@icai.in before 11 Feb to pick the strongest smaller centre (e.g. Noida, Thane, GIFT City). Simultaneously build a 60-company off-campus sheet: 15 Big 4/Global, 15 Top-30 CA firms, 15 GCCs/Banks, 15 listed corporates."
+    },
+    {
+      "day": 3,
+      "phase": "Reset & Re-Position",
+      "title": "CV Top-Third Surgery & 2-Version Domain Split",
+      "action": "Trim CV to 1 clean page. Write a factual 2-line domain summary at the top and prepare two versions (e.g. Audit/Assurance + Corporate Finance/FP&A). Strip real client names, school fluff, and generic soft skills."
+    },
+    {
+      "day": 4,
+      "phase": "Outreach & Referral Surge",
+      "title": "Naukri 9 AM Refresh + Multi-Portal Activation",
+      "action": "Rebuild your Naukri headline & key skills using exact target-domain keywords (not mismatched tax tags for an audit role). Pin Naukri and make one tiny profile save at 9:00 AM daily; activate LinkedIn Jobs, Instahyre, Hirist, and ICAI Off-Campus / Experienced vacancy lists."
+    },
+    {
+      "day": 5,
+      "phase": "Outreach & Referral Surge",
+      "title": "Placed-Batchmate & Senior Referral Wave (15 Messages)",
+      "action": "Reach out to 15 placed batchmates, articleship seniors, and city peers. Send a crisp 4-line message naming the exact open role/Job ID, 1 line on your relevant articleship work, and your 1-page CV link — never write just 'Hi sir, any vacancy?'."
+    },
+    {
+      "day": 6,
+      "phase": "Outreach & Referral Surge",
+      "title": "20 Personalised LinkedIn Connection Notes",
+      "action": "Send 20 connection requests to Managers, Senior Managers, AVPs, and HRs at your 60 target companies — EVERY single invite must carry a tight 200-character custom note naming your qualification, target domain, and 1 specific hook. Zero blank invites."
+    },
+    {
+      "day": 7,
+      "phase": "Outreach & Referral Surge",
+      "title": "Cold-Mail Blitz Part 1 (15 Direct HR & Partner Mails)",
+      "action": "Send 15 personalised plain-text cold emails directly to hiring managers and CA firm partners before 11:00 AM. Check your Gmail display name, clean signature (mobile + LinkedIn), tight 80-word body, and 1-page PDF CV attached."
+    },
+    {
+      "day": 8,
+      "phase": "Outreach & Referral Surge",
+      "title": "Multi-Domain Technical Readiness Lock",
+      "action": "Do not stay locked to one tiny niche. Revise 1 primary + 2 adjacent domains (every fresher must hold solid Financial Reporting + core Excel/variance readiness alongside their main track) in two focused 90-minute blocks."
+    },
+    {
+      "day": 9,
+      "phase": "Outreach & Referral Surge",
+      "title": "Cold-Mail Blitz Part 2 + First 4-Day Follow-Up Wave",
+      "action": "Reply inside the SAME email thread on every unanswered Day 5–7 outreach with a polite 3-line nudge. Send 15 fresh cold mails to mid-market corporates, Top-30 CA firms, and GCCs — remember every week idle carries real opportunity cost."
+    },
+    {
+      "day": 10,
+      "phase": "Mocks & Closing Offer #1",
+      "title": "Two Timed Mock Interviews + Voice Debrief",
+      "action": "Run two strict 20-minute mocks (with a peer or AI Interview Bot) covering 'Tell me about yourself', attempt framing, articleship walkthrough, and 10 domain technicals. Record audio, spot rambling or filler words, and fix weak answers tonight."
+    },
+    {
+      "day": 11,
+      "phase": "Mocks & Closing Offer #1",
+      "title": "LinkedIn Hiring-Post & Walk-In Drive Sweep",
+      "action": "Search LinkedIn posts from the last 72 hours for '#CAfresher hiring', '#NewlyQualifiedCA', and recent joining announcements to spot active HR names. Shortlist and attend every relevant city walk-in drive with 4 printed CVs."
+    },
+    {
+      "day": 12,
+      "phase": "Mocks & Closing Offer #1",
+      "title": "Pipeline Audit + Second Follow-Up Wave",
+      "action": "Audit your tracker: you should now cross 80–100 targeted touchpoints. Send Follow-Up #2 to non-responders from Week 1, refresh Naukri at 9 AM, and check Gmail Spam for missed assessment links."
+    },
+    {
+      "day": 13,
+      "phase": "Mocks & Closing Offer #1",
+      "title": "Company-Specific Interview Conversion Drill",
+      "action": "For every scheduled call, build a 1-page company brief (business model, 3-year margins, recent news, 2 smart panel questions) and rehearse a calm 45-second answer for expected CTC and domain switch."
+    },
+    {
+      "day": 14,
+      "phase": "Mocks & Closing Offer #1",
+      "title": "Lock Offer #1 & Decide Next Move Calmly",
+      "action": "Confidence jumps the moment you hold one solid offer letter in hand. Compare fixed in-hand pay, domain learning, city cost, and hours calmly via the Offer Comparer — accept a solid foundation or keep upgrading from a position of strength."
+    }
+  ]
+}
