@@ -32,6 +32,57 @@ const BROWSER_GUARD_WORKER_URL =
   (typeof window !== "undefined" && window.BROWSER_GUARD_WORKER_URL) ||
   "https://browser.mystudentclub.com";
 
+// Signed-in students see the application link as soon as a job opens, with no "View Application
+// Details" tap. The link still goes through BrowserGuard (challenge, proof-of-work and the device
+// key), so bots and scrapers get no easier route than before: only the tap is gone. One unlock per
+// job (cached for the session, shared while it is in flight), so a student pays one challenge per
+// job they open. When a network, blocker or preview link cannot reach the Worker, the popup shows a
+// plain message with a Try again button instead of a bare "Failed to fetch".
+const applicationDetailsCache = new Map();
+const applicationDetailsInFlight = new Map();
+
+function applicationDetailsKey(job, tableName = currentTable) {
+  return `${currentSession?.user?.id || ""}:${tableName}:${job?.id}`;
+}
+
+function getCachedApplicationDetails(job) {
+  if (!currentSession || !job) return null;
+  return (
+    applicationDetailsCache.get(applicationDetailsKey(job)) ||
+    getCachedUnlockedJob(job.id, currentTable, currentSession)
+  );
+}
+
+async function loadApplicationDetails(job) {
+  const tableName = currentTable;
+  const session = currentSession;
+  const key = applicationDetailsKey(job, tableName);
+  if (applicationDetailsCache.has(key)) return applicationDetailsCache.get(key);
+  if (applicationDetailsInFlight.has(key)) return applicationDetailsInFlight.get(key);
+
+  const pending = (async () => {
+    const unlocked = await unlockJobDetails(job, tableName, session, { endpoint: BROWSER_GUARD_WORKER_URL });
+    const details = { applicationId: unlocked.applicationId || null, description: unlocked.description || null };
+    applicationDetailsCache.set(key, details);
+    return details;
+  })();
+
+  applicationDetailsInFlight.set(key, pending);
+  try {
+    return await pending;
+  } finally {
+    applicationDetailsInFlight.delete(key);
+  }
+}
+
+function friendlyApplicationLoadError(error) {
+  const message = String(error?.message || "");
+  if (!message || error instanceof TypeError || /failed to fetch|load failed|networkerror|network request failed/i.test(message)) {
+    return "Couldn't load the application link. Check your internet and try again.";
+  }
+  return message;
+}
+
 
 
 const FIREBASE_CONFIG = {
@@ -1372,9 +1423,7 @@ function showJobDetail(job) {
   const isApplied = appliedJobIds.has(job.id);
 
   // Check BrowserGuard unlock status
-  const cachedUnlocked = currentSession
-    ? getCachedUnlockedJob(job.id, currentTable, currentSession)
-    : null;
+  const cachedUnlocked = currentSession ? getCachedApplicationDetails(job) : null;
   const isApplicationUnlocked =
     job.__browserGuardUnlocked === true ||
     Boolean(cachedUnlocked) ||
@@ -1383,6 +1432,12 @@ function showJobDetail(job) {
     cachedUnlocked?.applicationId || job["Application ID"] || "";
   const effectiveDescription =
     cachedUnlocked?.description || job.Description || "";
+  const needsApplicationLoad = Boolean(currentSession) && !isApplicationUnlocked;
+  const applicationJobKey = applicationDetailsKey(job);
+  // True while the sheet still shows this job (not closed, not switched to another job).
+  const isShowingThisJob = () =>
+    dom.jobDetailOverlay?.classList.contains("show") &&
+    dom.jobDetailContent?.querySelector(".jd-body")?.dataset.jobKey === applicationJobKey;
 
   const applyLink = isApplicationUnlocked
     ? getApplicationLink(effectiveApplicationId, job.Company)
@@ -1469,10 +1524,9 @@ function showJobDetail(job) {
   } else {
     applicationDetailsHtml = `
       <div class="jd-unlock-prompt" id="jdUnlockPrompt">
-          <button type="button" class="jd-btn-primary jd-btn-reveal" id="jdBtnRevealAppId">
-              <i class="fas fa-unlock-alt" style="margin-right: 6px;"></i>
-              <span>View Application Details & Link to Apply</span>
-          </button>
+          <p style="margin: 0; color: #64748b;">
+              <i class="fas fa-spinner fa-spin" style="margin-right: 6px;"></i>Loading application link...
+          </p>
       </div>`;
   }
 
@@ -1488,7 +1542,7 @@ function showJobDetail(job) {
                 </button>
             </div>
         </div>
-        <div class="jd-body">
+        <div class="jd-body" data-job-key="${applicationJobKey.replace(/"/g, "&quot;")}">
             <div class="jd-hero-card">
                 <div class="jd-hero-top">
                     <div class="jd-hero-avatar" style="background:${colors.bg};color:${colors.fg}">${initials}</div>
@@ -1555,7 +1609,7 @@ function showJobDetail(job) {
                 ${!isApplicationUnlocked ? `
                   <div class="jd-desc-locked-notice">
                       <i class="fas fa-shield-halved"></i>
-                      <span>${!currentSession ? 'Login to view complete job description and recruiter contact details.' : 'Click "Apply Now" or "View Application Details" above to reveal full details.'}</span>
+                      <span>${!currentSession ? 'Login to view complete job description and recruiter contact details.' : 'Recruiter contact details show once the application link loads.'}</span>
                   </div>
                 ` : ''}
             </div>
@@ -1575,8 +1629,23 @@ function showJobDetail(job) {
     .getElementById("jdShareInline")
     ?.addEventListener("click", (e) => shareJob(job, e.currentTarget));
 
-  // Handler to unlock via BrowserGuard worker and optionally redirect
-  const handleUnlockAndApply = async (btnElement, autoRedirect = true) => {
+  const withApplicationDetails = (details) => ({
+    ...job,
+    "Application ID": details.applicationId,
+    Description: details.description || job.Description,
+    __browserGuardUnlocked: true,
+  });
+
+  // Re-render this job with its application link, keeping the reader's scroll position.
+  const showJobDetailWithApplicationDetails = (details) => {
+    const scrollers = () => [dom.jobDetailOverlay, dom.jobDetailContent, dom.jobDetailContent?.querySelector(".jd-body")];
+    const scrollTops = scrollers().map((el) => el?.scrollTop || 0);
+    showJobDetail(withApplicationDetails(details));
+    scrollers().forEach((el, i) => { if (el) el.scrollTop = scrollTops[i]; });
+  };
+
+  // Apply Now pressed while the link is still loading: wait for it, record, then open it.
+  const handleUnlockAndApply = async (btnElement) => {
     if (!currentSession) {
       window.location.href = "/login.html";
       return;
@@ -1589,26 +1658,14 @@ function showJobDetail(job) {
     }
 
     try {
-      const unlocked = await unlockJobDetails(job, currentTable, currentSession, {
-        endpoint: BROWSER_GUARD_WORKER_URL,
-      });
-
-      const unlockedJob = {
-        ...job,
-        "Application ID": unlocked.applicationId,
-        Description: unlocked.description || job.Description,
-        __browserGuardUnlocked: true,
-      };
-
-      const targetApplyLink = getApplicationLink(unlocked.applicationId, job.Company);
-
+      const details = await loadApplicationDetails(job);
+      const targetApplyLink = getApplicationLink(details.applicationId, job.Company);
       // false: the vacancy's mandatory assessment was not finished, so nothing opens.
-      const proceed = autoRedirect ? await recordApplication(unlockedJob, btnElement) : true;
+      const proceed = await recordApplication(withApplicationDetails(details), btnElement);
+      // Re-render only if the student is still on this job (they may have closed it or opened another).
+      if (isShowingThisJob()) showJobDetailWithApplicationDetails(details);
 
-      // Re-render bottom sheet in unlocked state
-      showJobDetail(unlockedJob);
-
-      if (proceed && autoRedirect && targetApplyLink && targetApplyLink !== "#") {
+      if (proceed && targetApplyLink && targetApplyLink !== "#") {
         if (targetApplyLink.startsWith("mailto:")) {
           openMailtoLink(targetApplyLink);
         } else {
@@ -1617,8 +1674,12 @@ function showJobDetail(job) {
         }
       }
     } catch (error) {
-      console.error("BrowserGuard unlock failed:", error);
-      showToast(error.message || "Unable to verify this browser. Please try again.", "error");
+      console.error("Application link load failed:", error);
+      if (error?.status === 401) {
+        window.location.href = "/login.html";
+        return;
+      }
+      showToast(friendlyApplicationLoadError(error), "error");
       if (btnElement) {
         btnElement.disabled = false;
         btnElement.innerHTML = originalHtml;
@@ -1626,18 +1687,10 @@ function showJobDetail(job) {
     }
   };
 
-  // Wire locked unlock triggers
   const jdApplyNowLockedBtn = document.getElementById("jdApplyNowLockedBtn");
   if (jdApplyNowLockedBtn) {
     jdApplyNowLockedBtn.addEventListener("click", () => {
-      handleUnlockAndApply(jdApplyNowLockedBtn, true);
-    });
-  }
-
-  const jdBtnRevealAppId = document.getElementById("jdBtnRevealAppId");
-  if (jdBtnRevealAppId) {
-    jdBtnRevealAppId.addEventListener("click", () => {
-      handleUnlockAndApply(jdBtnRevealAppId, false);
+      handleUnlockAndApply(jdApplyNowLockedBtn);
     });
   }
 
@@ -1668,7 +1721,8 @@ function showJobDetail(job) {
           const button = e.currentTarget;
           // A 2nd/3rd link the browser held back: this tap only opens it.
           if (openQueuedApplyLink(button)) return;
-          if (await recordApplication(unlockedJob, button)) openApplyLinks(effectiveApplicationId, applyLink, button);
+          // Several links go through the shared opener; a job with no link never opens a blank "#" tab.
+          if (await recordApplication(unlockedJob, button) && applyLink && applyLink !== "#") openApplyLinks(effectiveApplicationId, applyLink, button);
         });
     }
   }
@@ -1694,6 +1748,33 @@ function showJobDetail(job) {
 
   dom.jobDetailOverlay.classList.add("show");
   document.body.style.overflow = "hidden";
+
+  // Signed in: load the application link straight away (no "View Application Details" tap).
+  if (needsApplicationLoad) {
+    loadApplicationDetails(job)
+      .then((details) => {
+        if (isShowingThisJob() && document.getElementById("jdUnlockPrompt")) showJobDetailWithApplicationDetails(details);
+      })
+      .catch((error) => {
+        console.error("Application link load failed:", error);
+        const box = document.getElementById("jdUnlockPrompt");
+        if (!isShowingThisJob() || !box) return;
+        if (error?.status === 401) {
+          // Expired session: retrying can't work, signing in again does.
+          box.innerHTML = `
+            <p style="margin: 0 0 0.75rem; color: #b91c1c;">Your session has expired. Please sign in again to see the application link.</p>
+            <a href="/login.html" class="jd-btn-primary">Sign in again</a>`;
+          return;
+        }
+        box.innerHTML = `
+          <p style="margin: 0 0 0.75rem; color: #b91c1c;"></p>
+          <button type="button" class="jd-btn-secondary" id="jdRetryAppLink">
+              <i class="fas fa-redo" style="margin-right: 6px;"></i>Try again
+          </button>`;
+        box.querySelector("p").textContent = friendlyApplicationLoadError(error);
+        document.getElementById("jdRetryAppLink")?.addEventListener("click", () => showJobDetail(job));
+      });
+  }
 }
 
 function hideJobDetail() {
