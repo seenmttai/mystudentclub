@@ -83,11 +83,12 @@ const supabaseClient = window.supabaseClient || (typeof getSupabaseClient === 'f
 const BROWSER_GUARD_WORKER_URL = window.BROWSER_GUARD_WORKER_URL || 'https://browser-guard-unlock.bhansalimanan55.workers.dev';
 const WORKER_URL = window.WORKER_URL || 'https://storer.bhansalimanan55.workers.dev';
 
-// 10 Nov 2026: signed-in students see the application link as soon as a job opens, with no
-// "View Application Details" tap. The old tap went through the BrowserGuard Worker on
-// workers.dev; when a network, blocker or preview link could not reach it, students got a bare
-// "Failed to fetch" and could not apply at all. The link is now read straight from Supabase
-// (signed-in users can already read "Application ID"); BrowserGuard is only the backup.
+// Signed-in students see the application link as soon as a job opens, with no "View Application
+// Details" tap. The link still goes through BrowserGuard (challenge, proof-of-work and the device
+// key), so bots and scrapers get no easier route than before: only the tap is gone. One unlock per
+// job (cached for the session, shared while it is in flight), so a student pays one challenge per
+// job they open. When a network, blocker or preview link cannot reach the Worker, the popup shows a
+// plain message with a Try again button instead of a bare "Failed to fetch".
 const applicationDetailsCache = new Map();
 const applicationDetailsInFlight = new Map();
 
@@ -109,22 +110,8 @@ async function loadApplicationDetails(job) {
     if (applicationDetailsInFlight.has(key)) return applicationDetailsInFlight.get(key);
 
     const pending = (async () => {
-        let details = null;
-        try {
-            const { data, error } = await supabaseClient
-                .from(tableName)
-                .select('"Application ID", Description')
-                .eq('id', job.id)
-                .maybeSingle();
-            if (error) console.warn('Direct application link read failed, trying BrowserGuard:', error.message);
-            else if (data) details = { applicationId: data['Application ID'] || null, description: data.Description || null };
-        } catch (err) {
-            console.warn('Direct application link read failed, trying BrowserGuard:', err);
-        }
-        if (!details) {
-            const unlocked = await unlockJobDetails(job, tableName, session, { endpoint: BROWSER_GUARD_WORKER_URL });
-            details = { applicationId: unlocked.applicationId || null, description: unlocked.description || null };
-        }
+        const unlocked = await unlockJobDetails(job, tableName, session, { endpoint: BROWSER_GUARD_WORKER_URL });
+        const details = { applicationId: unlocked.applicationId || null, description: unlocked.description || null };
         applicationDetailsCache.set(key, details);
         return details;
     })();
