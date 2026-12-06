@@ -1,5 +1,6 @@
 import { getDaysAgo } from './date-utils.js';
-import { assessmentGate } from './apply-assessment.js';
+import { assessmentGate, stoppedByCriteria } from './apply-assessment.js';
+import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
 import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
 
 async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) {
@@ -87,6 +88,21 @@ let currentTable = 'Industrial Training Job Portal';
 let currentSession = null;
 let appliedJobIds = new Set();
 let debounceTimeout = null;
+
+// Hidden vacancies (third-party reposts and the like) stay in the table but never show on the site.
+// hiddenFilterOff covers the time before the `hidden` column exists (or can't be read): show everything rather
+// than nothing.
+let hiddenFilterOff = false;
+
+function excludeHidden(query) {
+    return hiddenFilterOff ? query : query.not('hidden', 'is', true);
+}
+
+// Only an error about the `hidden` column itself turns the filter off (missing, or not readable for this visitor).
+function isHiddenColumnError(error) {
+    const message = (error && error.message) || '';
+    return /\bhidden\b/i.test(message) && /does not exist|could not find|permission denied/i.test(message);
+}
 let allLocations = [];
 let allCategories = {};
 let currentFcmToken = null;
@@ -109,7 +125,8 @@ const JOB_TYPES_NOTIF = [
     { value: "industrial", label: "Industrial Training" },
     { value: "semi", label: "Semi Qualified" },
     { value: "fresher", label: "Fresher" },
-    { value: "articleship", label: "Articleship" }
+    { value: "articleship", label: "Articleship" },
+    { value: "experienced", label: "Experienced CA" }
 ];
 const LOCATIONS_NOTIF = ["mumbai", "bangalore", "gurgaon", "pune", "kolkata", "delhi", "noida", "hyderabad", "ahmedabad", "chennai", "jaipur"];
 
@@ -298,10 +315,10 @@ URL - ${jobUrl}
 Do turn on notifications to stay updated with all such opportunites and ensure joining the whatsapp group below
 https://chat.whatsapp.com/D491zsqKmv25S2YLloSUBR`;
 
+    // No separate url: the link is already in the text, and WhatsApp & co. would add it again at the end.
     const shareData = {
         title: `Job at ${job.Company}`,
-        text: shareText,
-        url: jobUrl
+        text: shareText
     };
 
     // Simple mobile detection
@@ -361,7 +378,7 @@ function checkConnectLink(job) {
 async function recordApplication(job, btnElement) {
     if (!currentSession) return true; // Allow default navigation if not logged in
     if (!(await assessmentGate({ table: job.source_table || state.portalType, job, supabaseClient, session: currentSession }))) {
-        showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
+        if (!stoppedByCriteria()) showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
         return false;
     }
 
@@ -532,9 +549,13 @@ function showModal(job) {
         if (modalExternalApplyBtn) {
             modalExternalApplyBtn.addEventListener('click', async (e) => {
                 e.preventDefault(); // Prevent default navigation initially
-                const shouldProceed = await recordApplication(job, e.currentTarget);
+                const button = e.currentTarget;
+                // A 2nd/3rd link the browser held back: this tap only opens it.
+                if (openQueuedApplyLink(button)) return;
+                const shouldProceed = await recordApplication(job, button);
                 if (shouldProceed) {
-                    window.open(applyLink, '_blank'); // Open external link
+                    // Several comma-separated links: each opens in its own tab.
+                    openApplyLinks(job['Application ID'], applyLink, button);
                 }
             });
         }
@@ -645,38 +666,46 @@ async function fetchJobs() {
                 if (table === "Fresher Jobs") selectColumns = selectColumnsFresher;
                 else if (table === "Semi Qualified Jobs") selectColumns = selectColumnsSemi;
 
-                let query = supabaseClient.from(table).select(selectColumns);
+                const buildQuery = () => {
+                    let query = excludeHidden(supabaseClient.from(table).select(selectColumns));
 
-                // ONLY EMAILS
-                query = query.ilike('Application ID', '%@%').not('Application ID', 'ilike', 'http%');
+                    // ONLY EMAILS
+                    query = query.ilike('Application ID', '%@%').not('Application ID', 'ilike', 'http%');
 
-                // Apply Keyword filters
-                if (state.keywords && state.keywords.length > 0) {
-                    const keywordOrs = state.keywords.map(kw => {
-                        const flexibleTerm = kw.trim().replace(/\s+/g, '%');
-                        return `Company.ilike."%${flexibleTerm}%",Description.ilike."%${flexibleTerm}%",Category.ilike."%${flexibleTerm}%",Location.ilike."%${flexibleTerm}%"`;
-                    });
-                    query = query.or(keywordOrs.join(','));
+                    // Apply Keyword filters
+                    if (state.keywords && state.keywords.length > 0) {
+                        const keywordOrs = state.keywords.map(kw => {
+                            const flexibleTerm = kw.trim().replace(/\s+/g, '%');
+                            return `Company.ilike."%${flexibleTerm}%",Description.ilike."%${flexibleTerm}%",Category.ilike."%${flexibleTerm}%",Location.ilike."%${flexibleTerm}%"`;
+                        });
+                        query = query.or(keywordOrs.join(','));
+                    }
+
+                    if (state.locations && state.locations.length > 0) {
+                        const locationOr = expandLocationTerms(state.locations).map(loc => `Location.ilike."%${loc}%"`);
+                        query = query.or(locationOr.join(','));
+                    }
+
+                    if (state.categories && state.categories.length > 0) {
+                        const categoryOr = state.categories.map(cat => `Category.ilike."%${cat}%"`);
+                        query = query.or(categoryOr.join(','));
+                    }
+
+                    if (state.applicationStatus === 'not_applied' && currentSession && appliedJobIds.size > 0) {
+                        const tupleString = `(${Array.from(appliedJobIds).join(',')})`;
+                        query = query.not('id', 'in', tupleString);
+                    }
+
+                    query = query.order('Created_At', { ascending: false, nullsFirst: false }).limit(300);
+                    return query;
+                };
+
+                let { data, error } = await buildQuery();
+                // Retry on the error itself, not the flag: the hidden column missing or unreadable shows everything.
+                if (isHiddenColumnError(error)) {
+                    hiddenFilterOff = true;
+                    ({ data, error } = await buildQuery());
                 }
-
-                if (state.locations && state.locations.length > 0) {
-                    const locationOr = expandLocationTerms(state.locations).map(loc => `Location.ilike."%${loc}%"`);
-                    query = query.or(locationOr.join(','));
-                }
-
-                if (state.categories && state.categories.length > 0) {
-                    const categoryOr = state.categories.map(cat => `Category.ilike."%${cat}%"`);
-                    query = query.or(categoryOr.join(','));
-                }
-
-                if (state.applicationStatus === 'not_applied' && currentSession && appliedJobIds.size > 0) {
-                    const tupleString = `(${Array.from(appliedJobIds).join(',')})`;
-                    query = query.not('id', 'in', tupleString);
-                }
-
-                query = query.order('Created_At', { ascending: false, nullsFirst: false }).limit(300);
-
-                const { data, error } = await query;
                 if (error) throw error;
                 return (data || []).map(job => ({ ...job, source_table: table }));
             });
@@ -1279,7 +1308,11 @@ function openMailtoLink(mailtoUrl) {
 
 function getApplicationLink(id, companyName = 'the company') {
     if (!id) return '#';
-    const trimmedId = id.trim();
+    let trimmedId = id.trim();
+    // Several comma-separated links: the button's own link is the first one
+    // (openApplyLinks opens all of them on tap).
+    const firstPart = trimmedId.split(/,\s*(?=https?:\/\/)/i)[0].trim();
+    if (trimmedId.includes(',') && /^https?:\/\//i.test(firstPart)) trimmedId = firstPart;
     if (trimmedId.startsWith('http')) {
         try {
             new URL(trimmedId);
@@ -1412,6 +1445,7 @@ function formatTopicForDisplay(topic) {
     if (topic === 'fresher-all') return { location: 'All India', jobType: 'Fresher' };
     if (topic === 'semi-all') return { location: 'All India', jobType: 'Semi Qualified' };
     if (topic === 'articleship-all') return { location: 'All India', jobType: 'Articleship' };
+    if (topic === 'experienced-all') return { location: 'All India', jobType: 'Experienced CA' };
 
     const parts = topic.split('-');
     if (parts.length < 2) return { location: topic, jobType: '' };
@@ -1802,6 +1836,7 @@ function setupEventListeners() {
             else if (jobType === 'fresher') topicName = 'fresher-all';
             else if (jobType === 'semi') topicName = 'semi-all';
             else if (jobType === 'articleship') topicName = 'articleship-all';
+            else if (jobType === 'experienced') topicName = 'experienced-all';
         } else {
             topicName = `${location}-${jobType}`;
         }
@@ -2140,7 +2175,8 @@ async function fetchSharedJob(jobId, table) {
             .eq('id', jobId)
             .single();
 
-        if (!error && data) {
+        // A shared link to a hidden vacancy opens nothing.
+        if (!error && data && data.hidden !== true) {
             setTimeout(() => showModal(data), 300);
         }
     } catch (err) {

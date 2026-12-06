@@ -1,0 +1,411 @@
+{
+  "taxYear": "2026-27",
+  "cities": [
+    {
+      "id": "mumbai",
+      "name": "Mumbai",
+      "state": "maharashtra",
+      "colIndex": 100,
+      "monthlyLiving": 28000,
+      "note": "Shared room/PG near office + local commute & food"
+    },
+    {
+      "id": "bengaluru",
+      "name": "Bengaluru",
+      "state": "karnataka",
+      "colIndex": 86,
+      "monthlyLiving": 23000,
+      "note": "Shared flat/PG in metro belt + cab/metro commute"
+    },
+    {
+      "id": "delhi-ncr",
+      "name": "Delhi NCR (Gurugram / Noida / Delhi)",
+      "state": "delhi-ncr",
+      "colIndex": 82,
+      "monthlyLiving": 22000,
+      "note": "Shared flat/PG + metro/cab commute"
+    },
+    {
+      "id": "pune",
+      "name": "Pune",
+      "state": "maharashtra",
+      "colIndex": 72,
+      "monthlyLiving": 18500,
+      "note": "Shared accommodation + shorter daily commute"
+    },
+    {
+      "id": "hyderabad",
+      "name": "Hyderabad",
+      "state": "telangana",
+      "colIndex": 70,
+      "monthlyLiving": 18000,
+      "note": "Shared flat near HITEC City / Financial District"
+    },
+    {
+      "id": "chennai",
+      "name": "Chennai",
+      "state": "tamil-nadu",
+      "colIndex": 70,
+      "monthlyLiving": 18000,
+      "note": "Shared flat / PG + metro or two-wheeler commute"
+    },
+    {
+      "id": "ahmedabad",
+      "name": "Ahmedabad / GIFT City",
+      "state": "gujarat",
+      "colIndex": 60,
+      "monthlyLiving": 15000,
+      "note": "Lower rent and moderate daily travel cost"
+    },
+    {
+      "id": "kolkata",
+      "name": "Kolkata",
+      "state": "west-bengal",
+      "colIndex": 58,
+      "monthlyLiving": 14500,
+      "note": "Among the lowest metro living costs in India"
+    },
+    {
+      "id": "tier2",
+      "name": "Tier-2 / Home City",
+      "state": "other",
+      "colIndex": 45,
+      "monthlyLiving": 10000,
+      "note": "Or flip Living with Family to set rent to ₹0"
+    }
+  ],
+  "domains": [
+    {
+      "id": "sa",
+      "name": "Statutory Audit",
+      "short": "Statutory Audit",
+      "hours": "Long April to September; client travel in India practice",
+      "y2": "Senior in audit, or a move to controllership, financial reporting, internal audit or FDD.",
+      "y5": "Assistant manager or manager in audit; or reporting lead, FDD, or FP&A after one industry move."
+    },
+    {
+      "id": "ia",
+      "name": "Internal Audit",
+      "short": "Internal Audit",
+      "hours": "Steady hours; frequent travel to sites",
+      "y2": "Senior in IA, or a move to risk advisory, SOX and controls at a GCC, or in-house IA at a listed group.",
+      "y5": "IA manager, head of a process area, or risk and compliance roles; FDD or consulting with effort."
+    },
+    {
+      "id": "ra",
+      "name": "Risk Advisory and IT Audit",
+      "short": "Risk Advisory and IT Audit",
+      "hours": "Low travel; US shifts at some GCCs",
+      "y2": "Senior in risk advisory, or SOX lead at a GCC, or internal audit in-house.",
+      "y5": "Manager in risk or tech assurance; controllership or compliance roles at listed groups."
+    },
+    {
+      "id": "fo",
+      "name": "Forensic",
+      "short": "Forensic",
+      "hours": "Case-driven peaks; some site visits",
+      "y2": "Senior in forensic or disputes; internal audit or ethics teams in-house.",
+      "y5": "Manager in forensic, compliance or investigations at a bank or group; FDD with effort."
+    },
+    {
+      "id": "dt",
+      "name": "Direct Tax",
+      "short": "Direct Tax",
+      "hours": "Deadline peaks July to October; low travel",
+      "y2": "Senior in a tax team, in-house tax at a corporate or GCC, or a move to TP or M&A tax.",
+      "y5": "Tax manager in-house or at a firm; litigation or advisory lead (for a litigation career, plan an LLB). Finance roles need a bridge."
+    },
+    {
+      "id": "tp",
+      "name": "Transfer Pricing",
+      "short": "Transfer Pricing",
+      "hours": "Peak before the report deadline; low travel",
+      "y2": "Senior in TP, in-house TP at an MNC captive, or international tax.",
+      "y5": "TP manager; TP roles abroad, because TP work follows one pattern across countries. FP&A or IB need a bridge."
+    },
+    {
+      "id": "mt",
+      "name": "M&A and International Tax",
+      "short": "M&A and International Tax",
+      "hours": "Deal-driven late nights; low travel",
+      "y2": "Senior in M&A or international tax at a firm or boutique.",
+      "y5": "Manager; in-house tax lead for a group's deals; law-firm tax teams. Deal advisory itself needs a separate move."
+    },
+    {
+      "id": "gst",
+      "name": "GST and Indirect Tax",
+      "short": "GST and Indirect Tax",
+      "hours": "Monthly return peaks; low travel",
+      "y2": "Senior in GST at a firm, or in-house GST at a corporate.",
+      "y5": "Indirect tax manager; litigation or advisory lead; customs specialist. Finance roles need a bridge."
+    },
+    {
+      "id": "fr",
+      "name": "Financial Reporting and Controllership",
+      "short": "Financial Reporting and Controllership",
+      "hours": "Close week peaks; low travel",
+      "y2": "Senior analyst or deputy manager; a wider controllership seat, FP&A, or technical accounting.",
+      "y5": "Finance manager or controller; consolidation and reporting lead; the CFO track runs through here."
+    },
+    {
+      "id": "fpa",
+      "name": "FP&A and Business Finance",
+      "short": "FP&A and Business Finance",
+      "hours": "Month-end and plan season peaks; low travel",
+      "y2": "Senior analyst; business finance, category finance, or FP&A at a bigger company.",
+      "y5": "FP&A or business finance manager; finance business partner; a strong road to the CFO's office."
+    },
+    {
+      "id": "cr",
+      "name": "Banking, Credit and Treasury",
+      "short": "Banking, Credit and Treasury",
+      "hours": "Steady; some borrower visits",
+      "y2": "Senior credit analyst or manager; corporate banking; credit risk.",
+      "y5": "Credit or relationship lead for a segment; risk; corporate treasury. Moving outside lending needs a bridge."
+    },
+    {
+      "id": "fdd",
+      "name": "Financial Due Diligence",
+      "short": "Financial Due Diligence",
+      "hours": "Deal deadlines, late nights; low travel",
+      "y2": "Senior in FDD; corporate development at a company; valuation.",
+      "y5": "Manager in transaction services; PE portfolio or deal teams, corporate development, or IB with effort."
+    },
+    {
+      "id": "val",
+      "name": "Valuation",
+      "short": "Valuation",
+      "hours": "Deadline peaks; low travel",
+      "y2": "Senior in valuation; FDD; equity research.",
+      "y5": "Valuation manager; IB, PE or corporate development with a track record."
+    },
+    {
+      "id": "ib",
+      "name": "Investment Banking",
+      "short": "Investment Banking",
+      "hours": "Long hours and weekends",
+      "y2": "Associate at a boutique or move to a larger bank; PE support roles.",
+      "y5": "Vice president track at a boutique; PE or corporate development; an MBA route to global bank front office."
+    },
+    {
+      "id": "er",
+      "name": "Equity Research",
+      "short": "Equity Research",
+      "hours": "Early starts; results-season peaks",
+      "y2": "Analyst covering a sector; buy-side research support; valuation.",
+      "y5": "Lead analyst or buy-side analyst; IB or PE with a track record."
+    },
+    {
+      "id": "fa",
+      "name": "Fund Accounting",
+      "short": "Fund Accounting",
+      "hours": "UK or US shifts; no travel",
+      "y2": "Senior fund accountant; product control; fund finance.",
+      "y5": "Team lead or manager at a fund administrator; fund controller; investor reporting."
+    },
+    {
+      "id": "mc",
+      "name": "Management Consulting",
+      "short": "Management Consulting",
+      "hours": "Long hours; heavy travel",
+      "y2": "Senior consultant; finance transformation lead; strategy teams in companies.",
+      "y5": "Manager in consulting; strategy or founder's office roles; an MBA route to top strategy firms. A later route in: a few years in FDD or forensic, then consulting."
+    },
+    {
+      "id": "erp",
+      "name": "SAP and ERP Consulting",
+      "short": "SAP and ERP Consulting",
+      "hours": "Go-live peaks; some client travel",
+      "y2": "Consultant on implementations; finance transformation; controllership with systems depth.",
+      "y5": "Lead or manager on ERP projects; finance systems head in a company."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "big4-mnc-bank",
+      "label": "Big 4 Audit vs MNC FP&A vs Bank Credit",
+      "blurb": "Classic three-way CA fresher trade-off: brand & exit stamp vs higher fixed corporate pay vs steady credit hours.",
+      "weights": {
+        "pay": 30,
+        "brand": 25,
+        "role": 25,
+        "lifestyle": 20
+      },
+      "offers": [
+        {
+          "company": "Big 4 India Practice",
+          "role": "Audit Associate",
+          "domain": "sa",
+          "city": "mumbai",
+          "livingWithFamily": false,
+          "customLiving": 28000,
+          "ctc": 12.0,
+          "fixedPct": 82,
+          "pfMode": "basic12",
+          "gratuityInCTC": true,
+          "joiningBonus": 0,
+          "clawbackMonths": 0,
+          "bondMonths": 0,
+          "bondAmount": 0,
+          "noticeDays": 60,
+          "weeklyHours": 58,
+          "brandScore": 5,
+          "roleFitScore": 4,
+          "lifestyleScore": 2
+        },
+        {
+          "company": "Listed FMCG / Consumer MNC",
+          "role": "Business Finance Analyst",
+          "domain": "fpa",
+          "city": "bengaluru",
+          "livingWithFamily": false,
+          "customLiving": 23000,
+          "ctc": 13.5,
+          "fixedPct": 90,
+          "pfMode": "basic12",
+          "gratuityInCTC": true,
+          "joiningBonus": 0.5,
+          "clawbackMonths": 12,
+          "bondMonths": 0,
+          "bondAmount": 0,
+          "noticeDays": 60,
+          "weeklyHours": 48,
+          "brandScore": 4,
+          "roleFitScore": 5,
+          "lifestyleScore": 4
+        },
+        {
+          "company": "Leading Private Bank",
+          "role": "Credit Manager (Wholesale)",
+          "domain": "cr",
+          "city": "hyderabad",
+          "livingWithFamily": false,
+          "customLiving": 18000,
+          "ctc": 11.0,
+          "fixedPct": 85,
+          "pfMode": "cap25k",
+          "gratuityInCTC": true,
+          "joiningBonus": 0,
+          "clawbackMonths": 0,
+          "bondMonths": 0,
+          "bondAmount": 0,
+          "noticeDays": 90,
+          "weeklyHours": 50,
+          "brandScore": 4,
+          "roleFitScore": 4,
+          "lifestyleScore": 4
+        }
+      ]
+    },
+    {
+      "id": "mumbai-vs-hyderabad",
+      "label": "₹14.5L Mumbai vs ₹11.5L Hyderabad",
+      "blurb": "See how metro living cost and PF structure narrow a ₹3 lakh headline CTC gap.",
+      "weights": {
+        "pay": 40,
+        "brand": 20,
+        "role": 20,
+        "lifestyle": 20
+      },
+      "offers": [
+        {
+          "company": "Global Bank Centre (Mumbai)",
+          "role": "Financial Reporting Analyst",
+          "domain": "fr",
+          "city": "mumbai",
+          "livingWithFamily": false,
+          "customLiving": 30000,
+          "ctc": 14.5,
+          "fixedPct": 85,
+          "pfMode": "basic12",
+          "gratuityInCTC": true,
+          "joiningBonus": 0.5,
+          "clawbackMonths": 12,
+          "bondMonths": 0,
+          "bondAmount": 0,
+          "noticeDays": 60,
+          "weeklyHours": 52,
+          "brandScore": 5,
+          "roleFitScore": 4,
+          "lifestyleScore": 3
+        },
+        {
+          "company": "MNC GCC (Hyderabad)",
+          "role": "FP&A Analyst",
+          "domain": "fpa",
+          "city": "hyderabad",
+          "livingWithFamily": false,
+          "customLiving": 18000,
+          "ctc": 11.5,
+          "fixedPct": 92,
+          "pfMode": "cap25k",
+          "gratuityInCTC": true,
+          "joiningBonus": 0,
+          "clawbackMonths": 0,
+          "bondMonths": 0,
+          "bondAmount": 0,
+          "noticeDays": 60,
+          "weeklyHours": 45,
+          "brandScore": 4,
+          "roleFitScore": 4,
+          "lifestyleScore": 5
+        }
+      ]
+    },
+    {
+      "id": "bond-vs-flexible",
+      "label": "Campus Offer (2-Yr Bond) vs Flexible Advisory",
+      "blurb": "High Year-1 CTC with a 2-year lock-in and 90-day notice against lower CTC with cleaner terms and deals exposure.",
+      "weights": {
+        "pay": 25,
+        "brand": 25,
+        "role": 30,
+        "lifestyle": 20
+      },
+      "offers": [
+        {
+          "company": "Large Conglomerate (Campus MT)",
+          "role": "Management Trainee Finance",
+          "domain": "fr",
+          "city": "mumbai",
+          "livingWithFamily": false,
+          "customLiving": 26000,
+          "ctc": 15.5,
+          "fixedPct": 82,
+          "pfMode": "basic12",
+          "gratuityInCTC": true,
+          "joiningBonus": 1.0,
+          "clawbackMonths": 24,
+          "bondMonths": 24,
+          "bondAmount": 2.0,
+          "noticeDays": 90,
+          "weeklyHours": 52,
+          "brandScore": 4,
+          "roleFitScore": 3,
+          "lifestyleScore": 3
+        },
+        {
+          "company": "Big 4 / Mid-Market Deals Team",
+          "role": "FDD Associate",
+          "domain": "fdd",
+          "city": "pune",
+          "livingWithFamily": false,
+          "customLiving": 18500,
+          "ctc": 12.5,
+          "fixedPct": 86,
+          "pfMode": "basic12",
+          "gratuityInCTC": true,
+          "joiningBonus": 0,
+          "clawbackMonths": 0,
+          "bondMonths": 0,
+          "bondAmount": 0,
+          "noticeDays": 60,
+          "weeklyHours": 56,
+          "brandScore": 5,
+          "roleFitScore": 5,
+          "lifestyleScore": 3
+        }
+      ]
+    }
+  ]
+}

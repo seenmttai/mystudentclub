@@ -22,6 +22,190 @@
             skills: 'Skills'
         };
 
+        // The route decides the mode once; each mode owns its own draft and history keys.
+        const CV_MODE_API = window.MSCCvBuilderMode;
+        const CV_MODE = CV_MODE_API.resolve(window.location.search);
+        const DRAFT_KEY = CV_MODE_API.storageKey(CV_MODE);
+        // Articleship mode keeps its CV in the programme's progress store (scripts/articleship-progress.js) under DRAFT_KEY:
+        // on this device at once and, for a signed-in student, in their account, so it follows them to another device. The
+        // store also starts empty when another student signs in on this browser. The normal CV stays on this device only.
+        let articleshipDraftStore = null;
+
+        // The normal Builder's draft and both Builders' saved versions sync through cv-builder/cv-sync.js (see its header):
+        // a slot is the device copy plus one row in the student's account. DRAFT_KEY stays a plain copy of the CV on this
+        // device because other pages (AI interview, Work Simulation) read it.
+        const CV_SYNC = window.MSCCvSync;
+        const SYNC_TABLES = { normal: 'cv_builder_progress', articleship: 'articleship_tool_progress' };
+        const SYNC_KEYS = { draft: 'msc.cv-builder.draft', history: { normal: 'msc.cv-builder.history', articleship: 'msc.cv-builder.history.articleship' } };
+        const LEGACY_OWNER_KEY = 'msc.cv-builder.legacy-owner';
+        // The Articleship table rejects a row above 256 KB; the normal table allows 512 KB.
+        const HISTORY_BYTES = CV_MODE === 'articleship' ? CV_SYNC.HISTORY_MAX_BYTES_ARTICLESHIP : CV_SYNC.HISTORY_MAX_BYTES;
+        let draftSlot = null;
+        let historySlot = null;
+        // CVs that lost a two-device conflict; they become saved versions once the page is ready.
+        const conflictLosers = [];
+
+        function syncClient() {
+            return window.mscSupabase || window.supabaseClient || null;
+        }
+
+        function readDraft() {
+            if (CV_MODE !== 'articleship') {
+                const saved = draftSlot ? draftSlot.get().cv : null;
+                return saved ? JSON.stringify(saved) : null;
+            }
+            const saved = articleshipDraftStore ? articleshipDraftStore.get().cv : null;
+            return saved ? JSON.stringify(saved) : null;
+        }
+
+        function writeDraft(data) {
+            if (CV_MODE !== 'articleship') {
+                if (!draftSlot) return;
+                // An unchanged CV is not saved again, so opening the page never outdates a newer copy from another device.
+                if (JSON.stringify(draftSlot.get().cv) === JSON.stringify(data)) return;
+                draftSlot.set({ cv: data, at: Date.now() });
+                return;
+            }
+            if (!articleshipDraftStore) return;
+            if (JSON.stringify(articleshipDraftStore.get().cv) === JSON.stringify(data)) return;
+            articleshipDraftStore.set({ cv: data });
+        }
+
+        function clearDraft() {
+            if (CV_MODE !== 'articleship') { if (draftSlot) draftSlot.set({ cv: null, at: Date.now() }); }
+            else if (articleshipDraftStore) articleshipDraftStore.set({ cv: null });
+        }
+        // The Articleship catalog exists only after the gate allowed access, so a template belongs to Articleship
+        // only in Articleship mode; the normal Builder has a single catalog.
+        const IS_ARTICLESHIP_MODE = CV_MODE === 'articleship';
+
+        function getTemplateRenderFile(file) {
+            return (IS_ARTICLESHIP_MODE && window.MSCArticleship?.resolveRenderFile(file)) || file;
+        }
+
+        function isArticleshipTemplate(file = getSelectedTemplateFile()) {
+            return IS_ARTICLESHIP_MODE && !!window.MSCArticleship?.getTemplate(file);
+        }
+
+        function hasArticleshipDraftData(data) {
+            function hasValue(value) {
+                if (typeof value === 'string') return Boolean(value.trim());
+                if (Array.isArray(value)) return value.some(hasValue);
+                if (value && typeof value === 'object') return Object.values(value).some(hasValue);
+                return false;
+            }
+            // A Work Simulation line added before there was any CV is not a draft: the articleship stage opens its blank
+            // starter and keeps the line (articleship-program/cv-builder/stage.js blankCv).
+            const logic = window.MSCArticleshipCvBuilder;
+            const mscLine = item => logic?.classifyCertification?.(item) === 'msc-simulation';
+            const ownWork = data && Array.isArray(data.certifications) && data.certifications.some(mscLine)
+                ? { ...data, certifications: data.certifications.filter(item => !mscLine(item)) } : data;
+            return hasValue(data?.personal) || hasUserEnteredData(ownWork);
+        }
+
+        // Articleship mode lists only the Articleship catalog in the template select.
+        function addArticleshipTemplateOptions() {
+            const select = document.getElementById('template-select');
+            if (!select || !IS_ARTICLESHIP_MODE) return;
+            Array.from(select.options).forEach(option => {
+                if (!window.MSCArticleship?.getTemplate(option.value)) option.remove();
+            });
+            (window.MSCArticleship?.templates || []).forEach(template => {
+                if (Array.from(select.options).some(option => option.value === template.file)) return;
+                const option = document.createElement('option');
+                option.value = template.file;
+                option.textContent = template.name;
+                select.appendChild(option);
+            });
+        }
+
+        function initializeArticleshipTemplates() {
+            const catalog = window.MSCArticleship;
+            const select = document.getElementById('template-select');
+            if (!IS_ARTICLESHIP_MODE || !catalog?.templates.length || !select) return;
+            addArticleshipTemplateOptions();
+            if (!hasArticleshipDraftData(cvData)) {
+                cvData = window.MSCArticleshipStage?.blankCv?.(cvData, getDefaultTableSettings())
+                    || catalog.createStarter(catalog.templates[0].file, getDefaultTableSettings());
+            }
+        }
+
+        // The articleship stage's panel (articleship-program/cv-builder/stage.js) works on the CV through this host.
+        function articleshipStageHost() {
+            return {
+                mode: CV_MODE,
+                access: 'allow',
+                getCv: () => cvData,
+                setCv(next, options = {}) {
+                    cvData = next;
+                    ensureCvDataShape();
+                    normalizeSectionOrder();
+                    renderEditor();
+                    updateProgress();
+                    const select = document.getElementById('template-select');
+                    if (options.templateFile && select && options.templateFile !== select.value) {
+                        select.value = options.templateFile;
+                        changeTemplate();
+                    } else {
+                        updateArticleshipEditor();
+                        postToFrame();
+                    }
+                },
+                templateFile: () => getSelectedTemplateFile(),
+                useTemplate(file) {
+                    const select = document.getElementById('template-select');
+                    if (!select || select.value === file) return;
+                    select.value = file;
+                    changeTemplate();
+                },
+                choose: (file, name) => selectTemplate(file, name),
+                // The mobile builder has no template paywall: every design is open.
+                isLocked: () => false,
+                accessChecked: () => true,
+                gallery: () => (window.MSCArticleship?.templates || []).filter(template => template.kind === 'gallery'),
+                openTemplates: () => toggleTemplateSidebar(true),
+                closeTemplates: () => toggleTemplateSidebar(false),
+                renderCards: () => renderTemplateCards(),
+                syncName: () => syncCurrentTemplateName(),
+                setFont: key => { cvData.themeFont = String(key || ''); postToFrame(); },
+                // True when the CV no longer fits one A4 page at its own size: the layout has shrunk its text to fit
+                // (--content-scale under 0.92), or the page runs past A4 (every layout is 1414 px high, whatever its
+                // width).
+                overflow() {
+                    try {
+                        const doc = document.getElementById('cv-frame')?.contentDocument;
+                        const page = doc?.getElementById('cv-page');
+                        if (!page || !page.offsetWidth) return false;
+                        const scale = parseFloat(doc.documentElement.style.getPropertyValue('--content-scale'));
+                        if (Number.isFinite(scale) && scale < 0.92) return true;
+                        return Math.max(page.scrollHeight, page.offsetHeight) > 1414 * 1.02;
+                    } catch (_) {
+                        return false;
+                    }
+                },
+                toast: message => showToast(message)
+            };
+        }
+
+        function applyArticleshipStarter(file) {
+            const catalog = window.MSCArticleship;
+            if (!catalog?.getTemplate(file)) return false;
+            if (hasArticleshipDraftData(cvData) && !catalog.hasUnchangedStarterContent(cvData)) return false;
+            const personal = hasArticleshipDraftData(cvData) ? { ...cvData.personal } : null;
+            cvData = catalog.createStarter(file, getDefaultTableSettings());
+            if (personal) cvData.personal = personal;
+            return true;
+        }
+
+        function updateArticleshipEditor() {
+            const active = isArticleshipTemplate();
+            const experience = document.querySelector('details[data-section="experience"]');
+            if (experience && active && !hasContentInList(cvData.experience)) experience.open = false;
+            document.body.classList.toggle('articleship-mode', IS_ARTICLESHIP_MODE);
+            const tagline = document.getElementById('inp-tagline');
+            if (tagline) tagline.placeholder = active ? 'CA Intermediate | Both groups cleared' : 'e.g. CA Final | Flipkart';
+        }
+
         function getDefaultTableSettings() {
             return {
                 education: {
@@ -58,13 +242,13 @@
         
         const DEMO_PREVIEW_DATA = {
             personal: {
-                name: "Padam Bhansali",
+                name: "[Your name]",
                 tagline: "CA Intermediate",
                 contact: "",
-                phone: "+91 7228881182",
-                email: "capadambhansali@gmail.com",
-                linkedin: "linkedin.com/in/ca-padam-bhansali",
-                location: "Kandivali West, Mumbai",
+                phone: "",
+                email: "",
+                linkedin: "",
+                location: "[City]",
                 socialLinks: []
             },
             summary: "Detail-oriented articled trainee with strong exposure to GST compliance, internal controls, and audit support. Looking to contribute in a high-impact finance and compliance role.",
@@ -121,7 +305,7 @@
         const WORKER_URL = "https://cv-maker.bhansalimanan55.workers.dev";
         // PDF Worker URL — update this after deploying cv-pdf-worker
         const FILE_WORKER_URL = window.localStorage.getItem('cv_file_worker_url') || "https://cv-pdf-worker.bhansalimanan55.workers.dev";
-        const HISTORY_KEY = 'cv_maker_history_v1';
+        const HISTORY_KEY = CV_MODE_API.historyKey(CV_MODE);
         let history = [];
         const UNDO_LIMIT = 120;
         let undoStack = [];
@@ -136,13 +320,162 @@
         let summaryLinkRange = null;
         const inlineRichEditors = new Map();
 
-        // Initialization
-        window.onload = () => {
+        // ---- Account sync: slots, device copies from before sync existed, first pull ----
+        const legacyCopies = { draft: null, history: null, owner: null };
+
+        // The mobile page has no Supabase client of its own. A signed-in student gets the site's shared client (the same
+        // one the other mobile pages use, with the session the app or browser already holds); a signed-out one loads nothing.
+        async function whenSyncClient(timeoutMs) {
+            if (syncClient()) return syncClient();
+            if (!CV_SYNC.sessionUserId()) return null;
+            try {
+                await Promise.race([
+                    loadAssets([{ type: 'script', src: '/scripts/supabase.js' }, { type: 'script', src: '/scripts/supabase-init.js' }]),
+                    new Promise((resolve, reject) => setTimeout(() => reject(new Error('timeout')), timeoutMs))
+                ]);
+                if (typeof window.getSupabaseClient === 'function') return window.getSupabaseClient();
+            } catch (_) { /* the device copy keeps working */ }
+            return syncClient();
+        }
+
+        function mirrorDraft(cv) {
+            try {
+                if (cv) {
+                    localStorage.setItem(DRAFT_KEY, JSON.stringify(cv));
+                    const id = CV_SYNC.sessionUserId();
+                    if (id) localStorage.setItem(LEGACY_OWNER_KEY, id);
+                } else {
+                    localStorage.removeItem(DRAFT_KEY);
+                }
+            } catch (_) { /* storage blocked: the slot still holds the CV */ }
+        }
+
+        function setupCvSync() {
+            if (historySlot) return;
+            try {
+                legacyCopies.owner = localStorage.getItem(LEGACY_OWNER_KEY);
+                if (CV_MODE !== 'articleship') legacyCopies.draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+                legacyCopies.history = JSON.parse(localStorage.getItem(HISTORY_KEY) || 'null');
+            } catch (_) { /* a damaged old copy is ignored */ }
+            if (CV_MODE !== 'articleship') {
+                draftSlot = CV_SYNC.createSlot({
+                    table: SYNC_TABLES.normal, tool: 'cv-draft', key: SYNC_KEYS.draft, getClient: syncClient,
+                    defaults: { cv: null, at: 0 }, maxBytes: CV_SYNC.DRAFT_MAX_BYTES,
+                    merge: (local, remote) => {
+                        const merged = CV_SYNC.mergeDrafts(local, remote, value => !hasUserEnteredData(value));
+                        if (merged.loser) conflictLosers.push(merged.loser);
+                        return merged.data;
+                    }
+                });
+                draftSlot.subscribe(data => mirrorDraft(data.cv));
+            }
+            historySlot = CV_SYNC.createSlot({
+                table: SYNC_TABLES[CV_MODE], tool: 'cv-history', key: SYNC_KEYS.history[CV_MODE], getClient: syncClient,
+                defaults: { items: [], deleted: [] }, maxBytes: HISTORY_BYTES + 12000,
+                merge: (local, remote) => CV_SYNC.mergeHistory(local, remote, HISTORY_BYTES)
+            });
+            adoptDeviceCopies();
+            applyConflictLosers();
+        }
+
+        /**
+         * Draft and versions that this device made before sync existed move into the slots, once. They are skipped when
+         * they belong to another student who used this browser (the slots reset for a new account, and so do these).
+         */
+        function adoptDeviceCopies() {
+            const userId = CV_SYNC.sessionUserId();
+            const foreign = Boolean(userId && legacyCopies.owner && legacyCopies.owner !== userId)
+                || Boolean(draftSlot && draftSlot.ownerChanged()) || historySlot.ownerChanged();
+            if (foreign) {
+                try { localStorage.removeItem(HISTORY_KEY); } catch (_) { /* ignore */ }
+                if (draftSlot) mirrorDraft(draftSlot.get().cv);
+                return;
+            }
+            const doneKey = 'msc.cv-builder.legacy-done:' + (userId || 'device');
+            let done = false;
+            try { done = Boolean(localStorage.getItem(doneKey)); } catch (_) { /* ignore */ }
+            const old = legacyCopies.draft;
+            if (draftSlot && !done && old && hasUserEnteredData(old)) {
+                const current = draftSlot.get().cv;
+                if (!hasUserEnteredData(current)) draftSlot.set({ cv: old, at: Date.now() }, 'legacy');
+                else if (JSON.stringify(current) !== JSON.stringify(old)) conflictLosers.push({ cv: old, at: 0 });
+                try { localStorage.setItem(doneKey, '1'); } catch (_) { /* ignore */ }
+            }
+            const oldVersions = legacyCopies.history;
+            if (Array.isArray(oldVersions) && oldVersions.length) {
+                // The newest 10 sync. The rest stay on this device, out of sight, so nothing is deleted.
+                const sorted = CV_SYNC.trimHistory(oldVersions, Infinity, Infinity);
+                const extra = sorted.slice(CV_SYNC.HISTORY_LIMIT);
+                try {
+                    if (extra.length) {
+                        const archiveKey = HISTORY_KEY + '_archive';
+                        const archived = JSON.parse(localStorage.getItem(archiveKey) || '[]');
+                        localStorage.setItem(archiveKey, JSON.stringify(CV_SYNC.trimHistory([...(Array.isArray(archived) ? archived : []), ...extra], Infinity, Infinity)));
+                    }
+                } catch (_) { /* archive is best effort */ }
+                historySlot.set(CV_SYNC.mergeHistory(historySlot.get(), { items: sorted.slice(0, CV_SYNC.HISTORY_LIMIT), deleted: [] }, HISTORY_BYTES));
+                try { localStorage.removeItem(HISTORY_KEY); } catch (_) { /* ignore */ }
+            }
+        }
+
+        /** The CV that lost a two-device conflict is kept as a saved version. */
+        function applyConflictLosers() {
+            conflictLosers.splice(0).forEach((loser, index) => {
+                if (!loser || !hasUserEnteredData(loser.cv)) return;
+                historySlot.set(CV_SYNC.withVersion(historySlot.get(), {
+                    id: Date.now() + index,
+                    at: new Date(loser.at || Date.now()).toISOString(),
+                    source: 'other-device',
+                    title: normalizeImportedString(loser.cv.personal?.name || '') || 'Untitled CV',
+                    data: JSON.parse(JSON.stringify(loser.cv))
+                }, HISTORY_BYTES));
+            });
+        }
+
+        async function runAccountSync() {
+            // Signed out: nothing to fetch, and the page must not wait for a client it will not use.
+            if (!CV_SYNC.sessionUserId()) return ['local', 'local'];
+            await whenSyncClient(3000);
+            const draftAction = draftSlot ? await draftSlot.pull() : 'none';
+            applyConflictLosers();
+            const historyAction = await historySlot.pull();
+            return [draftAction, historyAction];
+        }
+
+        function reloadForAccountCopy() {
+            try {
+                const last = Number(sessionStorage.getItem('msc.cv-sync.reloaded')) || 0;
+                if (Date.now() - last < 60000) return;
+                sessionStorage.setItem('msc.cv-sync.reloaded', String(Date.now()));
+            } catch (_) { /* no session storage: reload once anyway */ }
+            showToast('Updated from your account');
+            setTimeout(() => window.location.reload(), 900);
+        }
+
+        // The page waits a moment for the account copy so a CV made on another device opens here. When the account is
+        // slow, the page opens with this device's copy and reloads if the account copy turns out to be different.
+        async function prepareCvSync() {
+            setupCvSync();
+            const work = runAccountSync();
+            const finished = await Promise.race([work.then(() => true, () => true), new Promise(resolve => setTimeout(() => resolve(false), 3500))]);
+            if (!finished) work.then(actions => { if (actions.some(action => action === 'pull' || action === 'merge')) reloadForAccountCopy(); }).catch(() => {});
+        }
+
+        function flushCvSync() {
+            if (draftSlot) draftSlot.flush();
+            if (historySlot) historySlot.flush();
+        }
+        window.addEventListener('pagehide', flushCvSync);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushCvSync(); });
+        window.addEventListener('online', flushCvSync);
+
+        // Initialization: the normal Builder starts at once; Articleship mode starts only from the gate's onAllow.
+        function startBuilder() {
             if ('scrollRestoration' in window.history) {
                 window.history.scrollRestoration = 'manual';
             }
 
-            const saved = localStorage.getItem('cv_maker_data');
+            const saved = readDraft();
             if (saved) {
                 try { 
                     const parsed = JSON.parse(saved);
@@ -157,6 +490,21 @@
                 }
                 catch (e) { console.error('Load failed', e); }
             }
+            if (window.resolveTemplateFile && cvData.templateFile) cvData.templateFile = window.resolveTemplateFile(cvData.templateFile);
+            cvData = CV_MODE_API.normaliseDraft(CV_MODE, cvData, {
+                normal: Array.from(document.querySelectorAll('#template-select option')).map(option => option.value),
+                articleship: (window.MSCArticleship?.templates || []).map(template => template.file),
+                articleshipDefault: window.MSCArticleship?.getTemplate('articleship-layout-classic') ? 'articleship-layout-classic' : undefined
+            });
+            initializeArticleshipTemplates();
+            const initialSelect = document.getElementById('template-select');
+            const rawInitialTemplate = cvData.templateFile || initialSelect?.value || 'classic.html';
+            const initialTemplate = window.resolveTemplateFile ? window.resolveTemplateFile(rawInitialTemplate) : rawInitialTemplate;
+            cvData.templateFile = Array.from(initialSelect?.options || []).some(option => option.value === initialTemplate) ? initialTemplate : 'classic.html';
+            if (initialSelect) initialSelect.value = cvData.templateFile;
+            const initialFrame = document.getElementById('cv-frame');
+            if (initialFrame) initialFrame.src = getTemplateRenderFile(cvData.templateFile);
+            syncCurrentTemplateName();
             ensureCvDataShape();
             normalizeSectionOrder();
             loadHistory();
@@ -168,6 +516,7 @@
             initSummaryEditor();
             initSkillsEditor();
             renderEditor();
+            updateArticleshipEditor();
             renderCustomSectionEditors();
             updateProgress();
             initializeUndoRedoHistory();
@@ -181,6 +530,20 @@
                 window.addEventListener('message', (e) => {
                     if (e.data && e.data.type === 'cv-frame-ready') {
                         postToFrame();
+                    } else if (e.data && e.data.type === 'education-columns-capability') {
+                        const mainFrame = document.getElementById('cv-frame');
+                        if (!mainFrame || e.source !== mainFrame.contentWindow) return;
+                        const next = {
+                            reorderable: !!e.data.reorderable,
+                            nativeOrder: Array.isArray(e.data.nativeOrder) ? e.data.nativeOrder.slice() : null,
+                            layout: e.data.layout === 'cards' ? 'cards' : 'table'
+                        };
+                        const prev = window.__educationColumnInfo;
+                        window.__educationColumnInfo = next;
+                        if (!prev || prev.reorderable !== next.reorderable || prev.layout !== next.layout || String(prev.nativeOrder) !== String(next.nativeOrder)) {
+                            const panel = document.getElementById('education-format-panel-wrap');
+                            if (panel && panel.classList.contains('open')) renderEducationFormatControls();
+                        }
                     } else if (e.data && e.data.type === 'section-grouping-capability') {
                         const supported = !!e.data.supported;
                         if (supported !== window.__sectionGroupingSupported) {
@@ -196,6 +559,135 @@
             initResizeHandle();
             resetEditorScrollToTop();
             requestAnimationFrame(() => resetEditorScrollToTop());
+            if (IS_ARTICLESHIP_MODE) window.MSCArticleshipStage?.init?.(articleshipStageHost());
+            document.documentElement.classList.remove('cv-gating');
+            document.getElementById('cv-mode-shell')?.remove();
+        }
+
+        // ---- Articleship route: gate first, then lazy-load the feature, then boot ----
+        const GATE_ASSETS = [
+            { type: 'style', src: '/articleship-program/shared/articleship-tools.css?v=20261030-r1' },
+            // The site's shared Supabase client, as every other Articleship tool page loads it, so the gate can check enrolment.
+            { type: 'script', src: '/scripts/supabase.js?v=20261028-r2' },
+            { type: 'script', src: '/scripts/supabase-init.js?v=20261028-r2' },
+            { type: 'script', src: '/scripts/articleship-gate.js?v=20261028-r2' }
+        ];
+        const ARTICLESHIP_FEATURE_ASSETS = [
+            { type: 'script', src: '/cv-builder/cv-articleship.js?v=20261110-r1' },
+            { type: 'script', src: '/scripts/articleship-progress.js?v=20261110-r1' },
+            { type: 'script', src: '/scripts/articleship-cv-builder.js?v=20261110-r1' },
+            { type: 'style', src: '/articleship-program/cv-builder/stage.css?v=20261110-r1' },
+            { type: 'script', src: '/articleship-program/cv-builder/stage.js?v=20261203-r1' }
+        ];
+        const loadedAssets = new Set();
+        let articleshipFeaturePromise = null;
+
+        function loadAsset(asset) {
+            if (loadedAssets.has(asset.src)) return Promise.resolve();
+            return new Promise((resolve, reject) => {
+                const el = document.createElement(asset.type === 'style' ? 'link' : 'script');
+                if (asset.type === 'style') {
+                    el.rel = 'stylesheet';
+                    el.href = asset.src;
+                } else {
+                    el.src = asset.src;
+                    el.async = false;
+                }
+                el.onload = () => { loadedAssets.add(asset.src); resolve(); };
+                el.onerror = () => { el.remove(); reject(new Error('Could not load ' + asset.src)); };
+                document.head.appendChild(el);
+            });
+        }
+
+        async function loadAssets(assets) {
+            for (const asset of assets) await loadAsset(asset);
+        }
+
+        // Appends the Articleship catalog, progress, logic, stage script and stylesheet. Called only after the gate allowed.
+        function loadArticleshipFeature() {
+            if (!articleshipFeaturePromise) {
+                articleshipFeaturePromise = (async () => {
+                    await loadAssets(ARTICLESHIP_FEATURE_ASSETS);
+                    if (!window.MSCArticleship || !window.MSCArticleshipStage || !window.MSCArticleshipProgress) throw new Error('Articleship CV Builder is unavailable');
+                    articleshipDraftStore = window.MSCArticleshipProgress.open('cv-builder', { defaults: { cv: null } });
+                    // The account copy first, so a CV made on another device opens here; never wait long for it.
+                    await Promise.race([articleshipDraftStore.ready, new Promise(resolve => setTimeout(resolve, 5000))]);
+                    window.MSCArticleship.templates.forEach(template => {
+                        if (!TEMPLATES.some(existing => existing.file === template.file)) TEMPLATES.push(template);
+                    });
+                    return window.MSCArticleshipStage;
+                })().catch(error => { articleshipFeaturePromise = null; throw error; });
+            }
+            return articleshipFeaturePromise;
+        }
+
+        function showModeShell(state, retry) {
+            let shell = document.getElementById('cv-mode-shell');
+            if (!shell) {
+                shell = document.createElement('div');
+                shell.id = 'cv-mode-shell';
+                shell.className = 'ap-gate';
+                shell.setAttribute('role', 'dialog');
+                shell.setAttribute('aria-modal', 'true');
+                document.body.appendChild(shell);
+            }
+            shell.textContent = '';
+            shell.dataset.state = state;
+            const card = document.createElement('div');
+            card.className = 'ap-gate-card';
+            if (state === 'loading') {
+                const spinner = document.createElement('div');
+                spinner.className = 'ap-spinner';
+                spinner.setAttribute('aria-label', 'Loading');
+                card.appendChild(spinner);
+            } else {
+                const title = document.createElement('h1');
+                title.textContent = 'The Articleship CV Builder could not load';
+                const text = document.createElement('p');
+                text.textContent = 'Check your internet connection and try again.';
+                const again = document.createElement('button');
+                again.type = 'button';
+                again.className = 'ap-btn is-block';
+                again.textContent = 'Try again';
+                again.addEventListener('click', retry);
+                card.append(title, text, again);
+            }
+            shell.appendChild(card);
+        }
+
+        async function bootArticleship() {
+            showModeShell('loading');
+            try {
+                await loadArticleshipFeature();
+            } catch (error) {
+                console.error(error);
+                showModeShell('unavailable', bootArticleship);
+                return;
+            }
+            await prepareCvSync();
+            startBuilder();
+        }
+
+        async function bootNormal() {
+            await prepareCvSync();
+            startBuilder();
+        }
+
+        async function startArticleshipRoute() {
+            try {
+                await loadAssets(GATE_ASSETS);
+            } catch (error) {
+                console.error(error);
+                showModeShell('unavailable', startArticleshipRoute);
+                return;
+            }
+            const gate = window.MSCArticleshipGate;
+            gate.protect({ presentation: gate.builderPresentation(), location: window.location, document, onAllow: bootArticleship });
+        }
+
+        window.onload = () => {
+            if (IS_ARTICLESHIP_MODE) startArticleshipRoute();
+            else bootNormal();
         };
 
         function resetEditorScrollToTop() {
@@ -912,15 +1404,20 @@
             return normalized;
         }
 
-        async function safeRefineSection(fieldType, text, customPrompt = '') {
-            const trimmed = normalizeImportedString(text);
-            if (!trimmed) return null;
-            try {
-                return await refineSection(fieldType, trimmed, customPrompt, true);
-            } catch (error) {
-                console.warn(`Refine failed for ${fieldType}:`, error);
-                return null;
-            }
+        // AI text → safe CV HTML. A line that already carries the AI's bold keywords is only sanitised (nothing is
+        // bolded twice). A plain line gets the builder's keyword bolding in AI Enhance (as before) and stays plain in
+        // the per-section buttons (as before).
+        function aiLineToHtml(value, sectionType = 'general', autoBold = true) {
+            const raw = String(value || '').trim();
+            if (!raw) return '';
+            if (!autoBold || /<strong>|\*\*/i.test(raw)) return sanitizeSummaryHTML(convertMarkdownBoldToHTML(raw));
+            return normalizeImportedRichText(raw, sectionType);
+        }
+
+        // A line the AI kept word for word keeps the student's own formatting.
+        function aiKeepOrReplace(aiValue, originalHtml, sectionType, autoBold = true) {
+            if (getPlainTextFromHTML(aiValue) === getPlainTextFromHTML(originalHtml)) return originalHtml;
+            return aiLineToHtml(aiValue, sectionType, autoBold);
         }
 
         function buildAiEnhancePreview(data) {
@@ -943,9 +1440,11 @@
                 const projLines = [];
                 data.projects.forEach((proj, idx) => {
                     const bullets = (proj.bullets || []).map(b => getPlainTextFromHTML(b)).filter(Boolean);
-                    if (!bullets.length) return;
+                    const description = getPlainTextFromHTML(proj.description || '');
+                    if (!bullets.length && !description) return;
                     const heading = getPlainTextFromHTML(proj.title || `Project ${idx + 1}`);
-                    projLines.push(`${heading}\n${bullets.map((b, i) => `${i + 1}. ${b}`).join('\n')}`);
+                    const body = [description, ...bullets.map((b, i) => `${i + 1}. ${b}`)].filter(Boolean);
+                    projLines.push(`${heading}\n${body.join('\n')}`);
                 });
                 if (projLines.length) lines.push(`Projects:\n${projLines.join('\n\n')}`);
             }
@@ -1201,6 +1700,29 @@
                     width: boundedWidth
                 };
             });
+
+            // Optional column order chosen in Table format (absent = the template's own order).
+            const order = normalizeEducationColumnOrderKeys(cvData.tableSettings.education.order);
+            if (order) cvData.tableSettings.education.order = order;
+            else delete cvData.tableSettings.education.order;
+        }
+
+        function normalizeEducationColumnOrderKeys(order) {
+            if (!Array.isArray(order)) return null;
+            const keys = Object.keys(EDUCATION_COLUMN_META);
+            const result = order.filter((key, index) => keys.includes(key) && order.indexOf(key) === index);
+            if (!result.length) return null;
+            keys.forEach((key) => { if (!result.includes(key)) result.push(key); });
+            return result;
+        }
+
+        // The order the Table format panel lists: the user's own order, else the order the
+        // current template draws its columns in (reported by the preview frame).
+        function getEducationColumnOrder() {
+            ensureCvDataShape();
+            return normalizeEducationColumnOrderKeys(cvData.tableSettings.education.order)
+                || normalizeEducationColumnOrderKeys(window.__educationColumnInfo?.nativeOrder)
+                || Object.keys(EDUCATION_COLUMN_META);
         }
 
         function getEducationTableSettings() {
@@ -1454,10 +1976,14 @@
             setEditorScrollTop(preservedScrollTop);
 
             const frame = document.getElementById('cv-frame');
-            if (frame && frame.getAttribute('src') !== targetTemplate) {
+            const renderFile = getTemplateRenderFile(targetTemplate);
+            cvData.templateFile = targetTemplate;
+            updateArticleshipEditor();
+            if (frame && frame.getAttribute('src') !== renderFile) {
                 const overlay = document.querySelector('.loading-overlay');
                 if (overlay) overlay.classList.add('active');
-                frame.src = targetTemplate;
+                window.__educationColumnInfo = null; // the new template reports its own columns
+                frame.src = renderFile;
                 frame.onload = () => {
                     setTimeout(() => {
                         postToFrame({ skipHistory: true });
@@ -1575,6 +2101,7 @@
             document.getElementById('inp-email').value = cvData.personal.email || '';
             document.getElementById('inp-linkedin').value = cvData.personal.linkedin || '';
             document.getElementById('inp-location').value = cvData.personal.location || '';
+            renderCvPhotoField();
             setSummaryEditorValue(cvData.summary || '');
             setSkillsEditorValue(cvData.skills || '');
 
@@ -1606,16 +2133,39 @@
             if (!container) return;
 
             const settings = getEducationTableSettings();
-            container.innerHTML = Object.entries(EDUCATION_COLUMN_META).map(([key, meta]) => {
+            const order = getEducationColumnOrder();
+            // Arrows appear once the preview confirms it can reorder (an older cached preview
+            // script never answers, and card-style templates answer "no").
+            const info = window.__educationColumnInfo;
+            const canReorder = info?.reorderable === true;
+            const noteText = info?.layout === 'cards'
+                ? 'This template shows education as cards, not columns. Pick a table template to change the column order.'
+                : "This template's education columns can't be reordered. Pick another table template to change the order.";
+            const note = info?.reorderable === false ? `
+                <div class="table-format-note">${noteText}</div>` : '';
+            container.innerHTML = note + order.map((key, index) => {
+                const meta = EDUCATION_COLUMN_META[key];
                 const config = settings[key];
                 const width = Math.round(Number(config?.width) || 0);
                 const disabledAttr = config?.visible === false ? 'disabled' : '';
+                const upDisabled = index === 0 ? 'disabled' : '';
+                const downDisabled = index === order.length - 1 ? 'disabled' : '';
                 return `
                     <div class="table-format-row">
-                        <label class="table-format-label">
-                            <input type="checkbox" ${config?.visible === false ? '' : 'checked'} onchange="toggleEducationColumnVisibility('${key}', this.checked)">
-                            <span>${meta.label}</span>
-                        </label>
+                        <div class="table-format-name">
+                            ${canReorder ? `<div class="table-format-move" role="group" aria-label="Move ${meta.label} column">
+                                <button type="button" class="table-format-move-btn" ${upDisabled} onclick="moveEducationColumn('${key}', -1)" aria-label="Move ${meta.label} left (up)" title="Move left">
+                                    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                                <button type="button" class="table-format-move-btn" ${downDisabled} onclick="moveEducationColumn('${key}', 1)" aria-label="Move ${meta.label} right (down)" title="Move right">
+                                    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                            </div>` : ''}
+                            <label class="table-format-label">
+                                <input type="checkbox" ${config?.visible === false ? '' : 'checked'} onchange="toggleEducationColumnVisibility('${key}', this.checked)">
+                                <span>${meta.label}</span>
+                            </label>
+                        </div>
                         <div class="table-format-controls">
                             <input class="table-format-range" type="range" min="${meta.min}" max="${meta.max}" value="${width}" ${disabledAttr}
                                 oninput="updateEducationColumnWidth('${key}', this.value, true)" onchange="updateEducationColumnWidth('${key}', this.value)">
@@ -1658,6 +2208,22 @@
             settings[columnKey].width = Math.max(meta.min, Math.min(meta.max, parsed));
             if (!skipRender) renderEducationFormatControls();
             postToFrame();
+        }
+
+        function moveEducationColumn(columnKey, direction) {
+            const order = getEducationColumnOrder().slice();
+            const from = order.indexOf(columnKey);
+            const to = from + direction;
+            if (from < 0 || to < 0 || to >= order.length) return;
+            [order[from], order[to]] = [order[to], order[from]];
+            cvData.tableSettings.education.order = order;
+            renderEducationFormatControls();
+            postToFrame();
+            // Keep focus on the moved column's arrow so repeated presses keep moving it.
+            const buttons = document.querySelectorAll(`#education-format-panel .table-format-move-btn[onclick*="'${columnKey}'"]`);
+            const target = buttons[direction < 0 ? 0 : 1];
+            if (target && !target.disabled) target.focus();
+            else if (buttons[direction < 0 ? 1 : 0]) buttons[direction < 0 ? 1 : 0].focus();
         }
 
         function resetEducationTableSettings() {
@@ -1925,6 +2491,119 @@
 
             postToFrame();
             updateProgress();
+        }
+
+        // ---------- Optional profile photo ----------
+        // The photo is cropped to a passport shape (3:4) and saved inside the CV as a small JPEG, so it follows the
+        // draft, saved versions and the account sync like every other field. Templates place it themselves.
+        const CV_PHOTO_WIDTH = 270;
+        const CV_PHOTO_HEIGHT = 360;
+        const CV_PHOTO_MAX_FILE_BYTES = 15 * 1024 * 1024;
+        const CV_PHOTO_PATTERN = /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/]+=*$/i;
+
+        function getCvPhoto() {
+            const photo = cvData && cvData.personal ? cvData.personal.photo : '';
+            return typeof photo === 'string' && CV_PHOTO_PATTERN.test(photo) ? photo : '';
+        }
+
+        function setCvPhotoHint(text, isError) {
+            const hint = document.getElementById('cv-photo-hint');
+            if (!hint) return;
+            hint.textContent = text;
+            hint.classList.toggle('is-error', !!isError);
+        }
+
+        function renderCvPhotoField() {
+            const photo = getCvPhoto();
+            const thumb = document.getElementById('cv-photo-thumb');
+            const upload = document.getElementById('cv-photo-upload');
+            const remove = document.getElementById('cv-photo-remove');
+            if (thumb) {
+                thumb.style.backgroundImage = photo ? `url("${photo}")` : '';
+                thumb.classList.toggle('has-photo', !!photo);
+                thumb.setAttribute('aria-label', photo ? 'Change photo' : 'Upload a photo');
+            }
+            if (upload) upload.textContent = photo ? 'Change photo' : 'Upload photo';
+            if (remove) remove.hidden = !photo;
+            setCvPhotoHint(photo
+                ? 'Shown on every template. Remove it any time.'
+                : 'Skip it if you like. Every template makes room for it on its own.');
+        }
+
+        function openCvPhotoPicker() {
+            const input = document.getElementById('inp-photo');
+            if (input) input.click();
+        }
+
+        function loadCvPhotoImage(file) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+                img.src = url;
+            });
+        }
+
+        // Centre-crop to 3:4, keeping a little more of the top of a tall photo, where the face usually is.
+        function cropCvPhoto(img) {
+            const ratio = CV_PHOTO_WIDTH / CV_PHOTO_HEIGHT;
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            let sw = w;
+            let sh = h;
+            if (w / h > ratio) sw = h * ratio; else sh = w / ratio;
+            const sx = (w - sw) / 2;
+            const sy = (h - sh) * 0.3;
+            const canvas = document.createElement('canvas');
+            canvas.width = CV_PHOTO_WIDTH;
+            canvas.height = CV_PHOTO_HEIGHT;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+            // Keep it small: the photo travels with every saved version of the CV.
+            let quality = 0.85;
+            let photo = canvas.toDataURL('image/jpeg', quality);
+            while (photo.length > 60000 && quality > 0.5) {
+                quality -= 0.1;
+                photo = canvas.toDataURL('image/jpeg', quality);
+            }
+            return photo;
+        }
+
+        async function handleCvPhotoFile(input) {
+            const file = input && input.files && input.files[0];
+            if (input) input.value = '';
+            if (!file) return;
+            if (file.type && !file.type.startsWith('image/')) {
+                setCvPhotoHint('Please choose a photo (JPG or PNG).', true);
+                return;
+            }
+            if (file.size > CV_PHOTO_MAX_FILE_BYTES) {
+                setCvPhotoHint('That photo is too large. Please choose one under 15 MB.', true);
+                return;
+            }
+            setCvPhotoHint('Adding your photo…');
+            try {
+                const img = await loadCvPhotoImage(file);
+                const photo = cropCvPhoto(img);
+                if (!CV_PHOTO_PATTERN.test(photo)) throw new Error('encode');
+                if (!cvData.personal) cvData.personal = { name: "", tagline: "", contact: "", phone: "", email: "", linkedin: "", location: "", socialLinks: [] };
+                cvData.personal.photo = photo;
+                renderCvPhotoField();
+                postToFrame();
+            } catch (error) {
+                renderCvPhotoField();
+                setCvPhotoHint('This photo could not be opened. Please try a JPG or PNG.', true);
+            }
+        }
+
+        function removeCvPhoto() {
+            if (cvData && cvData.personal) delete cvData.personal.photo;
+            renderCvPhotoField();
+            postToFrame();
         }
 
         function updateEdu(index, field, value) {
@@ -2488,7 +3167,7 @@
         }
 
         // Template Sidebar Logic
-        const TEMPLATES = window.CV_TEMPLATE_CATALOG || [];
+        const TEMPLATES = [...(window.CV_TEMPLATE_CATALOG || [])];
         const templateSelect = document.getElementById('template-select');
         if (templateSelect && TEMPLATES.length) {
             const rawTemplate = templateSelect.value || 'classic.html';
@@ -2578,19 +3257,37 @@
             }
         }
 
+        // Bold Modern, Inset Frame and Clean Rule are the free templates; the export Worker exports any other template
+        // only for an enrolled student. The list lives in scripts/program-access.js and must equal the Worker's.
+        const FREE_TEMPLATES = window.MSCProgramAccess?.FREE_TEMPLATES || ['bold-modern.html', 'inset-frame.html', 'clean-rule.html'];
+
         function renderTemplateCards() {
             const grid = document.getElementById('template-grid');
             const currentTemplate = document.getElementById('template-select').value;
+            if (IS_ARTICLESHIP_MODE && window.MSCArticleshipStage?.renderTemplateCards?.(grid, currentTemplate)) {
+                initLazyLoading();
+                return;
+            }
             
-            grid.innerHTML = TEMPLATES.map(t => `
+            const templates = TEMPLATES.filter(t => isArticleshipTemplate(t.file) === IS_ARTICLESHIP_MODE);
+            // The free templates come first, in the order FREE_TEMPLATES lists them; the rest keep their order.
+            const freeRank = t => { const i = FREE_TEMPLATES.indexOf(getTemplateRenderFile(t.file)); return i === -1 ? FREE_TEMPLATES.length : i; };
+            templates.sort((a, b) => freeRank(a) - freeRank(b));
+            const groupTitle = t => IS_ARTICLESHIP_MODE ? '' : (freeRank(t) < FREE_TEMPLATES.length ? 'Free templates' : 'Premium templates');
+            let lastGroup = '';
+            grid.innerHTML = templates.map(t => {
+                const group = groupTitle(t);
+                const heading = group && group !== lastGroup ? `<div class="template-group-title">${group}</div>` : '';
+                lastGroup = group || lastGroup;
+                return `${heading}
                 <div class="template-card ${t.file === currentTemplate ? 'active' : ''}" onclick="selectTemplate('${t.file}', '${t.name}')">
                     <div class="template-card-preview">
-                        <iframe data-src="${t.file}" data-template="${t.file}"></iframe>
+                        <iframe data-src="${getTemplateRenderFile(t.file)}" data-template="${t.file}"></iframe>
                         <div class="template-loading" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12px;color:#9ca3af;">Loading...</div>
                     </div>
-                    <div class="template-card-name">${t.name}</div>
-                </div>
-            `).join('');
+                    <div class="template-card-name">${t.name}${t.file === 'articleship-classic-academic' ? ' <span class="articleship-pick">My pick</span>' : ''}</div>
+                </div>`;
+            }).join('');
             
             // Initialize lazy loading after rendering
             initLazyLoading();
@@ -2701,16 +3398,30 @@
         function buildPreviewPayload(options = {}) {
             const useDemoFallback = !!options.useDemoFallback;
             normalizeSectionOrder();
-            const source = (useDemoFallback && !hasUserEnteredData(cvData)) ? DEMO_PREVIEW_DATA : cvData;
+            const templateFile = options.templateFile || getSelectedTemplateFile();
+            const hasDraft = isArticleshipTemplate(templateFile) ? hasArticleshipDraftData(cvData) : hasUserEnteredData(cvData);
+            const useArticleshipDemo = useDemoFallback && isArticleshipTemplate(templateFile)
+                && (!hasDraft || window.MSCArticleship.hasUnchangedStarterContent(cvData));
+            const stageSource = useDemoFallback && IS_ARTICLESHIP_MODE
+                ? window.MSCArticleshipStage?.previewSource?.(templateFile) : null;
+            const source = stageSource || (useArticleshipDemo
+                ? window.MSCArticleship.createStarter(templateFile, getDefaultTableSettings())
+                : ((useDemoFallback && !hasDraft) ? DEMO_PREVIEW_DATA : cvData));
             const payload = JSON.parse(JSON.stringify(source));
+            const articleshipTemplate = window.MSCArticleship?.getTemplate(templateFile);
+            payload.articleshipApplicant = Boolean(articleshipTemplate);
+            payload.articleshipGallery = articleshipTemplate?.kind === 'gallery';
+            payload.articleshipLayoutName = window.MSCArticleshipStage?.layoutName?.(templateFile) || articleshipTemplate?.name || '';
             if (!payload.sectionOrder || !payload.sectionOrder.length) payload.sectionOrder = [...BASE_SECTION_ORDER];
             if (!payload.personal) payload.personal = { name: "", tagline: "", contact: "", phone: "", email: "", linkedin: "", location: "", socialLinks: [] };
             if (!payload.personal.socialLinks) payload.personal.socialLinks = [];
             payload.themeAccent = normalizeHexColor(payload.themeAccent || cvData.themeAccent || '');
             payload.themeFont = String(payload.themeFont || cvData.themeFont || '').trim();
-            payload.sectionTitles = cvData.sectionTitles || {};
-            payload.sectionGroups = cvData.sectionGroups || {};
-            payload.sectionLabels = cvData.sectionLabels || {};
+            window.MSCArticleshipStage?.theme?.(templateFile, payload);
+            const fromSource = Boolean(stageSource || useArticleshipDemo);
+            payload.sectionTitles = fromSource ? (source.sectionTitles || {}) : (cvData.sectionTitles || {});
+            payload.sectionGroups = fromSource ? (source.sectionGroups || {}) : (cvData.sectionGroups || {});
+            payload.sectionLabels = fromSource ? (source.sectionLabels || {}) : (cvData.sectionLabels || {});
             applyFormattedContact(payload);
             return payload;
         }
@@ -2718,7 +3429,7 @@
         function injectPreviewData(iframe) {
             try {
                 if (iframe.contentWindow) {
-                    const payload = buildPreviewPayload({ useDemoFallback: true });
+                    const payload = buildPreviewPayload({ useDemoFallback: true, templateFile: iframe.dataset.template });
                     iframe.contentWindow.postMessage({ type: 'update-cv', payload }, '*');
                 }
             } catch (e) {
@@ -2727,12 +3438,19 @@
         }
 
         function selectTemplate(file, name) {
+            // A template outside the active mode's catalog can never be selected.
+            if (isArticleshipTemplate(file) !== IS_ARTICLESHIP_MODE) return;
             const select = document.getElementById('template-select');
             const nameSpan = document.getElementById('current-template-name');
             
             select.value = file;
             if (nameSpan) nameSpan.textContent = name;
-            
+            if (applyArticleshipStarter(file)) {
+                ensureCvDataShape();
+                normalizeSectionOrder();
+                renderEditor();
+                updateProgress();
+            }
             changeTemplate();
             toggleTemplateSidebar(false);
         }
@@ -2753,6 +3471,7 @@
             if (!skipHistory) pushUndoStateFromCurrent();
             updateUndoRedoControls();
             window.syncPreviewControls?.();
+            window.MSCArticleshipStage?.onChange?.();
         }
 
         function changeTemplate(options = {}) {
@@ -2760,8 +3479,11 @@
             const frame = document.getElementById('cv-frame');
             const skipHistory = !!options.skipHistory;
 
+            cvData.templateFile = select.value || 'classic.html';
+            updateArticleshipEditor();
             document.querySelector('.loading-overlay').classList.add('active');
-            frame.src = select.value;
+            window.__educationColumnInfo = null; // the new template reports its own columns
+            frame.src = getTemplateRenderFile(select.value);
             syncCurrentTemplateName();
             frame.onload = () => {
                 setTimeout(() => {
@@ -2779,7 +3501,9 @@
             if (getPlainTextFromHTML(cvData.skills || '')) filled++;
             if (cvData.education.length) filled += 1.5;
             if (cvData.experience.length) filled += 1.5;
-            const pct = Math.min((filled / total) * 100, 100);
+            const pct = isArticleshipTemplate()
+                ? window.MSCArticleship.getProgress(cvData)
+                : Math.min((filled / total) * 100, 100);
             document.getElementById('progress-fill').style.width = pct + '%';
             const percentEl = document.getElementById('progress-percent');
             if (percentEl) percentEl.textContent = `${Math.round(pct)}%`;
@@ -2799,7 +3523,10 @@
             setTimeout(() => t.classList.remove('show'), 2000);
         }
 
-        function saveLocal() { localStorage.setItem('cv_maker_data', JSON.stringify(cvData)); }
+        function saveLocal() {
+            cvData.templateFile = getSelectedTemplateFile();
+            writeDraft(cvData);
+        }
 
         function manualSave() {
             saveLocal();
@@ -2852,7 +3579,7 @@
                     sectionOrder: [...BASE_SECTION_ORDER],
                     tableSettings: getDefaultTableSettings()
                 };
-                localStorage.removeItem('cv_maker_data');
+                clearDraft();
                 renderEditor();
                 updateCV();
                 showToast('Form cleared. Saved versions preserved.');
@@ -2921,20 +3648,54 @@ document.addEventListener('click', (e) => {
     }
 });
 
+// The export Worker renders the chosen template itself and checks the student's enrollment, so the browser sends the
+// template file and the CV data (the same payload the preview gets), plus the signed-in session token. It never
+// sends HTML. Premium templates are refused by the Worker unless the token belongs to an enrolled student. This page
+// loads the site's shared client only for a signed-in student (whenSyncClient), so a signed-out student sends no token.
+async function getExportAccessToken() {
+    // Wait long enough for the login client on a slow phone. A signed-out student has no client and no token (fine for
+    // the free templates). A signed-in student whose client did not load in time must retry, not be told to enrol.
+    const client = await whenSyncClient(8000);
+    if (!client) {
+        if (typeof CV_SYNC !== 'undefined' && CV_SYNC.sessionUserId && CV_SYNC.sessionUserId()) {
+            throw new Error('We could not check your login. Check your internet connection and try again.');
+        }
+        return '';
+    }
+    try {
+        const { data } = await client.auth.getSession();
+        return data?.session?.access_token || '';
+    } catch (_) {
+        return '';
+    }
+}
+
+// A failed export tells the student what to do next in the page's own notice popup, never in a browser alert.
+// 403 = the template is premium and this account has no eligible program; 401 = the login expired.
+function showExportError(error, extension) {
+    const kind = extension === 'docx' ? 'Word' : 'PDF';
+    const status = error && error.status;
+    const message = String((error && error.message) || '').trim();
+    if (status === 403) {
+        // Closing the notice opens the template picker, where the free templates are listed first.
+        showNoticeModal('Premium template', 'This template is part of our premium collection. Enrol in an MSC program to download it, or switch to a free template: Bold Modern, Inset Frame or Clean Rule.', true,
+            () => { if (typeof toggleTemplateSidebar === 'function') toggleTemplateSidebar(true); });
+    } else if (status === 401) {
+        showNoticeModal('Please log in again', 'Your login has expired. Log in again to download your CV.');
+    } else if (status === 429) {
+        showNoticeModal(`Could not download your ${kind}`, 'Our servers are busy right now. Please try again in a minute.');
+    } else {
+        showNoticeModal(`Could not download your ${kind}`, message && !/^Failed to fetch$|^Load failed$|^NetworkError/i.test(message)
+            ? message
+            : 'We could not reach the download service. Check your internet connection and try again.');
+    }
+}
+
 async function downloadCvFile(format = 'pdf') {
     // Hide the dropdown after selection
     const menu = document.getElementById('download-menu-popover');
     if (menu) menu.classList.remove('active');
     
-    const frame = document.getElementById('cv-frame');
-    const doc = frame?.contentDocument || frame?.contentWindow?.document;
-
-    // Safety check: make sure the iframe preview is loaded
-    if (!frame || !doc) {
-        alert('Preview not ready yet. Please wait a moment and try again.');
-        return;
-    }
-
     // Build a clean filename from user's name
     const extension = format === 'docx' ? 'docx' : 'pdf';
     const route = format === 'docx' ? 'docx' : 'pdf';
@@ -2945,28 +3706,36 @@ async function downloadCvFile(format = 'pdf') {
     overlay?.classList.add('active');
 
     try {
-        // ── Step 1: Extract the FULL HTML from the iframe ─────────────
-        // We grab the entire <html>...</html> including <head> (styles/fonts)
-        // and <body> (content). This way the Worker's Chromium renders it
-        // with the exact same styling the user sees in the preview.
-        const fullHTML = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+        // ── Step 1: Say which template and which data to render ──────
+        const template = getTemplateRenderFile(getSelectedTemplateFile());
+        const data = buildPreviewPayload({ useDemoFallback: false });
+        // The Articleship stage asks for the CV without its programme header and footer; the preview keeps them.
+        window.MSCArticleshipStage?.exportData?.(data);
+        const headers = { 'Content-Type': 'application/json' };
+        const token = await getExportAccessToken();
+        if (token) headers.Authorization = `Bearer ${token}`;
+        // A premium template cannot succeed without a session token, and the Worker would answer 403 ("enrol in a
+        // program") for an enrolled student whose login expired. Ask them to log in instead.
+        if (!token && typeof FREE_TEMPLATES !== 'undefined' && !FREE_TEMPLATES.includes(template)) {
+            throw Object.assign(new Error('Your login has expired.'), { status: 401 });
+        }
 
-        // ── Step 2: POST the HTML to our Cloudflare Worker ───────────
+        // ── Step 2: POST it to our Cloudflare Worker ─────────────────
         // Includes a retry mechanism to gracefully handle high traffic (429 errors).
         let res;
         let retries = 3;
-        
+
         while (retries > 0) {
             res = await fetch(`${FILE_WORKER_URL}/${route}`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ html: fullHTML, filename }),
+                headers,
+                body: JSON.stringify({ template, data, filename }),
             });
 
             if (res.status === 429) {
                 retries--;
                 if (retries === 0) {
-                    throw new Error("Servers are currently experiencing high traffic. Please try again in a minute.");
+                    throw Object.assign(new Error("Servers are currently experiencing high traffic. Please try again in a minute."), { status: 429 });
                 }
                 // Wait 3 seconds before retrying
                 await new Promise(r => setTimeout(r, 3000));
@@ -2982,7 +3751,7 @@ async function downloadCvFile(format = 'pdf') {
                 const errJSON = await res.json();
                 errMsg = errJSON.error || errMsg;
             } catch (_) {}
-            throw new Error(errMsg);
+            throw Object.assign(new Error(errMsg), { status: res.status });
         }
 
         // ── Step 4: Deliver to Flutter or the browser ────────────────
@@ -2992,7 +3761,7 @@ async function downloadCvFile(format = 'pdf') {
         showToast(`${extension.toUpperCase()} downloaded!`);
     } catch (e) {
         console.error(`${extension.toUpperCase()} generation error:`, e);
-        alert(`${extension.toUpperCase()} download failed: ` + e.message);
+        showExportError(e, extension);
     } finally {
         // Always hide the spinner, even on error
         overlay?.classList.remove('active');
@@ -3040,26 +3809,156 @@ async function deliverDownloadedBlob(blob, filename) {
 }
 
         // AI & Import Logic
-        async function refineSection(fieldType, text, customPrompt = '', approvedBatch = false) {
+        // ── AI (cv-maker Worker) ─────────────────────────────────────────────────────────────────────────────
+        // The Worker checks every line before answering: complete, finished, truthful and clearly better. If any
+        // line fails it answers with an error and NOTHING changes here. Never a half-improved CV.
+        const AI_REQUEST_TIMEOUT_MS = 200000;
+        let lastAiTips = [];
+
+        function currentAiTemplateFile() {
+            return document.getElementById('template-select')?.value || 'classic.html';
+        }
+
+        function currentAiTemplateId() {
+            const renderFile = getTemplateRenderFile(currentAiTemplateFile());
+            return 'template_' + renderFile.replace('cv', '').replace('-', '').replace('.html', '');
+        }
+
+        function currentAiPrompt(customPrompt = '') {
+            return isArticleshipTemplate(currentAiTemplateFile())
+                ? window.MSCArticleship.buildAiPrompt(customPrompt || '')
+                : (customPrompt || '');
+        }
+
+        // What the AI may read: the CV's text only. No phone, email, links or photo.
+        function aiCvContext(data = cvData) {
+            const text = value => getPlainTextFromHTML(value || '');
+            const list = items => (Array.isArray(items) ? items : []).map(text).filter(Boolean);
+            return {
+                personal: { name: text(data.personal?.name), tagline: text(data.personal?.tagline) },
+                summary: text(data.summary),
+                education: (data.education || []).map(e => ({ degree: text(e?.degree), institute: text(e?.institute), year: text(e?.year), marks: text(e?.marks), remarks: text(e?.remarks) })),
+                experience: (data.experience || []).map(e => ({ role: text(e?.role), company: text(e?.company), dates: text(e?.dates), category: text(e?.category), intro: text(e?.intro), bullets: list(e?.bullets) })),
+                projects: (data.projects || []).map(p => ({ title: text(p?.title), description: text(p?.description), bullets: list(p?.bullets) })),
+                certifications: (data.certifications || []).map(c => ({ name: text(c?.name), issuer: text(c?.issuer) })).filter(c => c.name),
+                achievements: list(data.achievements),
+                leadership: list(data.leadership),
+                interests: list(data.interests),
+                skills: text(data.skills)
+            };
+        }
+
+        async function callCvWorker(path, payload) {
+            // Old WebViews without AbortController still work, just without the time limit.
+            const controller = typeof AbortController === 'function' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS) : null;
+            try {
+                const response = await fetch(`${WORKER_URL}${path}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    ...(controller ? { signal: controller.signal } : {})
+                });
+                let res = null;
+                try { res = await response.json(); } catch (_) { res = null; }
+                if (!res || typeof res !== 'object') {
+                    throw new Error(response.ok
+                        ? 'The AI answer could not be read, so nothing was changed. Please try again.'
+                        : `The AI is not answering right now (${response.status}), so nothing was changed. Please try again in a minute.`);
+                }
+                return res;
+            } catch (error) {
+                if (error?.name === 'AbortError') throw new Error('The AI took too long, so nothing was changed. Please try again.');
+                if (error instanceof TypeError) throw new Error('Could not reach the AI. Check your internet connection and try again. Nothing was changed.');
+                throw error;
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+
+        function aiFailureMessage(res, fallback = 'The AI could not finish, so nothing was changed. Please try again.') {
+            let message = String(res?.error || fallback);
+            const lines = Array.isArray(res?.failed_lines) ? res.failed_lines.filter(Boolean) : [];
+            if (lines.length) {
+                message += `\n\nAdd a little detail to these lines (what you did, for whom, how many), then try again:\n• ${lines.slice(0, 6).join('\n• ')}`;
+                if (lines.length > 6) message += `\n• …and ${lines.length - 6} more`;
+            }
+            return message;
+        }
+
+        function setAiBusy(active, message = '', title = 'AI is improving your CV') {
+            const overlay = document.querySelector('.loading-overlay');
+            const text = document.getElementById('ai-spinner-text');
+            if (text) text.textContent = active ? message : '';
+            overlay?.classList.toggle('active', !!active);
+            const busy = document.getElementById('ai-busy-overlay');
+            if (busy) {
+                const titleEl = document.getElementById('ai-busy-title');
+                const subEl = document.getElementById('ai-busy-sub');
+                if (active && titleEl) titleEl.textContent = title;
+                if (active && subEl) subEl.textContent = message;
+                busy.classList.toggle('open', !!active);
+                busy.setAttribute('aria-hidden', active ? 'false' : 'true');
+            }
+            // Nothing can be clicked, tabbed into or typed while the AI works: its answer is applied to the CV exactly as it
+            // was sent. `inert` covers the keyboard (Tab) as well as the mouse; the blur covers WebViews without it.
+            if (active && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+            if (active) {
+                document.querySelectorAll('body > *:not(#ai-busy-overlay):not(script):not(style)').forEach(el => {
+                    if (el.inert) return;
+                    el.inert = true;
+                    el.setAttribute('data-ai-inert', '');
+                });
+            } else {
+                document.querySelectorAll('[data-ai-inert]').forEach(el => {
+                    el.inert = false;
+                    el.removeAttribute('data-ai-inert');
+                });
+            }
+            document.body.classList.toggle('ai-busy', !!active);
+        }
+
+        function showAiError(title, message) {
+            setAiBusy(false);
+            if (typeof showNoticeModal === 'function') showNoticeModal(title, message, true);
+            else alert(message);
+        }
+
+        async function aiSectionConsent() {
+            if (!window.MscAiConsent || !await window.MscAiConsent.request({
+                feature: 'AI Writing Assistant',
+                data: 'the CV section you selected'
+            })) throw new Error('AI processing permission was not granted.');
+        }
+
+        // Something the student has to add before the AI can help: no AI call was made, so it is not an AI failure.
+        function aiNeedsInput(message) {
+            const error = new Error(message);
+            error.aiTitle = 'Add a little more first';
+            return error;
+        }
+
+        const AI_CHANGED_WHILE_WORKING = 'Your CV changed while the AI was working, so nothing was changed. Please run it again.';
+
+        async function refineSection(fieldType, text, customPrompt = '', options = {}) {
             const trimmed = (text || '').trim();
             if (!trimmed) throw new Error('Nothing to refine');
-
-            const templateFile = document.getElementById('template-select')?.value || 'classic.html';
-            const templateId = 'template_' + templateFile.replace('cv', '').replace('-', '').replace('.html', '');
-
-            if (!approvedBatch && (!window.MscAiConsent || !await window.MscAiConsent.request({
+            const opts = typeof options === 'boolean' ? { approvedBatch: options } : (options || {});
+            if (!opts.approvedBatch && (!window.MscAiConsent || !await window.MscAiConsent.request({
                 feature: 'AI Writing Assistant',
                 data: 'the CV section you selected'
             }))) throw new Error('AI processing permission was not granted.');
-            const response = await fetch(`${WORKER_URL}/refine-section`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: trimmed, field_type: fieldType, template_id: templateId, custom_prompt: customPrompt || '' })
-            });
-            const res = await response.json();
-            if (!res.ok || !res.refined_text) {
-                throw new Error(res.error || 'Refine failed');
-            }
+            const payload = {
+                text: trimmed,
+                field_type: fieldType,
+                template_id: currentAiTemplateId(),
+                custom_prompt: currentAiPrompt(customPrompt),
+                context: aiCvContext()
+            };
+            if (Number.isInteger(opts.sectionIndex)) payload.section_index = opts.sectionIndex;
+            const res = await callCvWorker('/refine-section', payload);
+            if (!res.ok || !res.refined_text) throw new Error(aiFailureMessage(res));
+            lastAiTips = Array.isArray(res.tips) ? res.tips : [];
             return res.refined_text;
         }
 
@@ -3129,6 +4028,46 @@ async function deliverDownloadedBlob(blob, filename) {
             return parts.length ? parts : [text];
         }
 
+        // Marks the words that changed inside one rewritten line, so the student sees exactly what the AI did.
+        // Returns null when the two lines share too little to compare word by word (then the whole line is shown as changed).
+        function markChangedWords(beforeLine, afterLine) {
+            const a = String(beforeLine || '').split(' ').filter(Boolean);
+            const b = String(afterLine || '').split(' ').filter(Boolean);
+            const n = a.length;
+            const m = b.length;
+            if (!n || !m || n * m > 40000) return null;
+            const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+            for (let i = n - 1; i >= 0; i--) {
+                for (let j = m - 1; j >= 0; j--) {
+                    dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+                }
+            }
+            if (dp[0][0] < Math.max(n, m) * 0.3) return null;
+            const keepA = new Array(n).fill(false);
+            const keepB = new Array(m).fill(false);
+            let i = 0;
+            let j = 0;
+            while (i < n && j < m) {
+                if (a[i] === b[j]) { keepA[i] = true; keepB[j] = true; i++; j++; }
+                else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+                else j++;
+            }
+            const toHtml = (words, keep) => {
+                const out = [];
+                let run = [];
+                const flush = () => { if (run.length) { out.push(`<mark>${run.join(' ')}</mark>`); run = []; } };
+                words.forEach((word, idx) => {
+                    if (keep[idx]) { flush(); out.push(escapeHtml(word)); }
+                    else run.push(escapeHtml(word));
+                });
+                flush();
+                return out.join(' ');
+            };
+            return { before: toHtml(a, keepA), after: toHtml(b, keepB) };
+        }
+
+        // Lines are paired row by row: a kept line sits opposite itself, a rewritten line opposite its rewrite, and a line
+        // with no partner (a drafted point) gets a blank spacer opposite it. Both panes then have the same rows.
         function buildLineDiff(beforeText, afterText) {
             const beforeLines = splitPreviewLines(beforeText);
             const afterLines = splitPreviewLines(afterText);
@@ -3161,10 +4100,39 @@ async function deliverDownloadedBlob(blob, filename) {
                 }
             }
 
-            return {
-                before: beforeLines.map((line, idx) => ({ line, type: beforeStates[idx] })),
-                after: afterLines.map((line, idx) => ({ line, type: afterStates[idx] }))
-            };
+            const before = [];
+            const after = [];
+            i = 0;
+            j = 0;
+            while (i < n || j < m) {
+                if (i < n && j < m && beforeStates[i] === 'unchanged' && afterStates[j] === 'unchanged') {
+                    before.push({ line: beforeLines[i], type: 'unchanged' });
+                    after.push({ line: afterLines[j], type: 'unchanged' });
+                    i++;
+                    j++;
+                    continue;
+                }
+                const removed = [];
+                const added = [];
+                while (i < n && beforeStates[i] !== 'unchanged') removed.push(i++);
+                while (j < m && afterStates[j] !== 'unchanged') added.push(j++);
+                if (!removed.length && !added.length) {
+                    // Cannot happen (matched lines come in equal numbers); never loop forever if it ever did.
+                    if (i < n) { before.push({ line: beforeLines[i], type: beforeStates[i] }); after.push({ type: 'spacer' }); i++; }
+                    if (j < m) { before.push({ type: 'spacer' }); after.push({ line: afterLines[j], type: afterStates[j] }); j++; }
+                    continue;
+                }
+                const rows = Math.max(removed.length, added.length);
+                for (let k = 0; k < rows; k++) {
+                    const b = removed[k] !== undefined ? beforeLines[removed[k]] : null;
+                    const a = added[k] !== undefined ? afterLines[added[k]] : null;
+                    const marks = b !== null && a !== null ? markChangedWords(b, a) : null;
+                    before.push(b === null ? { type: 'spacer' } : { line: b, type: 'removed', html: marks ? marks.before : null });
+                    after.push(a === null ? { type: 'spacer' } : { line: a, type: 'added', html: marks ? marks.after : null });
+                }
+            }
+
+            return { before, after };
         }
 
         function renderDiffPanel(el, entries, emptyLabel) {
@@ -3174,13 +4142,54 @@ async function deliverDownloadedBlob(blob, filename) {
                 return;
             }
             el.innerHTML = entries.map((entry) => {
+                if (entry.type === 'spacer') return '<span class="diff-line diff-spacer" aria-hidden="true"> </span>';
                 const cls = entry.type === 'added'
                     ? 'diff-added'
                     : entry.type === 'removed'
                         ? 'diff-removed'
                         : 'diff-unchanged';
-                return `<span class="diff-line ${cls}">${escapeHtml(entry.line || ' ')}</span>`;
+                return `<span class="diff-line ${cls}">${entry.html || escapeHtml(entry.line || ' ')}</span>`;
             }).join('');
+        }
+
+        // Side by side, the two panes scroll together and every row is as tall as its partner, so "1." is opposite "1."
+        // (wrapped lines make the two sides differ in height). Stacked on a phone, they stay independent.
+        function diffSideBySide(beforeEl, afterEl) {
+            return Math.abs(beforeEl.getBoundingClientRect().left - afterEl.getBoundingClientRect().left) > 40;
+        }
+
+        function alignDiffRows(beforeEl, afterEl) {
+            if (!beforeEl || !afterEl) return;
+            const left = Array.from(beforeEl.children);
+            const right = Array.from(afterEl.children);
+            [...left, ...right].forEach((row) => { row.style.minHeight = ''; });
+            if (left.length !== right.length || !diffSideBySide(beforeEl, afterEl)) return;
+            left.forEach((row, idx) => {
+                const height = Math.max(row.offsetHeight, right[idx].offsetHeight);
+                row.style.minHeight = `${height}px`;
+                right[idx].style.minHeight = `${height}px`;
+            });
+        }
+
+        function linkDiffScroll(beforeEl, afterEl) {
+            let busy = false;
+            const follow = (from, to) => () => {
+                if (busy || !diffSideBySide(beforeEl, afterEl)) return;
+                busy = true;
+                to.scrollTop = from.scrollTop;
+                requestAnimationFrame(() => { busy = false; });
+            };
+            beforeEl.onscroll = follow(beforeEl, afterEl);
+            afterEl.onscroll = follow(afterEl, beforeEl);
+            if (!window.__aiDiffResizeBound) {
+                window.__aiDiffResizeBound = true;
+                window.addEventListener('resize', () => {
+                    const open = document.getElementById('ai-preview-overlay');
+                    if (open && open.classList.contains('open')) {
+                        alignDiffRows(document.getElementById('ai-preview-before'), document.getElementById('ai-preview-after'));
+                    }
+                });
+            }
         }
 
         function listToPreviewText(items) {
@@ -3276,7 +4285,32 @@ async function deliverDownloadedBlob(blob, filename) {
             if (event.target === overlay) closeAiPreview(false);
         }
 
-        function openAiPreviewModal({ title, before, after, beforeLabel = 'Before', afterLabel = 'After' }) {
+        // check: one line on what was verified; tips: [{ where, tip }] that only the student can act on (real numbers).
+        function renderAiPreviewNotes({ check = '', tips = [] } = {}) {
+            const el = document.getElementById('ai-preview-notes');
+            if (!el) return;
+            const list = (Array.isArray(tips) ? tips : []).filter(t => t && t.tip).slice(0, 8);
+            if (!check && !list.length) {
+                el.hidden = true;
+                el.innerHTML = '';
+                return;
+            }
+            el.innerHTML = [
+                check ? `<p class="ai-preview-check">${escapeHtml(check)}</p>` : '',
+                list.length ? `<p class="ai-preview-tips-title">Make it even stronger (only you can add these):</p><ul class="ai-preview-tips">${list.map(t => `<li>${t.where ? `<strong>${escapeHtml(t.where)}:</strong> ` : ''}${escapeHtml(t.tip)}</li>`).join('')}</ul>` : ''
+            ].join('');
+            el.hidden = false;
+        }
+
+        function aiCheckLine(quality) {
+            if (!quality || !quality.passed) return '';
+            const parts = [];
+            if (quality.improved) parts.push(`${quality.improved} line${quality.improved === 1 ? '' : 's'} rewritten`);
+            if (quality.kept_as_is) parts.push(`${quality.kept_as_is} already strong, kept as you wrote ${quality.kept_as_is === 1 ? 'it' : 'them'}`);
+            return `✓ Every line checked: ${parts.join(' · ') || 'all lines'}. Nothing invented, nothing dropped.`;
+        }
+
+        function openAiPreviewModal({ title, before, after, beforeLabel = 'Before', afterLabel = 'After', notes = null }) {
             const overlay = document.getElementById('ai-preview-overlay');
             const titleEl = document.getElementById('ai-preview-title');
             const beforeEl = document.getElementById('ai-preview-before');
@@ -3294,9 +4328,15 @@ async function deliverDownloadedBlob(blob, filename) {
             const diff = buildLineDiff(beforeText, afterText);
             renderDiffPanel(beforeEl, diff.before, '(empty)');
             renderDiffPanel(afterEl, diff.after, '(empty)');
+            renderAiPreviewNotes(notes || {});
 
+            linkDiffScroll(beforeEl, afterEl);
             overlay.classList.add('open');
             overlay.setAttribute('aria-hidden', 'false');
+            // Level the rows once the card is laid out (and again if the window is resized).
+            requestAnimationFrame(() => alignDiffRows(beforeEl, afterEl));
+            beforeEl.scrollTop = 0;
+            afterEl.scrollTop = 0;
 
             return new Promise((resolve) => {
                 aiPreviewResolver = resolve;
@@ -3344,74 +4384,94 @@ async function deliverDownloadedBlob(blob, filename) {
 
         async function aiRefineSummary() {
             try {
+                if (!(getSummaryPlainText() || getPlainTextFromHTML(cvData.summary || ''))) throw aiNeedsInput('Write a line or two about yourself first (your qualification, firm and the work you do), then use AI to improve it.');
                 const customPrompt = await getCustomPrompt('Summary');
                 if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('summary', getSummaryPlainText() || cvData.summary, customPrompt);
-                overlay?.classList.remove('active');
+                await aiSectionConsent();
+                setAiBusy(true, 'Improving your summary and checking it…');
                 const originalText = getSummaryPlainText() || getPlainTextFromHTML(cvData.summary || '');
-                const refinedText = getPlainTextFromHTML(sanitizeSummaryHTML(refined));
-                const approved = await openAiPreviewModal({ title: 'Apply AI changes to Summary?', before: originalText, after: refinedText });
+                const refined = await refineSection('summary', originalText, customPrompt, { approvedBatch: true });
+                const refinedHtml = sanitizeSummaryHTML(convertMarkdownBoldToHTML(refined));
+                setAiBusy(false);
+                if ((getSummaryPlainText() || getPlainTextFromHTML(cvData.summary || '')) !== originalText) throw new Error(AI_CHANGED_WHILE_WORKING);
+                if (getPlainTextFromHTML(refinedHtml) === originalText) return showToast('Your summary already passes every check: no changes needed');
+                const approved = await openAiPreviewModal({ title: 'Apply AI changes to Summary?', before: originalText, after: getPlainTextFromHTML(refinedHtml), notes: { tips: lastAiTips } });
                 if (!approved) {
                     showToast('AI changes discarded');
                     return;
                 }
-                cvData.summary = sanitizeSummaryHTML(refined);
+                cvData.summary = refinedHtml;
                 setSummaryEditorValue(cvData.summary);
                 updateCV();
-                showToast('Objective refined');
+                showToast('Summary refined');
             } catch (e) {
-                alert('AI refine failed: ' + e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
+                setAiBusy(false);
             }
         }
 
         async function aiRefineSkills() {
             try {
+                if (!(getSkillsPlainText() || getPlainTextFromHTML(cvData.skills || ''))) throw aiNeedsInput('List a few of your skills first (for example Tally, GST, Excel), then use AI to tidy them.');
                 const customPrompt = await getCustomPrompt('Skills');
                 if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('skills', getSkillsPlainText() || cvData.skills, customPrompt);
-                overlay?.classList.remove('active');
+                await aiSectionConsent();
+                setAiBusy(true, 'Tidying your skills and checking nothing is lost…');
                 const originalText = getSkillsPlainText() || getPlainTextFromHTML(cvData.skills || '');
-                const refinedText = getPlainTextFromHTML(sanitizeSummaryHTML(refined));
-                const approved = await openAiPreviewModal({ title: 'Apply AI changes to Skills?', before: originalText, after: refinedText });
+                const refined = await refineSection('skills', originalText, customPrompt, { approvedBatch: true });
+                const refinedHtml = sanitizeSummaryHTML(convertMarkdownBoldToHTML(refined));
+                setAiBusy(false);
+                if ((getSkillsPlainText() || getPlainTextFromHTML(cvData.skills || '')) !== originalText) throw new Error(AI_CHANGED_WHILE_WORKING);
+                if (getPlainTextFromHTML(refinedHtml) === originalText) return showToast('Your skills already pass every check: no changes needed');
+                const approved = await openAiPreviewModal({ title: 'Apply AI changes to Skills?', before: originalText, after: getPlainTextFromHTML(refinedHtml), notes: { tips: lastAiTips } });
                 if (!approved) {
                     showToast('AI changes discarded');
                     return;
                 }
-                cvData.skills = sanitizeSummaryHTML(refined);
+                cvData.skills = refinedHtml;
                 setSkillsEditorValue(cvData.skills);
                 updateCV();
                 showToast('Skills refined');
             } catch (e) {
-                alert('AI refine failed: ' + e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
+                setAiBusy(false);
             }
+        }
+
+        // The student's non-empty lines, as HTML (to keep) and as text (to send).
+        function aiSourceLines(items) {
+            const html = (Array.isArray(items) ? items : []).filter(item => getPlainTextFromHTML(item));
+            return { html, text: html.map(item => getPlainTextFromHTML(item)) };
+        }
+
+        function aiRefinedLines(refined, originalsHtml, sectionType) {
+            const lines = String(refined || '').split('\n').map(line => line.trim()).filter(line => getPlainTextFromHTML(line));
+            // Same count → line j replaces line j (and keeps the student's formatting if unchanged).
+            if (lines.length === originalsHtml.length) return lines.map((line, j) => aiKeepOrReplace(line, originalsHtml[j], sectionType, false));
+            return lines.map(line => aiLineToHtml(line, sectionType, false));
         }
 
         async function aiRefineExperience(index) {
             try {
                 if (!cvData.experience || !cvData.experience[index]) throw new Error('Experience not found');
-                const bullets = cvData.experience[index].bullets || [];
-                const raw = bullets.join('\n');
+                const source = aiSourceLines(cvData.experience[index].bullets);
+                if (!source.text.length) throw aiNeedsInput('Add a few points about this role first, then use AI.');
                 const customPrompt = await getCustomPrompt('Experience');
                 if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('experience_bullets', raw, customPrompt);
-                const refinedLines = refined.split('\n').map(l => l.trim()).filter(Boolean);
-                overlay?.classList.remove('active');
+                await aiSectionConsent();
+                setAiBusy(true, 'Improving these points and checking each one…');
+                const refined = await refineSection('experience_bullets', source.text.join('\n'), customPrompt, { sectionIndex: index, approvedBatch: true });
+                const refinedLines = aiRefinedLines(refined, source.html, 'experience');
+                setAiBusy(false);
+                if (JSON.stringify(aiSourceLines(cvData.experience[index]?.bullets).text) !== JSON.stringify(source.text)) throw new Error(AI_CHANGED_WHILE_WORKING);
+                if (JSON.stringify(refinedLines.map(line => getPlainTextFromHTML(line))) === JSON.stringify(source.text)) return showToast('These points already pass every check: no changes needed');
                 const approved = await openAiPreviewModal({
                     title: 'Apply AI changes to Experience?',
-                    before: listToPreviewText(bullets),
-                    after: listToPreviewText(refinedLines)
+                    before: listToPreviewText(source.text),
+                    after: listToPreviewText(refinedLines.map(line => getPlainTextFromHTML(line))),
+                    notes: { tips: lastAiTips }
                 });
                 if (!approved) {
                     showToast('AI changes discarded');
@@ -3422,153 +4482,162 @@ async function deliverDownloadedBlob(blob, filename) {
                 postToFrame();
                 showToast('Experience refined');
             } catch (e) {
-                alert('AI refine failed: ' + e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
+                setAiBusy(false);
             }
         }
 
         async function aiRefineProjects() {
             try {
-                if (!cvData.projects || !cvData.projects.length) throw new Error('No projects found');
+                if (!cvData.projects || !cvData.projects.length) throw aiNeedsInput('Add a project with a few points first, then use AI.');
                 const customPrompt = await getCustomPrompt('Projects');
                 if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
+                await aiSectionConsent();
+                setAiBusy(true, 'Improving your project points and checking each one…');
                 const beforePreview = [];
                 const afterPreview = [];
+                const pending = new Map();
+                const tips = [];
+                // All projects or none: if one fails, the error stops here and nothing is applied.
                 for (let i = 0; i < cvData.projects.length; i++) {
                     const proj = cvData.projects[i];
-                    const bullets = Array.isArray(proj.bullets) ? proj.bullets : [];
-                    if (!bullets.length) continue;
-                    const raw = bullets.join('\n');
-                    const refined = await refineSection('project_bullets', raw, customPrompt);
-                    const refinedLines = refined.split('\n').map(l => l.trim()).filter(Boolean);
-                    beforePreview.push(`${proj.title || `Project ${i + 1}`}\n${listToPreviewText(bullets)}`);
-                    afterPreview.push(`${proj.title || `Project ${i + 1}`}\n${listToPreviewText(refinedLines)}`);
-                    proj.__pendingRefinedBullets = refinedLines;
+                    const source = aiSourceLines(proj.bullets);
+                    if (!source.text.length) continue;
+                    const refined = await refineSection('project_bullets', source.text.join('\n'), customPrompt, { sectionIndex: i, approvedBatch: true });
+                    const refinedLines = aiRefinedLines(refined, source.html, 'projects');
+                    const heading = getPlainTextFromHTML(proj.title || '') || `Project ${i + 1}`;
+                    beforePreview.push(`${heading}\n${listToPreviewText(source.text)}`);
+                    afterPreview.push(`${heading}\n${listToPreviewText(refinedLines.map(line => getPlainTextFromHTML(line)))}`);
+                    pending.set(i, refinedLines);
+                    tips.push(...lastAiTips);
                 }
-                overlay?.classList.remove('active');
+                setAiBusy(false);
+                if (!pending.size) throw aiNeedsInput('Add a few points to a project first, then use AI.');
+                if (beforePreview.join('\n\n') !== cvData.projects.map((proj, i) => pending.has(i) ? `${getPlainTextFromHTML(proj.title || '') || `Project ${i + 1}`}\n${listToPreviewText(aiSourceLines(proj.bullets).text)}` : null).filter(Boolean).join('\n\n')) throw new Error(AI_CHANGED_WHILE_WORKING);
+                if (beforePreview.join('\n\n') === afterPreview.join('\n\n')) return showToast('Your project points already pass every check: no changes needed');
                 const approved = await openAiPreviewModal({
                     title: 'Apply AI changes to Projects?',
                     before: beforePreview.join('\n\n'),
-                    after: afterPreview.join('\n\n')
+                    after: afterPreview.join('\n\n'),
+                    notes: { tips }
                 });
                 if (!approved) {
-                    cvData.projects.forEach((proj) => delete proj.__pendingRefinedBullets);
                     showToast('AI changes discarded');
                     return;
                 }
-                cvData.projects.forEach((proj) => {
-                    if (Array.isArray(proj.__pendingRefinedBullets)) proj.bullets = proj.__pendingRefinedBullets;
-                    delete proj.__pendingRefinedBullets;
-                });
+                pending.forEach((lines, i) => { if (cvData.projects[i]) cvData.projects[i].bullets = lines; });
                 renderProjInputs();
                 postToFrame();
                 showToast('Projects refined');
             } catch (e) {
-                alert('AI refine failed: ' + e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
+                setAiBusy(false);
             }
         }
 
-        async function aiRefineAchievements() {
+        async function aiRefineList(key, fieldType, sectionLabel, containerId, itemLabel) {
             try {
-                const items = Array.isArray(cvData.achievements) ? cvData.achievements : [];
-                if (!items.length) throw new Error('No achievements found');
-                const customPrompt = await getCustomPrompt('Achievements');
+                const source = aiSourceLines(cvData[key]);
+                if (!source.text.length) throw aiNeedsInput(`Add your ${sectionLabel.toLowerCase()} first, one per line, then use AI.`);
+                const customPrompt = await getCustomPrompt(sectionLabel);
                 if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('achievements', items.join('\n'), customPrompt);
-                const refinedItems = refined.split('\n').map(l => l.trim()).filter(Boolean);
-                overlay?.classList.remove('active');
+                await aiSectionConsent();
+                setAiBusy(true, `Improving your ${sectionLabel.toLowerCase()} and checking each line…`);
+                const refined = await refineSection(fieldType, source.text.join('\n'), customPrompt, { approvedBatch: true });
+                const refinedItems = aiRefinedLines(refined, source.html, fieldType);
+                setAiBusy(false);
+                if (JSON.stringify(aiSourceLines(cvData[key]).text) !== JSON.stringify(source.text)) throw new Error(AI_CHANGED_WHILE_WORKING);
+                if (JSON.stringify(refinedItems.map(line => getPlainTextFromHTML(line))) === JSON.stringify(source.text)) return showToast(`Your ${sectionLabel.toLowerCase()} already pass every check: no changes needed`);
                 const approved = await openAiPreviewModal({
-                    title: 'Apply AI changes to Achievements?',
-                    before: listToPreviewText(items),
-                    after: listToPreviewText(refinedItems)
+                    title: `Apply AI changes to ${sectionLabel}?`,
+                    before: listToPreviewText(source.text),
+                    after: listToPreviewText(refinedItems.map(line => getPlainTextFromHTML(line))),
+                    notes: { tips: lastAiTips }
                 });
                 if (!approved) {
                     showToast('AI changes discarded');
                     return;
                 }
-                cvData.achievements = refinedItems;
-                renderListInputs('achievements', 'ach-container', 'achievements');
+                cvData[key] = refinedItems;
+                renderListInputs(key, containerId, itemLabel);
                 postToFrame();
-                showToast('Achievements refined');
+                showToast(`${sectionLabel} refined`);
             } catch (e) {
-                alert('AI refine failed: ' + e.message);
+                showAiError(e.aiTitle || 'AI could not finish', e.message);
             } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
+                setAiBusy(false);
             }
         }
 
-        async function aiRefineLeadership() {
-            try {
-                const items = Array.isArray(cvData.leadership) ? cvData.leadership : [];
-                if (!items.length) throw new Error('No leadership items found');
-                const customPrompt = await getCustomPrompt('Leadership');
-                if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('leadership', items.join('\n'), customPrompt);
-                const refinedItems = refined.split('\n').map(l => l.trim()).filter(Boolean);
-                overlay?.classList.remove('active');
-                const approved = await openAiPreviewModal({
-                    title: 'Apply AI changes to Leadership?',
-                    before: listToPreviewText(items),
-                    after: listToPreviewText(refinedItems)
-                });
-                if (!approved) {
-                    showToast('AI changes discarded');
-                    return;
-                }
-                cvData.leadership = refinedItems;
-                renderListInputs('leadership', 'lead-container', 'leadership');
-                postToFrame();
-                showToast('Leadership refined');
-            } catch (e) {
-                alert('AI refine failed: ' + e.message);
-            } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
-            }
-        }
+        function aiRefineAchievements() { return aiRefineList('achievements', 'achievements', 'Achievements', 'ach-container', 'Achievement'); }
+        function aiRefineLeadership() { return aiRefineList('leadership', 'leadership', 'Leadership', 'lead-container', 'Leadership Role'); }
+        function aiRefineInterests() { return aiRefineList('interests', 'interests', 'Interests', 'int-container', 'Interest'); }
 
-        async function aiRefineInterests() {
-            try {
-                const items = Array.isArray(cvData.interests) ? cvData.interests : [];
-                if (!items.length) throw new Error('No interests found');
-                const customPrompt = await getCustomPrompt('Interests');
-                if (customPrompt === null) return;
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.add('active');
-                const refined = await refineSection('interests', items.join('\n'), customPrompt);
-                const refinedItems = refined.split('\n').map(l => l.trim()).filter(Boolean);
-                overlay?.classList.remove('active');
-                const approved = await openAiPreviewModal({
-                    title: 'Apply AI changes to Interests?',
-                    before: listToPreviewText(items),
-                    after: listToPreviewText(refinedItems)
-                });
-                if (!approved) {
-                    showToast('AI changes discarded');
+        // Puts a checked /enhance answer into a copy of the CV. Anything missing → throws, and nothing changes.
+        function applyEnhancedCv(base, data) {
+            const next = JSON.parse(JSON.stringify(base));
+            const drafted = [];
+            const missing = what => { throw new Error(`The AI answer was missing ${what}, so nothing was changed. Please try again.`); };
+            const text = value => getPlainTextFromHTML(value || '');
+            if (!data || typeof data !== 'object') missing('your CV');
+
+            if (typeof data.summary === 'string' && text(data.summary)) next.summary = aiKeepOrReplace(data.summary, base.summary || '', 'summary');
+            else if (text(base.summary)) missing('your summary');
+
+            // The Worker answers every role, project and list by position; each line the student wrote must come back.
+            const exps = Array.isArray(next.experience) ? next.experience : [];
+            if (exps.length && (!Array.isArray(data.experience) || data.experience.length !== exps.length)) missing('part of your experience');
+            exps.forEach((exp, i) => {
+                const got = data.experience?.[i];
+                const source = aiSourceLines(exp?.bullets);
+                const lines = (Array.isArray(got?.bullets) ? got.bullets : []).filter(line => text(line));
+                const where = [text(exp?.role), text(exp?.company)].filter(Boolean).join(', ') || `Experience ${i + 1}`;
+                if (source.text.length) {
+                    if (lines.length !== source.text.length) missing(`points for ${where}`);
+                    exp.bullets = lines.map((line, j) => aiKeepOrReplace(line, source.html[j], 'experience'));
+                } else if (got?.drafted) {
+                    if (!lines.length) missing(`points for ${where}`);
+                    exp.bullets = lines.map(line => aiLineToHtml(line, 'experience'));
+                    drafted.push(where);
+                }
+            });
+
+            const projs = Array.isArray(next.projects) ? next.projects : [];
+            if (projs.length && (!Array.isArray(data.projects) || data.projects.length !== projs.length)) missing('part of your projects');
+            projs.forEach((proj, i) => {
+                const where = text(proj?.title) || `Project ${i + 1}`;
+                const hasLines = text(proj?.description) || aiSourceLines(proj?.bullets).text.length;
+                const got = data.projects?.[i];
+                if (!got || typeof got !== 'object') {
+                    if (hasLines) missing(`points for ${where}`);
                     return;
                 }
-                cvData.interests = refinedItems;
-                renderListInputs('interests', 'int-container', 'interests');
-                postToFrame();
-                showToast('Interests refined');
-            } catch (e) {
-                alert('AI refine failed: ' + e.message);
-            } finally {
-                const overlay = document.querySelector('.loading-overlay');
-                overlay?.classList.remove('active');
-            }
+                if (text(proj?.description)) {
+                    if (!text(got.description)) missing(`the description of ${where}`);
+                    proj.description = aiKeepOrReplace(got.description, proj.description, 'projects');
+                }
+                const source = aiSourceLines(proj?.bullets);
+                if (source.text.length) {
+                    const lines = (Array.isArray(got.bullets) ? got.bullets : []).filter(line => text(line));
+                    if (lines.length !== source.text.length) missing(`points for ${where}`);
+                    proj.bullets = lines.map((line, j) => aiKeepOrReplace(line, source.html[j], 'projects'));
+                }
+            });
+
+            [['achievements', 'your achievements'], ['leadership', 'your leadership points'], ['interests', 'your interests']].forEach(([key, label]) => {
+                const source = aiSourceLines(base[key]);
+                if (!source.text.length) return;
+                const lines = (Array.isArray(data[key]) ? data[key] : []).filter(line => text(line));
+                if (lines.length !== source.text.length) missing(label);
+                next[key] = lines.map((line, j) => aiKeepOrReplace(line, source.html[j], key));
+            });
+
+            if (typeof data.skills === 'string' && text(data.skills)) next.skills = aiKeepOrReplace(data.skills, base.skills || '', 'skills');
+            else if (text(base.skills)) missing('your skills');
+
+            return { next, drafted };
         }
 
         function showEditorLoader(show, title = 'Importing & Parsing CV...', sub = 'Extracting sections, contact info, and education with AI...') {
@@ -3589,9 +4658,11 @@ async function deliverDownloadedBlob(blob, filename) {
         window.showEditorLoader = showEditorLoader;
 
         async function generateAI() {
-            if (!cvData.personal.name && !getPlainTextFromHTML(cvData.summary || '')) return alert("Please fill basic info first.");
-
-            const overlay = document.querySelector('.loading-overlay');
+            const context = aiCvContext(cvData);
+            const hasContent = context.summary || context.skills || context.education.some(e => e.degree || e.institute)
+                || context.experience.some(e => e.bullets.length || e.role || e.company) || context.projects.some(p => p.description || p.bullets.length)
+                || context.certifications.length || context.achievements.length || context.leadership.length || context.interests.length;
+            if (!hasContent) return showAiError('Add some details first', 'Add your education, experience or skills first, then run AI Enhance.');
 
             try {
                 const customPrompt = await getCustomPrompt('AI Enhance');
@@ -3600,113 +4671,49 @@ async function deliverDownloadedBlob(blob, filename) {
                     feature: 'AI CV Enhancement',
                     data: 'all filled sections of your CV'
                 })) return;
-                if (overlay) overlay.classList.add('active');
-                showEditorLoader(true, "AI Enhancing CV...", "Analyzing and optimizing your resume sections...");
+                setAiBusy(true, 'Rewriting every line and checking each one: nothing invented, nothing dropped. This can take a minute or two.', 'AI is improving your whole CV');
 
-                const next = JSON.parse(JSON.stringify(cvData));
+                const res = await callCvWorker('/enhance', {
+                    cv: context,
+                    template_id: currentAiTemplateId(),
+                    custom_prompt: currentAiPrompt(customPrompt)
+                });
+                if (!res.ok || !res.data) throw new Error(aiFailureMessage(res));
+                if (JSON.stringify(aiCvContext(cvData)) !== JSON.stringify(context)) throw new Error(AI_CHANGED_WHILE_WORKING);
+
+                const { next, drafted } = applyEnhancedCv(cvData, res.data);
                 const beforePreview = buildAiEnhancePreview(cvData);
-                let hasChanges = false;
-
-                const refinedSummary = await safeRefineSection('summary', getPlainTextFromHTML(next.summary || ''), customPrompt || '');
-                if (refinedSummary) {
-                    next.summary = normalizeImportedRichText(refinedSummary, 'summary');
-                    hasChanges = true;
-                }
-
-                if (Array.isArray(next.experience)) {
-                    for (let i = 0; i < next.experience.length; i++) {
-                        const bullets = Array.isArray(next.experience[i]?.bullets) ? next.experience[i].bullets : [];
-                        if (!bullets.length) continue;
-                        const refined = await safeRefineSection('experience_bullets', bullets.map(b => getPlainTextFromHTML(b)).join('\n'), customPrompt || '');
-                        if (!refined) continue;
-                        const refinedLines = refined.split('\n').map(line => normalizeImportedRichText(line, 'experience')).filter(line => !!getPlainTextFromHTML(line));
-                        if (!refinedLines.length) continue;
-                        next.experience[i].bullets = refinedLines;
-                        hasChanges = true;
-                    }
-                }
-
-                if (Array.isArray(next.projects)) {
-                    for (let i = 0; i < next.projects.length; i++) {
-                        const bullets = Array.isArray(next.projects[i]?.bullets) ? next.projects[i].bullets : [];
-                        if (!bullets.length) continue;
-                        const refined = await safeRefineSection('project_bullets', bullets.map(b => getPlainTextFromHTML(b)).join('\n'), customPrompt || '');
-                        if (!refined) continue;
-                        const refinedLines = refined.split('\n').map(line => normalizeImportedRichText(line, 'projects')).filter(line => !!getPlainTextFromHTML(line));
-                        if (!refinedLines.length) continue;
-                        next.projects[i].bullets = refinedLines;
-                        hasChanges = true;
-                    }
-                }
-
-                const refinedCerts = await safeRefineSection('certifications',
-                    (next.certifications || []).map(c => `${getPlainTextFromHTML(c?.name || '')}${c?.issuer ? ` - ${getPlainTextFromHTML(c.issuer)}` : ''}`).filter(Boolean).join('\n'),
-                    customPrompt || ''
-                );
-                if (refinedCerts) {
-                    const lines = refinedCerts.split('\n').map(v => v.trim()).filter(Boolean);
-                    if (lines.length) {
-                        next.certifications = lines.map(line => {
-                            const [name, ...rest] = line.split(/\s+-\s+/);
-                            return {
-                                name: normalizeImportedRichText(name || line, 'certifications'),
-                                issuer: normalizeImportedRichText(rest.join(' - '), 'certifications')
-                            };
-                        });
-                        hasChanges = true;
-                    }
-                }
-
-                const simpleSections = [
-                    ['achievements', 'achievements'],
-                    ['leadership', 'leadership'],
-                    ['interests', 'interests']
-                ];
-                for (const [key, fieldType] of simpleSections) {
-                    const values = Array.isArray(next[key]) ? next[key].map(v => getPlainTextFromHTML(v)).filter(Boolean) : [];
-                    if (!values.length) continue;
-                    const refined = await safeRefineSection(fieldType, values.join('\n'), customPrompt || '');
-                    if (!refined) continue;
-                    const refinedLines = refined.split('\n').map(line => normalizeImportedRichText(line, fieldType)).filter(line => !!getPlainTextFromHTML(line));
-                    if (!refinedLines.length) continue;
-                    next[key] = refinedLines;
-                    hasChanges = true;
-                }
-
-                const refinedSkills = await safeRefineSection('skills', getPlainTextFromHTML(next.skills || ''), customPrompt || '');
-                if (refinedSkills) {
-                    next.skills = normalizeImportedRichText(refinedSkills, 'skills');
-                    hasChanges = true;
-                }
-
-                if (!hasChanges) {
-                    showToast("AI enhancement found no changes");
+                const afterPreview = buildAiEnhancePreview(next);
+                setAiBusy(false);
+                if (beforePreview === afterPreview) {
+                    showToast('Every line already passes the checks: no changes needed');
                     return;
                 }
 
                 const approved = await openAiPreviewModal({
-                    title: 'Apply AI enhancement to all sections?',
+                    title: 'Apply AI enhancement to your whole CV?',
                     before: beforePreview,
-                    after: buildAiEnhancePreview(next)
+                    after: afterPreview,
+                    notes: { check: aiCheckLine(res.quality), tips: res.tips }
                 });
-
                 if (!approved) {
                     showToast('AI changes discarded');
                     return;
                 }
 
+                // The CV as it was stays one tap away in History, even after more edits (Undo also works at once).
+                try { createSnapshot('manual'); } catch (_) { /* history is a convenience, never a blocker */ }
                 cvData = next;
                 ensureCvDataShape();
                 normalizeSectionOrder();
                 renderEditor();
                 updateProgress();
                 postToFrame();
-                showToast("AI Enhancement Applied!");
+                showToast(drafted.length ? 'AI Enhancement applied: check the drafted points' : 'AI Enhancement applied! (Undo or History brings back the old version)');
             } catch (e) {
-                alert("Error: " + e.message);
+                showAiError('AI Enhance could not finish', e.message);
             } finally {
-                if (overlay) overlay.classList.remove('active');
-                showEditorLoader(false);
+                setAiBusy(false);
             }
         }
 
@@ -3790,27 +4797,16 @@ async function deliverDownloadedBlob(blob, filename) {
         }
 
         // ---- Snapshot History (Local Storage) ----
+        // The newest 10 versions, synced to the account (cv-builder/cv-sync.js). A new save pushes out the oldest.
         function loadHistory() {
-            try {
-                const raw = localStorage.getItem(HISTORY_KEY);
-                if (!raw) {
-                    history = [];
-                } else {
-                    history = JSON.parse(raw) || [];
-                }
-            } catch (e) {
-                console.error('Failed to load history', e);
-                history = [];
-            }
+            history = historySlot ? CV_SYNC.normaliseHistory(historySlot.get(), HISTORY_BYTES).items : [];
             renderHistory();
         }
 
-        function saveHistory() {
-            try {
-                localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-            } catch (e) {
-                console.error('Failed to save history', e);
-            }
+        function commitHistory(next) {
+            if (!historySlot) return;
+            historySlot.set(next);
+            history = CV_SYNC.normaliseHistory(historySlot.get(), HISTORY_BYTES).items;
         }
 
         function createSnapshot(source) {
@@ -3821,11 +4817,9 @@ async function deliverDownloadedBlob(blob, filename) {
                 title: normalizeImportedString(cvData.personal.name || '') || 'Untitled CV',
                 data: JSON.parse(JSON.stringify(cvData))
             };
-            history.unshift(snapshot);
-            if (history.length > 25) {
-                history = history.slice(0, 25);
-            }
-            saveHistory();
+            // The photo is not versioned: leaving it out keeps all 10 saved versions inside the size limit.
+            if (snapshot.data.personal) delete snapshot.data.personal.photo;
+            commitHistory(CV_SYNC.withVersion(historySlot ? historySlot.get() : {}, snapshot, HISTORY_BYTES));
             renderHistory();
         }
 
@@ -3858,9 +4852,10 @@ async function deliverDownloadedBlob(blob, filename) {
 
         function deleteSnapshot(id) {
             const before = history.length;
-            history = history.filter(h => h.id !== id);
+            if (history.some(h => h.id === id)) {
+                commitHistory(CV_SYNC.withoutVersion(historySlot ? historySlot.get() : {}, id));
+            }
             if (history.length !== before) {
-                saveHistory();
                 renderHistory();
                 showToast('Snapshot deleted');
             }
@@ -3880,8 +4875,11 @@ async function deliverDownloadedBlob(blob, filename) {
             const snap = history.find(h => h.id === id);
             if (!snap) return;
 
+            const currentPhoto = getCvPhoto();
             cvData = JSON.parse(JSON.stringify(snap.data));
             ensureCvDataShape();
+            // Saved versions carry no photo; restoring one keeps the photo the student has now.
+            if (currentPhoto && !cvData.personal.photo) cvData.personal.photo = currentPhoto;
             renderEditor();
             updateProgress();
             postToFrame();
@@ -4097,7 +5095,7 @@ async function deliverDownloadedBlob(blob, filename) {
         // Auto-start tour for first-time visitors
         document.addEventListener('DOMContentLoaded', function() {
             setTimeout(() => {
-                if (!localStorage.getItem('cv_tour_completed')) {
+                if (!localStorage.getItem('cv_tour_completed') && !IS_ARTICLESHIP_MODE) {
                     startTour();
                 }
             }, 1200); // Delay to ensure page is fully loaded
@@ -4127,11 +5125,14 @@ async function deliverDownloadedBlob(blob, filename) {
                 document.body.appendChild(overlay);
             }
 
-            const titleEl = document.getElementById('cbNoticeModalTitle');
-            const textEl = document.getElementById('cbNoticeModalText');
-            const btnEl = document.getElementById('cbNoticeModalBtn');
-            const closeEl = document.getElementById('cbNoticeModalClose');
-            const emblem = document.getElementById('cbNoticeModalEmblem');
+            // The page's own notice markup (index.html, shared with the CV reviewer) uses the noticeModal* ids; the copy
+            // built above uses cbNoticeModal*. Fill whichever one is on the page.
+            const byId = (name) => document.getElementById('cb' + name[0].toUpperCase() + name.slice(1)) || document.getElementById(name);
+            const titleEl = byId('noticeModalTitle');
+            const textEl = byId('noticeModalText');
+            const btnEl = byId('noticeModalBtn');
+            const closeEl = byId('noticeModalClose');
+            const emblem = byId('noticeModalEmblem');
 
             if (titleEl) titleEl.textContent = title;
             if (textEl) textEl.textContent = message;
@@ -4186,7 +5187,7 @@ async function deliverDownloadedBlob(blob, filename) {
                         syncCurrentTemplateName();
                     }
                     
-                    localStorage.setItem('cv_maker_data', JSON.stringify(cvData));
+                    writeDraft(cvData);
                     localStorage.removeItem('import_cv_images');
                     localStorage.removeItem('import_cv_filename');
                     
@@ -4203,6 +5204,7 @@ async function deliverDownloadedBlob(blob, filename) {
                     
                     const frame = document.getElementById('cv-frame');
                     if (frame) {
+                        window.__educationColumnInfo = null; // classic reports its own columns
                         frame.src = `classic.html?v=${Date.now()}`;
                         frame.onload = () => {
                             postToFrame();

@@ -397,8 +397,13 @@
                     window.syncDocumentTitle(data);
                 }
                 renderTemplate32(data);
+                try {
+                    window.parent.postMessage({ type: 'education-columns-capability', reorderable: true, nativeOrder: ['degree', 'year', 'institution', 'marks', 'remarks'] }, '*');
+                } catch (e) { /* cross-origin — ignore */ }
+                renderArticleshipBranding(data);
                 requestAnimationFrame(function () {
                     requestAnimationFrame(function () {
+                        if (typeof renderCvPhoto === 'function') renderCvPhoto(data);
                         shrinkContentToFit();
                         scaleToFit();
                     });
@@ -443,8 +448,10 @@
                         };
                     });
 
-                    // Build the nested table HTML
-                    const order = ['degree', 'year', 'institution', 'marks', 'remarks'];
+                    // Build the nested table HTML, in the column order chosen in Table format (if any).
+                    const nativeOrder = ['degree', 'year', 'institution', 'marks', 'remarks'];
+                    const order = (typeof normalizeEducationColumnOrder === 'function'
+                        && normalizeEducationColumnOrder(data.tableSettings?.education?.order)) || nativeOrder;
                     const visibleTotal = order.reduce((sum, key) => sum + (effective[key].visible ? effective[key].width : 0), 0) || 1;
                     
                     let colgroupHtml = '<colgroup>';
@@ -458,13 +465,15 @@
 
                     const colDefs = [
                         { key: 'degree', label: 'Degree/Examination', value: (item) => rich(item.degree), align: 'left', cls: 'qd' },
-                        { key: 'year', label: 'Year', value: (item) => rich(item.year), align: 'center', cls: 'qdc' },
+                        { key: 'year', label: data.articleshipGallery ? 'Session' : 'Year', value: (item) => rich(item.year), align: 'center', cls: 'qdc' },
                         { key: 'institution', label: 'Board/Institute', value: (item) => rich(item.institute || item.institution), align: 'left', cls: 'qd' },
-                        { key: 'marks', label: 'Marks/Percentage', value: (item) => rich(item.marks), align: 'center', cls: 'qdc' },
-                        { key: 'remarks', label: 'Remarks', value: (item) => rich(item.remarks), align: 'left', cls: 'qd' }
+                        { key: 'marks', label: data.articleshipGallery ? 'Marks' : 'Marks/Percentage', value: (item) => rich(item.marks), align: 'center', cls: 'qdc' },
+                        { key: 'remarks', label: data.articleshipGallery ? 'Attempt' : 'Remarks', value: (item) => rich(item.remarks), align: 'left', cls: 'qd' }
                     ];
 
-                    const activeCols = colDefs.filter(c => effective[c.key].visible);
+                    const activeCols = colDefs
+                        .filter(c => effective[c.key].visible)
+                        .sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
 
                     if (activeCols.length > 0) {
                         const headerRow = '<tr>' + activeCols.map((c, idx) => {

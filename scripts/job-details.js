@@ -1,6 +1,7 @@
 
-import { getDaysAgo } from './date-utils.js';
+import { getDaysAgo, getPostedLabel } from './date-utils.js?v=20261118_1';
 import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
+import { getApplyUrls, openApplyLinks, openQueuedApplyLink } from './apply-links.js';
 
 const supabaseUrl = 'https://auth.mystudentclub.com';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0';
@@ -112,11 +113,24 @@ function getPublicJobSelectColumns(tableName) {
 }
 
 async function fetchJobDetails(id, tableName) {
-    const { data, error } = await supabaseClient
-        .from(tableName)
-        .select(getPublicJobSelectColumns(tableName))
-        .eq('id', id)
-        .single();
+    const cols = getPublicJobSelectColumns(tableName);
+    // A hidden vacancy (third-party repost) reads as not found. If the hidden column is missing or can't be read,
+    // fetch without that filter rather than fail. reposted_at arrives with migration 202611170001.
+    let filterHidden = true;
+    let withRepost = true;
+    const run = () => {
+        let query = supabaseClient.from(tableName).select(withRepost ? `${cols}, reposted_at` : cols).eq('id', id);
+        if (filterHidden) query = query.not('hidden', 'is', true);
+        return query.single();
+    };
+    let { data, error } = await run();
+    for (let retry = 0; retry < 2 && error; retry++) {
+        const message = error.message || '';
+        if (filterHidden && /\bhidden\b/i.test(message) && /does not exist|could not find|permission denied/i.test(message)) filterHidden = false;
+        else if (withRepost && /reposted_at/.test(message)) withRepost = false;
+        else break;
+        ({ data, error } = await run());
+    }
 
     if (error) throw error;
     if (!data) throw new Error('Job not found');
@@ -132,7 +146,6 @@ function renderJob(job, tableName) {
 
     const companyName = (job.Company || 'Company Name').trim();
     const companyInitial = companyName.charAt(0).toUpperCase();
-    const postedDate = job.Created_At ? getDaysAgo(job.Created_At) : 'Recently';
     const salary = job.Salary ? `₹${job.Salary}` : '';
     const location = job.Location || 'Remote / Unspecified';
     const category = job.Category || 'General';
@@ -167,7 +180,7 @@ function renderJob(job, tableName) {
                 ` : ''}
                 <div class="job-meta-item">
                     <i class="far fa-clock"></i>
-                    <span>Posted ${postedDate}</span>
+                    <span>${getPostedLabel(job, 'Recently')}</span>
                 </div>
                 <div class="job-meta-item">
                     <i class="fas fa-tag"></i>
@@ -234,6 +247,15 @@ function renderJob(job, tableName) {
     loadingState.style.display = 'none';
     container.style.display = 'block';
 
+    // Several comma-separated apply links: each opens in its own tab.
+    if (!applyInfo.isEmail && getApplyUrls(job['Application ID']).length > 1) {
+        container.querySelectorAll('.js-external-apply').forEach(btn => btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (openQueuedApplyLink(btn)) return;
+            openApplyLinks(job['Application ID'], applyInfo.link, btn);
+        }));
+    }
+
     if (applyInfo.isEmail) {
         const aiApplyButtons = container.querySelectorAll('.btn-ai-apply');
         aiApplyButtons.forEach(btn => {
@@ -249,7 +271,10 @@ function renderJob(job, tableName) {
 
 function getApplicationLink(id) {
     if (!id) return { link: '#', isEmail: false };
-    const trimmedId = id.trim();
+    let trimmedId = id.trim();
+    // Several comma-separated links: the button's own link is the first one.
+    const firstPart = trimmedId.split(/,\s*(?=https?:\/\/)/i)[0].trim();
+    if (trimmedId.includes(',') && /^https?:\/\//i.test(firstPart)) trimmedId = firstPart;
 
     if (trimmedId.toLowerCase().startsWith('http')) {
         try {
@@ -308,7 +333,7 @@ function generateApplyButtons(applyInfo, job) {
         `;
     } else {
         return `
-            <a href="${applyInfo.link}" target="_blank" class="btn-large btn-primary-large">
+            <a href="${applyInfo.link}" target="_blank" class="btn-large btn-primary-large js-external-apply">
                 <i class="fas fa-external-link-alt"></i> Apply Now
             </a>
         `;

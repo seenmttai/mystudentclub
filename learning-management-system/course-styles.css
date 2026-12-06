@@ -543,6 +543,21 @@
     background-color: rgba(30, 64, 175, 0.05);
 }
 
+/* A row opened by a deep link (…&resource=<title>) that is a tool or a download: scrolled to and flashed once. */
+.resource-item.resource-item-target {
+    animation: resource-item-flash 2.4s ease-out;
+    border-radius: 8px;
+}
+
+@keyframes resource-item-flash {
+    0%, 35% { background-color: rgba(250, 204, 21, 0.35); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.55); }
+    100% { background-color: transparent; box-shadow: 0 0 0 3px rgba(234, 179, 8, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .resource-item.resource-item-target { animation: none; background-color: rgba(250, 204, 21, 0.3); }
+}
+
 .resource-icon {
     width: 24px;
     text-align: center;
@@ -620,6 +635,15 @@
 
 .resource-btn-download.disabled:hover {
     background-color: var(--gray-300, #cbd5e1);
+}
+
+/* Phones and touch screens (the app): View / Open / Download rows are at least 44 px tall (tap target). */
+@media (max-width: 768px), (pointer: coarse) {
+    .resource-btn {
+        min-height: 44px;
+        padding: 0.55rem 1rem;
+        justify-content: center;
+    }
 }
 
 .no-video-selected {
@@ -818,6 +842,18 @@
     border-radius: 0;
 }
 
+.resource-viewer-content.pseudo-fullscreen {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    z-index: 9999 !important;
+}
+
 .resource-viewer-header {
     display: flex;
     justify-content: space-between;
@@ -948,44 +984,6 @@
     border-radius: 6px;
     background: #ffffff;
     transition: width 0.15s ease-out, min-width 0.15s ease-out, max-width 0.15s ease-out;
-}
-
-.csv-preview-container {
-    height: 100%;
-    overflow: auto;
-    padding: 1rem;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-}
-
-.csv-preview-table {
-    border-collapse: collapse;
-    table-layout: auto;
-}
-
-.csv-preview-table th,
-.csv-preview-table td {
-    padding: 0.75rem 1rem;
-    text-align: left;
-    border: 1px solid #dde1e6;
-    min-width: 120px;
-    max-width: 350px;
-    word-wrap: break-word;
-    white-space: normal;
-}
-
-.csv-preview-table th {
-    background-color: #f1f5f9;
-    font-weight: 600;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-}
-
-.csv-preview-table tbody tr:hover {
-    background-color: #e9ebee;
 }
 
 .resource-viewer-controls {
@@ -1184,7 +1182,9 @@
         transition: left 0.3s ease;
     }
 
-    .course-sidebar.open {
+    /* course-script.js opens the drawer with `active` (as on www); `open` is the older name. Keep both. */
+    .course-sidebar.open,
+    .course-sidebar.active {
         left: 0;
     }
 
@@ -1222,7 +1222,7 @@
     }
 
     .resource-viewer-content {
-        padding: 1rem;
+        padding: max(calc(env(safe-area-inset-top, 0px) + 12px), 36px) 12px max(calc(env(safe-area-inset-bottom, 0px) + 12px), 12px);
     }
 
     .resource-viewer-title {
@@ -1537,63 +1537,458 @@
 }
 
 /* =========================================
-   6. CSV Viewer (Enhanced for PapaParse)
+   6. CSV Viewer (Premium Spreadsheet UI)
    ========================================= */
+
 .csv-preview-container {
     width: 100%;
     height: 100%;
-    overflow: auto;
-    /* Scrollbars for large tables */
-    background-color: #fff;
-    padding: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
     border-radius: 8px;
-    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.05);
-}
-
-.csv-preview-table {
-    width: 100%;
-    border-collapse: separate;
-    /* Required for sticky header border fix */
-    border-spacing: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 14px;
-    color: #334155;
-    min-width: 100%;
-    /* Ensure it fills container */
-}
-
-.csv-preview-table th,
-.csv-preview-table td {
-    border-right: 1px solid #e2e8f0;
-    border-bottom: 1px solid #e2e8f0;
-    padding: 10px 15px;
-    text-align: left;
-    white-space: nowrap;
-    /* Keep cells on one line unless very long */
-    max-width: 400px;
-    /* Prevent massive columns */
     overflow: hidden;
-    text-overflow: ellipsis;
+    min-height: 0;
+    flex: 1;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Toolbar */
+.csv-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 1.1rem;
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+
+.csv-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 200px;
+}
+
+.csv-search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 340px;
+}
+
+.csv-search-icon {
+    position: absolute;
+    left: 0.85rem;
+    font-size: 0.82rem;
+    color: #94a3b8;
+    pointer-events: none;
+    transition: color 0.2s;
+}
+
+.csv-search-input {
+    width: 100%;
+    padding: 0.45rem 2.2rem 0.45rem 2.35rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    font-size: 0.84rem;
+    font-family: inherit;
+    color: #1e293b;
+    background: #ffffff;
+    outline: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+}
+
+.csv-search-input:focus {
+    border-color: #4f46e5;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.csv-search-input:focus + .csv-search-icon {
+    color: #4f46e5;
+}
+
+.csv-search-clear-btn {
+    position: absolute;
+    right: 0.65rem;
+    background: #e2e8f0;
+    border: none;
+    color: #64748b;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 13px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    padding: 0;
+}
+
+.csv-search-clear-btn:hover {
+    background: #cbd5e1;
+    color: #0f172a;
+}
+
+.csv-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.csv-stats-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.75rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.csv-stats-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #10b981;
+    flex-shrink: 0;
+}
+
+.csv-info-bar {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #475569;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Scroll area */
+.csv-table-scroll {
+    flex: 1;
+    overflow: auto;
+    min-height: 0;
+    height: 100%;
+    position: relative;
+    overscroll-behavior: contain;
+    background-color: #ffffff;
+}
+
+/* Custom Scrollbar for Spreadsheet */
+.csv-table-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.csv-table-scroll::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+.csv-table-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.csv-table-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Table */
+.csv-preview-table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13px;
+    color: #1e293b;
+}
+
+/* Banner / Section Header Row (Pinned Top) */
+.csv-preview-table thead tr.csv-banner-row th {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    z-index: 35 !important;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    color: #f8fafc !important;
+    font-weight: 700;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border-bottom: 1px solid #334155 !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    text-align: left;
+    user-select: none;
+}
+
+.csv-banner-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #38bdf8;
+}
+
+/* Header Cells (when banner row is present, sticky under banner at 34px) */
+.csv-preview-table thead tr.csv-has-banner th {
+    top: 33px !important;
 }
 
 .csv-preview-table thead th {
-    background-color: #f8fafc;
-    color: #1e293b;
-    font-weight: 700;
-    position: sticky;
+    position: sticky !important;
     top: 0;
-    z-index: 10;
-    border-bottom: 2px solid #cbd5e1;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    z-index: 10 !important;
+    background-color: #f1f5f9 !important;
+    color: #334155;
+    font-weight: 700;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 10px 14px;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 2px solid #cbd5e1 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    white-space: nowrap;
+    text-align: left;
+    user-select: none;
 }
 
-.csv-preview-table tbody tr:nth-child(even) {
-    background-color: #fbfcfd;
+/* Top-Left Corner `#` */
+.csv-preview-table thead th.csv-row-num {
+    position: sticky !important;
+    top: 0;
+    left: 0 !important;
+    z-index: 25 !important;
+    background-color: #e2e8f0 !important;
+    border-right: 1px solid #cbd5e1 !important;
+    border-bottom: 2px solid #cbd5e1 !important;
+    color: #64748b;
+    font-weight: 700;
+    font-size: 11px;
+    text-align: center;
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+    padding: 10px 4px;
 }
 
-.csv-preview-table tbody tr:hover {
-    background-color: #f1f5f9;
-    /* Highlight row on hover */
+.csv-preview-table thead tr.csv-has-banner th.csv-row-num {
+    top: 33px !important;
+    z-index: 28 !important;
+}
+
+/* Row Number Data Cell */
+.csv-preview-table tbody td.csv-row-num {
+    position: sticky !important;
+    left: 0 !important;
+    z-index: 5 !important;
+    background-color: #f8fafc !important;
+    border-right: 1px solid #e2e8f0 !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    color: #94a3b8;
+    font-weight: 500;
+    font-size: 11px;
+    text-align: center;
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+    padding: 8px 4px;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Data Cells */
+.csv-preview-table td {
+    padding: 8px 14px;
+    text-align: left;
+    white-space: nowrap;
+    min-width: 100px;
+    max-width: 380px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-right: 1px solid #f1f5f9;
+    border-bottom: 1px solid #f1f5f9;
+    box-sizing: border-box;
+    line-height: 1.5;
+    transition: background-color 0.1s ease;
+}
+
+/* Sub-Header Row (e.g. Row 6 in Sheet 1: "Section", "Skills Tested") */
+.csv-preview-table tbody tr.csv-sub-header-row > td {
+    background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+    color: #0f172a !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    border-top: 1px solid #cbd5e1 !important;
+    border-bottom: 2px solid #cbd5e1 !important;
+}
+
+.csv-preview-table tbody tr.csv-sub-header-row > td.csv-row-num {
+    background-color: #cbd5e1 !important;
+    color: #334155 !important;
+    font-weight: 700 !important;
+}
+
+/* Section Title Row (e.g. Row 5 in Sheet 1: "Sections & Suggested Time") */
+.csv-preview-table tbody tr.csv-section-title-row > td {
+    background-color: #f8fafc !important;
+    color: #1e293b !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    letter-spacing: 0.02em !important;
+    border-top: 1px solid #e2e8f0 !important;
+}
+
+.csv-preview-table tbody tr.csv-section-title-row > td.csv-row-num {
+    background-color: #f1f5f9 !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+}
+
+/* Row striping */
+.csv-preview-table tbody tr:nth-child(even) > td:not(.csv-row-num) {
+    background-color: #fafbfd;
+}
+
+/* Row Hover */
+.csv-preview-table tbody tr:hover > td:not(.csv-row-num) {
+    background-color: #f0f7ff !important;
+}
+
+.csv-preview-table tbody tr:hover > td.csv-row-num {
+    background-color: #e0e7ff !important;
+    color: #4338ca !important;
+    font-weight: 600;
+}
+
+/* Highlighted Exact Match Search */
+.csv-highlight {
+    background: linear-gradient(180deg, #fef08a 0%, #fde047 100%) !important;
+    color: #854d0e !important;
+    font-weight: 700 !important;
+    padding: 1px 4px !important;
+    border-radius: 4px !important;
+    box-shadow: 0 0 0 1px #eab308;
+}
+
+.csv-preview-table tbody td.csv-cell-match {
+    background-color: #fefce8 !important;
+    font-weight: 600;
+    color: #0f172a;
+    border-color: #fef08a;
+}
+
+.csv-preview-table tbody tr.csv-row-match > td:not(.csv-cell-match):not(.csv-row-num) {
+    background-color: #ffffff;
+}
+
+.csv-preview-table tbody tr.csv-row-match:nth-child(even) > td:not(.csv-cell-match):not(.csv-row-num) {
+    background-color: #fafbfd;
+}
+
+.csv-preview-table tbody tr.csv-row-match > td.csv-row-num {
+    background-color: #fef3c7 !important;
+    color: #b45309 !important;
+    font-weight: 600;
+}
+
+.csv-preview-table tbody tr.csv-row-match:hover > td.csv-cell-match {
+    background-color: #fef08a !important;
+}
+
+.csv-preview-table tbody tr.csv-row-hidden {
+    display: none;
+}
+
+/* Floating custom tooltip */
+.csv-floating-tooltip {
+    position: fixed;
+    z-index: 100000;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #f8fafc;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    padding: 8px 12px;
+    border-radius: 8px;
+    box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.45), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    pointer-events: none;
+    max-width: 460px;
+    max-height: 280px;
+    overflow-y: auto;
+    word-break: break-word;
+    white-space: normal;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.12s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.csv-floating-tooltip.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Empty / error state */
+.csv-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 4rem 1.5rem;
+    color: #64748b;
+    font-size: 0.92rem;
+    text-align: center;
+}
+
+.csv-empty-state i {
+    font-size: 2.75rem;
+    color: #cbd5e1;
+}
+
+.csv-empty-state.csv-error {
+    color: #ef4444;
+}
+
+.csv-empty-state.csv-error i {
+    color: #fca5a5;
+}
+
+.csv-empty-state.csv-error {
+    color: #ef4444;
+}
+
+.csv-empty-state.csv-error i {
+    opacity: 0.6;
+}
+
+/* Hidden rows (filtered out by search) */
+.csv-preview-table tbody tr.csv-row-hidden {
+    display: none;
+}
+
+/* Mobile only: the old mobile viewer blocked text selection on iOS (-webkit-user-select) across the whole container.
+   www's section above only sets the unprefixed property on header and row-number cells. Keep the old protection on the
+   table area. The search box lives in the sibling .csv-toolbar, so it can still take focus and text. */
+.csv-table-scroll {
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 /* =========================================
@@ -2205,4 +2600,723 @@
 /* Hide empty video counter pill */
 .video-counter:empty {
     display: none !important;
+}
+
+
+/* Articleship sessions keep the current work visible above the resource tabs. */
+.articleship-session-title { margin: 0; padding: 1rem 1.5rem .5rem; font-size: 1.25rem; line-height: 1.35; }
+.resource-template-group > summary { cursor: pointer; padding: .75rem 0; }
+.resource-template-group[open] > summary { margin-bottom: .5rem; }
+@media (max-width: 480px) {
+    .articleship-course .course-tabs { gap: 0; padding: 0 .5rem; }
+    .articleship-course .tab-btn { padding: 1rem .5rem; font-size: .875rem; flex-shrink: 0; }
+    .articleship-session-title { padding: 1rem; font-size: 1.1rem; }
+    .articleship-course .video-progress-center { min-width: 0; }
+    .articleship-course .video-counter { white-space: normal; font-size: .75rem; }
+    .articleship-course .nav-button-premium span { font-size: .875rem; }
+}
+
+/* Sheet tabs of an Excel workbook opened in the spreadsheet viewer */
+.csv-sheet-tabs {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+    overflow-x: auto;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.csv-sheet-tab {
+    flex: 0 0 auto;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #475569;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.csv-sheet-tab.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+}
+
+/* Excel-look grid for a workbook opened in the sheet viewer (scripts/excel-grid.js) */
+.xl-grid-wrap {
+    background: #ffffff;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.xl-grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    background: #ffffff;
+    font-family: Calibri, Carlito, 'Segoe UI', Arial, sans-serif;
+    font-size: 14.67px;
+    color: #000000;
+}
+
+.xl-grid th,
+.xl-grid td {
+    box-sizing: border-box;
+    padding: 1px 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    border-right: 1px solid #e1e1e1;
+    border-bottom: 1px solid #e1e1e1;
+    line-height: 1.25;
+}
+
+.xl-grid .xl-corner,
+.xl-grid .xl-col-head,
+.xl-grid .xl-row-head {
+    background: #f3f3f3;
+    color: #444444;
+    font-size: 12px;
+    font-weight: 400;
+    text-align: center;
+    border-right: 1px solid #c8c8c8;
+    border-bottom: 1px solid #c8c8c8;
+}
+
+.xl-grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    height: 22px;
+}
+
+.xl-grid .xl-corner,
+.xl-grid .xl-row-head {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+}
+
+.xl-grid .xl-corner {
+    z-index: 5;
+}
+
+.xl-grid td.xl-frozen,
+.xl-grid td.xl-frozen-col {
+    position: sticky;
+    z-index: 2;
+    background-color: #ffffff;
+}
+
+.xl-grid td.xl-frozen.xl-frozen-col {
+    z-index: 3;
+}
+
+.xl-grid td.xl-frozen-col {
+    border-right: 1px solid #9aa0a6;
+}
+
+.xl-grid td.xl-match {
+    box-shadow: inset 0 0 0 2px #f4b400;
+}
+
+.xl-grid tr.xl-row-hidden {
+    display: none;
+}
+
+.xl-grid a.xl-link {
+    color: #0563c1;
+    text-decoration: underline;
+}
+
+/* Sheet tabs at the bottom, as in Excel */
+.xl-sheet-tabs {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    z-index: 6;
+    display: flex;
+    gap: 2px;
+    padding: 0 8px;
+    overflow-x: auto;
+    background: #f3f3f3;
+    border-top: 1px solid #c8c8c8;
+    -webkit-overflow-scrolling: touch;
+}
+
+.xl-sheet-tab {
+    flex: 0 0 auto;
+    padding: 6px 16px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #444444;
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.xl-sheet-tab:hover {
+    background: #e6e6e6;
+}
+
+.xl-sheet-tab.active {
+    background: #ffffff;
+    color: #217346;
+    font-weight: 600;
+    border-bottom-color: #217346;
+}
+
+
+/* === MSC CA Fresher Study Cockpit & Multi-Recording Switcher (ported from master) === */
+.sidebar-search-wrap {
+    position: relative;
+    flex-shrink: 0;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: #ffffff;
+}
+
+.sidebar-search-icon {
+    position: absolute;
+    left: 1.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 0.95rem;
+    pointer-events: none;
+}
+
+.sidebar-search-input {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    padding: 0 2.25rem 0 2.7rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 16px; /* 16px stops iOS zooming the page when the field is focused */
+    color: #0f172a;
+    background: #f1f5f9;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.sidebar-search-input::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+.sidebar-search-input:focus {
+    background: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+
+.sidebar-search-input::-webkit-search-decoration,
+.sidebar-search-input::-webkit-search-results-button,
+.sidebar-search-input::-webkit-search-results-decoration {
+    display: none;
+}
+
+[data-theme="dark"] .sidebar-search-wrap {
+    background: #111827;
+    border-bottom-color: #1f2937;
+}
+
+[data-theme="dark"] .sidebar-search-icon {
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .sidebar-search-input {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .sidebar-search-input::placeholder {
+    color: #64748b;
+}
+
+[data-theme="dark"] .sidebar-search-input:focus {
+    background: #0f172a;
+    border-color: #4a8bff;
+    box-shadow: 0 0 0 3px rgba(74, 139, 255, 0.22);
+}
+
+/* =========================================
+   Fresher Study Cockpit (msc-ca-freshers-program)
+   ========================================= */
+.fresher-day-banner {
+    background: linear-gradient(135deg, #f8fbff 0%, #eef4ff 100%);
+    border: 1px solid #dbeafe;
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.fresher-day-banner-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.fresher-day-title-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    flex: 1 1 240px;
+}
+
+.fresher-day-kicker {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #1d4ed8;
+}
+
+.fresher-day-goal {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    color: #1e293b;
+}
+
+.fresher-next-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 10px;
+    border: none;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+    max-width: 100%;
+    text-align: left;
+}
+
+.fresher-next-btn:hover {
+    background: #1e40af;
+    transform: translateY(-1px);
+}
+
+.fresher-day-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+    font-size: 0.8rem;
+    color: #475569;
+}
+
+.fresher-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    font-weight: 600;
+}
+
+.fresher-day-mini-bar {
+    flex: 1 1 120px;
+    min-width: 100px;
+    max-width: 220px;
+    height: 7px;
+    border-radius: 999px;
+    background: #dbeafe;
+    overflow: hidden;
+}
+
+.fresher-day-mini-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+.fresher-cockpit-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.1rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.fresher-personalise-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.fresher-ctrl-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+}
+
+.fresher-stage-group {
+    display: inline-flex;
+    background: #e2e8f0;
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+}
+
+.fresher-stage-btn {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.28rem 0.54rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.fresher-stage-btn.active {
+    background: #ffffff;
+    color: #1d4ed8;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.fresher-domain-select {
+    padding: 0.3rem 0.55rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.78rem;
+    font-weight: 600;
+    max-width: 195px;
+}
+
+.fresher-doubt-pill {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.68rem;
+    border-radius: 999px;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.fresher-doubt-pill:hover {
+    background: #fde68a;
+    color: #78350f;
+    transform: translateY(-1px);
+}
+
+.fresher-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.fresher-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.34rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.fresher-chip:hover {
+    border-color: #93c5fd;
+    color: #1d4ed8;
+}
+
+.fresher-chip.active {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+}
+
+.fresher-chip.is-scope {
+    margin-left: auto;
+    border-style: dashed;
+    background: #eff6ff;
+    color: #1e40af;
+    border-color: #93c5fd;
+}
+
+.fresher-chip.is-scope.active {
+    background: #1e3a8a;
+    color: #ffffff;
+    border-style: solid;
+}
+
+.resource-item.is-done {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.resource-item.is-domain-match {
+    border-left: 4px solid #2563eb;
+}
+
+.resource-item.is-stage-match:not(.is-domain-match) {
+    border-left: 4px solid #f59e0b;
+}
+
+.res-done-btn {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    padding: 0;
+}
+
+.res-done-btn:hover {
+    border-color: #16a34a;
+}
+
+.res-done-btn.is-done {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+}
+
+.res-star-btn {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    padding: 0;
+}
+
+.res-star-btn:hover {
+    color: #f59e0b;
+    border-color: #fde68a;
+    background: #fffbeb;
+}
+
+.res-star-btn.is-starred {
+    color: #d97706;
+    border-color: #fcd34d;
+    background: #fef3c7;
+}
+
+.res-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.22rem;
+}
+
+.res-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.71rem;
+    font-weight: 700;
+    padding: 0.12rem 0.48rem;
+    border-radius: 999px;
+    line-height: 1.3;
+}
+
+.res-badge.is-meta {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+}
+
+.res-badge.is-domain {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.res-badge.is-stage {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.res-badge.is-day {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.resource-item-sidebar.is-done .resource-title-sidebar {
+    color: #15803d;
+}
+
+.resource-item-sidebar.is-done .resource-icon-sidebar {
+    color: #16a34a;
+}
+
+@media (max-width: 767px) {
+    .fresher-day-banner {
+        padding: 0.9rem;
+    }
+    .fresher-cockpit-bar {
+        padding: 0.75rem;
+    }
+    .fresher-chip.is-scope,
+    .fresher-doubt-pill {
+        margin-left: 0;
+    }
+    .fresher-next-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Above-the-fold precision polish strictly for MSC CA Fresher Program */
+@media (min-width: 768px) {
+    body.fresher-lms-active #course-header-banner {
+        min-height: 118px;
+        height: auto;
+        padding: 1.05rem 1.75rem;
+    }
+    body.fresher-lms-active #course-header-banner h1 {
+        font-size: 1.85rem;
+        margin-bottom: 0.25rem;
+    }
+    body.fresher-lms-active #course-header-banner p {
+        font-size: 0.94rem;
+        margin-bottom: 0.45rem;
+    }
+    body.fresher-lms-active .course-content {
+        padding-top: 0.9rem;
+    }
+    body.fresher-lms-active .course-sidebar {
+        padding-top: 0.85rem;
+    }
+    body.fresher-lms-active .video-navigation-premium {
+        padding: 0.55rem 1.15rem;
+    }
+    body.fresher-lms-active .tab-btn {
+        padding: 0.62rem 0.9rem;
+        font-size: 0.9rem;
+    }
+    body.fresher-lms-active .tab-content {
+        padding: 0.9rem 1.15rem;
+    }
+    body.fresher-lms-active .fresher-day-banner {
+        padding: 0.78rem 1rem;
+        margin-bottom: 0.6rem;
+        gap: 0.45rem;
+    }
+    body.fresher-lms-active .fresher-cockpit-bar {
+        padding: 0.6rem 0.85rem;
+        margin-bottom: 0.7rem;
+        gap: 0.4rem;
+    }
+    body.fresher-lms-active .resource-group-title {
+        margin: 0.45rem 0 0.4rem;
+    }
+    body.fresher-lms-active #video-player-container {
+        max-height: 460px;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    body.fresher-lms-active #video-player-container video {
+        max-height: 460px;
+    }
+}
+
+.fresher-rec-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.14rem 0.55rem;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 0.72rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.fresher-recording-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    padding-top: 0.3rem;
+}
+
+.fresher-rec-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.fresher-rec-btn:hover {
+    border-color: #2563eb;
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.fresher-rec-btn.active {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
 }

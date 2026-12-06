@@ -116,7 +116,8 @@ test('a late description fetch never puts the masked text back on a loaded job',
 });
 
 test('Apply Now never opens a blank "#" tab when a job has no link', () => {
-  assert.match(source, /applyLink && applyLink !== ['"]#['"]\) window\.open\(applyLink/);
+  // The opener is the shared openApplyLinks (several links, queued tabs); the "#" guard stays in front of it.
+  assert.match(source, /applyLink && applyLink !== ['"]#['"]\) openApplyLinks\(/);
   assert.match(source, /targetApplyLink && targetApplyLink !== ['"]#['"]/);
 });
 

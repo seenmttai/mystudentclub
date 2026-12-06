@@ -30,7 +30,7 @@
 
   <!-- Site styles (synced from master) -->
   <link rel="stylesheet" href="style.css?v=20261008.1">
-  <link rel="stylesheet" href="sections.css?v=20261008.21">
+  <link rel="stylesheet" href="sections.css?v=20261124.fresher-open">
   <link rel="stylesheet" href="footer.css?v=20261006.16">
   <!-- Mobile WebView layer: Airy Flow header/drawer, responsive + dark-mode overrides -->
   <link rel="stylesheet" href="header.css?v=20261016.1">
@@ -43,7 +43,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-messaging-compat.js"></script>
 </head>
 
-<body class="program-page">
+<body class="program-page" data-program="fresher">
 
 <header class="app-header" id="appHeader">
   <a href="/" class="header-left" aria-label="My Student Club — Home">
@@ -228,21 +228,21 @@
       <div class="hero-glow-bg"></div>
       <div class="hero-container-inner">
         <div class="hero-left">
-          <div class="eyebrow-pill" data-aos="fade-up">
+          <div class="hero-promo-banner hero-batch-top" data-aos="fade-up">
+            <span class="hero-promo-text">
+              <i class="fas fa-bolt" style="color: #F59E0B;"></i>
+              Exclusive Pre Result Batch for Nov’26 CAs
+            </span>
+          </div>
+
+          <div class="eyebrow-pill" data-aos="fade-up" data-aos-delay="50">
             <i class="fas fa-graduation-cap"></i>
-            <span>MSC CA Fresher Program</span>
+            <span>MSC CA Fresher Program • Registration Closed</span>
           </div>
 
           <h1 class="hero-heading" data-aos="fade-up" data-aos-delay="100">
             Launch Your <span class="highlight-blue">Dream Career</span>
           </h1>
-
-          <div class="hero-promo-banner" data-aos="fade-up" data-aos-delay="150">
-            <span class="hero-promo-text">
-              <i class="fas fa-bolt" style="color: #F59E0B;"></i>
-              Exclusive Batch for May’26 Qualified CA's
-            </span>
-          </div>
 
           <p class="hero-description" data-aos="fade-up" data-aos-delay="200">
             Stop getting ignored by recruiters. Master your CV, Apply the Right Way and Learn to Crack Technical
@@ -294,7 +294,7 @@
     <!-- ─── SECTION 2: TOP COMPANY LOGOS CONTAINER CARD ─── -->
     <section class="placements-container-section" id="placed-section">
       <div class="company-logos-card-wrapper" data-aos="fade-up">
-        <h2 class="company-logos-card-title">Our Students are now at Top CA Firms</h2>
+        <h2 class="company-logos-card-title">Our Students are now at Top Organizations</h2>
 
         <!-- Top Company Logos Bar -->
         <div class="placed-companies-marquee">
@@ -1140,7 +1140,7 @@
     </div>
     <div class="price-container">
       <span class="original">₹5999</span>
-      <span class="discounted">₹2999</span>
+      <span class="discounted">₹2799</span>
     </div>
     <button type="button" id="notifyMeFooterBtn" class="notify-me-footer-btn js-notify-btn">
       <span class="notify-footer-icon">🔔</span>
@@ -1403,6 +1403,7 @@
     gtag('js', new Date());
     gtag('config', 'G-1450NCVE65');
   </script>
+  <script src="/scripts/program-enrolled.js?v=20261124-fresher" defer></script>
 </body>
 
 </html>
