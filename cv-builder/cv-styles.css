@@ -2133,6 +2133,150 @@
     pointer-events: all;
 }
 
+.loading-overlay {
+    flex-direction: column;
+    gap: 14px;
+    text-align: center;
+}
+
+.loading-overlay-text {
+    margin: 0;
+    max-width: 320px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #0f172a;
+}
+
+.loading-overlay-text:empty {
+    display: none;
+}
+
+.ai-busy-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.35);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+.ai-busy-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.ai-busy-card {
+    width: min(92vw, 380px);
+    padding: 24px 22px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+}
+
+.ai-busy-title {
+    margin: 6px 0 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.ai-busy-sub {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #475569;
+}
+
+.ai-busy-sub:empty {
+    display: none;
+}
+
+/* The busy card says it all: no second spinner text on the preview behind it. */
+body.ai-busy .loading-overlay-text {
+    display: none;
+}
+
+/* The preview card never grows past the screen: title, notes and buttons stay in view, the before/after panes scroll. */
+.ai-preview-card {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.ai-preview-card > .ai-preview-header,
+.ai-preview-card > .ai-prompt-actions,
+.ai-preview-card > .ai-preview-notes {
+    flex: none;
+}
+
+.ai-preview-card > .ai-preview-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+.ai-preview-notes {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #334155;
+    max-height: 22vh;
+    overflow: auto;
+}
+
+.ai-preview-notes[hidden] {
+    display: none;
+}
+
+.ai-preview-check {
+    margin: 0;
+    font-weight: 600;
+    color: #065f46;
+}
+
+.ai-preview-tips-title {
+    margin: 8px 0 4px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.ai-preview-check + .ai-preview-tips-title {
+    margin-top: 10px;
+}
+
+.ai-preview-notes > .ai-preview-tips-title:first-child {
+    margin-top: 0;
+}
+
+.ai-preview-tips {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.ai-preview-tips li + li {
+    margin-top: 4px;
+}
+
 /* DOCX Export Info Popup */
 .docx-info-overlay {
     position: fixed;
@@ -2670,6 +2814,29 @@
     font-style: italic;
 }
 
+.diff-spacer {
+    background: transparent;
+}
+
+/* The words the AI changed inside a rewritten line. */
+.diff-line mark {
+    border-radius: 3px;
+    padding: 0 2px;
+}
+
+.diff-removed mark {
+    background: #fecaca;
+    color: #7f1d1d;
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+}
+
+.diff-added mark {
+    background: #bbf7d0;
+    color: #064e3b;
+    font-weight: 600;
+}
+
 @media (max-width: 640px) {
     .ai-prompt-overlay {
         padding: 12px;
@@ -2701,6 +2868,21 @@
     .ai-preview-content {
         max-height: 32vh;
         font-size: 12px;
+    }
+
+    .ai-preview-notes {
+        max-height: 16vh;
+        font-size: 12px;
+        padding: 10px 12px;
+    }
+
+    .ai-preview-card > .ai-preview-grid .ai-preview-content {
+        max-height: 26vh;
+    }
+
+    .ai-preview-card {
+        max-height: calc(100vh - 20px);
+        max-height: calc(100dvh - 20px);
     }
 }
 
