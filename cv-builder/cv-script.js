@@ -4823,6 +4823,46 @@ async function downloadCvFile(format = 'pdf') {
             return parts.length ? parts : [text];
         }
 
+        // Marks the words that changed inside one rewritten line, so the student sees exactly what the AI did.
+        // Returns null when the two lines share too little to compare word by word (then the whole line is shown as changed).
+        function markChangedWords(beforeLine, afterLine) {
+            const a = String(beforeLine || '').split(' ').filter(Boolean);
+            const b = String(afterLine || '').split(' ').filter(Boolean);
+            const n = a.length;
+            const m = b.length;
+            if (!n || !m || n * m > 40000) return null;
+            const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+            for (let i = n - 1; i >= 0; i--) {
+                for (let j = m - 1; j >= 0; j--) {
+                    dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+                }
+            }
+            if (dp[0][0] < Math.max(n, m) * 0.3) return null;
+            const keepA = new Array(n).fill(false);
+            const keepB = new Array(m).fill(false);
+            let i = 0;
+            let j = 0;
+            while (i < n && j < m) {
+                if (a[i] === b[j]) { keepA[i] = true; keepB[j] = true; i++; j++; }
+                else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+                else j++;
+            }
+            const toHtml = (words, keep) => {
+                const out = [];
+                let run = [];
+                const flush = () => { if (run.length) { out.push(`<mark>${run.join(' ')}</mark>`); run = []; } };
+                words.forEach((word, idx) => {
+                    if (keep[idx]) { flush(); out.push(escapeHtml(word)); }
+                    else run.push(escapeHtml(word));
+                });
+                flush();
+                return out.join(' ');
+            };
+            return { before: toHtml(a, keepA), after: toHtml(b, keepB) };
+        }
+
+        // Lines are paired row by row: a kept line sits opposite itself, a rewritten line opposite its rewrite, and a line
+        // with no partner (a drafted point) gets a blank spacer opposite it. Both panes then have the same rows.
         function buildLineDiff(beforeText, afterText) {
             const beforeLines = splitPreviewLines(beforeText);
             const afterLines = splitPreviewLines(afterText);
@@ -4855,10 +4895,39 @@ async function downloadCvFile(format = 'pdf') {
                 }
             }
 
-            return {
-                before: beforeLines.map((line, idx) => ({ line, type: beforeStates[idx] })),
-                after: afterLines.map((line, idx) => ({ line, type: afterStates[idx] }))
-            };
+            const before = [];
+            const after = [];
+            i = 0;
+            j = 0;
+            while (i < n || j < m) {
+                if (i < n && j < m && beforeStates[i] === 'unchanged' && afterStates[j] === 'unchanged') {
+                    before.push({ line: beforeLines[i], type: 'unchanged' });
+                    after.push({ line: afterLines[j], type: 'unchanged' });
+                    i++;
+                    j++;
+                    continue;
+                }
+                const removed = [];
+                const added = [];
+                while (i < n && beforeStates[i] !== 'unchanged') removed.push(i++);
+                while (j < m && afterStates[j] !== 'unchanged') added.push(j++);
+                if (!removed.length && !added.length) {
+                    // Cannot happen (matched lines come in equal numbers); never loop forever if it ever did.
+                    if (i < n) { before.push({ line: beforeLines[i], type: beforeStates[i] }); after.push({ type: 'spacer' }); i++; }
+                    if (j < m) { before.push({ type: 'spacer' }); after.push({ line: afterLines[j], type: afterStates[j] }); j++; }
+                    continue;
+                }
+                const rows = Math.max(removed.length, added.length);
+                for (let k = 0; k < rows; k++) {
+                    const b = removed[k] !== undefined ? beforeLines[removed[k]] : null;
+                    const a = added[k] !== undefined ? afterLines[added[k]] : null;
+                    const marks = b !== null && a !== null ? markChangedWords(b, a) : null;
+                    before.push(b === null ? { type: 'spacer' } : { line: b, type: 'removed', html: marks ? marks.before : null });
+                    after.push(a === null ? { type: 'spacer' } : { line: a, type: 'added', html: marks ? marks.after : null });
+                }
+            }
+
+            return { before, after };
         }
 
         function renderDiffPanel(el, entries, emptyLabel) {
@@ -4868,13 +4937,54 @@ async function downloadCvFile(format = 'pdf') {
                 return;
             }
             el.innerHTML = entries.map((entry) => {
+                if (entry.type === 'spacer') return '<span class="diff-line diff-spacer" aria-hidden="true"> </span>';
                 const cls = entry.type === 'added'
                     ? 'diff-added'
                     : entry.type === 'removed'
                         ? 'diff-removed'
                         : 'diff-unchanged';
-                return `<span class="diff-line ${cls}">${escapeHtml(entry.line || ' ')}</span>`;
+                return `<span class="diff-line ${cls}">${entry.html || escapeHtml(entry.line || ' ')}</span>`;
             }).join('');
+        }
+
+        // Side by side, the two panes scroll together and every row is as tall as its partner, so "1." is opposite "1."
+        // (wrapped lines make the two sides differ in height). Stacked on a phone, they stay independent.
+        function diffSideBySide(beforeEl, afterEl) {
+            return Math.abs(beforeEl.getBoundingClientRect().left - afterEl.getBoundingClientRect().left) > 40;
+        }
+
+        function alignDiffRows(beforeEl, afterEl) {
+            if (!beforeEl || !afterEl) return;
+            const left = Array.from(beforeEl.children);
+            const right = Array.from(afterEl.children);
+            [...left, ...right].forEach((row) => { row.style.minHeight = ''; });
+            if (left.length !== right.length || !diffSideBySide(beforeEl, afterEl)) return;
+            left.forEach((row, idx) => {
+                const height = Math.max(row.offsetHeight, right[idx].offsetHeight);
+                row.style.minHeight = `${height}px`;
+                right[idx].style.minHeight = `${height}px`;
+            });
+        }
+
+        function linkDiffScroll(beforeEl, afterEl) {
+            let busy = false;
+            const follow = (from, to) => () => {
+                if (busy || !diffSideBySide(beforeEl, afterEl)) return;
+                busy = true;
+                to.scrollTop = from.scrollTop;
+                requestAnimationFrame(() => { busy = false; });
+            };
+            beforeEl.onscroll = follow(beforeEl, afterEl);
+            afterEl.onscroll = follow(afterEl, beforeEl);
+            if (!window.__aiDiffResizeBound) {
+                window.__aiDiffResizeBound = true;
+                window.addEventListener('resize', () => {
+                    const open = document.getElementById('ai-preview-overlay');
+                    if (open && open.classList.contains('open')) {
+                        alignDiffRows(document.getElementById('ai-preview-before'), document.getElementById('ai-preview-after'));
+                    }
+                });
+            }
         }
 
         function listToPreviewText(items) {
@@ -5018,8 +5128,13 @@ async function downloadCvFile(format = 'pdf') {
             renderDiffPanel(afterEl, diff.after, '(empty)');
             renderAiPreviewNotes(notes || {});
 
+            linkDiffScroll(beforeEl, afterEl);
             overlay.classList.add('open');
             overlay.setAttribute('aria-hidden', 'false');
+            // Level the rows once the card is laid out (and again if the window is resized).
+            requestAnimationFrame(() => alignDiffRows(beforeEl, afterEl));
+            beforeEl.scrollTop = 0;
+            afterEl.scrollTop = 0;
 
             return new Promise((resolve) => {
                 aiPreviewResolver = resolve;

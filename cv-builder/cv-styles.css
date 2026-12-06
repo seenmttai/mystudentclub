@@ -2814,6 +2814,29 @@ body.ai-busy .loading-overlay-text {
     font-style: italic;
 }
 
+.diff-spacer {
+    background: transparent;
+}
+
+/* The words the AI changed inside a rewritten line. */
+.diff-line mark {
+    border-radius: 3px;
+    padding: 0 2px;
+}
+
+.diff-removed mark {
+    background: #fecaca;
+    color: #7f1d1d;
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+}
+
+.diff-added mark {
+    background: #bbf7d0;
+    color: #064e3b;
+    font-weight: 600;
+}
+
 @media (max-width: 640px) {
     .ai-prompt-overlay {
         padding: 12px;
