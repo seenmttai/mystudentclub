@@ -62,5 +62,6 @@ test('mobile profile counts a known-missing CV as no resume and checks on load',
   const profile = fs.readFileSync(path.join(root, 'scripts', 'profile.js'), 'utf8');
   assert.match(profile, /filled: !!localStorage\.getItem\("userCVText"\) && !cvKnownMissing\(\)/);
   assert.match(profile, /refreshCvOnFileState\(\);/);
-  assert.match(profile, /markCvOnFile\(currentUser\?\.id, true\)/);
+  // After an upload that reached storage (storeCvNow marks it for the CV's own student, cv.uid).
+  assert.match(profile, /markCvOnFile\((currentUser\?\.id|cv\.uid), true\)/);
 });
