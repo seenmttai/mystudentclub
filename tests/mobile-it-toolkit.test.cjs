@@ -43,7 +43,8 @@ test('lock lines count live, jump to their collection, and hide for enrolled stu
     const doc = dom.window.document;
     const cv = [...doc.querySelectorAll('.resource-upsell')].find(b => /CV templates/.test(b.textContent));
     assert.equal(cv.textContent, 'In the Program: 64 CV templates + 1:1 CV review');
-    assert.equal(doc.querySelectorAll('.resource-free-section .resource-tool').length, 5);
+    assert.equal(doc.querySelectorAll('.resource-free-section .resource-tool').length, 6);
+    assert.ok(doc.querySelector('.resource-free-section .resource-tool[href="/domain-interest-test/"]'));
     const band = doc.querySelector('.resource-upgrade');
     assert.ok(band.previousElementSibling.matches('.resource-free-section') && band.nextElementSibling.matches('.resource-premium-section'));
     assert.equal(band.querySelector('.resource-upgrade-browse').textContent, 'Browse all 65 premium resources');
