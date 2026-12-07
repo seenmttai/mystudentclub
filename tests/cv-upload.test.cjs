@@ -107,7 +107,7 @@ test('Save no longer needs the localStorage copy or the consent box to send the 
   assert.match(save, /const cvCopy = currentCvCopy\(\);[\s\S]*syncSuccess = await storeCvNow\(\);/);
   const store = profile.slice(profile.indexOf('function storeCvNow()'), profile.indexOf('function renderCvNotice('));
   assert.match(store, /if \(cv\.stored\) return Promise\.resolve\(true\);/);
-  assert.match(store, /if \(cvSending\) return cvSending;/);
+  assert.match(store, /if \(cvSendingFor === cv\) return cvSending;/);
 });
 
 test('the wizard uses the same upload, and only profile.js talks to storer through cv-upload.js', () => {
@@ -120,17 +120,132 @@ test('the wizard uses the same upload, and only profile.js talks to storer throu
 test('the banner offers a way out: upload the copy this tab has, or choose the file again', () => {
   const notice = profile.slice(profile.indexOf('function renderCvNotice('));
   assert.match(notice, /'Upload it now' : 'Choose your resume'/);
-  assert.match(notice, /document\.getElementById\('resume'\)\?\.click\(\)/);
+  assert.match(notice, /input\.value = '';[^\n]*\n\s*input\.click\(\);/);
   assert.match(profile, /window\.addEventListener\('beforeunload'[\s\S]{0,80}if \(!cvSending\) return;/);
 });
 
 test('removing the CV forgets the copy in memory, so it is never uploaded afterwards', () => {
   const hide = profile.slice(profile.indexOf('function hideFileDisplay('), profile.indexOf('// =================== RESUME VIEWER'));
   assert.match(hide, /cvInMemory = null;/);
-  assert.match(profile, /if \(cvInMemory !== cv\) return false;/);
+  assert.match(profile, /if \(cvInMemory !== cv\) \{[\s\S]{0,160}return false;/);
+  const wizardRemove = profile.slice(profile.indexOf("removeBtn.addEventListener('click'"), profile.indexOf('if (skipUpload)'));
+  assert.match(wizardRemove, /window\._wzCVImages = null;[\s\S]*cvInMemory = null;/);
 });
 
 test('profile.html loads the new profile.js (cache bump), so returning students get the fix', () => {
   const html = fs.readFileSync(path.join(root, 'profile.html'), 'utf8');
   assert.match(html, /scripts\/profile\.js\?v=20261207_1/);
+});
+
+// ---- profile.js's own upload functions, run in a browser-like page with a fake storer ----
+const { JSDOM } = require('jsdom');
+function page({ known = null, cachedPages = null } = {}) {
+  const dom = new JSDOM('<section id="sec-resume"><p class="p2-card-sub">Resume</p></section><input type="file" id="resume">',
+    { url: 'https://www.mystudentclub.com/profile.html', runScripts: 'outside-only' });
+  const w = dom.window;
+  if (cachedPages) w.localStorage.setItem('userCVImages', JSON.stringify(cachedPages));
+  const sends = [];
+  const log = { synced: 0, unsynced: 0, marked: [], toasts: [] };
+  w.sendCvToStorage = (cv) => new Promise(resolve => sends.push({ cv, resolve }));
+  w.cvUploadFailureMessage = (reason) => `failed: ${reason}`;
+  w.setCloudSyncFlag = () => { log.synced++; };
+  w.clearCloudSyncFlag = () => { log.unsynced++; };
+  w.markCvOnFile = (uid, yes) => log.marked.push([uid, yes]);
+  w.readCvOnFile = () => known;
+  w.refreshHeader = () => {};
+  w.showToast = (m) => log.toasts.push(m);
+  w.CV_BACKUP_TIMEOUT_MS = 60000;
+  const block = profile.slice(profile.indexOf('function currentCvCopy()'), profile.indexOf('function isCloudSynced()'));
+  w.eval('var currentUser = { id: "u1" }, cvInMemory = null, cvSending = null, ocrChangedInTab = false;\n' + block
+    + '\nwindow.api = { currentCvCopy, rememberCv, storeCvNow, renderCvNotice, get cv() { return cvInMemory; }, set cv(v) { cvInMemory = v; } };');
+  const notice = () => w.document.getElementById('cvOnFileNotice');
+  return { w, api: w.api, sends, log, notice };
+}
+const flush = () => new Promise(r => setTimeout(r, 0));
+
+test('a picked CV is sent once even when asked twice, keeps the storer\'s text, and the notice clears', async () => {
+  const { w, api, sends, log, notice } = page();
+  api.rememberCv(['P1'], 'PDF', 'pdf text');
+  const a = api.storeCvNow(), b = api.storeCvNow();
+  assert.equal(sends.length, 1);
+  assert.match(notice().textContent, /Uploading your resume/);
+  sends[0].resolve({ stored: true, ocrText: 'storer text' });
+  assert.deepEqual([await a, await b], [true, true]);
+  assert.equal(api.cv.ocrText, 'storer text');
+  assert.equal(w.localStorage.getItem('userCVText'), 'storer text');
+  assert.equal(notice(), null);
+  assert.deepEqual(log.marked, [['u1', true]]);
+  assert.equal(await api.storeCvNow(), true);
+  assert.equal(sends.length, 1, 'a stored CV is not sent again (Save)');
+});
+
+test('a different CV picked mid-upload goes up after it; the first one\'s answer is ignored', async () => {
+  const { api, sends, log, notice } = page();
+  api.rememberCv(['OLD'], '', '');
+  const first = api.storeCvNow();
+  api.rememberCv(['NEW'], '', '');
+  const second = api.storeCvNow();
+  assert.equal(sends.length, 1);
+  sends[0].resolve({ stored: true, ocrText: 'old text' });
+  assert.equal(await first, false);
+  await flush();
+  assert.equal(sends.length, 2);
+  assert.deepEqual(sends[1].cv.images, ['NEW']);
+  assert.match(notice().textContent, /Uploading your resume/);
+  sends[1].resolve({ stored: true, ocrText: '' });
+  assert.equal(await second, true);
+  assert.equal(log.synced, 1, 'only the new CV marked it synced');
+  assert.equal(notice(), null);
+});
+
+test('a CV removed (or a sign-out) mid-upload writes nothing and leaves no stuck notice', async () => {
+  const { w, api, sends, log, notice } = page();
+  api.rememberCv(['P1'], '', '');
+  const run = api.storeCvNow();
+  api.cv = null;
+  sends[0].resolve({ stored: true, ocrText: 'someone\'s CV' });
+  assert.equal(await run, false);
+  assert.equal(w.localStorage.getItem('userCVText'), null);
+  assert.deepEqual([log.synced, log.marked.length], [0, 0]);
+  assert.equal(notice(), null);
+});
+
+test('a failed upload says why and offers "Upload it now", which sends it again', async () => {
+  const { w, api, sends, log, notice } = page();
+  api.rememberCv(['P1'], '', '');
+  const run = api.storeCvNow();
+  sends[0].resolve({ stored: false, reason: 'network', detail: 'Failed to fetch', ocrText: '' });
+  assert.equal(await run, false);
+  assert.equal(log.unsynced, 1);
+  assert.deepEqual(log.marked, [], 'an earlier CV may still be stored, so "no CV" is not recorded');
+  assert.match(notice().textContent, /did not upload\. failed: network/);
+  assert.equal(log.toasts.length, 1);
+  const button = w.document.getElementById('cvOnFileAction');
+  assert.equal(button.textContent, 'Upload it now');
+  button.click();
+  assert.equal(sends.length, 2);
+});
+
+test('pages left by an earlier visit: not resent when hire.msc already has the CV, sent once when it does not', async () => {
+  const stored = page({ known: { uid: 'u1', state: 'yes' }, cachedPages: ['P1'] });
+  assert.equal(await stored.api.storeCvNow(), true);
+  assert.equal(stored.sends.length, 0);
+  const missing = page({ known: { uid: 'u1', state: 'no' }, cachedPages: ['P1'] });
+  missing.api.storeCvNow();
+  assert.equal(missing.sends.length, 1);
+});
+
+test('no copy in this browser: the notice asks to choose the file again', () => {
+  const { w, api } = page();
+  api.renderCvNotice('missing');
+  const button = w.document.getElementById('cvOnFileAction');
+  assert.equal(button.textContent, 'Choose your resume');
+  let picked = 0;
+  w.document.getElementById('resume').addEventListener('click', () => { picked++; });
+  button.click();
+  assert.equal(picked, 1);
+});
+
+test('handleFile keeps the storer\'s text over the PDF\'s own (scanned PDFs have none)', () => {
+  assert.match(profile, /const storerText = type === 'resume' && cvInMemory\?\.images === images \? cvInMemory\.ocrText : '';\s*localStorage\.setItem\(config\.storageKeyText, storerText \|\| textContent\);/);
 });

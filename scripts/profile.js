@@ -1,5 +1,5 @@
 import { calculateProfileCompletion, getProfileCompletionItems, hasResumeEvidence, formatSchoolScore, isSchoolEducationComplete, normalizeSchoolScoreType, normalizeSchoolScoreValue } from './profile-completion.js?v=20261125_1';
-import { checkCvOnFile, markCvOnFile } from './cv-on-file.js?v=20261125_1';
+import { checkCvOnFile, markCvOnFile, readCvOnFile } from './cv-on-file.js?v=20261125_1';
 import { sendCvToStorage, cvUploadFailureMessage } from './cv-upload.js?v=20261207_1';
 
 const supabaseUrl = 'https://auth.mystudentclub.com';
@@ -1462,6 +1462,11 @@ const WZ = (() => {
                 localStorage.removeItem('userCVText');
                 localStorage.removeItem('userCVImages');
                 localStorage.removeItem('userCVPdf');
+                // Forget the copies in memory too, so a removed CV is never uploaded later (storeCvNow ignores
+                // one still on its way).
+                window._wzCVImages = null;
+                window._wzCVPdf = null;
+                cvInMemory = null;
                 clearCloudSyncFlag();
                 goTo('cv', 'forward');
             });
@@ -2080,8 +2085,11 @@ const WZ = (() => {
         st.aiStatus = 'loading';
 
         // ── Storer: stores the file and returns its text. storeCvNow says so when it fails, and sends a CV
-        // only once even if Next is pressed again (it used to be sent, and fail, silently). ──
-        if (!cvInMemory || cvInMemory.images !== images) rememberCv(images, base64Pdf, '');
+        // only once even if Next is pressed again (it used to be sent, and fail, silently). Pages that came from
+        // localStorage are already the copy currentCvCopy keeps, so they are not re-remembered as new. ──
+        if (window._wzCVImages?.length && (!cvInMemory || cvInMemory.images !== window._wzCVImages)) {
+            rememberCv(window._wzCVImages, base64Pdf, '');
+        }
         storeCvNow()
             .then(stored => {
                 if (!stored) return;
@@ -3152,7 +3160,9 @@ async function handleFile(file, type) {
             return;
         }
 
-        localStorage.setItem(config.storageKeyText, textContent);
+        // For a resume the storer's reading (it reads scanned PDFs too) wins over the PDF's own text.
+        const storerText = type === 'resume' && cvInMemory?.images === images ? cvInMemory.ocrText : '';
+        localStorage.setItem(config.storageKeyText, storerText || textContent);
         localStorage.setItem(config.storageKeyName, file.name);
         showFileDisplay(type, file.name);
         if (type === 'resume') {
@@ -3313,7 +3323,13 @@ function currentCvCopy() {
     try {
         const images = JSON.parse(localStorage.getItem('userCVImages') || '[]');
         if (Array.isArray(images) && images.length) {
-            cvInMemory = { uid, images, pdf: localStorage.getItem('userCVPdf') || '', text: '', stored: false };
+            // Pages left by an earlier visit: already stored if hire.msc said so, so Save does not resend them
+            // (and cannot raise a false alarm when a resend fails).
+            const known = readCvOnFile(localStorage, uid);
+            cvInMemory = {
+                uid, images, pdf: localStorage.getItem('userCVPdf') || '', text: localStorage.getItem('userCVText') || '',
+                stored: Boolean(known && known.state === 'yes'), ocrText: ''
+            };
             return cvInMemory;
         }
     } catch (_) { /* unreadable copy: treated as none */ }
@@ -3322,27 +3338,38 @@ function currentCvCopy() {
 
 function rememberCv(images, pdf, text) {
     cvInMemory = currentUser?.id && images?.length
-        ? { uid: currentUser.id, images, pdf: pdf || '', text: text || '', stored: false }
+        ? { uid: currentUser.id, images, pdf: pdf || '', text: text || '', stored: false, ocrText: '' }
         : null;
 }
 
 // true when the CV is in storage. A failure shows the reason and a retry button above the resume.
+// One upload at a time: asking again for the same CV joins it; a different CV picked meanwhile goes up after it.
+let cvSendingFor = null;
 function storeCvNow() {
     const cv = currentCvCopy();
     if (!cv) return Promise.resolve(false);
     if (cv.stored) return Promise.resolve(true);
-    if (cvSending) return cvSending;
+    if (cvSending) {
+        if (cvSendingFor === cv) return cvSending;
+        return cvSending.then(() => storeCvNow(), () => storeCvNow());
+    }
+    cvSendingFor = cv;
     renderCvNotice('sending');
     cvSending = (async () => {
         const result = await sendCvToStorage(
             { userId: cv.uid, images: cv.images, pdf: cv.pdf, pdfText: cv.text },
             { timeoutMs: CV_BACKUP_TIMEOUT_MS }
         );
+        if (cvInMemory !== cv) {
+            // Removed, replaced or signed out meanwhile: write nothing for it. A replacement goes up next.
+            renderCvNotice(null);
+            return false;
+        }
         if (result.ocrText) {
+            cv.ocrText = result.ocrText; // the storer's reading wins over the PDF's own text (handleFile)
             try { localStorage.setItem('userCVText', result.ocrText); } catch (_) { /* storage full */ }
             ocrChangedInTab = true;
         }
-        if (cvInMemory !== cv) return false; // the student removed or replaced the CV meanwhile
         if (result.stored) {
             cv.stored = true;
             setCloudSyncFlag();
@@ -3358,7 +3385,7 @@ function storeCvNow() {
         showToast(cvUploadFailureMessage(result.reason), 'error', 10000);
         refreshHeader();
         return false;
-    })().finally(() => { cvSending = null; });
+    })().finally(() => { cvSending = null; cvSendingFor = null; });
     return cvSending;
 }
 
@@ -3406,7 +3433,10 @@ function renderCvNotice(kind, reason = '') {
     button.textContent = hasCopy ? 'Upload it now' : 'Choose your resume';
     button.addEventListener('click', () => {
         if (currentCvCopy()) { storeCvNow().catch(console.error); return; }
-        document.getElementById('resume')?.click();
+        const input = document.getElementById('resume');
+        if (!input) return;
+        input.value = ''; // so picking the same file again still counts as a change
+        input.click();
     });
     note.append(title, text, document.createElement('br'), button);
 }
@@ -5487,6 +5517,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         document.getElementById('logoutBtn').addEventListener('click', async () => {
+            cvInMemory = null; // an upload still on its way then writes nothing into the next student's browser
             await supabaseClient.auth.signOut();
             localStorage.clear();
             window.location.href = '/login.html';
