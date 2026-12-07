@@ -596,7 +596,8 @@ test('the Industrial Training toolkit leads each free item to its premium collec
         assert.equal(upsellFor('CV Template 2'), null, 'one lock line per template family');
         // The free tools row and the free-vs-Program band sit between the Free and Premium sections.
         const tools = [...doc.querySelectorAll('.resource-free-section .resource-tool')];
-        assert.equal(tools.length, 6);
+        assert.equal(tools.length, 7);
+        assert.ok(tools.some(link => link.getAttribute('href') === '/domain-interest-test/'));
         assert.ok(tools.every(link => link.getAttribute('href')));
         assert.equal(tools.find(link => link.classList.contains('resource-tool-video')).target, '_blank');
         const band = doc.querySelector('.resource-upgrade');
