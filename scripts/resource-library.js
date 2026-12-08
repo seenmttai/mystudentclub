@@ -50,8 +50,21 @@
             upsell: { category: 'Application & Outreach', label: '1,500+ verified HR contacts' }
         }
     ];
+    const domainInterestTool = {
+        title: 'CA Domain Interest & Free Courses',
+        url: '/domain-interest-test/',
+        action: 'Take 2-min test',
+        description: '12 fixed questions to discover your CA domain interest and get verified free upskilling courses.'
+    };
+    const commonStageTools = [
+        domainInterestTool,
+        { title: 'AI CV Builder', url: '/cv-builder/', action: 'Build my CV', description: 'Build a one-page CV in minutes. 3 templates are free.' },
+        { title: 'AI CV Reviewer', url: '/cv-reviewer/', action: 'Review my CV', description: 'Upload your CV and get an instant score before you apply.' },
+        { title: 'Company Interview Questions', url: '/ca-resource', action: 'Browse questions', description: 'Company-specific interview questions shared by CA candidates.' }
+    ];
     // Free tools and sessions shown under the toolkit. Swap the session for the new 2-hour video once it is on YouTube.
     const industrialTools = [
+        domainInterestTool,
         { title: 'AI CV Builder', url: '/cv-builder/', action: 'Build my CV', description: 'Build a one-page CV in minutes. 3 templates are free.' },
         { title: 'AI CV Reviewer', url: '/cv-reviewer/', action: 'Review my CV', description: 'Upload your CV and get an instant score before you apply.' },
         { title: 'CA CV Checklist', url: '/cv-checklist', action: 'Open checklist', description: 'Check every line of your CV against what recruiters look for.' },
@@ -89,9 +102,9 @@
             freeTitle: 'Free Industrial Training Toolkit',
             freeIntro: 'Start with the roadmap, then make the templates yours. Everything here is free.'
         },
-        'ca-fresher': { resources: fresherResources, premiumProgram: 'ca-fresher' },
-        'articleship': { resources: fresherResources.filter(r => r.category === 'cv-prep').map(r => ({ ...r, title: r.title === 'Cover Letter CA Fresher' ? 'Cover Letter' : r.title })), premiumProgram: 'articleship' },
-        'semi-qualified': { resources: fresherResources.map(r => ({ ...r, title: r.title === 'Cover Letter CA Fresher' ? 'Cover Letter' : r.title })), premiumProgram: 'industrial-training' },
+        'ca-fresher': { resources: fresherResources, premiumProgram: 'ca-fresher', tools: commonStageTools },
+        'articleship': { resources: fresherResources.filter(r => r.category === 'cv-prep').map(r => ({ ...r, title: r.title === 'Cover Letter CA Fresher' ? 'Cover Letter' : r.title })), premiumProgram: 'articleship', tools: commonStageTools },
+        'semi-qualified': { resources: fresherResources.map(r => ({ ...r, title: r.title === 'Cover Letter CA Fresher' ? 'Cover Letter' : r.title })), premiumProgram: 'industrial-training', tools: commonStageTools },
         'domain-wise-companies': {
             resources: industrialResources.filter(r => r.key === 'hiring-companies').map(r => ({
                 ...r, title: 'Hiring Companies List',
