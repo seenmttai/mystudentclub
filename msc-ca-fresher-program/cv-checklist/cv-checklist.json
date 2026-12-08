@@ -558,9 +558,9 @@
  ],
  "done": {
   "title": "All 24 ticked? Now get it read",
-  "text": "Run the AI CV Reviewer on your PDF and fix what makes sense. Put it beside a selected CV for your domain in Company-wise Selected CVs, Day 2, and ask one batchmate to read it. Then send it for your Personal CV Review. Run this list again on every new version.",
+  "text": "Run the AI CV Reviewer on your PDF and fix what makes sense. Put it beside a selected CV for your domain in Company-wise Selected CVs, Day 2, and ask one batchmate to read it. Run this list again on every new version.",
   "pending_title": "Then, get it read",
-  "pending_text": "The AI CV Reviewer, a selected CV beside yours, one batchmate, then your Personal CV Review, once all 24 are ticked.",
+  "pending_text": "The AI CV Reviewer, a selected CV beside yours and one batchmate, once all 24 are ticked.",
   "next_label": "Next: get it read",
   "links": [
    {
@@ -570,10 +570,6 @@
    {
     "label": "Company-wise Selected CVs",
     "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Company-wise+Selected+CVs"
-   },
-   {
-    "label": "Personal CV Review",
-    "href": "/learning-management-system/course?course=msc-ca-freshers-program&session=3&resource=Personal+CV+Review"
    }
   ]
  }
