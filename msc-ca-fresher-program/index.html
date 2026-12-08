@@ -6,27 +6,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>MSC CA Freshers Program | My Student Club</title>
   <meta name="description"
-    content="Launch your CA career with top corporate roles. Personal CV review, technical mock interviews, 500+ recruiter partners & direct founder mentorship.">
+    content="Confused on your CA Fresher job hunt? A calm, step-by-step 10-day system by CA Padam Bhansali — live & recorded classes, 18-domain job simulations, CV & interview tools, ICAI Campus strategy, and Hire MSC access.">
 
   <link rel="icon" type="image/png" href="https://www.mystudentclub.com/favicon.png">
   <link rel="shortcut icon" href="https://www.mystudentclub.com/favicon.ico">
+  <meta property="og:title" content="Confused on your CA Fresher Job Hunt? | MSC CA Freshers Program">
+  <meta property="og:description" content="A personal, step-by-step CA Fresher placement roadmap built by CA Padam Bhansali — 10-Day LMS, 30+ interactive tools, 18-domain job simulations, ICAI Campus & off-campus strategy.">
+  <meta property="og:image" content="https://www.mystudentclub.com/assets/og-fresher.jpg">
 
-  <!-- Fonts & Icons -->
+  <!-- Editorial Typography & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="style.css?v=20261008.1">
-  <link rel="stylesheet" href="sections.css?v=20261124.fresher-open">
-  <link rel="stylesheet" href="footer.css?v=20261006.16">
   <link rel="stylesheet" href="../scripts/portal-style.css?v=20261008.1">
+  <link rel="stylesheet" href="sections.css?v=20261207.editorial.2">
+  <link rel="stylesheet" href="footer.css?v=20261006.16">
 
-  <!-- Scripts for Auth & Firebase -->
+  <!-- Scripts for Auth, Waitlist & Firebase -->
   <script src="/scripts/supabase.js"></script>
   <script src="/scripts/supabase-init.js"></script>
   <script src="/scripts/notify-waitlist.js?v=20261031.1"></script>
@@ -44,33 +45,33 @@
         <img src="/assets/logo.png" alt="My Student Club" class="brand-logo">
       </a>
 
-      <!-- Desktop Section Navigation Links -->
       <nav class="header-nav" aria-label="Page Sections">
-        <a href="#hero" class="header-nav-link">Home</a>
-        <a href="#placed-section" class="header-nav-link">Placements</a>
-        <a href="#struggles-benefits" class="header-nav-link">Why MSC</a>
-        <a href="#curriculum" class="header-nav-link">Curriculum</a>
-        <a href="#certification" class="header-nav-link">Certificate</a>
+        <a href="#the-note" class="header-nav-link">A Note to You</a>
+        <a href="#placed-section" class="header-nav-link">Our Students</a>
+        <a href="#curriculum" class="header-nav-link">10-Day Journey</a>
+        <a href="#toolkit" class="header-nav-link">Inside the LMS</a>
         <a href="#mentor-section" class="header-nav-link">Mentor</a>
+        <a href="#faq" class="header-nav-link">FAQs</a>
         <a href="#waitlist-section" class="header-nav-link">Waitlist</a>
       </nav>
 
       <div class="header-actions">
         <div class="auth-buttons-container"></div>
-        <button class="menu-button-style" aria-label="Open menu" id="menuButton">
-          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button class="menu-button-style" aria-label="Open menu" id="menuButton" type="button">
+          <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
       </div>
     </div>
   </header>
+  <div class="reading-progress-bar" id="readingProgressBar" aria-hidden="true"></div>
 
   <!-- ─── SLIDE-OUT DRAWER NAVIGATION ─── -->
   <div class="menu-backdrop" id="menuBackdrop"></div>
   <div class="expanded-menu" id="expandedMenu">
-    <button class="menu-close-btn" id="menuCloseBtn" aria-label="Close menu">
-      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <button class="menu-close-btn" id="menuCloseBtn" aria-label="Close menu" type="button">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
       </svg>
     </button>
@@ -82,15 +83,15 @@
       <a href="/articleship-program/" class="menu-item">MSC Articleship Program</a>
       <a href="/msc-ca-fresher-program/" class="menu-item active">MSC CA Freshers Program</a>
       <div class="menu-item-dropdown">
-        <button class="menu-item"
+        <button class="menu-item" type="button"
           style="width: 100%; justify-content: space-between; background: none; border: none; font-size: inherit; cursor: pointer; display: flex; align-items: center;"
           id="freeResourcesDropdownBtn">
           <span>Free Resources</span>
-          <svg class="dropdown-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="dropdown-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
           </svg>
         </button>
-        <div class="dropdown-content" id="freeResourcesDropdownContent" style="display: none; padding-left: 1.5rem;">
+        <div class="dropdown-content" id="freeResourcesDropdownContent" style="display: none; padding-left: 1.25rem;">
           <a href="/ca-fresher-training-resources.html" class="menu-item">CA Fresher</a>
           <a href="/ca-industrial-training-resources.html" class="menu-item">Industrial Training</a>
           <a href="/ca-articleship-opportunities" class="menu-item">Articleship</a>
@@ -102,688 +103,777 @@
   </div>
 
   <main>
-    <!-- ─── SECTION 1: HERO SECTION ─── -->
+    <!-- ═══ SECTION 1: HERO — PERSONAL OPENING MESSAGE ═══ -->
     <section class="hero-section" id="hero">
-      <div class="hero-glow-bg"></div>
-      <div class="hero-container-inner">
-        <div class="hero-left">
-          <div class="hero-promo-banner hero-batch-top" data-aos="fade-up">
-            <span class="hero-promo-text">
-              <i class="fas fa-bolt" style="color: #F59E0B;"></i>
-              Exclusive Pre Result Batch for Nov’26 CAs
-            </span>
+      <div class="ed-container">
+        <div class="hero-grid">
+          <div class="hero-left">
+            <div class="hero-promo-banner hero-batch-top">
+              <span class="hero-batch-dot" aria-hidden="true"></span>
+              <span class="hero-promo-text">Exclusive Pre Result Batch for Nov’26 CAs</span>
+            </div>
+
+            <div class="hero-status-row">
+              <div class="eyebrow-pill">
+                <span class="eyebrow-status-dot" aria-hidden="true"></span>
+                <span>MSC CA Fresher Program • Registration Closed</span>
+              </div>
+            </div>
+
+            <h1 class="hero-heading">
+              Confused on your
+              <span class="heading-serif-break"><em>CA Fresher Job Hunt?</em></span>
+            </h1>
+
+            <p class="hero-message-lead">
+              Clearing CA took everything you had. Then overnight, you're expected to pick a domain, build a sharp CV, navigate ICAI Campus, network off-campus, and negotiate your CTC — with nobody sitting you down to show you how.
+            </p>
+
+            <p class="hero-message-sub">
+              Take a breath. You don't need ten scattered videos or generic advice. You need <strong>one calm, honest system</strong> — and a mentor in your corner until you sign your offer letter.
+            </p>
+
+            <div class="hero-cta-group">
+              <button type="button" class="btn-editorial-primary js-notify-btn" id="heroNotifyBtn">
+                <span>Notify Me When Next Batch Opens</span>
+                <i class="fas fa-arrow-right btn-arrow" aria-hidden="true"></i>
+              </button>
+              <a href="#the-note" class="btn-editorial-ghost">
+                <span>Read My Note</span>
+                <i class="fas fa-arrow-down" aria-hidden="true"></i>
+              </a>
+            </div>
+
+            <div class="hero-author-byline">
+              <div class="hero-author-avatar">
+                <img src="/assets/mentor-portrait.webp" alt="CA Padam Bhansali" width="42" height="42">
+              </div>
+              <div class="hero-author-text">
+                <span class="hero-author-name">Written &amp; led personally by CA Padam Bhansali</span>
+                <span class="hero-author-role">Founder, My Student Club · Ex-Flipkart Business Finance</span>
+              </div>
+            </div>
           </div>
 
-          <div class="eyebrow-pill" data-aos="fade-up" data-aos-delay="50">
-            <i class="fas fa-graduation-cap"></i>
-            <span>MSC CA Fresher Program • Registration Closed</span>
-          </div>
-
-          <h1 class="hero-heading" data-aos="fade-up" data-aos-delay="100">
-            Launch Your <span class="highlight-blue">Dream Career</span>
-          </h1>
-
-          <p class="hero-description" data-aos="fade-up" data-aos-delay="200">
-            Stop getting ignored by recruiters. Master your CV, Apply the Right Way and Learn to Crack Technical
-            Interviews in our <strong>Live 7 Day Masterclass</strong>
-          </p>
-
-          <div class="hero-cta-group" data-aos="fade-up" data-aos-delay="250">
-            <button type="button" class="btn-emerald-primary js-notify-btn" id="heroNotifyBtn">
-              <span>Notify Me When Open</span>
-              <i class="fas fa-arrow-right"></i>
-            </button>
-            <a href="#curriculum" class="btn-outline-secondary"
-              onclick="document.getElementById('curriculum').scrollIntoView({behavior: 'smooth'})">
-              View Curriculum
-            </a>
-          </div>
-
-          <!-- Hero Metrics Card (4 Columns under CTAs) -->
-          <div class="metrics-card" data-aos="fade-up" data-aos-delay="300">
-            <div class="metric-item">
-              <div class="metric-value">1000's of</div>
-              <div class="metric-label">Students Placed</div>
+          <div class="hero-right">
+            <div class="hero-portrait-stage">
+              <div class="hero-portrait-chip">
+                <img src="assets/flipkart-icon.svg" alt="Flipkart" width="15" height="15" onerror="this.style.display='none'">
+                <span>CA Padam Bhansali · Ex-Flipkart</span>
+              </div>
+              <img src="/assets/mentor-portrait.webp" alt="CA Padam Bhansali, Mentor of MSC CA Fresher Program"
+                class="hero-portrait-img" width="420" height="420">
             </div>
-            <div class="metric-item">
-              <div class="metric-value">500+</div>
-              <div class="metric-label">Recruiting Partners</div>
-            </div>
-            <div class="metric-item">
-              <div class="metric-value">₹11 LPA</div>
-              <div class="metric-label">Avg. CTC</div>
-            </div>
-            <div class="metric-item">
-              <div class="metric-value">₹35 LPA</div>
-              <div class="metric-label">Highest CTC</div>
+
+            <div class="hero-quote-card">
+              <p class="hero-quote-text">
+                “Clearing CA was the hard part. Finding your first right role is just a system — once you have direction, <span class="hojayega-nowrap"><span class="hero-quote-hojayega">Hojayega</span><span class="heart-accent" aria-hidden="true">♥</span></span>”
+              </p>
+              <div class="hero-quote-footer">
+                <strong>CA Padam Bhansali</strong>
+                <span>100+ Live Sessions · 50k+ Community</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Hero Right Column: Student Success Graphic -->
-        <div class="hero-student-illustration-wrap" data-aos="zoom-in" data-aos-delay="200">
-          <div class="hero-student-img-box">
-            <img src="/assets/fresher-hero-mentor.webp" alt="CA Freshers Student"
-              class="hero-student-img-cutout">
+        <!-- Architectural Proof Strip -->
+        <div class="hero-proof-strip" aria-label="Program Highlights">
+          <div class="proof-cell">
+            <div class="proof-val">10-Day</div>
+            <div class="proof-lbl">Step-by-step LMS &amp; execution system (Day 0 to Day 9)</div>
+          </div>
+          <div class="proof-cell">
+            <div class="proof-val">30+ Tools</div>
+            <div class="proof-lbl">Job Simulations, CV tools, AI mocks &amp; Campus calculators</div>
+          </div>
+          <div class="proof-cell">
+            <div class="proof-val">18 Domains</div>
+            <div class="proof-lbl">Real roles, salary ranges, booklets &amp; hands-on simulations</div>
+          </div>
+          <div class="proof-cell">
+            <div class="proof-val">1 Unified Plan</div>
+            <div class="proof-lbl">ICAI Campus + Off-Campus + Hire MSC recruiter pipeline</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ─── SECTION 2: TOP COMPANY LOGOS CONTAINER CARD ─── -->
-    <section class="placements-container-section" id="placed-section">
-      <div class="company-logos-card-wrapper" data-aos="fade-up">
-        <h2 class="company-logos-card-title">Our Students are now at Top Organizations</h2>
-
-        <!-- Top Company Logos Bar -->
-        <div class="placed-companies-marquee">
-          <div class="placed-companies-track">
-            <!-- Group 1 -->
-            <div class="placed-companies-group">
-              <div class="company-logo-card" title="EY">
-                <img src="/assets/company-logos/ey.svg" alt="EY" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Deloitte">
-                <img src="/assets/company-logos/deloitte.svg" alt="Deloitte" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="KPMG">
-                <img src="/assets/company-logos/kpmg.svg" alt="KPMG" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="PwC">
-                <img src="/assets/company-logos/pwc.svg" alt="PwC" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Grant Thornton">
-                <img src="/assets/company-logos/grant_thornton.svg" alt="Grant Thornton" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="BDO">
-                <img src="/assets/company-logos/bdo.svg" alt="BDO" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Amazon">
-                <img src="/assets/company-logos/amazon.svg" alt="Amazon" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Flipkart">
-                <img src="/assets/company-logos/flipkart.svg" alt="Flipkart" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="D. E. Shaw &amp; Co.">
-                <img src="/assets/company-logos/deshaw.svg" alt="D. E. Shaw &amp; Co." class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Morgan Stanley">
-                <img src="/assets/company-logos/morgan_stanley.svg" alt="Morgan Stanley" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Goldman Sachs">
-                <img src="/assets/company-logos/goldman_sachs.svg" alt="Goldman Sachs" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="UBS">
-                <img src="/assets/company-logos/ubs.svg" alt="UBS" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="HDFC Bank">
-                <img src="/assets/company-logos/hdfc.svg" alt="HDFC Bank" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Barclays">
-                <img src="/assets/company-logos/barclays.svg" alt="Barclays" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Reliance">
-                <img src="/assets/company-logos/reliance.svg" alt="Reliance" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Aditya Birla Group">
-                <img src="/assets/company-logos/aditya_birla.svg" alt="Aditya Birla Group" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="ITC Limited">
-                <img src="/assets/company-logos/itc.svg" alt="ITC Limited" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Kotak Mahindra Bank">
-                <img src="/assets/company-logos/kotak.svg" alt="Kotak Mahindra Bank" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Cipla">
-                <img src="/assets/company-logos/cipla.svg" alt="Cipla" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="HSBC">
-                <img src="/assets/company-logos/hsbc.svg" alt="HSBC" class="brand-bar-logo" loading="lazy">
-              </div>
+    <!-- ═══ SECTION 2: A PERSONAL NOTE FROM PADAM + CONFUSION → CLARITY ═══ -->
+    <section class="note-section" id="the-note">
+      <div class="ed-container">
+        <div class="note-layout">
+          <!-- Tactile Personal Letter -->
+          <article class="founder-letter-card" aria-labelledby="letterHeading">
+            <div class="letter-top-meta">
+              <span>A Personal Note to Every CA Fresher</span>
+              <span>From My Desk to Yours</span>
             </div>
 
-            <!-- Group 2 (Exact Duplicate for Seamless Continuous Loop) -->
+            <h2 class="letter-salutation" id="letterHeading">
+              Nobody teaches you what happens the morning after CA Final.
+            </h2>
+
+            <div class="letter-body">
+              <p>
+                Whether you're waiting for your Nov’26 CA Final results or you just cleared — I know the exact noise running in your head right now.
+              </p>
+              <p>
+                One senior says start in Big 4 Statutory Audit. Another says jump straight into FP&amp;A or IB. A third says wait for ICAI Campus. Meanwhile, you scroll LinkedIn at midnight and it feels like everyone else already knows what they're doing.
+              </p>
+
+              <blockquote class="letter-pullquote">
+                “You want to go from Mumbai to Goa, so you take the best highway in India — towards Delhi. Great highway. Wrong direction.”
+              </blockquote>
+
+              <p>
+                That's what happens to most CA freshers. Smart, hardworking people lose 3 to 6 months — not because they lack capability, but because they send one generic CV to 200 portals, wait in silence, and walk into interviews hoping nobody brings up their attempts or articleship.
+              </p>
+              <p>
+                I've walked that transition myself — from articleship in Ahmedabad, to cold-messaging CAs on LinkedIn to land Business Finance at Flipkart, to leaving a PSU role at IOCL to build My Student Club. And after sitting across thousands of student cases, I rebuilt the <strong>MSC CA Fresher Program</strong> from scratch into the exact workspace I wish existed back then.
+              </p>
+              <p>
+                Not a rushed 7-day lecture dump. A complete 10-day system with my live &amp; recorded sessions, <strong>18-domain Job Simulations</strong>, Company-Wise Selected CVs, AI + human CV reviews, Automail, Mock Interviews, real ICAI Campus data, and direct visibility through <strong>Hire MSC</strong>.
+              </p>
+              <p>
+                I'll be straight with you: no honest mentor can sell you a “guaranteed job”. We solve 99 of the 100 structural problems for you. You bring consistent daily effort — and we stay in your corner until you sign your offer letter.
+              </p>
+            </div>
+
+            <div class="letter-signature-row">
+              <div>
+                <div class="letter-sig-name">CA Padam Bhansali</div>
+                <div class="letter-sig-title">Founder, My Student Club · Mentor</div>
+              </div>
+              <div class="hojayega-stamp">
+                <span>Tension mat lo —</span>
+                <em>Hojayega</em><span class="heart-accent" aria-hidden="true">♥</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Interactive Confusion → Clarity Panel -->
+          <aside class="clarity-panel" aria-labelledby="clarityHeading">
+            <div class="clarity-panel-head">
+              <div class="ed-kicker">SOUND FAMILIAR?</div>
+              <h3 class="clarity-panel-title" id="clarityHeading">Tap what's keeping you stuck right now.</h3>
+              <p class="clarity-panel-sub">Here's how I'd answer you across the table — and the exact part of the program built for it.</p>
+            </div>
+
+            <div class="dilemma-list">
+              <div class="dilemma-item is-active">
+                <button type="button" class="dilemma-trigger" aria-expanded="true">
+                  <span class="dilemma-trigger-left">
+                    <span class="dilemma-num">01</span>
+                    <span>“Big 4 vs Corporate? Audit, Tax, FP&amp;A, or Deals — I genuinely don't know.”</span>
+                  </span>
+                  <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="dilemma-reply">
+                  <p class="dilemma-reply-text">
+                    Never choose a domain off a 60-second reel. In our system, you pick one primary domain + one backup after checking real day-to-day work, pay bands, exit paths, and actually trying a 1-hour hands-on simulation in that domain.
+                  </p>
+                  <span class="dilemma-solve-pill"><i class="fas fa-compass" aria-hidden="true"></i> Day 1 · Role Fit Quiz + 18-Domain Job Simulations</span>
+                </div>
+              </div>
+
+              <div class="dilemma-item">
+                <button type="button" class="dilemma-trigger" aria-expanded="false">
+                  <span class="dilemma-trigger-left">
+                    <span class="dilemma-num">02</span>
+                    <span>“I have multiple attempts, a small-firm articleship, or a transfer.”</span>
+                  </span>
+                  <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="dilemma-reply">
+                  <p class="dilemma-reply-text">
+                    Drop the shame first. We've seen 6-attempt mid-size candidates crack Big 4 FDD and top MNCs. You'll get our honest positioning playbook, proof-of-work simulations, and a list of employer buckets that don't screen blindly on attempts.
+                  </p>
+                  <span class="dilemma-solve-pill"><i class="fas fa-shield-alt" aria-hidden="true"></i> Day 0 “If This Is You” + Special Track S4</span>
+                </div>
+              </div>
+
+              <div class="dilemma-item">
+                <button type="button" class="dilemma-trigger" aria-expanded="false">
+                  <span class="dilemma-trigger-left">
+                    <span class="dilemma-num">03</span>
+                    <span>“My CV looks like every other CA fresher's — no recruiter replies.”</span>
+                  </span>
+                  <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="dilemma-reply">
+                  <p class="dilemma-reply-text">
+                    Articleship is real work experience — most CAs just describe it like a textbook syllabus. You get Company-Wise Selected CVs, 62 ATS templates, JD Match, instant AI CV Review, and a human review from our team.
+                  </p>
+                  <span class="dilemma-solve-pill"><i class="fas fa-file-alt" aria-hidden="true"></i> Day 2 · CV Builder + Selected CVs + Personal Review</span>
+                </div>
+              </div>
+
+              <div class="dilemma-item">
+                <button type="button" class="dilemma-trigger" aria-expanded="false">
+                  <span class="dilemma-trigger-left">
+                    <span class="dilemma-num">04</span>
+                    <span>“I keep applying on portals and hearing ‘no vacancy’ or pure silence.”</span>
+                  </span>
+                  <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="dilemma-reply">
+                  <p class="dilemma-reply-text">
+                    Most fresher seats fill through referrals, direct HR mails, and active hiring managers before a portal ad closes. We set up your Naukri ranking, LinkedIn referral ladder, Cold Mail Generator, Automail, and Hire MSC visibility.
+                  </p>
+                  <span class="dilemma-solve-pill"><i class="fas fa-paper-plane" aria-hidden="true"></i> Days 3 &amp; 4 · 644 Companies + Automail + Referrals</span>
+                </div>
+              </div>
+
+              <div class="dilemma-item">
+                <button type="button" class="dilemma-trigger" aria-expanded="false">
+                  <span class="dilemma-trigger-left">
+                    <span class="dilemma-num">05</span>
+                    <span>“I freeze in Spoken English tests, GDs, HR calls, or technical cases.”</span>
+                  </span>
+                  <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="dilemma-reply">
+                  <p class="dilemma-reply-text">
+                    Confidence comes from reps, not reading answers silently. Practise aloud on our AI Interview Bot, run Versant-style spoken English &amp; psychometric drills, join peer Mock GD rooms, and drill 10 updated domain booklets.
+                  </p>
+                  <span class="dilemma-solve-pill"><i class="fas fa-comments" aria-hidden="true"></i> Days 5 &amp; 6 · AI Interview Bot + Case Simulator</span>
+                </div>
+              </div>
+
+              <div class="dilemma-item">
+                <button type="button" class="dilemma-trigger" aria-expanded="false">
+                  <span class="dilemma-trigger-left">
+                    <span class="dilemma-num">06</span>
+                    <span>“Which ICAI Campus centre? Which 4 consents? And is this CTC fair?”</span>
+                  </span>
+                  <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="dilemma-reply">
+                  <p class="dilemma-reply-text">
+                    Stop guessing on campus consents or signing blind bonds. Use our 513-profile Campus Shortlisting Predictor, Consent Planner, CTC-to-In-Hand Calculator, Offer Comparer, and exact negotiation scripts.
+                  </p>
+                  <span class="dilemma-solve-pill"><i class="fas fa-university" aria-hidden="true"></i> Days 7 &amp; 8 · Campus Predictor + Offer Comparer</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 3: REAL STUDENTS & TOP ORGANIZATIONS ═══ -->
+    <section class="placements-section" id="placed-section">
+      <div class="ed-container">
+        <div class="ed-section-head">
+          <div class="ed-kicker">REAL OUTCOMES</div>
+          <h2 class="ed-section-title">Where our students work <em>today.</em></h2>
+          <p class="ed-section-lead">
+            Across Big 4, Global Investment Banks, GCCs, and top Indian corporates — click any card below to view their real LinkedIn profile.
+          </p>
+        </div>
+
+        <!-- Company Logos Marquee -->
+        <div class="placed-companies-marquee" aria-label="Organizations where MSC students work">
+          <div class="placed-companies-track">
+            <div class="placed-companies-group">
+              <div class="company-logo-card" title="EY"><img src="/assets/company-logos/ey.svg" alt="EY" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="Deloitte"><img src="/assets/company-logos/deloitte.svg" alt="Deloitte" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="KPMG"><img src="/assets/company-logos/kpmg.svg" alt="KPMG" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="PwC"><img src="/assets/company-logos/pwc.svg" alt="PwC" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="Grant Thornton"><img src="/assets/company-logos/grant_thornton.svg" alt="Grant Thornton" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="BDO"><img src="/assets/company-logos/bdo.svg" alt="BDO" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="Amazon"><img src="/assets/company-logos/amazon.svg" alt="Amazon" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="Flipkart"><img src="/assets/company-logos/flipkart.svg" alt="Flipkart" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="D. E. Shaw &amp; Co."><img src="/assets/company-logos/deshaw.svg" alt="D. E. Shaw &amp; Co." class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="Morgan Stanley"><img src="/assets/company-logos/morgan_stanley.svg" alt="Morgan Stanley" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="Goldman Sachs"><img src="/assets/company-logos/goldman_sachs.svg" alt="Goldman Sachs" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="UBS"><img src="/assets/company-logos/ubs.svg" alt="UBS" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="HDFC Bank"><img src="/assets/company-logos/hdfc.svg" alt="HDFC Bank" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="Barclays"><img src="/assets/company-logos/barclays.svg" alt="Barclays" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="Reliance"><img src="/assets/company-logos/reliance.svg" alt="Reliance" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="Aditya Birla Group"><img src="/assets/company-logos/aditya_birla.svg" alt="Aditya Birla Group" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="ITC Limited"><img src="/assets/company-logos/itc.svg" alt="ITC Limited" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="Kotak Mahindra Bank"><img src="/assets/company-logos/kotak.svg" alt="Kotak Mahindra Bank" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="Cipla"><img src="/assets/company-logos/cipla.svg" alt="Cipla" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card" title="HSBC"><img src="/assets/company-logos/hsbc.svg" alt="HSBC" class="brand-bar-logo" loading="lazy"></div>
+            </div>
             <div class="placed-companies-group" aria-hidden="true">
-              <div class="company-logo-card" title="EY">
-                <img src="/assets/company-logos/ey.svg" alt="EY" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Deloitte">
-                <img src="/assets/company-logos/deloitte.svg" alt="Deloitte" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="KPMG">
-                <img src="/assets/company-logos/kpmg.svg" alt="KPMG" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="PwC">
-                <img src="/assets/company-logos/pwc.svg" alt="PwC" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Grant Thornton">
-                <img src="/assets/company-logos/grant_thornton.svg" alt="Grant Thornton" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="BDO">
-                <img src="/assets/company-logos/bdo.svg" alt="BDO" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Amazon">
-                <img src="/assets/company-logos/amazon.svg" alt="Amazon" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Flipkart">
-                <img src="/assets/company-logos/flipkart.svg" alt="Flipkart" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="D. E. Shaw &amp; Co.">
-                <img src="/assets/company-logos/deshaw.svg" alt="D. E. Shaw &amp; Co." class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Morgan Stanley">
-                <img src="/assets/company-logos/morgan_stanley.svg" alt="Morgan Stanley" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Goldman Sachs">
-                <img src="/assets/company-logos/goldman_sachs.svg" alt="Goldman Sachs" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="UBS">
-                <img src="/assets/company-logos/ubs.svg" alt="UBS" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="HDFC Bank">
-                <img src="/assets/company-logos/hdfc.svg" alt="HDFC Bank" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Barclays">
-                <img src="/assets/company-logos/barclays.svg" alt="Barclays" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Reliance">
-                <img src="/assets/company-logos/reliance.svg" alt="Reliance" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Aditya Birla Group">
-                <img src="/assets/company-logos/aditya_birla.svg" alt="Aditya Birla Group" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="ITC Limited">
-                <img src="/assets/company-logos/itc.svg" alt="ITC Limited" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Kotak Mahindra Bank">
-                <img src="/assets/company-logos/kotak.svg" alt="Kotak Mahindra Bank" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="Cipla">
-                <img src="/assets/company-logos/cipla.svg" alt="Cipla" class="brand-bar-logo" loading="lazy">
-              </div>
-              <div class="company-logo-card" title="HSBC">
-                <img src="/assets/company-logos/hsbc.svg" alt="HSBC" class="brand-bar-logo" loading="lazy">
-              </div>
+              <div class="company-logo-card"><img src="/assets/company-logos/ey.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/deloitte.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/kpmg.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/pwc.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/grant_thornton.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/bdo.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/amazon.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/flipkart.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/deshaw.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/morgan_stanley.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/goldman_sachs.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/ubs.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/hdfc.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/barclays.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/reliance.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/aditya_birla.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/itc.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/kotak.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/cipla.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
+              <div class="company-logo-card"><img src="/assets/company-logos/hsbc.svg" alt="" class="brand-bar-logo" loading="lazy"></div>
             </div>
           </div>
         </div>
 
-        <!-- Student Cards Carousel with Navigation Arrows -->
-        <div class="carousel-wrapper" data-aos="fade-up">
-          <button class="carousel-nav-btn prev" id="studentCarouselPrev" aria-label="Previous Student">
-            <i class="fas fa-chevron-left"></i>
+        <!-- Student Cards Carousel -->
+        <div class="carousel-wrapper">
+          <button class="carousel-nav-btn prev" id="studentCarouselPrev" aria-label="Previous Student" type="button">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
           </button>
-
           <div class="carousel-container" id="studentCarouselContainer">
             <div class="carousel" id="studentCarousel"></div>
           </div>
-
-          <button class="carousel-nav-btn next" id="studentCarouselNext" aria-label="Next Student">
-            <i class="fas fa-chevron-right"></i>
+          <button class="carousel-nav-btn next" id="studentCarouselNext" aria-label="Next Student" type="button">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ─── SECTION 3: REALITY CHECK PROBLEM CARD ─── -->
-    <section class="struggles-benefits-section" id="struggles-benefits">
-      <div class="problem-master-card" data-aos="fade-up">
-        <!-- Ambient Background Glows -->
-        <div class="problem-card-glow top-left"></div>
-        <div class="problem-card-glow bottom-right"></div>
-
-        <!-- Left Column: Pain Points & Header -->
-        <div class="struggles-left-col">
-          <div class="reality-eyebrow">
-            <span class="reality-pulse-dot"></span>
-            <span>THE CA FRESHER REALITY CHECK</span>
-          </div>
-
-          <h2 class="struggles-title">
-            Facing These Tough Placement <span class="highlight-coral">Hurdles?</span>
-          </h2>
-          <p class="struggles-subtitle">
-            Clearing CA was the hard part — but landing your dream corporate role in an off-campus market requires an entirely different playbook.
+    <!-- ═══ SECTION 4: HOW THE PROGRAM ACTUALLY WORKS ═══ -->
+    <section class="spine-section" id="how-it-works">
+      <div class="ed-container">
+        <div class="ed-section-head">
+          <div class="ed-kicker">HOW WE WORK TOGETHER</div>
+          <h2 class="ed-section-title">Not a course that ends on Day 7. <em>A complete rhythm.</em></h2>
+          <p class="ed-section-lead">
+            Most workshops throw slides at you for a week and disappear. Here's how we run the CA Fresher Program so you actually ship your CV, applications, and interview prep.
           </p>
-
-          <div class="struggles-list">
-            <!-- Card 1 -->
-            <div class="struggle-card-item">
-              <div class="struggle-card-icon coral">
-                <i class="fas fa-ban"></i>
-              </div>
-              <div class="struggle-card-body">
-                <div class="struggle-card-title">Hearing "No Vacancy" Everywhere?</div>
-                <div class="struggle-card-desc">Off-campus applications getting ghosted despite clearing your CA exams.</div>
-              </div>
-            </div>
-
-            <!-- Card 2 -->
-            <div class="struggle-card-item">
-              <div class="struggle-card-icon amber">
-                <i class="fas fa-compass"></i>
-              </div>
-              <div class="struggle-card-body">
-                <div class="struggle-card-title">Confused: Big 4 vs. Corporate Industry?</div>
-                <div class="struggle-card-desc">Unclear whether Statutory Audit, FP&amp;A, Consulting, or Treasury is your right fit.</div>
-              </div>
-            </div>
-
-            <!-- Card 3 -->
-            <div class="struggle-card-item">
-              <div class="struggle-card-icon purple">
-                <i class="fas fa-arrow-trend-up"></i>
-              </div>
-              <div class="struggle-card-body">
-                <div class="struggle-card-title">Locked Out of High-Growth Domains?</div>
-                <div class="struggle-card-desc">Aiming for Business Finance &amp; Strategy, but only receiving routine accounting calls.</div>
-              </div>
-            </div>
-
-            <!-- Card 4 -->
-            <div class="struggle-card-item">
-              <div class="struggle-card-icon blue">
-                <i class="fas fa-comments"></i>
-              </div>
-              <div class="struggle-card-body">
-                <div class="struggle-card-title">Terrified of Technical Interview Rounds?</div>
-                <div class="struggle-card-desc">Never built live financial models or faced partner-level corporate case studies.</div>
-              </div>
-            </div>
-
-            <!-- Card 5 -->
-            <div class="struggle-card-item">
-              <div class="struggle-card-icon red">
-                <i class="fas fa-hand-holding-dollar"></i>
-              </div>
-              <div class="struggle-card-body">
-                <div class="struggle-card-title">Unsure How to Negotiate Your CTC?</div>
-                <div class="struggle-card-desc">Risking settling for ₹7–9 LPA simply because you don't know your true market value.</div>
-              </div>
-            </div>
-          </div>
         </div>
 
-        <!-- Right Column: Visual Stage with Badges & Solution Bridge -->
-        <div class="struggles-right-col">
-          <div class="struggles-visual-stage">
-            <div class="struggles-img-frame">
-              <img src="../assets/Stressed Student Surrounded by Thoughts.png" alt="CA Student Career Challenges"
-                class="struggles-img"
-                onerror="this.onerror=null; this.src='/assets/Stressed Student Surrounded by Thoughts.png';">
-
-              <!-- Floating Stat Badges -->
-              <div class="reality-float-badge float-top-right">
-                <div class="badge-icon-box amber"><i class="fas fa-clock"></i></div>
-                <div class="badge-meta">
-                  <span class="badge-headline">4–6 Months</span>
-                  <span class="badge-caption">Avg. off-campus delay</span>
-                </div>
-              </div>
-
-              <div class="reality-float-badge float-bottom-left">
-                <div class="badge-icon-box coral"><i class="fas fa-triangle-exclamation"></i></div>
-                <div class="badge-meta">
-                  <span class="badge-headline">80%+ Resumes</span>
-                  <span class="badge-caption">Screened out by ATS bots</span>
-                </div>
-              </div>
+        <div class="spine-grid">
+          <div class="spine-card">
+            <div class="spine-step-tag">
+              <span class="spine-num">01</span>
+              <span class="spine-pill">Live Kickoff</span>
             </div>
+            <h3>Live Welcome &amp; Clear Direction</h3>
+            <p>
+              We start live together. Whether you're waiting for Nov’26 results or already qualified, you lock a realistic weekly plan, pick a working domain + backup in 10 minutes, and join your pan-India peer pod.
+            </p>
+          </div>
 
-            <!-- Solution Bridge Banner -->
-            <div class="struggles-solution-bridge">
-              <div class="solution-bridge-icon">
-                <i class="fas fa-circle-check"></i>
-              </div>
-              <div class="solution-bridge-text">
-                <div class="solution-bridge-heading">The Good News: It's 100% Solvable</div>
-                <div class="solution-bridge-desc">Clearing CA was the hard part. Cracking interviews is just a repeatable science with the MSC placement playbook.</div>
-              </div>
+          <div class="spine-card">
+            <div class="spine-step-tag">
+              <span class="spine-num">02</span>
+              <span class="spine-pill">Own Pace · 10 Days</span>
             </div>
+            <h3>Recorded Core + 30+ Built-in Tools</h3>
+            <p>
+              21+ hours of crisp, chapter-marked recorded masterclasses paired directly with interactive web tools inside your LMS — Job Simulations, CV Builder, Automail, Case Simulator, and Campus calculators.
+            </p>
+          </div>
+
+          <div class="spine-card">
+            <div class="spine-step-tag">
+              <span class="spine-num">03</span>
+              <span class="spine-pill">Until Your Offer</span>
+            </div>
+            <h3>Weekly Doubts, Hire MSC &amp; Live Roadmap</h3>
+            <p>
+              Weekly live doubt-solving sessions, human CV reviews, direct recruiter visibility on <strong>Hire MSC</strong> with exclusive vacancies, special situation tracks, and our live Roadmap session until you land your role.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-
-    <!-- ─── SECTION 5: WHY ENROLL / ADVANTAGES ─── -->
-    <section class="why-enroll-section" id="benefits">
-      <div class="section-header-centered" data-aos="fade-up">
-        <h2 class="section-title">
-          Why <span class="highlight-blue">Enroll?</span>
-        </h2>
-        <p class="section-subtitle">
-          Unlock an ecosystem redesigned for your hyper-growth.
-        </p>
-      </div>
-
-      <div class="benefits-grid-modern">
-        <!-- Card 1 -->
-        <div class="benefit-card-modern" data-aos="fade-up" data-aos-delay="50">
-          <div class="benefit-icon-box"><i class="fas fa-calendar-check"></i></div>
-          <div class="benefit-card-content">
-            <h3 class="benefit-card-title">7-Day Intensive Masterclass</h3>
-            <p class="benefit-card-desc">Immerse yourself in a meticulously crafted curriculum pushing you beyond the standard CA syllabus.</p>
-          </div>
-        </div>
-
-        <!-- Card 2 -->
-        <div class="benefit-card-modern" data-aos="fade-up" data-aos-delay="100">
-          <div class="benefit-icon-box" style="background:#FAF5FF; color:#9333EA;"><i class="fas fa-user-tie"></i></div>
-          <div class="benefit-card-content">
-            <h3 class="benefit-card-title">Expert Support</h3>
-            <p class="benefit-card-desc">Get guided by industry veterans. Learn the unspoken rules of the corporate ladder.</p>
-          </div>
-        </div>
-
-        <!-- Card 3 -->
-        <div class="benefit-card-modern" data-aos="fade-up" data-aos-delay="150">
-          <div class="benefit-icon-box" style="background:#FEF2F2; color:#EF4444;"><i class="fas fa-file-alt"></i></div>
-          <div class="benefit-card-content">
-            <h3 class="benefit-card-title">Personal CV Review</h3>
-            <p class="benefit-card-desc">Transform your CV from a generic summary to a compelling professional narrative.</p>
-          </div>
-        </div>
-
-        <!-- Card 4 -->
-        <div class="benefit-card-modern" data-aos="fade-up" data-aos-delay="200">
-          <div class="benefit-icon-box" style="background:#FFFBEB; color:#D97706;"><i class="fas fa-comments"></i></div>
-          <div class="benefit-card-content">
-            <h3 class="benefit-card-title">Mock Interviews</h3>
-            <p class="benefit-card-desc">Undergo mock interviews to build technical and behavioral confidence.</p>
-          </div>
-        </div>
-
-        <!-- Card 5 -->
-        <div class="benefit-card-modern" data-aos="fade-up" data-aos-delay="250">
-          <div class="benefit-icon-box" style="background:#ECFDF5; color:#10B981;"><i class="fas fa-key"></i></div>
-          <div class="benefit-card-content">
-            <h3 class="benefit-card-title">Exclusive Vacancies</h3>
-            <p class="benefit-card-desc">Gain priority access to off-campus drives, hidden roles, and direct referrals.</p>
-          </div>
-        </div>
-
-        <!-- Card 6 -->
-        <div class="benefit-card-modern" data-aos="fade-up" data-aos-delay="300">
-          <div class="benefit-icon-box" style="background:#EEF2FF; color:#4F46E5;"><i class="fas fa-folder-open"></i></div>
-          <div class="benefit-card-content">
-            <h3 class="benefit-card-title">A Vault of Resources</h3>
-            <p class="benefit-card-desc">Gain unlimited access to our repository of technical guides and interview cheat sheets.</p>
-          </div>
-        </div>
-
-        <!-- Card 7 -->
-        <div class="benefit-card-modern" data-aos="fade-up" data-aos-delay="350">
-          <div class="benefit-icon-box" style="background:#ECFEFF; color:#0891B2;"><i class="fas fa-paper-plane"></i></div>
-          <div class="benefit-card-content">
-            <h3 class="benefit-card-title">Learn Applying the Right Way</h3>
-            <p class="benefit-card-desc">Stop blindly sending resumes. Learn the strategic approaches to catching recruiter attention.</p>
-          </div>
-        </div>
-
-        <!-- Card 8 -->
-        <div class="benefit-card-modern" data-aos="fade-up" data-aos-delay="400">
-          <div class="benefit-icon-box" style="background:#FEF3C7; color:#D97706;"><i class="fas fa-graduation-cap"></i></div>
-          <div class="benefit-card-content">
-            <h3 class="benefit-card-title">Campus Placement Tips &amp; Tricks</h3>
-            <p class="benefit-card-desc">Master the specific dynamics of campus placements with proven strategies and inside knowledge.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ─── SECTION 6: CURRICULUM / LEARNING ─── -->
+    <!-- ═══ SECTION 5: COMPLETE 10-DAY GUIDED JOURNEY ═══ -->
     <section class="curriculum-section" id="curriculum">
-      <div class="section-header-centered" data-aos="fade-up">
-        <h2 class="section-title">
-          What will you <span class="highlight-blue">Learn?</span>
-        </h2>
-        <p class="section-subtitle">
-          A structured 7-day masterclass + ICAI Campus bonus to transform your CA career
-        </p>
-      </div>
-
-      <div class="journey-steps-grid">
-        <!-- Day 1 -->
-        <div class="journey-step-card step-blue" data-aos="fade-up" data-aos-delay="50">
-          <div class="step-header-row">
-            <span class="step-number-badge">Day 1</span>
-            <span class="step-badge-tag">CV Mastery</span>
-          </div>
-          <div class="step-hero-row">
-            <div class="step-icon-wrap">
-              <i class="far fa-file-alt"></i>
-            </div>
-            <div class="step-heading-group">
-              <h3 class="step-title">Crafting Perfect CV</h3>
-              <p class="step-description">Structuring, ATS optimization &amp; founder CV review.</p>
-            </div>
-          </div>
-          <ul class="step-points-list">
-            <li><span class="step-dot"></span> Structuring a High-Impact CV: Move beyond basic formats to "Recruiter-Ready" layouts</li>
-            <li><span class="step-dot"></span> Beating the ATS: Keywords and formatting to pass ATS</li>
-            <li><span class="step-dot"></span> Personal CV Review: Personal 1:1 CV Review by Founder Himself</li>
-            <li><span class="step-dot"></span> Access to MSC AI CV Reviewer &amp; Automated Feedback</li>
-          </ul>
-        </div>
-
-        <!-- Day 2 -->
-        <div class="journey-step-card step-purple" data-aos="fade-up" data-aos-delay="100">
-          <div class="step-header-row">
-            <span class="step-number-badge">Day 2</span>
-            <span class="step-badge-tag">LinkedIn Hacks</span>
-          </div>
-          <div class="step-hero-row">
-            <div class="step-icon-wrap">
-              <i class="fab fa-linkedin-in"></i>
-            </div>
-            <div class="step-heading-group">
-              <h3 class="step-title">Navigating LinkedIn &amp; Unknown Tricks</h3>
-              <p class="step-description">Profile optimization, referrals &amp; follow-up strategies.</p>
-            </div>
-          </div>
-          <ul class="step-points-list">
-            <li><span class="step-dot"></span> Profile Optimization - Creating an Impactful Personal Profile</li>
-            <li><span class="step-dot"></span> Right way to Apply - How to find jobs that aren't posted publicly</li>
-            <li><span class="step-dot"></span> Getting Referrals - The exact way to get referrals from strangers</li>
-            <li><span class="step-dot"></span> Following Up - How to Follow up without being annoying</li>
-          </ul>
-        </div>
-
-        <!-- Day 3 -->
-        <div class="journey-step-card step-indigo" data-aos="fade-up" data-aos-delay="150">
-          <div class="step-header-row">
-            <span class="step-number-badge">Day 3</span>
-            <span class="step-badge-tag">Naukri Secret</span>
-          </div>
-          <div class="step-hero-row">
-            <div class="step-icon-wrap">
-              <i class="fas fa-search"></i>
-            </div>
-            <div class="step-heading-group">
-              <h3 class="step-title">Mastering Naukri</h3>
-              <p class="step-description">Ranking hacks &amp; 10x recruiter calls.</p>
-            </div>
-          </div>
-          <ul class="step-points-list">
-            <li><span class="step-dot"></span> Profile Ranking: How to appear on the first page of recruiter searches</li>
-            <li><span class="step-dot"></span> The Recruiter's View: Understanding what HR actually sees on their dashboard</li>
-            <li><span class="step-dot"></span> 10x Your Calls: Proven hacks to get more interview calls quickly</li>
-          </ul>
-        </div>
-
-        <!-- Day 4 -->
-        <div class="journey-step-card step-amber" data-aos="fade-up" data-aos-delay="200">
-          <div class="step-header-row">
-            <span class="step-number-badge">Day 4</span>
-            <span class="step-badge-tag">Automation</span>
-          </div>
-          <div class="step-hero-row">
-            <div class="step-icon-wrap">
-              <i class="far fa-envelope-open"></i>
-            </div>
-            <div class="step-heading-group">
-              <h3 class="step-title">Automating Applications &amp; Cold Mailing</h3>
-              <p class="step-description">Automation tools, custom JDs &amp; cold mail templates.</p>
-            </div>
-          </div>
-          <ul class="step-points-list">
-            <li><span class="step-dot"></span> Application Automation: Automating Mail Applications &amp; LinkedIn</li>
-            <li><span class="step-dot"></span> Customized CVs: How to customize your CV for specific JDs instantly</li>
-            <li><span class="step-dot"></span> Cold Email Mastery: Getting access to HR inboxes with high-conversion templates</li>
-          </ul>
-        </div>
-
-        <!-- Day 5 -->
-        <div class="journey-step-card step-green" data-aos="fade-up" data-aos-delay="250">
-          <div class="step-header-row">
-            <span class="step-number-badge">Day 5</span>
-            <span class="step-badge-tag">Domain Clarity</span>
-          </div>
-          <div class="step-hero-row">
-            <div class="step-icon-wrap">
-              <i class="fas fa-chart-pie"></i>
-            </div>
-            <div class="step-heading-group">
-              <h3 class="step-title">Domain Clarity &amp; Fitment</h3>
-              <p class="step-description">Decoding FP&amp;A, Stat Audit, Internal Audit &amp; target lists.</p>
-            </div>
-          </div>
-          <ul class="step-points-list">
-            <li><span class="step-dot"></span> Decoding Roles: Understanding FP&amp;A, Stat Audit, Internal Audit, Treasury &amp; all domains</li>
-            <li><span class="step-dot"></span> Fitment Analysis: Matching your personality and articleship experience to the right domain</li>
-            <li><span class="step-dot"></span> Target List: Identifying which companies are aggressively hiring for your chosen role</li>
-          </ul>
-        </div>
-
-        <!-- Day 6 -->
-        <div class="journey-step-card step-teal" data-aos="fade-up" data-aos-delay="300">
-          <div class="step-header-row">
-            <span class="step-number-badge">Day 6</span>
-            <span class="step-badge-tag">1:1 Mocks</span>
-          </div>
-          <div class="step-hero-row">
-            <div class="step-icon-wrap">
-              <i class="fas fa-comments"></i>
-            </div>
-            <div class="step-heading-group">
-              <h3 class="step-title">Cracking Corporate Interviews</h3>
-              <p class="step-description">Behavioral guide, technical booklet &amp; GD tips.</p>
-            </div>
-          </div>
-          <ul class="step-points-list">
-            <li><span class="step-dot"></span> Behavioural Interview Guide: How to clear the initial 10-minute telephonic round</li>
-            <li><span class="step-dot"></span> Technical Booklet: A comprehensive cheat sheet for technical interview prep</li>
-            <li><span class="step-dot"></span> Beyond the Interview: Preparation tips to help you cross GDs &amp; Assessment Tests</li>
-          </ul>
-        </div>
-
-        <!-- Day 7 -->
-        <div class="journey-step-card step-rose" data-aos="fade-up" data-aos-delay="350">
-          <div class="step-header-row">
-            <span class="step-number-badge">Day 7</span>
-            <span class="step-badge-tag">Offer Letter</span>
-          </div>
-          <div class="step-hero-row">
-            <div class="step-icon-wrap">
-              <i class="fas fa-handshake"></i>
-            </div>
-            <div class="step-heading-group">
-              <h3 class="step-title">Getting Your Offer Letter</h3>
-              <p class="step-description">Salary negotiation, red flags &amp; final reminders.</p>
-            </div>
-          </div>
-          <ul class="step-points-list">
-            <li><span class="step-dot"></span> Negotiation Scripts: Exact way to try increasing your package without risking the offer</li>
-            <li><span class="step-dot"></span> Offer Letter Red Flags: Terms you need to check before signing Offer Letter</li>
-            <li><span class="step-dot"></span> Final Reminders: Critical strategies to keep in mind as you launch your job hunt</li>
-          </ul>
-        </div>
-
-        <!-- Bonus -->
-        <div class="journey-step-card step-gold" data-aos="fade-up" data-aos-delay="400">
-          <div class="step-header-row">
-            <span class="step-number-badge">Bonus</span>
-            <span class="step-badge-tag">ICAI Campus</span>
-          </div>
-          <div class="step-hero-row">
-            <div class="step-icon-wrap">
-              <i class="fas fa-university"></i>
-            </div>
-            <div class="step-heading-group">
-              <h3 class="step-title">ICAI Campus Placement Strategy</h3>
-              <p class="step-description">Center selection, shortlisting logic &amp; interview pressure.</p>
-            </div>
-          </div>
-          <ul class="step-points-list">
-            <li><span class="step-dot"></span> Center Selection: Data-backed advice on which Campus center to choose</li>
-            <li><span class="step-dot"></span> Shortlisting Logic: How big companies filter candidates for Campus rounds</li>
-            <li><span class="step-dot"></span> Cracking Interviews: Managing multiple interviews and psychological pressure</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ─── SECTION 7: CERTIFICATION ─── -->
-    <section class="get-certified" id="certification">
-      <div class="certificate-card-wrapper" data-aos="fade-up">
-        <div class="certificate-grid-inner">
-          <!-- Left Column: Certificate Details -->
-          <div class="certificate-info-column" data-aos="fade-right">
-            <div class="eyebrow-pill">
-              <span class="eyebrow-dot"></span>
-              <span>GET RECOGNISED</span>
-            </div>
-            <h2 class="certificate-title">
-              Get <span class="highlight-green">Certified</span>
-            </h2>
-            <p class="certificate-subtitle">
-              Stand out to corporate recruiters with MSC's industry-recognized certificate of completion.
+      <div class="ed-container">
+        <div class="curriculum-top-bar">
+          <div class="ed-section-head ed-section-head--left">
+            <div class="ed-kicker">THE 10-DAY ROADMAP</div>
+            <h2 class="ed-section-title">Every step of your job hunt, <span class="hojayega-nowrap"><em>in order.</em></span></h2>
+            <p class="ed-section-lead">
+              One focused Day per stage — from choosing your domain to negotiating your offer letter. Click any Day to see exactly what's inside.
             </p>
-
-            <ul class="certificate-checklist">
-              <li>
-                <span class="cert-check-icon"><i class="fas fa-check"></i></span>
-                <span>Official Certificate of Completion</span>
-              </li>
-              <li>
-                <span class="cert-check-icon"><i class="fas fa-check"></i></span>
-                <span>Verifiable digital credential ID</span>
-              </li>
-              <li>
-                <span class="cert-check-icon"><i class="fas fa-check"></i></span>
-                <span>Add directly to your LinkedIn Profile &amp; CV</span>
-              </li>
-              <li>
-                <span class="cert-check-icon"><i class="fas fa-check"></i></span>
-                <span>Recognised by 500+ top recruiting partners</span>
-              </li>
-            </ul>
-
-            <div class="certificate-cta-row">
-              <button type="button" class="btn-emerald-primary js-notify-btn" id="certNotifyBtn">
-                <span>Notify Me When Open</span>
-                <i class="fas fa-arrow-right"></i>
-              </button>
-            </div>
           </div>
 
-          <!-- Right Column: Interactive 3D Certificate Frame -->
-          <div class="certificate-showcase-column" data-aos="fade-left">
-            <div class="certificate-container">
-              <div class="certificate-frame rotated">
-                <div class="certificate-shadow"></div>
-                <div class="certificate-frame-border"></div>
-                <div class="certificate-back"></div>
-                <div class="certificate-glass">
-                  <div class="certificate-content">
-                    <img class="certificate-image" src="/assets/certificate-fresher.webp"
-                      alt="MSC CA Fresher Certificate of Completion"
-                      onerror="this.onerror=null; this.src='../assets/certificate-fresher.webp';">
-                    <div class="certificate-overlay"></div>
-                    <div class="shine-effect"></div>
-                  </div>
+          <button type="button" class="view-all-days-btn" id="toggleAllDaysBtn" aria-pressed="false">
+            <i class="fas fa-layer-group" aria-hidden="true"></i>
+            <span>View all 10 days</span>
+          </button>
+        </div>
+
+        <div class="journey-explorer" id="journeyExplorer">
+          <!-- Day Rail -->
+          <div class="journey-rail" role="tablist" aria-label="10-Day CA Fresher Curriculum">
+            <button type="button" class="journey-tab is-active" role="tab" aria-selected="true">
+              <span class="journey-tab-day">Day 0</span>
+              <span class="journey-tab-label">Start Here &amp; Direction</span>
+            </button>
+            <button type="button" class="journey-tab" role="tab" aria-selected="false">
+              <span class="journey-tab-day">Day 1</span>
+              <span class="journey-tab-label">Choose Your Domain</span>
+            </button>
+            <button type="button" class="journey-tab" role="tab" aria-selected="false">
+              <span class="journey-tab-day">Day 2</span>
+              <span class="journey-tab-label">Your CV &amp; Proof of Work</span>
+            </button>
+            <button type="button" class="journey-tab" role="tab" aria-selected="false">
+              <span class="journey-tab-day">Day 3</span>
+              <span class="journey-tab-label">Applying &amp; Cold Outreach</span>
+            </button>
+            <button type="button" class="journey-tab" role="tab" aria-selected="false">
+              <span class="journey-tab-day">Day 4</span>
+              <span class="journey-tab-label">LinkedIn &amp; Referrals</span>
+            </button>
+            <button type="button" class="journey-tab" role="tab" aria-selected="false">
+              <span class="journey-tab-day">Day 5</span>
+              <span class="journey-tab-label">Tests &amp; Group Discussion</span>
+            </button>
+            <button type="button" class="journey-tab" role="tab" aria-selected="false">
+              <span class="journey-tab-day">Day 6</span>
+              <span class="journey-tab-label">HR &amp; Technical Interviews</span>
+            </button>
+            <button type="button" class="journey-tab" role="tab" aria-selected="false">
+              <span class="journey-tab-day">Day 7</span>
+              <span class="journey-tab-label">ICAI Campus Placement</span>
+            </button>
+            <button type="button" class="journey-tab" role="tab" aria-selected="false">
+              <span class="journey-tab-day">Day 8</span>
+              <span class="journey-tab-label">Offer, CTC &amp; Joining</span>
+            </button>
+            <button type="button" class="journey-tab" role="tab" aria-selected="false">
+              <span class="journey-tab-day">Day 9</span>
+              <span class="journey-tab-label">AI &amp; Special Tracks</span>
+            </button>
+          </div>
+
+          <!-- Day Panels -->
+          <div class="journey-stage">
+            <!-- Day 0 -->
+            <div class="journey-day-panel is-active" role="tabpanel">
+              <div class="day-panel-head">
+                <div>
+                  <div class="day-panel-eyebrow">Day 0 · Foundation</div>
+                  <h3 class="day-panel-title">Start Here — Clear the Noise First</h3>
                 </div>
+                <span class="day-panel-format">Live Welcome + Pre/Post-Result Track</span>
+              </div>
+              <p class="day-panel-summary">
+                Before you touch your resume or send a single mail, we unify ICAI Campus and Off-Campus into one calm plan and activate your MSC hiring profile.
+              </p>
+              <ul class="day-points">
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>47-Page MSC CA Fresher Guidebook</strong> &amp; dedicated Pre-Result vs Result-Day week-by-week plan.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>“If This Is You” Playbook:</strong> dedicated strategies for multiple attempts, small/mid-size articleship, gaps, or transfers.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Hire MSC Profile Activation:</strong> get visible to partner HRs &amp; exclusive fresher drives from Day 1.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Join your batch WhatsApp groups, peer mock pods, and browse <strong>Ask MSC</strong> (160+ real mentor answers).</span></li>
+              </ul>
+              <div class="day-tools-strip">
+                <span class="day-tool-chip">Job Hunt Tracker</span>
+                <span class="day-tool-chip">Join Your Groups</span>
+                <span class="day-tool-chip">Placement Doubt Solver</span>
+              </div>
+              <div class="day-outcome-box">
+                <strong>You finish Day 0 with:</strong> a clear personal roadmap, your Job Hunt Tracker live, peer pod joined, and zero result-day panic.
+              </div>
+              <div class="day-panel-nav">
+                <button type="button" class="day-nav-btn" data-day-step="-1" disabled><i class="fas fa-arrow-left" aria-hidden="true"></i> Previous</button>
+                <button type="button" class="day-nav-btn" data-day-step="1">Next: Day 1 <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Day 1 -->
+            <div class="journey-day-panel" role="tabpanel">
+              <div class="day-panel-head">
+                <div>
+                  <div class="day-panel-eyebrow">Day 1 · Career Clarity</div>
+                  <h3 class="day-panel-title">Choose Your Domain — With Real Experience</h3>
+                </div>
+                <span class="day-panel-format">18 Domains · Hands-On Simulations</span>
+              </div>
+              <p class="day-panel-summary">
+                Stop guessing between Big 4, GCCs, Banks, and Industry. Explore all 18 fresher domains with real pay, growth, and exit routes — then actually try the work.
+              </p>
+              <ul class="day-points">
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Interactive Domain Explorer:</strong> Stat Audit, IA, Risk/IT Audit, Forensic, DT, TP, M&amp;A Tax, GST, Controllership, FP&amp;A, Credit/Treasury, FDD, Valuation, IB, ER, Fund Accounting, Management &amp; SAP Consulting.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Role Fit Quiz:</strong> match your articleship exposure, strengths, and lifestyle preference to 1 primary domain + 1 backup.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>18-Domain Job Simulations:</strong> complete realistic fresher tasks and add verifiable proof of work straight to your CV.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Honest clarity on Job vs Practice vs CFA/CPA/MBA and Big 4 India vs Big 4 GDC/USI.</span></li>
+              </ul>
+              <div class="day-tools-strip">
+                <span class="day-tool-chip">Domain Explorer</span>
+                <span class="day-tool-chip">Role Fit Quiz</span>
+                <span class="day-tool-chip">18-Domain Job Simulations</span>
+              </div>
+              <div class="day-outcome-box">
+                <strong>You finish Day 1 with:</strong> one locked target domain, one smart backup, and real domain work you can speak about in interviews.
+              </div>
+              <div class="day-panel-nav">
+                <button type="button" class="day-nav-btn" data-day-step="-1"><i class="fas fa-arrow-left" aria-hidden="true"></i> Day 0</button>
+                <button type="button" class="day-nav-btn" data-day-step="1">Next: Day 2 <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Day 2 -->
+            <div class="journey-day-panel" role="tabpanel">
+              <div class="day-panel-head">
+                <div>
+                  <div class="day-panel-eyebrow">Day 2 · Your Positioning</div>
+                  <h3 class="day-panel-title">Build a Recruiter-Ready CV &amp; Proof of Work</h3>
+                </div>
+                <span class="day-panel-format">AI Review + Human Review</span>
+              </div>
+              <p class="day-panel-summary">
+                Turn three years of articleship into a sharp, one-page story that clears ATS bots and stands out in 15 seconds on a hiring manager's screen.
+              </p>
+              <ul class="day-points">
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Company-Wise Selected CVs:</strong> inspect real anonymised fresher CVs that actually got shortlisted at top MNCs &amp; Big 4s.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Section-by-Section Playbooks:</strong> how to describe your CA firm, frame attempts honestly, write domain-specific bullets, and showcase simulations.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>CV Builder (62 templates), 24-Point Checklist &amp; JD Match:</strong> tailor your CV to any job description in minutes.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Instant AI CV Reviewer + Personal Human CV Review</strong> from the MSC team, plus 10 ready-to-use Cover Letters.</span></li>
+              </ul>
+              <div class="day-tools-strip">
+                <span class="day-tool-chip">CV Builder</span>
+                <span class="day-tool-chip">Company-Wise Selected CVs</span>
+                <span class="day-tool-chip">24-Point Checklist</span>
+                <span class="day-tool-chip">JD Match</span>
+                <span class="day-tool-chip">Personal CV Review</span>
+              </div>
+              <div class="day-outcome-box">
+                <strong>You finish Day 2 with:</strong> a clean, checklist-verified 1-page CV tailored to your domain, plus cover letters ready to send.
+              </div>
+              <div class="day-panel-nav">
+                <button type="button" class="day-nav-btn" data-day-step="-1"><i class="fas fa-arrow-left" aria-hidden="true"></i> Day 1</button>
+                <button type="button" class="day-nav-btn" data-day-step="1">Next: Day 3 <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Day 3 -->
+            <div class="journey-day-panel" role="tabpanel">
+              <div class="day-panel-head">
+                <div>
+                  <div class="day-panel-eyebrow">Day 3 · Inbound &amp; Outbound</div>
+                  <h3 class="day-panel-title">Applying the Right Way &amp; Cold Mailing</h3>
+                </div>
+                <span class="day-panel-format">644 Companies + Automail</span>
+              </div>
+              <p class="day-panel-summary">
+                Move out of crowded Easy Apply piles. Build a daily outbound engine across company portals, Naukri, direct HR inboxes, and personalised vacancy alerts.
+              </p>
+              <ul class="day-points">
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Companies That Hire CA Freshers:</strong> searchable database of roles, cities, pay bands, and attempt-tolerant employers.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Domain + City Vacancy Alerts:</strong> stop scrolling noise — receive curated fresher alerts matching your exact preferences.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Cold Mail Generator &amp; MSC Automail:</strong> application, follow-up, thank-you, and rejection-reply scripts that get opened.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Naukri Ranking Guide:</strong> how recruiters filter dashboards and the exact tweaks that multiply inbound calls.</span></li>
+              </ul>
+              <div class="day-tools-strip">
+                <span class="day-tool-chip">Hiring Company Database</span>
+                <span class="day-tool-chip">Vacancy Alerts</span>
+                <span class="day-tool-chip">Cold Mail Generator</span>
+                <span class="day-tool-chip">MSC Automail</span>
+              </div>
+              <div class="day-outcome-box">
+                <strong>You finish Day 3 with:</strong> your target list live, Naukri optimised, alerts switched on, and your first targeted outreach wave sent.
+              </div>
+              <div class="day-panel-nav">
+                <button type="button" class="day-nav-btn" data-day-step="-1"><i class="fas fa-arrow-left" aria-hidden="true"></i> Day 2</button>
+                <button type="button" class="day-nav-btn" data-day-step="1">Next: Day 4 <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Day 4 -->
+            <div class="journey-day-panel" role="tabpanel">
+              <div class="day-panel-head">
+                <div>
+                  <div class="day-panel-eyebrow">Day 4 · Hidden Market</div>
+                  <h3 class="day-panel-title">LinkedIn &amp; Warm Referrals (Without Being Awkward)</h3>
+                </div>
+                <span class="day-panel-format">Optimiser + AI Note Writer</span>
+              </div>
+              <p class="day-panel-summary">
+                60%+ of good fresher seats fill through internal referrals and direct hiring managers. Learn how to reach the right people respectfully and actually get replies.
+              </p>
+              <ul class="day-points">
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>LinkedIn Profile Optimiser:</strong> fix your headline, About section, and experience so seniors accept your request immediately.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Exact Search Playbook:</strong> find the hiring manager, team senior, and CA alumni at any company in 2 minutes.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>The Message Ladder &amp; AI Note Writer:</strong> connection notes, referral asks, and polite follow-ups that don't sound copy-pasted.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>How to unlock LinkedIn Premium smartly and what to post so recruiters notice you organically.</span></li>
+              </ul>
+              <div class="day-tools-strip">
+                <span class="day-tool-chip">LinkedIn Profile Optimiser</span>
+                <span class="day-tool-chip">AI Note Writer</span>
+                <span class="day-tool-chip">Referral Playbook</span>
+              </div>
+              <div class="day-outcome-box">
+                <strong>You finish Day 4 with:</strong> a sharp profile, 10 right contacts mapped per target company, and real referral conversations moving.
+              </div>
+              <div class="day-panel-nav">
+                <button type="button" class="day-nav-btn" data-day-step="-1"><i class="fas fa-arrow-left" aria-hidden="true"></i> Day 3</button>
+                <button type="button" class="day-nav-btn" data-day-step="1">Next: Day 5 <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Day 5 -->
+            <div class="journey-day-panel" role="tabpanel">
+              <div class="day-panel-head">
+                <div>
+                  <div class="day-panel-eyebrow">Day 5 · Clearing the Filters</div>
+                  <h3 class="day-panel-title">Online Assessments, Spoken English &amp; Group Discussions</h3>
+                </div>
+                <span class="day-panel-format">Timed Drills + Peer Mock GDs</span>
+              </div>
+              <p class="day-panel-summary">
+                Great CAs get eliminated before Round 1 simply because they never practised Versant spoken tests, timed psychometric rounds, or case-based GDs. We fix that here.
+              </p>
+              <ul class="day-points">
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Aptitude, Psychometric &amp; Domain Technical Tests:</strong> timed practice papers with clear explanations.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Spoken English Practice Tool:</strong> drill pronunciation, reading aloud, and structured speaking for corporate voice tests.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Practical Excel Tests:</strong> real corporate finance &amp; audit Excel tasks you actually face in assessments.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>GD Guide + Case-Based GD Topics + Peer Mock GD Rounds:</strong> practise speaking calmly in groups of batchmates.</span></li>
+              </ul>
+              <div class="day-tools-strip">
+                <span class="day-tool-chip">Spoken English Practice</span>
+                <span class="day-tool-chip">Psychometric Drills</span>
+                <span class="day-tool-chip">Domain Technical Tests</span>
+                <span class="day-tool-chip">Mock GD Rounds</span>
+              </div>
+              <div class="day-outcome-box">
+                <strong>You finish Day 5 with:</strong> every assessment format practised at least once and real spoken confidence in GD rooms.
+              </div>
+              <div class="day-panel-nav">
+                <button type="button" class="day-nav-btn" data-day-step="-1"><i class="fas fa-arrow-left" aria-hidden="true"></i> Day 4</button>
+                <button type="button" class="day-nav-btn" data-day-step="1">Next: Day 6 <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Day 6 -->
+            <div class="journey-day-panel" role="tabpanel">
+              <div class="day-panel-head">
+                <div>
+                  <div class="day-panel-eyebrow">Day 6 · The Room That Counts</div>
+                  <h3 class="day-panel-title">Cracking HR, Behavioural &amp; Technical Interviews</h3>
+                </div>
+                <span class="day-panel-format">AI Interview Bot + Case Simulator</span>
+              </div>
+              <p class="day-panel-summary">
+                Years of CA preparation compress into 30 minutes across a desk. Master both the HR call and deep technical / case rounds without sounding rehearsed.
+              </p>
+              <ul class="day-points">
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>HR &amp; Behavioural Playbook:</strong> “Tell me about yourself”, attempts, gaps, transfers, bond questions, and early salary expectations.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>10 Updated Technical Domain Booklets:</strong> Audit, Ind AS, Direct Tax (Income-tax Act 2025), GST 2.0, FP&amp;A, Valuation, Deals &amp; more.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Company Interview Intelligence:</strong> how specific major recruiters run rounds, who interviews, and what they actually test.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>AI Interview Bot &amp; Technical Case Simulator:</strong> practise guesstimates, journal-entry twists, and live cases aloud.</span></li>
+              </ul>
+              <div class="day-tools-strip">
+                <span class="day-tool-chip">AI Interview Bot</span>
+                <span class="day-tool-chip">Technical Case Simulator</span>
+                <span class="day-tool-chip">Company Interview Intelligence</span>
+                <span class="day-tool-chip">Interview Syllabus Tracker</span>
+              </div>
+              <div class="day-outcome-box">
+                <strong>You finish Day 6 with:</strong> your personal stories written, domain technicals sharp, and multiple spoken mock interviews completed.
+              </div>
+              <div class="day-panel-nav">
+                <button type="button" class="day-nav-btn" data-day-step="-1"><i class="fas fa-arrow-left" aria-hidden="true"></i> Day 5</button>
+                <button type="button" class="day-nav-btn" data-day-step="1">Next: Day 7 <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Day 7 -->
+            <div class="journey-day-panel" role="tabpanel">
+              <div class="day-panel-head">
+                <div>
+                  <div class="day-panel-eyebrow">Day 7 · ICAI Campus Strategy</div>
+                  <h3 class="day-panel-title">ICAI Campus Placement — Data Over Guesswork</h3>
+                </div>
+                <span class="day-panel-format">513-Profile Predictor + Consent Planner</span>
+              </div>
+              <p class="day-panel-summary">
+                One wrong centre choice or wasted consent costs your entire campus shot. Plan your form, shortlisting expectations, and interview days using real MSC campus data.
+              </p>
+              <ul class="day-points">
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Campus Shortlisting Predictor:</strong> built on 513 real MSC candidate profiles so you know where you realistically get shortlisted.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Campus Consent Planner:</strong> balance bigger vs smaller centres, read campus JDs accurately, and use your 4 consents wisely.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Prep by Company Cluster:</strong> Big 4 USI/SDC/GDC, Accenture, Wipro GFL/Cohorts, Genpact, Banks, PSUs &amp; Top Corporates.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Handling back-to-back rounds, ICAI consent rules, and the calm off-campus sprint if campus doesn't click.</span></li>
+              </ul>
+              <div class="day-tools-strip">
+                <span class="day-tool-chip">Campus Shortlisting Predictor</span>
+                <span class="day-tool-chip">Campus Consent Planner</span>
+                <span class="day-tool-chip">Past Campus Companies</span>
+              </div>
+              <div class="day-outcome-box">
+                <strong>You finish Day 7 with:</strong> your centres chosen on data, consents mapped, and company-cluster prep locked before interview week.
+              </div>
+              <div class="day-panel-nav">
+                <button type="button" class="day-nav-btn" data-day-step="-1"><i class="fas fa-arrow-left" aria-hidden="true"></i> Day 6</button>
+                <button type="button" class="day-nav-btn" data-day-step="1">Next: Day 8 <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Day 8 -->
+            <div class="journey-day-panel" role="tabpanel">
+              <div class="day-panel-head">
+                <div>
+                  <div class="day-panel-eyebrow">Day 8 · Closing Well</div>
+                  <h3 class="day-panel-title">Offer Letter, Salary Negotiation &amp; First 90 Days</h3>
+                </div>
+                <span class="day-panel-format">CTC Calculator + Offer Comparer</span>
+              </div>
+              <p class="day-panel-summary">
+                Headline CTC can mislead by 15%–25%. Read every clause cleanly, negotiate respectfully without risking the offer, and start Day 1 strong.
+              </p>
+              <ul class="day-points">
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>CTC-to-In-Hand Calculator:</strong> break down fixed vs variable, PF, TDS, joining bonus clawbacks, and actual monthly take-home.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Multi-Offer Comparer:</strong> weigh two or three offers across role growth, city, pay, hours, and exit value.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Negotiation &amp; Offer Mail Scripts:</strong> how to negotiate, ask for time, accept cleanly, or politely decline without burning bridges.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>ICAI membership formalities, background verification checklist, and how to stand out in your first 90 days.</span></li>
+              </ul>
+              <div class="day-tools-strip">
+                <span class="day-tool-chip">CTC-to-In-Hand Calculator</span>
+                <span class="day-tool-chip">Offer Comparer</span>
+                <span class="day-tool-chip">Offer &amp; Negotiation Scripts</span>
+              </div>
+              <div class="day-outcome-box">
+                <strong>You finish Day 8 with:</strong> full clarity on every clause in your offer letter and the confidence to sign the right one.
+              </div>
+              <div class="day-panel-nav">
+                <button type="button" class="day-nav-btn" data-day-step="-1"><i class="fas fa-arrow-left" aria-hidden="true"></i> Day 7</button>
+                <button type="button" class="day-nav-btn" data-day-step="1">Next: Day 9 <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <!-- Day 9 -->
+            <div class="journey-day-panel" role="tabpanel">
+              <div class="day-panel-head">
+                <div>
+                  <div class="day-panel-eyebrow">Day 9 · The Edge &amp; Special Tracks</div>
+                  <h3 class="day-panel-title">AI for Your Job Hunt, Special Tracks &amp; Live Roadmap</h3>
+                </div>
+                <span class="day-panel-format">AI Bonus + 9 Special Sessions</span>
+              </div>
+              <p class="day-panel-summary">
+                Every student's situation is different. That's why we added dedicated special sessions, an AI workflow bonus, marathon revision, and our Live Roadmap closing session.
+              </p>
+              <ul class="day-points">
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>AI for Your Job Hunt &amp; First Job + Prompt Pack:</strong> use AI cleanly for company research, interview practice, and Excel/PPT at work.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Special Situation Tracks:</strong> Jobs Abroad (Dubai &amp; Gulf), Married Women / WFH / Disability routes, Strong Profiles (Aim Higher), and Multiple Attempts / Weak Articleship.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Company-Wise Prep Series, Expert Domain Talks &amp; Marathon Revision</strong> flashcards before Campus.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Live Roadmap Session:</strong> live CV reviews, alumni Q&amp;A, and weekly live doubts continuing right through your hunt.</span></li>
+              </ul>
+              <div class="day-tools-strip">
+                <span class="day-tool-chip">AI Prompt Pack</span>
+                <span class="day-tool-chip">Marathon Revision</span>
+                <span class="day-tool-chip">Special Tracks S1–S9</span>
+                <span class="day-tool-chip">Weekly Live Doubts</span>
+              </div>
+              <div class="day-outcome-box">
+                <strong>You finish Day 9 with:</strong> a sharp, modern job-hunt workflow tailored to your exact life situation — and ongoing live support.
+              </div>
+              <div class="day-panel-nav">
+                <button type="button" class="day-nav-btn" data-day-step="-1"><i class="fas fa-arrow-left" aria-hidden="true"></i> Day 8</button>
+                <button type="button" class="day-nav-btn" data-day-step="1" disabled>End of Roadmap</button>
               </div>
             </div>
           </div>
@@ -791,157 +881,388 @@
       </div>
     </section>
 
-
-    <!-- ─── SECTION 9: MEET YOUR MENTOR CARD ─── -->
-    <section class="mentor-section" id="mentor-section">
-      <div class="section-header-centered" data-aos="fade-up">
-        <div class="eyebrow-pill">
-          <span class="eyebrow-dot"></span>
-          <span>LEARN FROM THE BEST</span>
-        </div>
-        <h2 class="section-title">
-          Meet Your <span class="highlight-green">Mentor</span>
-        </h2>
-        <p class="section-subtitle">
-          Mentorship, proven interview frameworks, and recruiter access from industry experts to land top CA Fresher corporate roles.
-        </p>
-      </div>
-
-      <div class="mentor-showcase-container" data-aos="fade-up" data-aos-delay="100">
-        <div class="mentor-master-card">
-          <!-- Left: Portrait Pane with Ambient Glow & Badges -->
-          <div class="mentor-portrait-pane">
-            <div class="mentor-portrait-glow"></div>
-            <div class="mentor-image-frame">
-              <img src="/assets/mentor-portrait.webp" alt="CA Padam Bhansali" class="mentor-portrait-img"
-                onerror="this.onerror=null; this.src='/assets/mentornew.png';">
-
-              <!-- Floating Bottom Experience Pill -->
-              <div class="mentor-float-badge bottom-badge">
-                <div class="badge-icon-flipkart">
-                  <img src="assets/flipkart-icon.svg" width="18" height="18" alt="Flipkart" style="display: block; width: 18px; height: 18px; object-fit: contain;" onerror="this.onerror=null; this.src='/assets/flipkart-icon.svg';">
-                </div>
-                <span>Ex-Flipkart</span>
-              </div>
-            </div>
-
-            <!-- Underneath Social Proof Pill -->
-            <div class="mentor-portrait-sub-badge">
-              <i class="fab fa-linkedin" style="color: #0A66C2;"></i>
-              <span>50k+ LinkedIn Followers</span>
-            </div>
-          </div>
-
-          <!-- Right: Details, Highlights & Quote -->
-          <div class="mentor-details-pane">
-            <div class="mentor-details-header">
-              <div class="mentor-title-block">
-                <div class="mentor-badge-label">Founder, My Student Club</div>
-                <div class="mentor-name-heading-row">
-                  <h3 class="mentor-name-title">CA Padam Bhansali</h3>
-                  <a href="https://www.linkedin.com/in/ca-padam-bhansali/" target="_blank" rel="noopener noreferrer" class="mentor-linkedin-link" title="View LinkedIn Profile">
-                    <i class="fab fa-linkedin"></i>
-                    <span>Connect</span>
-                  </a>
-                </div>
-                <div class="mentor-tagline">Founder, My Student Club • Ex-Flipkart Business Finance</div>
-              </div>
-            </div>
-
-            <!-- Key Highlights Bento Grid -->
-            <div class="mentor-highlights-grid">
-              <div class="mentor-highlight-item">
-                <div class="highlight-icon-box blue">
-                  <i class="fas fa-briefcase"></i>
-                </div>
-                <div class="highlight-content">
-                  <span class="highlight-val">Ex-Flipkart</span>
-                  <span class="highlight-lbl">Business Finance</span>
-                </div>
-              </div>
-
-              <div class="mentor-highlight-item">
-                <div class="highlight-icon-box green">
-                  <i class="fas fa-user-graduate"></i>
-                </div>
-                <div class="highlight-content">
-                  <span class="highlight-val">1,000's</span>
-                  <span class="highlight-lbl">Placed Students</span>
-                </div>
-              </div>
-
-              <div class="mentor-highlight-item">
-                <div class="highlight-icon-box purple">
-                  <i class="fas fa-building"></i>
-                </div>
-                <div class="highlight-content">
-                  <span class="highlight-val">Big 4 &amp; Top Orgs</span>
-                  <span class="highlight-lbl">Firms Covered</span>
-                </div>
-              </div>
-
-              <div class="mentor-highlight-item">
-                <div class="highlight-icon-box amber">
-                  <i class="fas fa-chalkboard-teacher"></i>
-                </div>
-                <div class="highlight-content">
-                  <span class="highlight-val">100+</span>
-                  <span class="highlight-lbl">Guidance Sessions</span>
-                </div>
-              </div>
-            </div>
-
-            <p class="mentor-bio-text">
-              CA Padam Bhansali, Founder of My Student Club, has helped thousands of CA students secure their dream roles in top companies with packages up to ₹35 LPA! Leveraging his background in Business Finance at Flipkart, he has conducted 100+ guidance sessions positively impacting 50,000+ students.
-            </p>
-
-
-            <!-- Bottom Career Tags -->
-            <div class="mentor-credentials-bar">
-              <span class="cred-pill"><i class="fas fa-check-circle"></i> Technical Mock Interviews</span>
-              <span class="cred-pill"><i class="fas fa-check-circle"></i> 1,500+ Direct HR Network</span>
-              <span class="cred-pill"><i class="fas fa-check-circle"></i> Top Corporate Roles</span>
-              <span class="cred-pill"><i class="fas fa-check-circle"></i> 50k+ Community</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ─── FINAL CTA BANNER: READY TO LAND YOUR DREAM JOB ─── -->
-    <section class="final-cta-section" id="waitlist-section">
-      <div class="waitlist-banner-card" data-aos="fade-up">
-        <div class="banner-left">
-          <h2 class="banner-heading">Ready to Land Your Dream Job?</h2>
-          <p class="banner-desc">
-            Don't leave your career transition to chance. Join the 1000's of CAs who have already launched their careers with us. Book your spot today and unlock the ultimate placement playbook.
+    <!-- ═══ SECTION 6: INSIDE YOUR LMS TOOLKIT ═══ -->
+    <section class="toolkit-section" id="toolkit">
+      <div class="ed-container">
+        <div class="ed-section-head">
+          <div class="ed-kicker">BUILT INSIDE YOUR LMS</div>
+          <h2 class="ed-section-title">Not just recorded videos. <em>30+ interactive tools.</em></h2>
+          <p class="ed-section-lead">
+            Most placement programs give you PDFs and leave you to figure it out. We engineered a complete interactive job-hunt cockpit specifically for CA Freshers.
           </p>
-          <div class="banner-cta-group">
-            <button id="notifyMeBtn" class="notify-banner-btn js-notify-btn" type="button">
-              <span>Notify Me When Open</span>
-              <i class="fas fa-arrow-right"></i>
+        </div>
+
+        <div class="toolkit-filters" role="group" aria-label="Filter LMS Tools by Category">
+          <button type="button" class="toolkit-filter-btn is-active" data-filter="all" aria-pressed="true">All Highlights</button>
+          <button type="button" class="toolkit-filter-btn" data-filter="domain" aria-pressed="false">Domain &amp; Simulations</button>
+          <button type="button" class="toolkit-filter-btn" data-filter="cv" aria-pressed="false">CV &amp; Outreach</button>
+          <button type="button" class="toolkit-filter-btn" data-filter="interview" aria-pressed="false">Interviews &amp; Tests</button>
+          <button type="button" class="toolkit-filter-btn" data-filter="campus" aria-pressed="false">Campus &amp; Offers</button>
+        </div>
+
+        <div class="toolkit-grid">
+          <div class="tool-card" data-category="domain">
+            <div class="tool-card-top">
+              <div class="tool-icon"><i class="fas fa-laptop-code" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 1</span>
+            </div>
+            <h3>18-Domain Job Simulations</h3>
+            <p>Experience real fresher deliverables across Stat Audit, FP&amp;A, Direct Tax, FDD, IB, Valuation &amp; 12 more domains — with verifiable work records for your CV.</p>
+          </div>
+
+          <div class="tool-card" data-category="domain">
+            <div class="tool-card-top">
+              <div class="tool-icon gold"><i class="fas fa-compass" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 1</span>
+            </div>
+            <h3>Role Fit Quiz &amp; Domain Explorer</h3>
+            <p>Match your articleship, interests, and priorities to 1 primary domain + backup, with clear salary ranges, cities, and transition paths.</p>
+          </div>
+
+          <div class="tool-card" data-category="cv">
+            <div class="tool-card-top">
+              <div class="tool-icon emerald"><i class="fas fa-file-signature" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 2</span>
+            </div>
+            <h3>Company-Wise Selected CVs &amp; Builder</h3>
+            <p>Browse real anonymised CVs shortlisted at top MNCs &amp; Big 4s, craft yours across 62 ATS templates, and pass our 24-Point CV Checklist.</p>
+          </div>
+
+          <div class="tool-card" data-category="cv">
+            <div class="tool-card-top">
+              <div class="tool-icon"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 2</span>
+            </div>
+            <h3>AI CV Reviewer + Human Review + JD Match</h3>
+            <p>Get instant AI scoring first, paste any JD to fix missing keywords and skill gaps, and receive a personal human review from the MSC team.</p>
+          </div>
+
+          <div class="tool-card" data-category="cv">
+            <div class="tool-card-top">
+              <div class="tool-icon gold"><i class="fas fa-paper-plane" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 3</span>
+            </div>
+            <h3>Cold Mail Generator &amp; MSC Automail</h3>
+            <p>Generate personalised outreach, follow-up, and thank-you mails, search 644 hiring companies, and automate clean outreach from your Gmail.</p>
+          </div>
+
+          <div class="tool-card" data-category="cv">
+            <div class="tool-card-top">
+              <div class="tool-icon emerald"><i class="fab fa-linkedin-in" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 4</span>
+            </div>
+            <h3>LinkedIn Optimiser &amp; AI Note Writer</h3>
+            <p>Sharpen your profile sections, map exact hiring managers and CA alumni, and draft short referral notes people actually reply to.</p>
+          </div>
+
+          <div class="tool-card" data-category="interview">
+            <div class="tool-card-top">
+              <div class="tool-icon"><i class="fas fa-microphone-lines" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 5</span>
+            </div>
+            <h3>Spoken English, Psychometric &amp; Mock GD</h3>
+            <p>Practise Versant-style spoken prompts, timed aptitude &amp; psychometric papers, domain MCQs, and structured peer Mock GD rounds.</p>
+          </div>
+
+          <div class="tool-card" data-category="interview">
+            <div class="tool-card-top">
+              <div class="tool-icon gold"><i class="fas fa-robot" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 6</span>
+            </div>
+            <h3>AI Interview Bot &amp; Technical Case Simulator</h3>
+            <p>Speak your answers aloud across HR, behavioural, guesstimate, financial modelling, and domain case rounds with structured feedback.</p>
+          </div>
+
+          <div class="tool-card" data-category="interview">
+            <div class="tool-card-top">
+              <div class="tool-icon emerald"><i class="fas fa-building-columns" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 6</span>
+            </div>
+            <h3>Company Interview Intelligence</h3>
+            <p>Know how specific recruiters structure rounds, who interviews, and what technicals they probe — paired with 10 updated domain booklets.</p>
+          </div>
+
+          <div class="tool-card" data-category="campus">
+            <div class="tool-card-top">
+              <div class="tool-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 7</span>
+            </div>
+            <h3>ICAI Campus Predictor &amp; Consent Planner</h3>
+            <p>Built on 513 real MSC candidate profiles so you choose your bigger/smaller centre and plan your 4 consents on evidence, not rumours.</p>
+          </div>
+
+          <div class="tool-card" data-category="campus">
+            <div class="tool-card-top">
+              <div class="tool-icon gold"><i class="fas fa-scale-balanced" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 8</span>
+            </div>
+            <h3>CTC-to-In-Hand &amp; Offer Comparer</h3>
+            <p>Calculate real monthly in-hand after PF &amp; TDS, spot clawback traps, and compare multiple offers side by side before saying yes.</p>
+          </div>
+
+          <div class="tool-card" data-category="campus">
+            <div class="tool-card-top">
+              <div class="tool-icon emerald"><i class="fas fa-bell" aria-hidden="true"></i></div>
+              <span class="tool-day-tag">Day 0–9</span>
+            </div>
+            <h3>Hire MSC Visibility &amp; Domain Vacancy Alerts</h3>
+            <p>Activate your profile for partner HRs on Hire MSC, get domain + city daily fresher alerts, and track every application in one place.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 7: HONEST FIT CHECK ═══ -->
+    <section class="fit-section" id="who-this-is-for">
+      <div class="ed-container">
+        <div class="ed-section-head">
+          <div class="ed-kicker">HONEST BOUNDARIES</div>
+          <h2 class="ed-section-title">Before you join the waitlist, <em>let's be honest.</em></h2>
+          <p class="ed-section-lead">
+            I'd rather tell you upfront whether this fits your stage than take your fee for the wrong reason.
+          </p>
+        </div>
+
+        <div class="fit-grid">
+          <div class="fit-card fit-card--yes">
+            <div class="fit-card-label"><i class="fas fa-check-circle" aria-hidden="true"></i> Built for you if</div>
+            <h3>You want clarity and are ready to execute.</h3>
+            <ul class="fit-list">
+              <li><i class="fas fa-check" aria-hidden="true"></i><span>You're waiting for your <strong>Nov’26 CA Final results</strong> and want your CV, LinkedIn, and domain ready before result-day rush hits.</span></li>
+              <li><i class="fas fa-check" aria-hidden="true"></i><span>You recently cleared CA Final and want <strong>ICAI Campus + Off-Campus</strong> run as one disciplined plan.</span></li>
+              <li><i class="fas fa-check" aria-hidden="true"></i><span>You carry multiple attempts, a mid-size or small-firm articleship, or a transfer — and want honest, practical positioning.</span></li>
+              <li><i class="fas fa-check" aria-hidden="true"></i><span>You're a semi-qualified CA, CMA, ACCA, or qualified CA with under 2 years' experience targeting fresher corporate or Big 4 roles.</span></li>
+            </ul>
+          </div>
+
+          <div class="fit-card fit-card--no">
+            <div class="fit-card-label"><i class="fas fa-minus-circle" aria-hidden="true"></i> Probably not for you if</div>
+            <h3>You're looking for a shortcut or another stage.</h3>
+            <ul class="fit-list">
+              <li><i class="fas fa-times" aria-hidden="true"></i><span>You want a “guaranteed placement” pitch where paying a fee replaces daily applications, mocks, and follow-ups.</span></li>
+              <li><i class="fas fa-times" aria-hidden="true"></i><span>You're currently in CA Inter or articleship — join our dedicated <a href="/articleship-program/" style="text-decoration: underline;">Articleship</a> or <a href="/ca-industrial-training-program/" style="text-decoration: underline;">Industrial Training</a> programs instead.</span></li>
+              <li><i class="fas fa-times" aria-hidden="true"></i><span>You already have 3+ years of post-qualification experience or are focused purely on UPSC / MBA admissions.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 8: CERTIFICATION ═══ -->
+    <section class="get-certified" id="certification">
+      <div class="ed-container">
+        <div class="certificate-card-wrapper">
+          <div class="certificate-grid-inner">
+            <div class="certificate-info-column">
+              <div class="ed-kicker">RECOGNITION</div>
+              <h2 class="certificate-title">
+                Certificate of <em>Completion</em>
+              </h2>
+              <p class="certificate-subtitle">
+                Complete the program and simulations to receive your MSC CA Fresher Program certificate alongside verifiable proof-of-work records for your CV and LinkedIn.
+              </p>
+
+              <ul class="certificate-checklist">
+                <li>
+                  <span class="cert-check-icon"><i class="fas fa-check" aria-hidden="true"></i></span>
+                  <span>Certificate of Completion signed by CA Padam Bhansali</span>
+                </li>
+                <li>
+                  <span class="cert-check-icon"><i class="fas fa-check" aria-hidden="true"></i></span>
+                  <span>Verifiable Job Simulation records you can link on your CV</span>
+                </li>
+                <li>
+                  <span class="cert-check-icon"><i class="fas fa-check" aria-hidden="true"></i></span>
+                  <span>Easy to feature on your LinkedIn Licenses &amp; Certifications</span>
+                </li>
+              </ul>
+
+              <div class="certificate-cta-row">
+                <button type="button" class="btn-editorial-primary js-notify-btn" id="certNotifyBtn">
+                  <span>Notify Me When Next Batch Opens</span>
+                  <i class="fas fa-arrow-right btn-arrow" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="certificate-showcase-column">
+              <div class="certificate-container">
+                <div class="certificate-frame">
+                  <img class="certificate-image" src="/assets/certificate-fresher.webp"
+                    alt="MSC CA Fresher Program Certificate of Completion"
+                    onerror="this.onerror=null; this.src='../assets/certificate-fresher.webp';" loading="lazy">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 9: MEET YOUR MENTOR ═══ -->
+    <section class="mentor-section" id="mentor-section">
+      <div class="ed-container">
+        <div class="ed-section-head">
+          <div class="ed-kicker">YOUR MENTOR</div>
+          <h2 class="ed-section-title">The person behind <em>this message.</em></h2>
+        </div>
+
+        <div class="mentor-editorial-card">
+          <div class="mentor-portrait-col">
+            <div class="mentor-photo-frame">
+              <img src="/assets/mentor-portrait.webp" alt="CA Padam Bhansali" class="mentor-portrait-img"
+                onerror="this.onerror=null; this.src='/assets/mentornew.png';" loading="lazy">
+            </div>
+            <a href="https://www.linkedin.com/in/ca-padam-bhansali/" target="_blank" rel="noopener noreferrer"
+              class="mentor-social-pill">
+              <i class="fab fa-linkedin" style="color: #0A66C2;" aria-hidden="true"></i>
+              <span>Connect on LinkedIn · 50k+ Followers</span>
+            </a>
+          </div>
+
+          <div class="mentor-details-col">
+            <div>
+              <div class="mentor-name-row">
+                <h3 class="mentor-name-title">CA Padam Bhansali</h3>
+              </div>
+              <div class="mentor-tagline">Founder, My Student Club · Ex-Flipkart Business Finance · Ex-IOCL</div>
+            </div>
+
+            <div class="mentor-story">
+              <p>
+                After starting articleship in Ahmedabad, I cold-messaged 40+ CAs on LinkedIn to break into Business Finance at Flipkart — where I worked across peak-scale operations and earned a PPO after clearing CA Final.
+              </p>
+              <p>
+                Later, after a stint at IOCL, I chose to build My Student Club full-time — creating India's most transparent CA vacancy ecosystem, <strong>Hire MSC</strong>, and structured placement programs after seeing too many capable CA students navigate their first job hunt blindly.
+              </p>
+            </div>
+
+            <div class="mentor-facts-row">
+              <span class="mentor-fact-chip">
+                <img src="assets/flipkart-icon.svg" alt="" width="15" height="15" onerror="this.style.display='none'">
+                <span>Ex-Flipkart Business Finance</span>
+              </span>
+              <span class="mentor-fact-chip">
+                <i class="fas fa-chalkboard-teacher" style="color: var(--ed-cobalt);" aria-hidden="true"></i>
+                <span>100+ Live Career Sessions</span>
+              </span>
+              <span class="mentor-fact-chip">
+                <i class="fas fa-users" style="color: var(--ed-emerald);" aria-hidden="true"></i>
+                <span>50k+ CA Student Community</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 10: CALM, HONEST FAQ ═══ -->
+    <section class="faq-section" id="faq">
+      <div class="ed-container">
+        <div class="ed-section-head">
+          <div class="ed-kicker">STRAIGHT ANSWERS</div>
+          <h2 class="ed-section-title">Questions you're probably <em>asking yourself.</em></h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item is-open">
+            <button type="button" class="faq-trigger" aria-expanded="true">
+              <span>I'm waiting for my Nov’26 CA Final results. Should I join before results or wait?</span>
+              <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+            </button>
+            <div class="faq-answer">
+              Starting before results is the single biggest calm advantage you can give yourself. Students who wait until result afternoon end up editing borrowed CVs in panic while ICAI Campus deadlines and the first 20-day off-campus hiring spike fly past. With the Pre-Result track, your CV, LinkedIn, Naukri, and 150+ warm connections are already ready — on result morning, you simply update your marks and start firing tailored applications within hours.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>What if I don't clear CA Final in this attempt?</span>
+              <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+            </button>
+            <div class="faq-answer">
+              None of your work goes to waste. Your upgraded CV, LinkedIn profile, Job Simulations, and interview frameworks stay with you permanently, your batchmates who join Big 4 and corporates become your warmest referrals for the next cycle, and you can immediately pivot to clean semi-qualified CA roles through our board if you want work experience in the bridge period.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Are the classes live or recorded? What if I'm working or travelling?</span>
+              <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+            </button>
+            <div class="faq-answer">
+              Both — intentionally designed so you neither fall behind nor feel alone. We kick off with a Live Welcome session, the core 10-day masterclasses (21+ hours) are crisply chapter-marked recordings you complete at your own pace inside the LMS alongside all 30+ interactive tools, and we meet every week for live doubt-solving plus a Live Roadmap session.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>I have multiple attempts or a small-firm articleship. Will this genuinely work for me?</span>
+              <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+            </button>
+            <div class="faq-answer">
+              Yes — in fact, this program was designed with you front and centre. Day 0 includes our dedicated “If This Is You” playbook, Day 1 gives you hands-on Job Simulations to add real proof of work to your CV, Day 3 maps attempt-tolerant employer buckets (GDCs, mid-size firms, IT finance leaders, banks, corporates), and Day 9 includes a dedicated special track solely on framing attempts, gaps, and transfers with confidence.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Does MSC guarantee a job or Big 4 placement?</span>
+              <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+            </button>
+            <div class="faq-answer">
+              No — and please be wary of anyone who promises a guaranteed job. You are the one applying daily and sitting in the interview room. What we give you is the complete system: every class, 30+ built-in tools, human CV feedback, Hire MSC recruiter visibility, exclusive fresher drives, and weekly live mentorship until you sign your offer.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Registrations are closed right now — how do I know when the next batch opens?</span>
+              <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+            </button>
+            <div class="faq-answer">
+              Tap any “Notify Me” button on this page to join the priority waitlist. The moment seats open for the next batch, you'll receive an instant notification before we announce publicly.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 11: FINAL PERSONAL CLOSING MESSAGE ═══ -->
+    <section class="final-cta-section" id="waitlist-section">
+      <div class="ed-container">
+        <div class="closing-letter-card">
+          <div class="closing-kicker">NEXT BATCH WAITLIST</div>
+          <h2 class="closing-heading">
+            Whenever you're ready to stop guessing — <em>we're right here.</em>
+          </h2>
+          <p class="closing-desc">
+            Registrations for the current batch are closed. Join the priority waitlist and we'll ping you the exact minute the next batch opens.
+          </p>
+          <p class="closing-ps">
+            “Focus on your next step. Jobs ka tension My Student Club pe chhod do. <span class="hojayega-nowrap">Hojayega<span class="heart-accent" aria-hidden="true">♥</span></span>”
+          </p>
+          <div class="closing-cta-wrap">
+            <button id="notifyMeBtn" class="btn-editorial-primary btn-on-dark js-notify-btn" type="button">
+              <span>Notify Me When Next Batch Opens</span>
+              <i class="fas fa-arrow-right btn-arrow" aria-hidden="true"></i>
             </button>
             <p id="notifyStatus" class="notify-status-msg"></p>
           </div>
         </div>
-
-        <div class="banner-right-visual">
-          <img src="/assets/Climbing the Career Ladder.png" alt="Ready to Land Your Dream Job" class="banner-ladder-img" loading="lazy">
-        </div>
       </div>
     </section>
 
-    <!-- ─── MODERN MASTERCLASS PAGE FOOTER ─── -->
+    <!-- ─── PAGE FOOTER ─── -->
     <footer class="page-footer">
       <div class="footer-container">
         <div class="footer-grid">
-          <!-- Column 1: Brand & Mission -->
           <div class="footer-brand-col">
             <a href="/" class="footer-logo-link" title="My Student Club">
               <img src="../assets/logo.png" onerror="this.onerror=null; this.src='https://www.mystudentclub.com/assets/logo.png';" alt="My Student Club" class="footer-logo-img">
             </a>
             <p class="footer-brand-desc">
-              Empowering CA students with industry-proven frameworks, 1:1 mentorship, and direct access to top MNC and investment corporate finance roles.
+              Helping CA students and newly qualified CAs navigate articleship, industrial training, and fresher placements with honesty, clarity, and real tools.
             </p>
             <div class="footer-social-row">
               <a href="https://www.linkedin.com/in/ca-padam-bhansali/" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="LinkedIn">
@@ -955,12 +1276,11 @@
               </a>
             </div>
             <div class="footer-trust-badge">
-              <i class="fas fa-shield-alt"></i>
-              <span>100% Verified CA Accelerator</span>
+              <i class="fas fa-heart" style="font-size: 11px;"></i>
+              <span>Hojayega — My Student Club</span>
             </div>
           </div>
 
-          <!-- Column 2: Flagship Programs -->
           <div class="footer-nav-col">
             <h4 class="footer-col-title">Programs</h4>
             <ul class="footer-col-list">
@@ -971,7 +1291,6 @@
             </ul>
           </div>
 
-          <!-- Column 3: Free Resources & Tools -->
           <div class="footer-nav-col">
             <h4 class="footer-col-title">Free Resources &amp; Tools</h4>
             <ul class="footer-col-list">
@@ -985,7 +1304,6 @@
             </ul>
           </div>
 
-          <!-- Column 4: Support & Legal -->
           <div class="footer-nav-col">
             <h4 class="footer-col-title">Support &amp; Legal</h4>
             <ul class="footer-col-list">
@@ -997,7 +1315,6 @@
           </div>
         </div>
 
-        <!-- Footer Bottom Bar -->
         <div class="footer-bottom-bar">
           <p class="footer-copyright-text">&copy; 2026 My Student Club. All rights reserved.</p>
           <p class="footer-bottom-tagline">
@@ -1020,21 +1337,15 @@
       <span class="discounted">₹2799</span>
     </div>
     <button type="button" id="notifyMeFooterBtn" class="notify-me-footer-btn js-notify-btn">
-      <span class="notify-footer-icon">🔔</span>
+      <span class="notify-footer-icon" aria-hidden="true"><i class="fas fa-bell"></i></span>
       <span class="notify-footer-text">Notify Me</span>
     </button>
   </div>
 
   <!-- Scripts -->
-  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
-  <script src="script.js?v=20261006.6" type="module"></script>
+  <script src="script.js?v=20261207.editorial" type="module"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
-      // AOS Init
-      if (typeof AOS !== 'undefined') {
-        AOS.init({ duration: 700, once: true, offset: 40 });
-      }
-
       // Drawer Menu
       const menuBtn = document.getElementById('menuButton');
       const expandedMenu = document.getElementById('expandedMenu');
@@ -1077,6 +1388,7 @@
       if (sb) {
         const { data } = await sb.auth.getSession();
         const session = data?.session;
+        window.__mscSession = session || null;
         const authContainer = document.querySelector('.auth-buttons-container');
         const lmsLink = document.getElementById('lms-nav-link');
 
@@ -1125,8 +1437,8 @@
         allBtns.forEach(btn => {
           btn.innerHTML = `<span>${text}</span>`;
           if (isSuccess) {
-            btn.style.setProperty('background', '#10B981', 'important');
-            btn.style.setProperty('border-color', '#10B981', 'important');
+            btn.style.setProperty('background', '#057A55', 'important');
+            btn.style.setProperty('border-color', '#057A55', 'important');
             btn.style.setProperty('color', '#FFFFFF', 'important');
             btn.disabled = true;
             btn.style.pointerEvents = 'none';
@@ -1134,7 +1446,6 @@
         });
       }
 
-      // Restore subscribed state if previously registered
       try {
         if (localStorage.getItem('msc_waitlist_' + NOTIFY_TOPIC) === 'true') {
           updateAllNotifyButtonsState('Added to Waitlist ✓', true);
@@ -1202,7 +1513,7 @@
             statusEl.textContent = "You're on the list! We'll notify you when seats open.";
             statusEl.style.color = "#86EFAC";
           }
-          showNotifyToast("🎉 You're on the priority waitlist! We'll notify you as soon as seats open.", "success");
+          showNotifyToast("You're on the priority waitlist! We'll notify you the moment seats open.", "success");
         } catch (err) {
           console.error("Waitlist error:", err);
           try {
@@ -1217,7 +1528,6 @@
         }
       }
 
-      // Attach event listeners to all notify triggers
       const allTriggers = document.querySelectorAll('.js-notify-btn, #notifyMeBtn, #notifyMeFooterBtn, #heroNotifyBtn, #certNotifyBtn');
       allTriggers.forEach(el => {
         el.removeAttribute('onclick');
