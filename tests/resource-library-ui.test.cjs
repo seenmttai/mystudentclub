@@ -590,7 +590,7 @@ test('the Industrial Training toolkit leads each free item to its premium collec
         const doc = dom.window.document;
         const upsellFor = title => [...doc.querySelectorAll('.resource-free-section .resource-card')].find(card => card.querySelector('.resource-title').textContent === title)?.querySelector('.resource-upsell');
         assert.equal(doc.querySelector('.resource-free-section .resource-title').textContent, 'Industrial Training Roadmap');
-        assert.equal(upsellFor('CV Template 3').textContent, 'In the Program: 62 CV templates + 1:1 CV review', 'fallback count before the catalogue loads');
+        assert.equal(upsellFor('CV Template 3').textContent, 'In the Program: 62 CV templates + company-wise selected CVs', 'fallback count before the catalogue loads');
         release(rows); await tick(); await tick();
         assert.equal(upsellFor('Cover Letter').textContent, 'In the Program: 5 cover letter templates');
         assert.equal(upsellFor('CV Template 2'), null, 'one lock line per template family');
@@ -623,6 +623,6 @@ test('enrolled students do not see lock lines, and an empty collection never sho
         const doc = dom.window.document;
         assert.ok(doc.body.classList.contains('resource-program-enrolled'));
         const cv = [...doc.querySelectorAll('.resource-upsell')].find(button => /CV templates/.test(button.textContent));
-        assert.equal(cv.textContent, 'In the Program: CV templates + 1:1 CV review');
+        assert.equal(cv.textContent, 'In the Program: CV templates + company-wise selected CVs');
     } finally { dom.window.close(); }
 });
