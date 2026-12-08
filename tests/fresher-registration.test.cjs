@@ -9,10 +9,8 @@ const pageDir = path.join(root, 'msc-ca-fresher-program');
 const html = fs.readFileSync(path.join(pageDir, 'index.html'), 'utf8');
 const registrationOpen = !/js-notify-btn/.test(html);
 
-// Registrations opened 24 Nov 2026 (Padam): ₹2799, "Exclusive Pre Result Batch for Nov'26 CAs" on top.
-// Padam, same day: Register opens the PayU payment page directly (old Fresher button 111604313, repriced to
-// ₹2799, success URL = checkpayment), like the IT Program.
-test('CA Fresher page: every Register button goes to the ₹2799 PayU page and nothing says closed', { skip: !registrationOpen }, () => {
+// Repriced 8 Dec 2026 (Padam): ₹2999.
+test('CA Fresher page: every Register button goes to the ₹2999 PayU page and nothing says closed', { skip: !registrationOpen }, () => {
   const doc = new JSDOM(html).window.document;
   for (const id of ['heroPrimaryCta', 'certRegisterBtn', 'registerButtonWorkshop', 'registerFooterBtn']) {
     const el = doc.getElementById(id);
@@ -24,12 +22,12 @@ test('CA Fresher page: every Register button goes to the ₹2799 PayU page and n
   const text = doc.body.textContent;
   assert.doesNotMatch(text, /registration closed|notify me/i);
   assert.doesNotMatch(html, /notify-waitlist\.js|MSCWaitlist|fresher-register\.js/);
-  assert.match(doc.querySelector('.fixed-cta .discounted').textContent, /₹2799/);
-  assert.doesNotMatch(text, /₹2999/);
+  assert.match(doc.querySelector('.fixed-cta .discounted').textContent, /₹2999/);
+  assert.doesNotMatch(text, /₹2799/);
 });
 
 // Padam, 27 Nov 2026: "stop fresher program registrations". Notify Me waitlist is back; nothing on the page takes payment.
-test('CA Fresher page while closed: no PayU link, Notify Me buttons, Registration Closed', { skip: registrationOpen }, () => {
+test('CA Fresher page while closed: no PayU link, Notify Me buttons, Registration Closed, ₹2999 price', { skip: registrationOpen }, () => {
   const doc = new JSDOM(html).window.document;
   assert.doesNotMatch(html, /payu\.in|js-register-btn|fresher-register\.js/);
   for (const id of ['heroNotifyBtn', 'certNotifyBtn', 'notifyMeBtn', 'notifyMeFooterBtn']) {
@@ -40,6 +38,8 @@ test('CA Fresher page while closed: no PayU link, Notify Me buttons, Registratio
   }
   assert.match(html, /fresher-program-notify/);
   assert.match(doc.querySelector('.fixed-cta .status-closed-text').textContent, /REGISTRATION CLOSED/);
+  assert.match(doc.querySelector('.fixed-cta .discounted').textContent, /₹2999/);
+  assert.doesNotMatch(doc.body.textContent, /₹2799/);
   assert.match(doc.querySelector('.hero-left .eyebrow-pill').textContent, /Registration Closed/);
 });
 
