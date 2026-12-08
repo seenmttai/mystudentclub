@@ -1,4 +1,5 @@
 import { checkCvOnFile, markCvOnFile, readCvOnFile } from './cv-on-file.js?v=20261125_1';
+import { sendCvToStorage, cvUploadFailureMessage } from './cv-upload.js?v=20261207_1';
 const supabaseUrl = "https://auth.mystudentclub.com";
 const supabaseKey =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0";
@@ -33,6 +34,10 @@ let profileSaveBaseline = null;
 let ocrChangedInTab = false;
 // Set when the student removes the resume here, so the next save clears it on the server too.
 let resumeRemovedInTab = false;
+// The CV picked in this tab, kept in memory until it reaches storage ({ uid, images, pdf, text, stored }), and the
+// upload in progress, so two taps never send it twice (see "SENDING THE CV TO STORAGE").
+let cvInMemory = null;
+let cvSending = null;
 
 function sameProfileValue(a, b) {
   const norm = (v) => (v === null || v === undefined ? "" : String(v));
@@ -542,6 +547,7 @@ function hideFileDisplay(type) {
   localStorage.removeItem(config.storageKeyText);
   localStorage.removeItem(config.storageKeyName);
   if (config.storageKeyImages) localStorage.removeItem(config.storageKeyImages);
+  if (type === "resume") cvInMemory = null; // an upload still running for it is ignored when it ends (storeCvNow)
   config.input.value = "";
 }
 
@@ -715,10 +721,9 @@ async function handleFile(file, type) {
               JSON.stringify(images),
             );
           } catch (e) {
-            showToast(
-              "Resume is too large. Please reupload your resume.",
-              "error",
-            );
+            // Too big for localStorage: the copy in memory (rememberCv below) is what gets uploaded.
+            console.warn("CV pages not cached in localStorage:", e);
+            localStorage.removeItem(config.storageKeyImages); // never leave an older CV's pages behind
           }
           showLoading(true, "Validating and Autofilling details...");
           const extractResult = await extractProfileData(images, textContent);
@@ -734,6 +739,13 @@ async function handleFile(file, type) {
               "success",
               8000,
             );
+          }
+          // Send it to storage now, not on Save (a skipped Save or a full localStorage lost it before). On this
+          // site Save needs the sharing consent, so without it the CV goes up on Save, once consent is given.
+          rememberCv(images, "", textContent);
+          if (document.getElementById("cvSharingConsent")?.checked) {
+            showLoading(true, "Uploading your resume...");
+            await storeCvNow();
           }
         }
       }
@@ -762,7 +774,9 @@ async function handleFile(file, type) {
       return;
     }
 
-    localStorage.setItem(config.storageKeyText, textContent);
+    // For a resume the storer's reading (it reads scanned PDFs too) wins over the PDF's own text.
+    const storerText = type === "resume" && cvInMemory?.images === images ? cvInMemory.ocrText : "";
+    localStorage.setItem(config.storageKeyText, storerText || textContent);
     localStorage.setItem(config.storageKeyName, file.name);
     if (type === "resume") {
       resumeRemovedInTab = false;
@@ -861,19 +875,147 @@ async function refreshCvOnFileState(force = false) {
 }
 
 function renderCvOnFileNotice(missing) {
+  if (cvSending) return; // the upload in progress owns the notice until it finishes
+  renderCvNotice(missing ? "missing" : null);
+}
+
+// =================== SENDING THE CV TO STORAGE (scripts/cv-upload.js) ===================
+// The CV is sent as soon as it is picked (once sharing consent is ticked, which Save needs here), not only on Save,
+// and its pages are kept in memory for a retry: localStorage holds about 5 MB for the whole site, so the copy there
+// can be missing (7 Dec 2026: 430 profiles in 14 days named a CV that never reached storage). A copy left in
+// localStorage by an earlier visit is used when there is none in memory. State: cvInMemory and cvSending (top of file).
+function currentCvCopy() {
+  const uid = currentUser?.id;
+  if (!uid) return null;
+  if (cvInMemory && cvInMemory.uid === uid && cvInMemory.images?.length) return cvInMemory;
+  try {
+    const images = JSON.parse(localStorage.getItem("userCVImages") || "[]");
+    if (Array.isArray(images) && images.length) {
+      // Pages left by an earlier visit: already stored if hire.msc said so, so Save does not resend them
+      // (and cannot raise a false alarm when a resend fails).
+      const known = readCvOnFile(localStorage, uid);
+      cvInMemory = {
+        uid, images, pdf: "", text: localStorage.getItem("userCVText") || "",
+        stored: Boolean(known && known.state === "yes"), ocrText: "",
+      };
+      return cvInMemory;
+    }
+  } catch (_) { /* unreadable copy: treated as none */ }
+  return null;
+}
+
+function rememberCv(images, pdf, text) {
+  cvInMemory = currentUser?.id && images?.length
+    ? { uid: currentUser.id, images, pdf: pdf || "", text: text || "", stored: false, ocrText: "" }
+    : null;
+}
+
+// true when the CV is in storage. A failure shows the reason and a retry button above the resume.
+// One upload at a time: asking again for the same CV joins it; a different CV picked meanwhile goes up after it.
+let cvSendingFor = null;
+function storeCvNow() {
+  const cv = currentCvCopy();
+  if (!cv) return Promise.resolve(false);
+  if (cv.stored) return Promise.resolve(true);
+  if (cvSending) {
+    if (cvSendingFor === cv) return cvSending;
+    return cvSending.then(() => storeCvNow(), () => storeCvNow());
+  }
+  cvSendingFor = cv;
+  renderCvNotice("sending");
+  cvSending = (async () => {
+    const result = await sendCvToStorage(
+      { userId: cv.uid, images: cv.images, pdf: cv.pdf, pdfText: cv.text },
+      { timeoutMs: CV_BACKUP_TIMEOUT_MS },
+    );
+    if (cvInMemory !== cv) {
+      // Removed, replaced or signed out meanwhile: write nothing for it. A replacement goes up next.
+      renderCvNotice(null);
+      return false;
+    }
+    if (result.ocrText) {
+      cv.ocrText = result.ocrText; // the storer's reading wins over the PDF's own text (handleFile)
+      try { localStorage.setItem("userCVText", result.ocrText); } catch (_) { /* storage full */ }
+      ocrChangedInTab = true;
+    }
+    if (result.stored) {
+      cv.stored = true;
+      setCloudSyncFlag();
+      markCvOnFile(cv.uid, true);
+      renderCvNotice(null);
+      refreshHeader();
+      return true;
+    }
+    // Not marked "no CV" here: an earlier CV may still be in storage, and hire.msc's check says which.
+    console.error("CV did not reach storage:", result.reason, result.detail);
+    clearCloudSyncFlag();
+    renderCvNotice("failed", result.reason);
+    showToast(cvUploadFailureMessage(result.reason), "error", 10000);
+    refreshHeader();
+    return false;
+  })().finally(() => { cvSending = null; cvSendingFor = null; });
+  return cvSending;
+}
+
+// Leaving mid-upload cancels it (Cloudflare counted 217 such cut-off uploads in the week to 7 Dec), so ask first.
+window.addEventListener("beforeunload", (event) => {
+  if (!cvSending) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
+
+// kind: null (no notice) | "missing" | "sending" | "failed".
+function renderCvNotice(kind, reason = "") {
   const section = document.getElementById("sec-resume");
   if (!section) return;
   let note = document.getElementById("cvOnFileNotice");
-  if (!missing) { note?.remove(); return; }
+  if (!kind) { note?.remove(); return; }
   if (!note) {
     note = document.createElement("div");
     note.id = "cvOnFileNotice";
     note.setAttribute("role", "alert");
-    note.style.cssText = "margin:10px 0 12px;padding:12px 14px;border-radius:10px;background:#fff4e5;border:1px solid #f5a623;color:#7a4500;font-size:14px;line-height:1.45;";
-    note.innerHTML = "<strong>Upload your resume again.</strong> Your resume did not reach our servers, so recruiters cannot see it and you cannot apply to MSC jobs until it is uploaded. Remove the file below if one is shown, then upload your PDF and press Save.";
     const sub = section.querySelector(".p2-card-sub");
     (sub || section.firstElementChild)?.after(note);
   }
+  const sending = kind === "sending";
+  note.style.cssText = "margin:10px 0 12px;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.45;"
+    + (sending ? "background:#eef2ff;border:1px solid #a5b4fc;color:#3730a3;" : "background:#fff4e5;border:1px solid #f5a623;color:#7a4500;");
+  note.replaceChildren();
+  const title = document.createElement("strong");
+  const text = document.createElement("span");
+  if (sending) {
+    title.textContent = "Uploading your resume… ";
+    text.textContent = "Please keep this page open until it is done.";
+    note.append(title, text);
+    return;
+  }
+  const hasCopy = Boolean(currentCvCopy());
+  title.textContent = kind === "failed" ? "Your resume did not upload. " : "Your resume is not on our servers yet. ";
+  text.textContent = kind === "failed"
+    ? cvUploadFailureMessage(reason) + " Until it is uploaded, recruiters cannot see it and you cannot apply to MSC jobs."
+    : "Recruiters cannot see it and you cannot apply to MSC jobs until it is uploaded.";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = "cvOnFileAction";
+  button.style.cssText = "display:inline-block;margin-top:8px;padding:8px 14px;border:0;border-radius:8px;background:#4f46e5;color:#fff;font:600 13px Poppins,Arial,sans-serif;cursor:pointer;";
+  button.textContent = hasCopy ? "Upload it now" : "Choose your resume";
+  button.addEventListener("click", () => {
+    if (!currentCvCopy()) {
+      const input = document.getElementById("resume");
+      if (!input) return;
+      input.value = ""; // so picking the same file again still counts as a change
+      input.click();
+      return;
+    }
+    // Storing needs the sharing consent on this site (Save asks for it too).
+    if (!document.getElementById("cvSharingConsent")?.checked) {
+      const modal = document.getElementById("consentRequiredModal");
+      if (modal) modal.style.display = "flex";
+      return;
+    }
+    storeCvNow().catch(console.error);
+  });
+  note.append(title, text, document.createElement("br"), button);
 }
 
 function setCloudSyncFlag() {
@@ -1317,101 +1459,15 @@ async function handleSave(e) {
   let syncSuccess = false;
   let hasImagesToSync = false;
 
-  // storer CV background sync if consent is given and CV matches profile form values even somewhat
-  if (
-    consentCheckbox &&
-    consentCheckbox.checked &&
-    localStorage.getItem("userCVImages")
-  ) {
-    const images = JSON.parse(localStorage.getItem("userCVImages") || "[]");
-    if (images && images.length > 0) {
-      hasImagesToSync = true;
-    }
-
-    const displayNameInput = document.getElementById("displayName");
-    const nameVal = displayNameInput
-      ? (displayNameInput.value || displayNameInput.textContent || "")
-          .trim()
-          .toLowerCase()
-      : "";
-
-    const emailInput = document.getElementById("email");
-    const emailVal = emailInput
-      ? (emailInput.value || "").trim().toLowerCase()
-      : "";
-
-    const phoneInput = document.getElementById("contact_number");
-    const phoneVal = phoneInput
-      ? (phoneInput.value || "").trim().toLowerCase()
-      : "";
-
-    const textLower = ocrText.toLowerCase();
-
-    const nameMatch =
-      nameVal && nameVal !== "your name" && textLower.includes(nameVal);
-    const emailMatch = emailVal && textLower.includes(emailVal);
-    const phoneMatch = phoneVal && textLower.includes(phoneVal);
-
-    // Sync unconditionally if consent is given and we have CV images, to avoid strict OCR failures blocking sync
-    if (true || nameMatch || emailMatch || phoneMatch) {
-      btnText.textContent = "Syncing CV...";
-      try {
-        const payload = {
-          user_id: currentUser.id,
-          images: images || [],
-          pdf_text: ocrText || "",
-        };
-
-        const syncResponse = await fetchWithTimeout(
-          "https://storer.bhansalimanan55.workers.dev",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          },
-        );
-
-        if (syncResponse.ok) {
-          const syncData = await syncResponse.json();
-          if (syncData.ok) {
-            if (syncData.ocr_text) {
-              ocrText = syncData.ocr_text;
-              localStorage.setItem("userCVText", ocrText);
-              ocrChangedInTab = true;
-            }
-            if (syncData.uploaded) {
-              syncSuccess = true;
-              setCloudSyncFlag();
-              markCvOnFile(currentUser?.id, true);
-              renderCvOnFileNotice(false);
-            } else {
-              console.error(
-                "Cloud storage sync failed:",
-                syncData.storage_error,
-              );
-              showToast(
-                "Resume saved, but cloud backup failed. It will retry on next save.",
-                "warning",
-                8000,
-              );
-            }
-          } else {
-            showToast("Could not validate resume format.", "warning", 8000);
-          }
-        } else {
-          showToast("Resume backup sync failed.", "warning", 8000);
-        }
-      } catch (syncErr) {
-        console.error("Error syncing CV to cloud during save:", syncErr);
-        showToast(
-          isTimeout(syncErr)
-            ? "The CV backup took too long, so we stopped waiting. Your profile is still being saved; try the backup again later."
-            : "Network error while backup syncing resume.",
-          "warning",
-          isTimeout(syncErr) ? 10000 : 8000,
-        );
-      }
-    }
+  // The CV normally reached storage when it was picked (storeCvNow). Save sends it again only when this tab has a
+  // copy that has not got there yet: an upload that failed, one held back until consent, or pages left in
+  // localStorage by an earlier visit. Consent is checked above: Save stops without it.
+  const cvCopy = currentCvCopy();
+  if (cvCopy) {
+    hasImagesToSync = true;
+    if (!cvCopy.stored) btnText.textContent = "Uploading resume...";
+    syncSuccess = await storeCvNow();
+    ocrText = localStorage.getItem("userCVText") || ocrText;
   }
 
   if (profileData.job_preference) {
@@ -3111,6 +3167,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const logoutBtn = document.getElementById("logoutBtn");
     if (logoutBtn)
       logoutBtn.addEventListener("click", async () => {
+        cvInMemory = null; // an upload still on its way then writes nothing into the next student's browser
         await supabaseClient.auth.signOut();
         localStorage.clear();
         window.location.href = "/login.html";
@@ -3167,6 +3224,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const logoutMenuBtn = document.getElementById("logoutMenuBtn");
   if (logoutMenuBtn) {
     logoutMenuBtn.addEventListener("click", async () => {
+      cvInMemory = null; // an upload still on its way then writes nothing into the next student's browser
       await supabaseClient.auth.signOut();
       localStorage.clear();
       window.location.href = "/login.html";
