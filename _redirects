@@ -4,3 +4,6 @@
 /IBS /ca-final-ibs-strategy/ 301
 /ca-final-ibs /ca-final-ibs-strategy/ 301
 /ca-final-ibs/* /ca-final-ibs-strategy/:splat 301
+/msc-ca-fresher-program/personal-cv-review /cv-reviewer/ 302
+/msc-ca-fresher-program/personal-cv-review/ /cv-reviewer/ 302
+/msc-ca-fresher-program/personal-cv-review/index.html /cv-reviewer/ 302
