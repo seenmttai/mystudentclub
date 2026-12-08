@@ -29,7 +29,7 @@
             upsell: { category: 'More Resources', label: 'MSCIT Guidebook + domain roadmaps' } },
         { ...editable('CV Template 2', INDUSTRIAL_DIR, 'Industrial_Training_CV_Template_2', 2) },
         { ...editable('CV Template 3', INDUSTRIAL_DIR, 'Industrial_Training_CV_Template_1', 3), fileName: 'Industrial Training CV Template 3.docx',
-            upsell: { category: 'CV Templates', label: '{n} CV templates + 1:1 CV review', n: 62 } },
+            upsell: { category: 'CV Templates', label: '{n} CV templates + company-wise selected CVs', n: 62 } },
         { ...editable('Cover Letter', INDUSTRIAL_DIR, 'Coverletter', 4),
             upsell: { category: 'Cover Letter Templates', label: '{n} cover letter templates', n: 5 } },
         { ...editable('Application Mail Template', INDUSTRIAL_DIR, 'Application_Mail_Template', 5), category: 'application-tricks',
@@ -74,7 +74,7 @@
     ];
     // "Free toolkit vs the Program": what the paid program adds to each free item. `{n}` counts live as above.
     const industrialCompare = [
-        { topic: 'CV', free: '2 CV templates, AI CV Builder and Reviewer', program: '{n} CV templates, company-wise selected CVs and a 1:1 CV review by CA Padam Bhansali', category: 'CV Templates', n: 62 },
+        { topic: 'CV', free: '2 CV templates, AI CV Builder and Reviewer', program: '{n} CV templates and company-wise selected CVs', category: 'CV Templates', n: 62 },
         { topic: 'Applying', free: '1 application mail, hiring companies list', program: '7 application mails, follow-up and thank-you mails, MSCIT Automail tool and 1,500+ verified HR contacts', category: 'Application & Outreach' },
         { topic: 'Interviews', free: 'Interview syllabus, finance questions', program: 'FP&A, Investment Banking, Finance, Direct Tax, Indirect Tax and Internal Audit booklets, technical and behavioural questions, a personal mock interview', category: 'Interview Preparation' },
         { topic: 'Principal & ICAI', free: 'How to convince your principal', program: 'Principal scripts, Form 104 & 109 filing guide, stamp paper and consent letter formats', category: 'Registration & Forms' },
@@ -450,7 +450,7 @@
         }
         return card;
     }
-    // "In the Program: 62 CV templates + 1:1 CV review →" under a free card. Opens that premium collection below.
+    // "In the Program: 62 CV templates + company-wise selected CVs →" under a free card. Opens that premium collection below.
     function renderUpsell(upsell) {
         const button = element('button', 'resource-upsell');
         button.type = 'button';

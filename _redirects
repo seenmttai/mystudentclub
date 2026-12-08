@@ -12,3 +12,6 @@
 /ca-final-ibs/* /ca-final-ibs-strategy/:splat 301
 /it-community https://chat.whatsapp.com/DhNToGX4Qgp9frzonlB02Z 302
 /it-community/ https://chat.whatsapp.com/DhNToGX4Qgp9frzonlB02Z 302
+/msc-ca-fresher-program/personal-cv-review /cv-reviewer/ 302
+/msc-ca-fresher-program/personal-cv-review/ /cv-reviewer/ 302
+/msc-ca-fresher-program/personal-cv-review/index.html /cv-reviewer/ 302
