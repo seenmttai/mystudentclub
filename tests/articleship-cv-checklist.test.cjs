@@ -152,14 +152,12 @@ test('content: 22 checks in build order, every one with an example, links that r
     assert.doesNotMatch(byId['line-formula'].example, /✅[^\n]*\b(?:my|I)\b/);
 });
 
-test('content: closing card runs CV Reviewer, then the Personal CV review row (same link as the LMS)', t => {
+test('content: closing card runs the CV Reviewer only (no personal review since 8 Dec 2026)', t => {
     if (!LMS_SQL) { t.skip('LMS migration not on this branch or machine'); return; }
     const model = C.normalise(CONTENT);
-    assert.deepEqual(model.done.links.map(l => l.href.split('?')[0]), ['/cv-reviewer/', 'https://wa.me/917228881182']);
+    assert.deepEqual(model.done.links.map(l => l.href), ['/cv-reviewer/']);
+    assert.doesNotMatch(CONTENT_TEXT, /wa\.me|personal cv review|72288 81182/i, 'no personal review link or number left');
     const day1 = lmsSessions().find(s => s.day_number === 1).resources;
-    const personal = day1.find(r => r.title === 'Personal CV review');
-    assert.equal(model.done.links[1].href, personal.url, 'Personal CV review = the LMS row link');
-    assert.ok(model.done.links[1].external);
     assert.ok(day1.some(r => r.title === 'CV Reviewer' && r.url === '/cv-reviewer/'));
     assert.ok(day1.some(r => r.title === 'CV checklist' && r.url === '/articleship-program/cv-checklist/'), 'the LMS row opens this tool');
 });
@@ -247,9 +245,9 @@ test('helpers: closing card, section list, next check', () => {
     assert.match(before.text, /all 22 are ticked/);
     // Row 1.10 ("send your finished CV once the checklist is done") is a plain link in the LMS: the card says when to send,
     // never that the review itself "opens" only here.
-    assert.match(before.text, /^Run the CV Reviewer on your PDF\. Then send it for your one personal review, once all 22 are ticked\.$/);
-    assert.doesNotMatch(before.text, /opens/);
-    assert.equal(before.links.length, 2, 'the next step shows before 100% too');
+    assert.match(before.text, /^Run the CV Reviewer on your PDF once all 22 are ticked, and fix what it flags\.$/);
+    assert.doesNotMatch(before.text, /opens|personal/);
+    assert.equal(before.links.length, 1, 'the next step shows before 100% too');
     const all = Object.fromEntries(model.items.map(i => [i.id, true]));
     const after = CV.endState(C.summarise(model, all), model.done);
     assert.deepEqual([after.complete, after.title], [true, 'All 22 ticked? Your CV is ready']);
@@ -278,8 +276,9 @@ test('start: ticks save, "14 of 22 done", jump to the next check, section counts
     assert.ok(next.hidden, 'no jump before the first tick');
     assert.ok(doc.querySelector('.cvc-reset').hidden, 'nothing to untick yet');
     assert.equal(doc.querySelector('.ap-cl-done'), null, 'the engine card is replaced by this page’s closing card');
-    assert.equal(doc.querySelector('.cvc-end-title').textContent, 'Then, two reviews');
-    assert.equal(doc.querySelectorAll('.cvc-end-links a').length, 2);
+    assert.equal(doc.querySelector('.cvc-end-title').textContent, 'Then, run the CV Reviewer');
+    assert.equal(doc.querySelectorAll('.cvc-end-links a').length, 1);
+    assert.equal(doc.querySelector('.cvc-end-links textarea'), null, 'no review question without a review link');
     assert.equal(doc.querySelectorAll('#cvc-set-up, #cvc-top-of-the-page, #cvc-education, #cvc-proof, #cvc-finish').length, 5);
 
     // Examples read line by line; the claim of a "claim → question" line is bold; text stays text.
@@ -315,9 +314,9 @@ test('start: ticks save, "14 of 22 done", jump to the next check, section counts
 
     page.list.model.items.forEach(item => page.list.tick(item.id, true));
     assert.equal(doc.querySelector('.ap-progress-count').textContent, '22 of 22 done');
-    // All ticked: the button stays, and now leads on to the two reviews.
+    // All ticked: the button stays, and now leads on to the CV Reviewer.
     assert.equal(next.hidden, false);
-    assert.equal(next.textContent, 'Next: two reviews');
+    assert.equal(next.textContent, 'Next: the CV Reviewer');
     assert.ok(next.classList.contains('is-end'));
     next.click();
     const card = doc.querySelector('.cvc-end-card');
@@ -418,18 +417,23 @@ function tickAll(doc) {
     });
 }
 
-test('personal review: open at any time (like its LMS row); the one question goes first; the PDF follows in the chat', () => {
+// The shipped content has no review link since 8 Dec 2026; the engine still supports one (a WhatsApp link), tested here.
+const WITH_REVIEW = { ...CONTENT, done: { ...CONTENT.done, links: [...CONTENT.done.links, {
+    label: 'Personal CV review',
+    href: 'https://wa.me/917228881182?text=Hi%2C%20my%20CV%20checklist%20is%20done.%20Please%20review%20my%20articleship%20CV.%20Target%20domain%3A%20%5B%20%5D%20%C2%B7%20My%20question%3A%20%5B%20%5D'
+}] } };
+
+test('review link (engine): open at any time; the one question goes first; the PDF follows in the chat', () => {
     const { doc, container, nav, end } = pageDom();
     const store = memoryStore({ ticks: {} });
     let domains = { main: 'gst', backup: null };
-    CV.start({ container, nav, end, content: CONTENT, store, domains: () => domains });
+    CV.start({ container, nav, end, content: WITH_REVIEW, store, domains: () => domains });
     const review = doc.querySelector('.cvc-end-links .cvc-review');
     assert.ok(review, 'the review button is the WhatsApp link');
     assert.equal(review.textContent, 'Personal CV review');
     assert.equal(review.getAttribute('aria-disabled'), null, 'never shown as locked');
     const reviewer = doc.querySelector('.cvc-end-links a');
     assert.equal(reviewer.getAttribute('href'), '/cv-reviewer/', 'the CV Reviewer is open at any time');
-    assert.match(doc.querySelector('.cvc-end-text').textContent, /one personal review/);
     // The question is asked on the page, between the two buttons.
     const field = doc.querySelector('.cvc-end-links textarea#cvc-question');
     assert.ok(field);
@@ -881,14 +885,14 @@ test('release 1 (Work Simulation not out): every check, fold and link, with no W
     assert.equal(CV.WORK_SIMULATION_LIVE, P.WORK_SIMULATION_LIVE, 'the one shared flag');
 });
 
-test('helpers: the button offers the next check, then the two reviews', () => {
+test('helpers: the button offers the next check, then the CV Reviewer', () => {
     const model = C.normalise(CONTENT);
     assert.equal(CV.nextStep(model, C.summarise(model, {})), null, 'nothing before the first tick');
     assert.deepEqual(CV.nextStep(model, C.summarise(model, { 'built-in-builder': true })),
         { kind: 'check', id: 'one-page', no: 2, label: 'Jump to 2', aria: 'Jump to check 2' });
     const all = Object.fromEntries(model.items.map(i => [i.id, true]));
     assert.deepEqual(CV.nextStep(model, C.summarise(model, all)),
-        { kind: 'end', label: 'Next: two reviews', aria: 'Next: two reviews, after the checklist' });
+        { kind: 'end', label: 'Next: the CV Reviewer', aria: 'Next: the CV Reviewer, after the checklist' });
     assert.deepEqual(CV.cvList({ main: 'gst', backup: 'direct-tax' }), ['gst', 'direct-tax']);
     assert.deepEqual(CV.cvList({ main: 'gst', backup: 'gst' }), ['gst']);
     assert.deepEqual(CV.cvList({}), []);
@@ -900,7 +904,7 @@ test('two CVs: "Checking: GST CV / Direct Tax CV" keeps the ticks of each domain
     const parts = { container: doc.getElementById('app'), nav: doc.getElementById('cvc-nav'), end: doc.getElementById('cvc-end'), switcher: doc.getElementById('cvc-cvs') };
     const store = memoryStore({ ticks: {} });
     let domains = { main: 'gst', backup: null };
-    const page = CV.start(Object.assign({ content: CONTENT, store, domains: () => domains }, parts));
+    const page = CV.start(Object.assign({ content: WITH_REVIEW, store, domains: () => domains }, parts));
     assert.ok(parts.switcher.hidden, 'one domain: no switch');
     page.list.tick('one-page', true);
     page.list.tick('file-name', true);
