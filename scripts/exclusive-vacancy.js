@@ -114,7 +114,7 @@ export function renderModalNote(job, tableName, enrolled) {
     return `<div class="msc-excl-panel msc-excl-panel--compact">
         ${PILL}
         <h3>Exclusive on My Student Club</h3>
-        <p>Posted directly by the recruiter on My Student Club. Students in the <strong>MSC Articleship Program</strong> get the 6 Day Articleship Masterclass, CV review and mentorship, and a far better chance of being shortlisted.</p>
+        <p>Posted directly by the recruiter on My Student Club. Students in the <strong>MSC Articleship Program</strong> get the 6 Day Articleship Masterclass, AI CV tools and mentorship, and a far better chance of being shortlisted.</p>
         ${enrollButton()}
     </div>`;
 }
@@ -182,7 +182,7 @@ export function showExclusiveAppliedPopup(job) {
             ${enrollButton()}
             <button type="button" class="msc-excl-later">Maybe later</button>
         </div>
-        ${footerLine('6 Day Articleship Masterclass · CV review · Mentorship')}`, 'mscExclAppliedTitle');
+        ${footerLine('6 Day Articleship Masterclass · AI CV tools · Mentorship')}`, 'mscExclAppliedTitle');
 }
 
 // Preview-only demo (localhost and *.pages.dev with ?exclusive-demo): marks the first two cards as the
