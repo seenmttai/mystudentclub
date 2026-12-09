@@ -1670,7 +1670,7 @@ function showJobDetail(job) {
           openMailtoLink(targetApplyLink);
         } else {
           // Several comma-separated links: each opens in its own tab.
-          openApplyLinks(unlocked.applicationId, targetApplyLink, document.getElementById("jdExternalApplyBtn"));
+          openApplyLinks(details.applicationId, targetApplyLink, document.getElementById("jdExternalApplyBtn"));
         }
       }
     } catch (error) {
