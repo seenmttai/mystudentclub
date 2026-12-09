@@ -1385,7 +1385,7 @@ function showModal(job) {
                 if (targetApplyLink.startsWith('mailto:')) {
                     window.location.href = targetApplyLink;
                 } else {
-                    openApplyLinks(unlocked.applicationId, targetApplyLink, document.getElementById('modalExternalApplyBtn'));
+                    openApplyLinks(details.applicationId, targetApplyLink, document.getElementById('modalExternalApplyBtn'));
                 }
             }
         } catch (error) {
