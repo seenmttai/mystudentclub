@@ -67,6 +67,9 @@ test('IT page: structured data parses and its price matches the pricing card', (
   const shown = html.match(/<span class="price-discounted">\s*([\d,]+)\s*<\/span>/);
   assert.ok(shown, 'pricing card price');
   assert.equal(course.offers.price, shown[1].replace(/,/g, ''), 'update "price" in the JSON-LD when the page price changes');
+  const bar = html.match(/<span class="discounted">\s*₹?\s*([\d,]+)\s*<\/span>/);
+  assert.ok(bar, 'sticky bar price');
+  assert.equal(course.offers.price, bar[1].replace(/,/g, ''), 'sticky bar price differs from the JSON-LD price');
   // Every bare {"@id": …} reference points at a node defined in the graph.
   const defined = new Set();
   const refs = [];

@@ -19,7 +19,10 @@ from PIL import Image
 src, dst = sys.argv[1], sys.argv[2]
 im = Image.open(src).convert("RGB")
 assert im.size == (1200, 630), im.size
+assert im.getpixel((4, 4)) != (255, 0, 0), "web fonts did not load: render again online"
 im.save(dst, "JPEG", quality=88, optimize=True, progressive=True)
+import os
+assert os.path.getsize(dst) < 200 * 1024, f"{dst} is over 200 KB"
 print(dst)
 PY
 rm -rf "$tmp"

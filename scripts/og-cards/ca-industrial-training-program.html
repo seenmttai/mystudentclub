@@ -2,7 +2,7 @@
 <!--
   Share card (og:image) for /ca-industrial-training-program/.
   Render to assets/og-industrial-training-program.jpg (1200x630) with:
-    scripts/og-cards/render.sh ca-industrial-training-program
+    scripts/og-cards/render.sh ca-industrial-training-program og-industrial-training-program
   Keep text inside x 136..1064 so the ~1.5:1 thumbnail crops (WhatsApp, LinkedIn chat) keep every word.
   Evergreen on purpose: no price, batch dates or "registration open/closed".
 -->
@@ -127,5 +127,16 @@
     <img class="ubs" src="../../assets/company-logos/ubs.svg" alt="UBS">
     </div>
   </div>
+  <script>
+    // render.sh refuses a red card: shows up when the web fonts didn't load (offline render).
+    document.fonts.ready.then(function () {
+      var loaded = function (family) {
+        return Array.from(document.fonts).some(function (f) { return f.family.replace(/["']/g, "") === family && f.status === "loaded"; });
+      };
+      if (!loaded("Outfit") || !loaded("Inter")) {
+        document.body.style.background = "#FF0000";
+      }
+    });
+  </script>
 </body>
 </html>
