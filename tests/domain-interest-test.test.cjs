@@ -237,3 +237,216 @@ test('shareable URL hash opens directly onto decoded results screen without reta
         dom.window.close();
     }
 });
+
+test('reality check schema: all 10 domains define workRhythm, likes, dislikes, 6 checks (3 core + 3 tradeoff) and 2 alternatives', () => {
+    const domainIds = new Set(data.DOMAINS.map(d => d.id));
+    const checkIds = new Set();
+    for (const dom of data.DOMAINS) {
+        assert.ok(dom.workRhythm && dom.workRhythm.hours && dom.workRhythm.busy && dom.workRhythm.travel, `${dom.id} has workRhythm`);
+        assert.ok(Array.isArray(dom.likes) && dom.likes.length >= 3, `${dom.id} has >=3 likes`);
+        assert.ok(Array.isArray(dom.dislikes) && dom.dislikes.length >= 3, `${dom.id} has >=3 dislikes`);
+        assert.equal(dom.realityChecks.length, 6, `${dom.id} has 6 reality checks`);
+        const cores = dom.realityChecks.filter(c => c.kind === 'core').length;
+        const tradeoffs = dom.realityChecks.filter(c => c.kind === 'tradeoff').length;
+        assert.equal(cores, 3, `${dom.id} has 3 core checks`);
+        assert.equal(tradeoffs, 3, `${dom.id} has 3 tradeoff checks`);
+        for (const c of dom.realityChecks) {
+            assert.ok(c.id && c.text, `${dom.id} check has id & text`);
+            assert.ok(!checkIds.has(c.id), `unique realityCheck id ${c.id}`);
+            checkIds.add(c.id);
+        }
+        assert.equal(dom.altDomains.length, 2, `${dom.id} has 2 altDomains`);
+        for (const alt of dom.altDomains) {
+            assert.ok(domainIds.has(alt.id) && alt.id !== dom.id, `${dom.id} alt ${alt.id} is valid distinct domain`);
+            assert.ok(alt.why && alt.why.length >= 15, `${dom.id} alt ${alt.id} has explanation`);
+        }
+    }
+});
+
+test('engine scoreRealityCheck and summarizePreferences handle strong, tradeoff_warning, mixed, rethink and edge cases', () => {
+    assert.equal(engine.scoreRealityCheck('unknown-id', {}, data), null);
+
+    const empty = engine.scoreRealityCheck('ib', {}, data);
+    assert.equal(empty.status, 'empty');
+    assert.equal(empty.fitPct, null);
+
+    const partial = engine.scoreRealityCheck('ib', { 'ib-1': 'like', 'ib-4': 'dislike' }, data);
+    assert.equal(partial.status, 'partial');
+    assert.equal(partial.ratedCount, 2);
+
+    const strong = engine.scoreRealityCheck('fpa', {
+        'fpa-1': 'like', 'fpa-2': 'like', 'fpa-3': 'like', 'fpa-4': 'like', 'fpa-5': 'dislike'
+    }, data);
+    assert.equal(strong.status, 'strong');
+    assert.equal(strong.fitPct, 80);
+    assert.equal(strong.suggestedVerdict, 'like');
+
+    // Likes all 3 core IB tasks, dislikes all 3 lifestyle tradeoffs -> tradeoff_warning
+    const tradeoffWarn = engine.scoreRealityCheck('ib', {
+        'ib-1': 'like', 'ib-2': 'like', 'ib-3': 'like',
+        'ib-4': 'dislike', 'ib-5': 'dislike', 'ib-6': 'dislike'
+    }, data);
+    assert.equal(tradeoffWarn.status, 'tradeoff_warning');
+    assert.equal(tradeoffWarn.alternatives.length, 2);
+
+    // Dislikes 2 core tasks even though likes tradeoffs -> should NOT be 'strong'
+    const coreDislikeGuard = engine.scoreRealityCheck('sa', {
+        'sa-1': 'dislike', 'sa-2': 'dislike', 'sa-3': 'like',
+        'sa-4': 'like', 'sa-5': 'like', 'sa-6': 'like'
+    }, data);
+    assert.equal(coreDislikeGuard.status, 'mixed');
+
+    const rethink = engine.scoreRealityCheck('ib', {
+        'ib-1': 'dislike', 'ib-2': 'dislike', 'ib-4': 'dislike', 'ib-5': 'dislike', 'ib-3': 'like'
+    }, data);
+    assert.equal(rethink.status, 'rethink');
+    assert.equal(rethink.suggestedVerdict, 'dislike');
+
+    const prefSum = engine.summarizePreferences({ fpa: 'like', ib: 'dislike', bad: 'like' }, data);
+    assert.deepEqual(prefSum.liked.map(d => d.id), ['fpa']);
+    assert.deepEqual(prefSum.disliked.map(d => d.id), ['ib']);
+    assert.equal(prefSum.unmarked.length, 8);
+});
+
+test('CA Fresher Program banner appears across landing, target domain, results & directory (hidden in quiz) with evergreen copy', () => {
+    const html = fs.readFileSync(path.join(root, 'domain-interest-test/index.html'), 'utf8');
+    const dom = new JSDOM(html, { url: 'https://www.mystudentclub.com/domain-interest-test/', runScripts: 'outside-only' });
+    try {
+        const win = dom.window;
+        const doc = win.document;
+        win.scrollTo = () => {};
+        win.eval(fs.readFileSync(path.join(root, 'domain-interest-test/domain-interest-data.js'), 'utf8'));
+        win.eval(fs.readFileSync(path.join(root, 'domain-interest-test/domain-interest-engine.js'), 'utf8'));
+        win.eval(fs.readFileSync(path.join(root, 'domain-interest-test/domain-interest-app.js'), 'utf8'));
+        win.MSCDomainInterestApp.startApp();
+
+        function assertValidBanner(expectedDomainSnippet) {
+            const banner = doc.querySelector('[data-testid="ca-fresher-banner"]');
+            assert.ok(banner, 'CA Fresher Program banner renders');
+            assert.equal(banner.getAttribute('href'), '/msc-ca-fresher-program/');
+            assert.ok(banner.classList.contains('dit-no-print'), 'banner hides in print PDF');
+            const text = banner.textContent;
+            assert.match(text, /MSC CA Fresher Program/i);
+            assert.match(text, /Launch Your CA Fresher Career/i);
+            assert.match(text, /Domain/);
+            assert.match(text, /ATS CV/);
+            assert.match(text, /Applications/);
+            assert.match(text, /Interviews/);
+            // Evergreen rules: no stale price, registration open/closed, or retired personal CV review
+            assert.doesNotMatch(text, /₹|2,?799|2,?999|1,?999/i);
+            assert.doesNotMatch(text, /personal cv review|1:1 cv review/i);
+            assert.doesNotMatch(text, /registration closed|registrations open/i);
+            if (expectedDomainSnippet) {
+                assert.match(text, new RegExp(expectedDomainSnippet, 'i'));
+            }
+        }
+
+        // 1. Landing
+        assertValidBanner(null);
+
+        // 2. Quiz (must NOT distract during Q1-Q12, must offer skip link)
+        doc.querySelector('[data-action="start-quiz"]').click();
+        assert.equal(doc.querySelector('[data-testid="ca-fresher-banner"]'), null);
+        assert.ok(doc.querySelector('.dit-quiz-skip-bar [data-action="open-directory"]'), 'quiz shows skip-to-domain link');
+
+        // 3. Directory (via quiz skip link)
+        doc.querySelector('.dit-quiz-skip-bar [data-action="open-directory"]').click();
+        assertValidBanner(null);
+
+        // 4. Target domain view
+        doc.querySelector('[data-action="explore-domain"][data-domain="fpa"]').click();
+        assertValidBanner('FP&A');
+    } finally {
+        dom.window.close();
+    }
+});
+
+test('skip-the-test flow: pick target domain -> likes/dislikes reality check -> rethink & switch -> shortlist persistence -> ?domain= URL', () => {
+    const html = fs.readFileSync(path.join(root, 'domain-interest-test/index.html'), 'utf8');
+    const dom = new JSDOM(html, { url: 'https://www.mystudentclub.com/domain-interest-test/', runScripts: 'outside-only' });
+    try {
+        const win = dom.window;
+        const doc = win.document;
+        win.scrollTo = () => {};
+        win.eval(fs.readFileSync(path.join(root, 'domain-interest-test/domain-interest-data.js'), 'utf8'));
+        win.eval(fs.readFileSync(path.join(root, 'domain-interest-test/domain-interest-engine.js'), 'utf8'));
+        win.eval(fs.readFileSync(path.join(root, 'domain-interest-test/domain-interest-app.js'), 'utf8'));
+        win.MSCDomainInterestApp.startApp();
+
+        // Landing has 10 quick-pick target domain chips
+        assert.equal(doc.querySelectorAll('.dit-skip-chip').length, 10);
+
+        // Click Investment Banking chip to skip test directly
+        doc.querySelector('.dit-skip-chip[data-domain="ib"]').click();
+        assert.match(doc.querySelector('#dit-exp-title').textContent, /Investment Banking & Equity Research/);
+        assert.equal(win.location.search, '?domain=ib');
+        assert.equal(doc.querySelectorAll('.dit-like-card li').length, 4);
+        assert.equal(doc.querySelectorAll('.dit-dislike-card li').length, 4);
+        assert.equal(doc.querySelectorAll('.dit-check-row').length, 6);
+        assert.equal(doc.querySelectorAll('.dit-rhythm-item').length, 3);
+
+        // Rate 3 core tasks Like + 3 tradeoffs Dislike -> tradeoff_warning with alternatives
+        ['ib-1', 'ib-2', 'ib-3'].forEach(id => {
+            doc.querySelector(`[data-action="rate-reality"][data-check="${id}"][data-val="like"]`).click();
+        });
+        ['ib-4', 'ib-5', 'ib-6'].forEach(id => {
+            doc.querySelector(`[data-action="rate-reality"][data-check="${id}"][data-val="dislike"]`).click();
+        });
+        assert.ok(doc.querySelector('.dit-fit-verdict.dit-fit-tradeoff_warning'), 'detects likes work / dislikes tradeoffs');
+        assert.equal(doc.querySelectorAll('.dit-alt-card').length, 2);
+
+        // Mark IB as Not for Me
+        doc.querySelector('.dit-verdict-bar [data-action="set-domain-pref"][data-pref="dislike"]').click();
+        assert.ok(doc.querySelector('.dit-pref-summary .dit-pref-chip-dislike'), 'ruled out domain appears in summary bar');
+
+        // Jump straight to suggested alternative FP&A
+        doc.querySelector('.dit-alt-card[data-domain="fpa"]').click();
+        assert.match(doc.querySelector('#dit-exp-title').textContent, /FP&A & Business Finance/);
+        assert.equal(win.location.search, '?domain=fpa');
+
+        // Like 4 realities -> strong fit -> save to shortlist
+        ['fpa-1', 'fpa-2', 'fpa-3', 'fpa-4'].forEach(id => {
+            doc.querySelector(`[data-action="rate-reality"][data-check="${id}"][data-val="like"]`).click();
+        });
+        assert.ok(doc.querySelector('.dit-fit-verdict.dit-fit-strong'), 'detects strong fit');
+        doc.querySelector('.dit-fit-verdict [data-action="set-domain-pref"][data-pref="like"]').click();
+        assert.ok(doc.querySelector('.dit-pref-summary .dit-pref-chip-like'), 'shortlisted domain appears in summary bar');
+
+        // Verify Reset clears ratings for FP&A
+        doc.querySelector('[data-action="reset-reality"][data-domain="fpa"]').click();
+        assert.ok(doc.querySelector('.dit-fit-verdict.dit-fit-empty'));
+
+        // Verify unique IDs on explore-domain
+        const ids = [...doc.querySelectorAll('[id]')].map(n => n.id);
+        assert.equal(new Set(ids).size, ids.length, 'all IDs stay unique on explore-domain');
+
+        // Return to directory -> shortlist & ruled-out badges show
+        doc.querySelector('[data-action="open-directory"]').click();
+        assert.ok(doc.querySelector('.dit-dir-card.dit-dir-pref-like'), 'directory highlights shortlisted domain');
+        assert.ok(doc.querySelector('.dit-dir-card.dit-dir-pref-dislike'), 'directory highlights ruled-out domain');
+    } finally {
+        dom.window.close();
+    }
+});
+
+test('direct ?domain=val URL opens target domain reality check directly without taking test', () => {
+    const html = fs.readFileSync(path.join(root, 'domain-interest-test/index.html'), 'utf8');
+    const dom = new JSDOM(html, {
+        url: 'https://www.mystudentclub.com/domain-interest-test/?domain=val',
+        runScripts: 'outside-only'
+    });
+    try {
+        const win = dom.window;
+        win.scrollTo = () => {};
+        win.eval(fs.readFileSync(path.join(root, 'domain-interest-test/domain-interest-data.js'), 'utf8'));
+        win.eval(fs.readFileSync(path.join(root, 'domain-interest-test/domain-interest-engine.js'), 'utf8'));
+        win.eval(fs.readFileSync(path.join(root, 'domain-interest-test/domain-interest-app.js'), 'utf8'));
+        win.MSCDomainInterestApp.startApp();
+
+        assert.match(win.document.querySelector('#dit-exp-title').textContent, /Valuation & Financial Due Diligence/);
+        assert.ok(win.document.querySelector('[data-testid="ca-fresher-banner"]'));
+        assert.equal(win.document.querySelectorAll('.dit-check-row').length, 6);
+    } finally {
+        dom.window.close();
+    }
+});
