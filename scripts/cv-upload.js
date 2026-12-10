@@ -58,7 +58,8 @@ export async function sendCvToStorage({ token, images, pdf = '', pdfText = '' } 
 // Stores the CV and reads the profile fields from it in one AI read (the profile page's auto-fill).
 // { fields: <the AI's JSON text> | '', stored, ocrText, reason, error, message }. fields is empty when the read failed
 // or was refused; the CV may still have been stored (stored: true). error is the Worker's code, e.g. 'daily_fields'
-// (today's auto-fills are used up: the CV was not stored, so send it with sendCvToStorage).
+// (today's auto-fills are used up: the CV was not stored, so send it with sendCvToStorage). notCv: the AI found the
+// file is not a CV, so it was not stored and the CV already on file stays.
 export async function readCvForProfile({ token, images, pdf = '', pdfText = '', portalType = '', store = true } = {}, opts = {}) {
     if (!token) return { fields: '', stored: false, ocrText: '', reason: 'signed-out', error: '', message: '' };
     const body = { images: Array.isArray(images) ? images : [], pdf_text: pdfText || '', read_fields: true };
@@ -74,6 +75,7 @@ export async function readCvForProfile({ token, images, pdf = '', pdfText = '', 
         ocrText: data && typeof data.ocr_text === 'string' ? data.ocr_text : '',
         reason: ok ? '' : reasonFor(status, data),
         error: (!ok && data && typeof data.error === 'string' && data.error) || '',
+        notCv: Boolean(data && data.not_a_cv === true), // the AI found it is not a CV: nothing was stored
         message: (!ok && data && typeof data.message === 'string' && data.message) || ''
     };
 }
