@@ -2,6 +2,7 @@ import { getDaysAgo } from './date-utils.js';
 import { assessmentGate, stoppedByCriteria } from './apply-assessment.js';
 import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
 import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
+import { sendCvToStorage } from './cv-upload.js?v=20261211_1';
 
 async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) {
     if (!currentSession) {
@@ -66,7 +67,6 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
 const supabaseUrl = 'https://auth.mystudentclub.com';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0';
 const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey, { auth: { storageKey: 'sb-izsggdtdiacxdsjjncdq-auth-token' } });
-const WORKER_URL = 'https://storer.bhansalimanan55.workers.dev';
 
 window.flutter_app = {
     isReady: false,
@@ -2501,54 +2501,20 @@ async function checkAndSyncCVBackground() {
     }
 
     try {
-        console.log("Background Sync: Uploading cached CV to storer...");
+        // The resume Worker takes the student from the login token, and answers a CV it already has as "unchanged"
+        // without storing or reading it again. (Until Dec 2026 this checked a field storer never sent, so the CV
+        // kept in the browser was re-sent, and read by AI, on every visit.)
         const images = JSON.parse(userCVImages);
-
-        const payload = {
-            user_id: currentSession.user.id,
-            images: images,
-            pdf_text: userCVText || ""
-        };
-
-        const response = await fetch(WORKER_URL, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) {
-            clearCloudSyncFlag();
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        const result = await sendCvToStorage({ token: session?.access_token || '', images, pdfText: userCVText || '' });
+        if (result.stored) {
+            if (result.ocrText) localStorage.setItem('userCVText', result.ocrText);
+            setCloudSyncFlag();
             return;
         }
-
-        const data = await response.json();
-
-        if (data.ok && data.response) {
-            if (data.uploaded) {
-                let finalOcrText = userCVText || "";
-                if (data.ocr_text) {
-                    finalOcrText = data.ocr_text;
-                    localStorage.setItem('userCVText', finalOcrText);
-                }
-
-                // Update Supabase
-                await supabaseClient.from('profiles').upsert({
-                    uuid: currentSession.user.id,
-                    ocr_cv: finalOcrText,
-                    updated_at: new Date().toISOString()
-                });
-
-                setCloudSyncFlag();
-                console.log("Background Sync: Complete.");
-            } else {
-                console.error("Background Sync: Worker returned uploaded=false", data.storage_error);
-                clearCloudSyncFlag();
-            }
-        } else {
-            clearCloudSyncFlag();
-        }
+        console.error('Background Sync: CV not stored', result.reason, result.detail);
+        clearCloudSyncFlag();
+        return;
     } catch (e) {
         console.error("Background Sync Failed:", e);
         clearCloudSyncFlag();
