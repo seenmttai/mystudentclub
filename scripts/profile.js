@@ -823,8 +823,8 @@ async function extractProfileData(images, text, { store = false } = {}) {
         { timeoutMs: CV_READ_TIMEOUT_MS },
       );
     if (!result.fields) {
-      if (result.reason === "timeout") showToast("Reading your resume took too long, so we stopped waiting. Your CV is kept: fill in the details yourself or try again later.", "warning", 9000);
-      else if (result.reason === "limit" && result.message) showToast(result.message, "warning", 8000);
+      if (result.reason === "timeout") showToast("Reading your resume took too long, so we stopped waiting. Please fill in the details yourself or try again later.", "warning", 9000);
+      else if (result.reason === "limit" && result.message && !result.reported) showToast(result.message, "warning", 8000);
       return null;
     }
     const parsed = parseGeminiJson(result.fields);
@@ -986,15 +986,30 @@ function readAndStoreCv(portalType) {
       renderCvNotice(null);
       return { ...result, stored: true }; // already stored: only the fields were wanted
     }
-    let upload = { stored: result.stored, ocrText: result.ocrText, reason: result.reason || "server", message: result.message, detail: result.error };
-    // Today's auto-fills are used up: the Worker refused the whole call, so the CV still has to be stored.
-    if (!result.stored && result.error === "daily_fields") {
-      upload = await sendCvToStorage(
-        { token, images: cv.images, pdf: cv.pdf, pdfText: cv.text },
-        { timeoutMs: CV_BACKUP_TIMEOUT_MS },
-      );
+    if (result.notCv) {
+      // The AI found the file is not a CV: nothing was stored and the CV on file stays. The caller says why.
+      renderCvNotice(null);
+      return { ...result, stored: false, reported: false };
     }
-    return { ...result, stored: settleCvUpload(cv, upload) };
+    let upload = { stored: result.stored, ocrText: result.ocrText, reason: result.reason || "server", message: result.message, detail: result.error };
+    const plainUpload = () => sendCvToStorage(
+      { token, images: cv.images, pdf: cv.pdf, pdfText: cv.text },
+      { timeoutMs: CV_BACKUP_TIMEOUT_MS },
+    );
+    // Today's auto-fills are used up: the Worker refused the whole call, so the CV still has to be stored.
+    if (!result.stored && result.error === "daily_fields") upload = await plainUpload();
+    // We stopped waiting, but the Worker carries on and usually stores the CV. Ask again before calling it a
+    // failure: a CV it has is answered "unchanged"; one still being stored is answered in_progress, so wait once.
+    if (!result.stored && result.reason === "timeout") {
+      upload = await plainUpload();
+      if (!upload.stored && upload.detail === "in_progress") {
+        await new Promise((resolve) => setTimeout(resolve, 20000));
+        upload = await plainUpload();
+      }
+    }
+    // settleCvUpload tells the student when the CV did not get there; reported stops the caller saying it again.
+    const stored = settleCvUpload(cv, upload);
+    return { ...result, stored, reported: !stored };
   };
   // After an upload already running (the Worker takes one upload per student at a time).
   const before = cvSending ? cvSending.catch(() => false) : Promise.resolve();
