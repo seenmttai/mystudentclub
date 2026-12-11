@@ -766,15 +766,12 @@ export async function runReviewEvaluation(force = false) {
             console.warn('Auth check non-fatal error:', authErr);
         }
 
-        // Limit check for guest users
+        // A login is needed for every review (the Worker refuses one without a token).
         if (!authUser) {
-            const ipCount = getIpReviewCount();
-            if (ipCount >= IP_REVIEW_LIMIT) {
-                stopLoadingAnimation();
-                showLoadingView(false);
-                showNoticeModal('Login Required', 'You have used your 1 free guest review. Please sign in to your MSC account to get 3 additional free reviews.');
-                return;
-            }
+            stopLoadingAnimation();
+            showLoadingView(false);
+            showNoticeModal('Login Required', 'Please sign in to your MSC account to review your CV. You get 3 free reviews.');
+            return;
         } else if (!isPremiumEnrolled) {
             let lifetimeCount = 0;
             try {
@@ -796,27 +793,42 @@ export async function runReviewEvaluation(force = false) {
         const { image, fileName } = await captureCvPreviewBase64(window);
         if (!image) throw new Error('Could not capture the current CV preview.');
 
+        const { data: sessionData } = await supabase.auth.getSession();
+        const accessToken = sessionData?.session?.access_token;
+        if (!accessToken) {
+            stopLoadingAnimation();
+            showLoadingView(false);
+            showNoticeModal('Login Required', 'Please sign in again to review your CV.');
+            return;
+        }
+
         const response = await fetch('https://cv-reviewer.bhansalimanan55.workers.dev/', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-Domain': 'Financing',
                 'X-Specialization': 'Accounting',
-                'Origin': window.location.origin
+                'Authorization': `Bearer ${accessToken}`
             },
             body: JSON.stringify({ images: [image] })
         });
 
         stopLoadingAnimation();
 
+        if (response.status === 401) {
+            showLoadingView(false);
+            showNoticeModal('Login Required', 'Your login has expired. Please sign in again to review your CV.');
+            return;
+        }
+
         if (!response.ok) {
             const errData = await response.json().catch(() => ({}));
-            throw new Error(errData.error || `Server returned ${response.status}`);
+            throw new Error(errData.message || errData.error || `Server returned ${response.status}`);
         }
 
         const data = await response.json();
         if (!data.ok || !data.response) {
-            throw new Error(data.error || 'Received invalid evaluation data.');
+            throw new Error(data.message || data.error || 'Received invalid evaluation data.');
         }
 
         const resultText = data.response;

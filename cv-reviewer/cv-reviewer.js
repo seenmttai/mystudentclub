@@ -521,17 +521,14 @@ async function analyzeCv() {
 
     await refreshAuthUser();
 
-    // 1) Guest Logged-Out Users: 1 Free Review limit -> prompt Login/Signup
+    // 1) Logged-out visitors: a login is needed for every review (the Worker refuses one without a token)
     if (!authUser) {
-        const ipCount = getIpReviewCount();
-        if (ipCount >= IP_REVIEW_LIMIT) {
-            stopLoadingAnimation();
-            if (loadingSection) loadingSection.style.display = 'none';
-            if (heroSection) heroSection.style.display = 'block';
-            if (uploadSection) uploadSection.style.display = 'block';
-            openReviewLoginModal();
-            return;
-        }
+        stopLoadingAnimation();
+        if (loadingSection) loadingSection.style.display = 'none';
+        if (heroSection) heroSection.style.display = 'block';
+        if (uploadSection) uploadSection.style.display = 'block';
+        openReviewLoginModal();
+        return;
     }
     // 2) Free Logged-In Users: 3 Lifetime Reviews limit -> prompt Course Enrollment
     else if (!isPremiumEnrolled) {
@@ -582,15 +579,23 @@ async function analyzeCv() {
 
         stopLoadingAnimation();
 
+        if (response.status === 401) {
+            if (loadingSection) loadingSection.style.display = 'none';
+            if (heroSection) heroSection.style.display = 'block';
+            if (uploadSection) uploadSection.style.display = 'block';
+            openReviewLoginModal();
+            return;
+        }
+
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response.' }));
-            throw new Error(`Analysis failed: ${response.status} - ${errorData.error || response.statusText}`);
+            throw new Error(errorData.message || errorData.error || 'Something went wrong. Please try again.');
         }
 
         const data = await response.json();
 
         if (!data.ok || !data.response) {
-            throw new Error(`Analysis unsuccessful: ${data.error || 'Received invalid data from server.'}`);
+            throw new Error(data.message || data.error || 'Received invalid data from server.');
         }
 
         analysisResultText = data.response;

@@ -3682,7 +3682,7 @@ function showExportError(error, extension) {
             () => { if (typeof toggleTemplateSidebar === 'function') toggleTemplateSidebar(true); });
     } else if (status === 401) {
         showNoticeModal('Please log in again', 'Your login has expired. Log in again to download your CV.');
-    } else if (status === 429) {
+    } else if (status === 429 && !(error && error.code)) {
         showNoticeModal(`Could not download your ${kind}`, 'Our servers are busy right now. Please try again in a minute.');
     } else {
         showNoticeModal(`Could not download your ${kind}`, message && !/^Failed to fetch$|^Load failed$|^NetworkError/i.test(message)
@@ -3733,6 +3733,13 @@ async function downloadCvFile(format = 'pdf') {
             });
 
             if (res.status === 429) {
+                let refusal = null;
+                try { refusal = await res.clone().json(); } catch (_) {}
+                const code = refusal && refusal.code;
+                // Daily limits, "one at a time" and "busy today" won't clear in 3 seconds: show the Worker's sentence now.
+                if (code && code !== 'capacity' && code !== 'rate_limited') {
+                    throw Object.assign(new Error(refusal.error || refusal.message || 'Please try again later.'), { status: 429, code });
+                }
                 retries--;
                 if (retries === 0) {
                     throw Object.assign(new Error("Servers are currently experiencing high traffic. Please try again in a minute."), { status: 429 });
@@ -3848,19 +3855,54 @@ async function deliverDownloadedBlob(blob, filename) {
             };
         }
 
+        // The CV Worker (import and AI) needs the student's Supabase login token on every call.
+        // getExportAccessToken() throws "We could not check your login..." when a signed-in student's client is slow.
+        async function cvWorkerHeaders() {
+            const headers = { 'Content-Type': 'application/json' };
+            const token = typeof getExportAccessToken === 'function' ? await getExportAccessToken() : '';
+            if (token) headers.Authorization = `Bearer ${token}`;
+            return headers;
+        }
+
+        const AI_LOGIN_TEXT = 'Please sign in to your MSC account to use the AI tools.';
+
+        // Login gate for the AI tools and import, shown the way this page asks for a login (the notice popup).
+        // Returns true when the student is signed in.
+        async function ensureAiLogin(text = AI_LOGIN_TEXT) {
+            let headers;
+            try { headers = await cvWorkerHeaders(); } catch (error) {
+                showNoticeModal('Login Required', error.message || text);
+                return false;
+            }
+            if (headers.Authorization) return true;
+            showNoticeModal('Login Required', text);
+            return false;
+        }
+
+        // Set when the login notice opened, so the AI error popup does not replace it.
+        let aiLoginPrompted = false;
+
         async function callCvWorker(path, payload) {
+            aiLoginPrompted = false;
+            const headers = await cvWorkerHeaders();
             // Old WebViews without AbortController still work, just without the time limit.
             const controller = typeof AbortController === 'function' ? new AbortController() : null;
             const timer = controller ? setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS) : null;
             try {
                 const response = await fetch(`${WORKER_URL}${path}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers,
                     body: JSON.stringify(payload),
                     ...(controller ? { signal: controller.signal } : {})
                 });
                 let res = null;
                 try { res = await response.json(); } catch (_) { res = null; }
+                if (response.status === 401) {
+                    setAiBusy(false);
+                    aiLoginPrompted = true;
+                    showNoticeModal('Login Required', 'Your login has expired. Please sign in again to use the AI tools.');
+                    throw Object.assign(new Error((res && (res.error || res.message)) || 'Please sign in again to use the AI.'), { status: 401 });
+                }
                 if (!res || typeof res !== 'object') {
                     throw new Error(response.ok
                         ? 'The AI answer could not be read, so nothing was changed. Please try again.'
@@ -3877,7 +3919,7 @@ async function deliverDownloadedBlob(blob, filename) {
         }
 
         function aiFailureMessage(res, fallback = 'The AI could not finish, so nothing was changed. Please try again.') {
-            let message = String(res?.error || fallback);
+            let message = String(res?.error || res?.message || fallback);
             const lines = Array.isArray(res?.failed_lines) ? res.failed_lines.filter(Boolean) : [];
             if (lines.length) {
                 message += `\n\nAdd a little detail to these lines (what you did, for whom, how many), then try again:\n• ${lines.slice(0, 6).join('\n• ')}`;
@@ -3920,11 +3962,17 @@ async function deliverDownloadedBlob(blob, filename) {
 
         function showAiError(title, message) {
             setAiBusy(false);
+            if (aiLoginPrompted) { aiLoginPrompted = false; return; } // the login notice is already open
             if (typeof showNoticeModal === 'function') showNoticeModal(title, message, true);
             else alert(message);
         }
 
         async function aiSectionConsent() {
+            // Login gate for every section AI tool (they all come through here before calling the Worker).
+            if (!(await ensureAiLogin())) {
+                aiLoginPrompted = true;
+                throw Object.assign(new Error(AI_LOGIN_TEXT), { status: 401 });
+            }
             if (!window.MscAiConsent || !await window.MscAiConsent.request({
                 feature: 'AI Writing Assistant',
                 data: 'the CV section you selected'
@@ -4663,6 +4711,7 @@ async function deliverDownloadedBlob(blob, filename) {
                 || context.experience.some(e => e.bullets.length || e.role || e.company) || context.projects.some(p => p.description || p.bullets.length)
                 || context.certifications.length || context.achievements.length || context.leadership.length || context.interests.length;
             if (!hasContent) return showAiError('Add some details first', 'Add your education, experience or skills first, then run AI Enhance.');
+            if (!(await ensureAiLogin())) return;
 
             try {
                 const customPrompt = await getCustomPrompt('AI Enhance');
@@ -4719,6 +4768,7 @@ async function deliverDownloadedBlob(blob, filename) {
 
         async function handleImageUpload(input) {
             if (!input.files[0]) return;
+            if (!(await ensureAiLogin('Please sign in to your MSC account to import your CV.'))) { input.value = ''; return; }
             const overlay = document.querySelector('.loading-overlay');
             if (overlay) overlay.classList.add('active');
             showEditorLoader(true, "Importing & Parsing CV...", "Processing your document and preparing for AI extraction...");
@@ -4762,12 +4812,15 @@ async function deliverDownloadedBlob(blob, filename) {
                     data: 'your CV pages'
                 })) return;
                 showEditorLoader(true, "AI Parsing in Progress...", "Extracting your experience, education, and skills with AI...");
-
                 const response = await fetch(`${WORKER_URL}/convert`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: await cvWorkerHeaders(),
                     body: JSON.stringify({ images: images })
                 });
+                if (response.status === 401) {
+                    showNoticeModal('Login Required', 'Your login has expired. Please sign in again to import your CV.');
+                    return;
+                }
 
                 const res = await response.json();
                 if (res.ok && res.data) {
@@ -4785,7 +4838,7 @@ async function deliverDownloadedBlob(blob, filename) {
                     postToFrame();
                     createSnapshot('import');
                     showToast("CV Imported!");
-                } else throw new Error(res.error || "Unknown error");
+                } else throw new Error(res.error || res.message || "Unknown error");
             } catch (e) {
                 console.error(e);
                 alert("Import failed: " + e.message);
@@ -5156,6 +5209,8 @@ async function deliverDownloadedBlob(blob, filename) {
         async function handleReviewerImport() {
             const storedImages = localStorage.getItem('import_cv_images');
             if (!storedImages) return;
+            // The images stay on the device, so the import runs again on the next visit after signing in.
+            if (!(await ensureAiLogin('Please sign in to your MSC account to import your CV. Your CV is kept on this device until then.'))) return;
             if (!window.MscAiConsent || !await window.MscAiConsent.request({
                 feature: 'AI CV Import',
                 data: 'your CV pages'
@@ -5167,10 +5222,14 @@ async function deliverDownloadedBlob(blob, filename) {
                 const images = JSON.parse(storedImages);
                 const response = await fetch(`${WORKER_URL}/convert`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: await cvWorkerHeaders(),
                     body: JSON.stringify({ images: images })
                 });
 
+                if (response.status === 401) {
+                    showNoticeModal('Login Required', 'Your login has expired. Please sign in again to import your CV. Your CV is kept on this device until then.');
+                    return;
+                }
                 const res = await response.json();
                 if (res.ok && res.data) {
                     cvData = normalizeImportedPayload(res.data);
@@ -5215,7 +5274,7 @@ async function deliverDownloadedBlob(blob, filename) {
                     }
                     showToast("CV Imported successfully from Reviewer!");
                 } else {
-                    throw new Error(res.error || "Failed to parse CV");
+                    throw new Error(res.error || res.message || "Failed to parse CV");
                 }
             } catch (e) {
                 console.error("Import failed:", e);
