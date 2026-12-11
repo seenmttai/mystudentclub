@@ -1164,8 +1164,28 @@
 
         function resetToUploadStage() {
             resetUpload();
+            els.loadingSection.style.display = 'none';
             els.resultsSection.style.display = 'none';
             els.heroSection.style.display = 'block';
+        }
+
+        // The review did not run but can be tried again (login needed, or a "try again in a minute" refusal): hide the
+        // loading view and go back to the prepared file, so the student retries without choosing the PDF again.
+        function backToPreview() {
+            els.loadingSection.style.display = 'none';
+            els.resultsSection.style.display = 'none';
+            els.heroSection.style.display = 'block';
+            if (!pdfImages.length) { resetToUploadStage(); return; }
+            els.uploadSection.style.display = 'block';
+            els.dropArea.parentElement.style.display = 'none';
+            if (selectedFile?.name) els.fileName.innerText = selectedFile.name;
+            els.previewArea.style.display = 'block';
+            els.proceedToReviewBtn.disabled = false;
+        }
+
+        // Refusals the student can simply retry with the same file (the Worker's own message says when).
+        function retryableRefusal(status, error) {
+            return status === 503 || (status === 429 && (error === 'rate_limited' || error === 'in_progress'));
         }
 
         // The reviewer needs the student's login: ask for it in the page's login box (plain alert as a fallback).
@@ -1199,8 +1219,13 @@
 
                 const data = await res.json().catch(() => ({}));
                 if (res.status === 401) {
-                    resetToUploadStage();
+                    backToPreview(); // keep the prepared PDF: after logging in, "Analyze CV" works again
                     askReviewLogin(data.message || 'Your login has expired. Please log in again to review your CV.', true);
+                    return;
+                }
+                if (retryableRefusal(res.status, data.error)) {
+                    backToPreview();
+                    alert(data.message || 'We could not review your CV just now. Please try again in a minute.');
                     return;
                 }
                 if (!res.ok || !data.ok) throw new Error(data.message || data.error || 'Analysis failed. Please try again.');
