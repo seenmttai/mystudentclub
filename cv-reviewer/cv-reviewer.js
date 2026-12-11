@@ -182,14 +182,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     ['btnFixInBuilder', 'menuFixInBuilderBtn'].forEach(id => {
         const btn = document.getElementById(id);
         if (btn) {
-            btn.addEventListener('click', () => {
-                // Ensure they are saved in localStorage
-                if (pdfImages && pdfImages.length > 0) {
-                    localStorage.setItem('import_cv_images', JSON.stringify(pdfImages));
-                    localStorage.setItem('import_cv_filename', (selectedFile ? selectedFile.name : '') || activeReviewFileName || 'Resume');
-                }
-
-                if (localStorage.getItem('import_cv_images')) {
+            btn.addEventListener('click', async () => {
+                // Ensure they are saved in localStorage, under the account logged in now
+                if (await sendCvToBuilder()) {
                     window.location.href = '/cv-builder/?import_from_reviewer=true';
                 } else {
                     showNoticeModal('Upload Required', 'Please upload and analyze a CV first before importing it to the CV Builder.', false);
@@ -780,14 +775,36 @@ async function convertPdfToImages() {
             pdfImages.push(imageDataUrl.split(',')[1]);
         }
         // Save to localStorage immediately so it survives page reloads or logins
-        localStorage.setItem('import_cv_images', JSON.stringify(pdfImages));
-        localStorage.setItem('import_cv_filename', (selectedFile ? selectedFile.name : '') || 'Resume');
+        stageCvForBuilder((selectedFile ? selectedFile.name : '') || 'Resume');
     } catch (error) {
         pdfImages = [];
-        localStorage.removeItem('import_cv_images');
-        localStorage.removeItem('import_cv_filename');
+        clearStagedCvForBuilder();
         throw error;
     }
+}
+
+// The CV Builder imports these images later from this browser's storage. import_cv_owner is the account logged in
+// when they were left here ('' when unknown), so the Builder never imports them into another account unasked.
+function stageCvForBuilder(filename) {
+    localStorage.setItem('import_cv_images', JSON.stringify(pdfImages));
+    localStorage.setItem('import_cv_filename', filename || 'Resume');
+    localStorage.setItem('import_cv_owner', authUser?.id || '');
+}
+
+function clearStagedCvForBuilder() {
+    localStorage.removeItem('import_cv_images');
+    localStorage.removeItem('import_cv_filename');
+    localStorage.removeItem('import_cv_owner');
+}
+
+// "Fix in Builder": stage the CV under the account logged in right now (not one remembered from earlier).
+async function sendCvToBuilder() {
+    try { await refreshAuthUser(); } catch (_) { /* the Builder asks when the owner is unknown */ }
+    if (pdfImages && pdfImages.length > 0) {
+        stageCvForBuilder((selectedFile ? selectedFile.name : '') || activeReviewFileName || 'Resume');
+    }
+    // Images kept from an earlier visit keep the owner they were saved with (unknown = the Builder asks).
+    return !!localStorage.getItem('import_cv_images');
 }
 
 removeFileBtn.addEventListener('click', resetUpload);
@@ -796,8 +813,7 @@ function resetUpload() {
     selectedFile = null;
     pdfDocument = null;
     pdfImages = [];
-    localStorage.removeItem('import_cv_images');
-    localStorage.removeItem('import_cv_filename');
+    clearStagedCvForBuilder();
     fileInput.value = '';
     previewArea.style.display = 'none';
     dropArea.style.display = 'block';
@@ -1598,11 +1614,10 @@ document.getElementById('menuAnalyzeAnotherBtn')?.addEventListener('click', () =
     document.getElementById('expandedMenu')?.classList.remove('active');
     resetToUploadStage();
 });
-document.getElementById('menuFixInBuilderBtn')?.addEventListener('click', () => {
+document.getElementById('menuFixInBuilderBtn')?.addEventListener('click', async () => {
     document.getElementById('expandedMenu')?.classList.remove('active');
     if (pdfImages && pdfImages.length > 0) {
-        localStorage.setItem('import_cv_images', JSON.stringify(pdfImages));
-        localStorage.setItem('import_cv_filename', (selectedFile ? selectedFile.name : '') || activeReviewFileName || 'Resume');
+        await sendCvToBuilder();
         window.location.href = '/cv-builder/?import_from_reviewer=true';
     } else {
         alert('Please upload a CV to analyze first before importing it to the CV Builder.');

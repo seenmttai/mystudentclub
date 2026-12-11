@@ -812,6 +812,61 @@
             overlay.onclick = (e) => { if (e.target === overlay) dismiss(); };
         }
 
+        // The CV images the Reviewer left on this device, and the account that left them (import_cv_owner).
+        function clearStagedReviewerImport() {
+            localStorage.removeItem('import_cv_images');
+            localStorage.removeItem('import_cv_filename');
+            localStorage.removeItem('import_cv_owner');
+        }
+
+        async function currentCvUserId() {
+            try {
+                const { data } = await window.mscSupabase.auth.getSession();
+                return data?.session?.user?.id || '';
+            } catch (_) {
+                return '';
+            }
+        }
+
+        // A small two-button popup. Resolves 'primary', 'secondary' or 'close'.
+        function askReviewerImportChoice({ title, text, primary, secondary }) {
+            return new Promise(resolve => {
+                document.getElementById('reviewer-import-choice')?.remove();
+                const overlay = document.createElement('div');
+                overlay.id = 'reviewer-import-choice';
+                overlay.setAttribute('role', 'dialog');
+                overlay.setAttribute('aria-modal', 'true');
+                overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.45);z-index:9999999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;';
+                const card = document.createElement('div');
+                card.style.cssText = 'max-width:400px;width:100%;padding:2rem;background:#fff;border-radius:20px;box-shadow:0 20px 50px -12px rgba(0,0,0,0.15);text-align:center;box-sizing:border-box;';
+                const h = document.createElement('h3');
+                h.style.cssText = 'color:#0f172a;font-size:1.2rem;font-weight:800;margin:0 0 0.5rem 0;';
+                h.textContent = title;
+                const p = document.createElement('p');
+                p.style.cssText = 'color:#64748b;font-size:0.9rem;line-height:1.6;margin:0;white-space:pre-line;';
+                p.textContent = text;
+                const makeButton = (label, dark, value) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = label;
+                    button.style.cssText = `margin-top:0.75rem;width:100%;border-radius:12px;font-weight:600;padding:0.85rem;cursor:pointer;font-size:0.95rem;${dark ? 'background:#0f172a;color:#fff;border:none;' : 'background:#fff;color:#0f172a;border:1px solid #cbd5e1;'}`;
+                    button.onclick = () => { overlay.remove(); resolve(value); };
+                    return button;
+                };
+                card.append(h, p, makeButton(primary, true, 'primary'), makeButton(secondary, false, 'secondary'));
+                overlay.appendChild(card);
+                overlay.onclick = e => { if (e.target === overlay) { overlay.remove(); resolve('close'); } };
+                document.body.appendChild(overlay);
+            });
+        }
+
+        // The builder opens without the import; the staged images stay unless the student discards them.
+        function openBuilderWithoutReviewerImport({ discard = false } = {}) {
+            if (discard) clearStagedReviewerImport();
+            window.history.replaceState({}, document.title, window.location.pathname);
+            startBuilder({ skipReviewerImport: true });
+        }
+
         async function handleReviewerImport() {
             const storedImages = localStorage.getItem('import_cv_images');
             if (!storedImages) return;
@@ -822,21 +877,57 @@
                 return;
             }
 
+            // The images were left by the Reviewer in this browser. Import them only into the account that reviewed
+            // them; if that is unknown or another account, the student decides.
+            const userId = await currentCvUserId();
+            const owner = localStorage.getItem('import_cv_owner') || '';
+            if (!userId || owner !== userId) {
+                const choice = await askReviewerImportChoice({
+                    title: owner ? 'This CV belongs to another account' : 'Import this CV?',
+                    text: owner
+                        ? 'The CV waiting on this device was reviewed while a different MSC account was logged in. Import it into the account you are using now, or discard it?'
+                        : 'A CV from the CV Reviewer is waiting on this device, but we cannot tell which account reviewed it. Import it into the account you are using now, or discard it?',
+                    primary: 'Import into this account',
+                    secondary: 'Discard it'
+                });
+                if (choice !== 'primary' || !userId) {
+                    openBuilderWithoutReviewerImport({ discard: choice === 'secondary' });
+                    return;
+                }
+                localStorage.setItem('import_cv_owner', userId);
+            }
+
             showImportLoadingOverlay();
 
-            try {
-                const images = JSON.parse(storedImages);
-                const response = await fetch(`${WORKER_URL}/convert`, {
-                    method: 'POST',
-                    headers: await cvWorkerHeaders(),
-                    body: JSON.stringify({ images: images })
-                });
+            let images;
+            try { images = JSON.parse(storedImages); } catch (_) { images = null; }
+            if (!Array.isArray(images) || !images.length) {
+                hideImportLoadingOverlay();
+                clearStagedReviewerImport();
+                showNoticeModal('Import Failed', 'The CV saved from the reviewer could not be read. Please send it from the CV Reviewer again.', true,
+                    () => openBuilderWithoutReviewerImport());
+                return;
+            }
 
-                if (response.status === 401) {
+            try {
+                const { response, noToken } = await cvWorkerFetch('/convert', { images: images });
+                if (noToken) {
                     deferReviewerImportForLogin();
                     return;
                 }
-                const res = await response.json();
+                // Still refused after one token refresh: a real re-login (the old session is signed out on this device
+                // first, or login.html would send the student straight back here).
+                if (response.status === 401) {
+                    deferReviewerImportForLogin({ relogin: true });
+                    return;
+                }
+                const res = await readCvWorkerJson(response);
+                if (!res) throw Object.assign(new Error(cvImportUnreadableMessage(response)), { recoverable: true });
+                if (!res.ok || !res.data) {
+                    throw Object.assign(new Error(cvWorkerSentence(res) || 'The CV could not be read. Please try again.'), {
+                        recoverable: response.status === 429 || response.status >= 500
+                    });
+                }
                 if (res.ok && res.data) {
                     cvData = normalizeImportedPayload(res.data);
                     ensureCvDataShape();
@@ -857,9 +948,8 @@
                     writeDraft(cvData);
                     
                     // Clear temporary values
-                    localStorage.removeItem('import_cv_images');
-                    localStorage.removeItem('import_cv_filename');
-                    
+                    clearStagedReviewerImport();
+
                     // Remove query parameter from URL
                     window.history.replaceState({}, document.title, window.location.pathname);
                     
@@ -885,33 +975,40 @@
                         };
                     }
                     showToast("CV Imported successfully from Reviewer!");
-                } else {
-                    throw new Error(res.error || res.message || "Failed to parse CV");
                 }
             } catch (e) {
                 console.error("Import failed:", e);
-                showNoticeModal("Import Failed", "Failed to import CV: " + e.message, true, () => {
-                    // On failure, fall back to standard load
-                    localStorage.removeItem('import_cv_images');
-                    window.history.replaceState({}, document.title, window.location.pathname);
-                    window.location.reload();
+                hideImportLoadingOverlay();
+                // The staged CV stays on this device unless the student discards it, so a busy server or a dropped
+                // connection costs nothing: Try again runs the import once more, no page reload.
+                const recoverable = e instanceof TypeError || !!e?.recoverable;
+                const choice = await askReviewerImportChoice({
+                    title: 'Import Failed',
+                    text: 'Failed to import CV: ' + cvImportErrorText(e) + (recoverable ? '' : '\n\nYour CV is still saved on this device.'),
+                    primary: 'Try again',
+                    secondary: 'Discard this CV'
                 });
+                if (choice === 'primary') { handleReviewerImport(); return; }
+                openBuilderWithoutReviewerImport({ discard: choice === 'secondary' });
             } finally {
                 hideImportLoadingOverlay();
             }
         }
 
         // Logged out (or the login expired): open the builder as usual and keep the CV images and the link, so the
-        // import runs when the student comes back logged in. The Log in button returns here.
-        function deferReviewerImportForLogin() {
+        // import runs when the student comes back logged in. The Log in button returns here. relogin: the Worker
+        // refused the token even after a refresh, so the Log in button signs out on this device first.
+        function deferReviewerImportForLogin({ relogin = false } = {}) {
             startBuilder({ skipReviewerImport: true });
             landingLoginPromptShown = true; // keep this message instead of the general welcome one
             openTemplateLoginModal({
-                title: 'Log in to import your CV',
-                text: 'Log in to your MSC account to import your CV from the reviewer. Your CV is kept on this device until then.'
+                title: relogin ? 'Please log in again' : 'Log in to import your CV',
+                text: relogin
+                    ? 'Your login has expired. Log in again to import your CV from the reviewer. Your CV is kept on this device until then.'
+                    : 'Log in to your MSC account to import your CV from the reviewer. Your CV is kept on this device until then.',
+                returnHere: true,
+                relogin
             });
-            const loginLink = document.querySelector('#template-login-overlay a[href^="/login.html"]');
-            if (loginLink) loginLink.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
         }
 
         function showImportLoadingOverlay() {
@@ -3761,11 +3858,25 @@
             title: 'Log in for premium templates',
             text: "This template is part of MSC's premium collection. Sign in to your MSC account to continue."
         };
+        // opts.returnHere: the Log in button comes back to this page (keeping its ?import_from_reviewer link).
+        // opts.relogin: a CV Worker refused the token this browser still holds. login.html sends anyone with a local
+        // session straight on, so the Log in button first signs out on this device only, then opens the login page.
         function openTemplateLoginModal(opts = {}) {
             const titleEl = document.getElementById('tpl-login-title');
             const textEl = document.getElementById('tpl-login-text');
             if (titleEl) titleEl.textContent = opts.title || TPL_LOGIN_DEFAULTS.title;
             if (textEl) textEl.textContent = opts.text || TPL_LOGIN_DEFAULTS.text;
+            const link = document.querySelector('#template-login-overlay a[href^="/login.html"]');
+            if (link) {
+                const here = window.location.pathname + window.location.search;
+                link.href = (opts.returnHere || opts.relogin) ? '/login.html?redirect=' + encodeURIComponent(here) : '/login.html';
+                link.onclick = opts.relogin ? async (event) => {
+                    event.preventDefault();
+                    const target = link.href;
+                    try { await window.mscSupabase?.auth?.signOut({ scope: 'local' }); } catch (_) { /* open the login anyway */ }
+                    window.location.href = target;
+                } : null;
+            }
             const overlay = document.getElementById('template-login-overlay');
             if (overlay) overlay.classList.add('active');
         }
@@ -4505,8 +4616,10 @@ function showExportError(error, extension) {
     try { closeDocxInfoModal(); } catch (_) { /* the notice is only a courtesy */ }
     const status = error && error.status;
     if (status === 403) { openTemplateBuyModal(); return; }
-    if (status === 401) {
-        openTemplateLoginModal({ title: 'Please log in again', text: 'Your login has expired. Log in again to download your CV.' });
+    // login_unconfirmed: the account is fine but its email is not confirmed yet. Logging in again cannot fix that, so
+    // the Worker's own instruction is shown in the error popup below instead of the login box.
+    if (status === 401 && !(error && error.code === 'login_unconfirmed')) {
+        openTemplateLoginModal({ title: 'Please log in again', text: 'Your login has expired. Log in again to download your CV.', relogin: true });
         return;
     }
     const overlay = document.getElementById('export-error-overlay');
@@ -4514,8 +4627,10 @@ function showExportError(error, extension) {
     const text = document.getElementById('export-error-text');
     const message = String((error && error.message) || '').trim();
     if (!overlay || !title || !text) { console.error('Export error popup is missing from the page.'); return; }
-    title.textContent = `Could not download your ${kind}`;
-    text.textContent = (status === 429 && !(error && error.code))
+    title.textContent = error && error.code === 'login_unconfirmed' ? 'Please confirm your email' : `Could not download your ${kind}`;
+    text.textContent = (error && error.code === 'login_unconfirmed')
+        ? (message || 'Please confirm your email address, then sign in again.')
+        : (status === 429 && !(error && error.code))
         ? 'Our servers are busy right now. Please try again in a minute.'
         : (message && !/^Failed to fetch$|^Load failed$|^NetworkError/i.test(message)
             ? message
@@ -4609,11 +4724,13 @@ async function downloadCvFile(format = 'pdf') {
         // ── Step 3: Handle errors from the Worker ────────────────────
         if (!res.ok) {
             let errMsg = `${extension.toUpperCase()} generation failed`;
+            let errCode;
             try {
                 const errJSON = await res.json();
-                errMsg = errJSON.error || errMsg;
+                if (errJSON && typeof errJSON.error === 'string' && errJSON.error) errMsg = errJSON.error;
+                if (errJSON && typeof errJSON.code === 'string') errCode = errJSON.code;
             } catch (_) {}
-            throw Object.assign(new Error(errMsg), { status: res.status });
+            throw Object.assign(new Error(errMsg), { status: res.status, code: errCode });
         }
 
         // ── Step 4: Trigger the download ─────────────────────────────
@@ -4698,11 +4815,66 @@ async function downloadCvFile(format = 'pdf') {
             try { return await getExportAccessToken(); } catch (_) { return ''; }
         }
 
-        async function cvWorkerHeaders() {
-            const headers = { 'Content-Type': 'application/json' };
+        // After a Worker 401: ask Supabase for a fresh token, once. '' when that is not possible.
+        async function refreshCvWorkerToken() {
+            try {
+                const { data } = await window.mscSupabase.auth.refreshSession();
+                return data?.session?.access_token || '';
+            } catch (_) {
+                return '';
+            }
+        }
+
+        // Every protected cv-maker call (import and AI) goes through here. The token is read right before the request;
+        // without one nothing is sent (the CV never leaves the browser without a login) and the answer is
+        // { noToken: true }. A 401 gets one token refresh and one retry, never more.
+        async function cvWorkerFetch(path, payload, init = {}) {
             const token = await readCvWorkerToken();
-            if (token) headers.Authorization = `Bearer ${token}`;
-            return headers;
+            if (!token) return { response: null, noToken: true };
+            const body = JSON.stringify(payload);
+            const send = accessToken => fetch(`${WORKER_URL}${path}`, {
+                ...init,
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+                body
+            });
+            let response = await send(token);
+            if (response.status === 401) {
+                const fresh = await refreshCvWorkerToken();
+                if (fresh) response = await send(fresh);
+            }
+            return { response, noToken: false };
+        }
+
+        // Reads a Worker answer without trusting it to be JSON (a gateway can answer with an HTML page). null if not.
+        async function readCvWorkerJson(response) {
+            let text = '';
+            try { text = await response.text(); } catch (_) { return null; }
+            try {
+                const parsed = JSON.parse(text);
+                return parsed && typeof parsed === 'object' ? parsed : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        // The Worker's own sentence, only when it is plain text (never markup).
+        function cvWorkerSentence(res) {
+            const sentence = [res?.message, res?.error].find(v => typeof v === 'string' && v.trim() && !/[<>]/.test(v));
+            return sentence ? sentence.trim() : '';
+        }
+
+        // An import answer that is not JSON (a gateway page, an empty body): a plain sentence instead of markup.
+        function cvImportUnreadableMessage(response) {
+            if (response.status === 429) return 'The import service is busy right now. Please try again in a minute.';
+            return response.ok
+                ? 'The import answer could not be read. Please try again.'
+                : `The import service is not answering right now (${response.status}). Please try again in a minute.`;
+        }
+
+        function cvImportErrorText(error) {
+            if (error instanceof TypeError) return 'Could not reach the import service. Check your internet connection and try again.';
+            return String(error?.message || 'Please try again.');
         }
 
         // Set when a 401 opened the login box, so the AI error popup does not cover it.
@@ -4714,21 +4886,21 @@ async function downloadCvFile(format = 'pdf') {
             const controller = typeof AbortController === 'function' ? new AbortController() : null;
             const timer = controller ? setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS) : null;
             try {
-                const response = await fetch(`${WORKER_URL}${path}`, {
-                    method: 'POST',
-                    headers: await cvWorkerHeaders(),
-                    body: JSON.stringify(payload),
-                    ...(controller ? { signal: controller.signal } : {})
-                });
-                let res = null;
-                try { res = await response.json(); } catch (_) { res = null; }
+                const { response, noToken } = await cvWorkerFetch(path, payload, controller ? { signal: controller.signal } : {});
+                if (noToken) {
+                    setAiBusy(false);
+                    aiLoginPrompted = true;
+                    openTemplateLoginModal({ title: 'Log in to continue', text: 'Log in to your MSC account to use the AI tools.', returnHere: true });
+                    throw Object.assign(new Error('Please log in to use the AI.'), { status: 401 });
+                }
+                const res = await readCvWorkerJson(response);
                 if (response.status === 401) {
                     setAiBusy(false);
                     aiLoginPrompted = true;
-                    openTemplateLoginModal({ title: 'Please log in again', text: 'Log in to your MSC account to use the AI tools.' });
-                    throw Object.assign(new Error((res && (res.error || res.message)) || 'Please log in again to use the AI.'), { status: 401 });
+                    openTemplateLoginModal({ title: 'Please log in again', text: 'Log in to your MSC account to use the AI tools.', relogin: true });
+                    throw Object.assign(new Error(cvWorkerSentence(res) || 'Please log in again to use the AI.'), { status: 401 });
                 }
-                if (!res || typeof res !== 'object') {
+                if (!res) {
                     throw new Error(response.ok
                         ? 'The AI answer could not be read, so nothing was changed. Please try again.'
                         : `The AI is not answering right now (${response.status}), so nothing was changed. Please try again in a minute.`);
@@ -5618,17 +5790,17 @@ async function downloadCvFile(format = 'pdf') {
                     images.push(base64);
                 }
 
-                const response = await fetch(`${WORKER_URL}/convert`, {
-                    method: 'POST',
-                    headers: await cvWorkerHeaders(),
-                    body: JSON.stringify({ images: images })
-                });
-
-                if (response.status === 401) {
-                    openTemplateLoginModal({ title: 'Please log in again', text: 'Log in to your MSC account to import your CV.' });
+                const { response, noToken } = await cvWorkerFetch('/convert', { images: images });
+                if (noToken) {
+                    openTemplateLoginModal({ title: 'Log in to continue', text: 'Log in to your MSC account to import your CV.', returnHere: true });
                     return;
                 }
-                const res = await response.json();
+                const res = await readCvWorkerJson(response);
+                if (response.status === 401) {
+                    openTemplateLoginModal({ title: 'Please log in again', text: 'Log in to your MSC account to import your CV.', relogin: true });
+                    return;
+                }
+                if (!res) throw new Error(cvImportUnreadableMessage(response));
                 if (res.ok && res.data) {
                     cvData = normalizeImportedPayload(res.data);
                     ensureCvDataShape();
@@ -5643,10 +5815,10 @@ async function downloadCvFile(format = 'pdf') {
                     postToFrame();
                     createSnapshot('import');
                     showToast("CV Imported!");
-                } else throw new Error(res.error || res.message || "Unknown error");
+                } else throw new Error(cvWorkerSentence(res) || 'The CV could not be read. Please try again.');
             } catch (e) {
                 console.error(e);
-                showNoticeModal("Import Failed", "Import failed: " + e.message, true);
+                showNoticeModal("Import Failed", "Import failed: " + cvImportErrorText(e), true);
             } finally {
                 overlay.classList.remove('active');
                 input.value = '';
