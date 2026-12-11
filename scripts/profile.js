@@ -1,6 +1,6 @@
 import { calculateProfileCompletion, getProfileCompletionItems, hasResumeEvidence, formatSchoolScore, isSchoolEducationComplete, normalizeSchoolScoreType, normalizeSchoolScoreValue } from './profile-completion.js?v=20261125_1';
 import { checkCvOnFile, markCvOnFile, readCvOnFile } from './cv-on-file.js?v=20261125_1';
-import { sendCvToStorage, readCvForProfile, listStoredCvPages, cvUploadFailureMessage, newUploadId } from './cv-upload.js?v=20261211_1';
+import { sendCvToStorage, readCvForProfile, listStoredCvPages, cvUploadFailureMessage, newUploadId, checkCvUpload, removeStoredCv, UPLOAD_ID_RETRY_MS } from './cv-upload.js?v=20261211_1';
 
 const supabaseUrl = 'https://auth.mystudentclub.com';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0';
@@ -3295,7 +3295,7 @@ function currentCvCopy() {
             const known = readCvOnFile(localStorage, uid);
             cvInMemory = {
                 uid, images, pdf: localStorage.getItem('userCVPdf') || '', text: localStorage.getItem('userCVText') || '',
-                stored: Boolean(known && known.state === 'yes'), ocrText: '', uploadId: newUploadId()
+                stored: Boolean(known && known.state === 'yes'), ocrText: '', ...freshUpload()
             };
             return cvInMemory;
         }
@@ -3305,8 +3305,20 @@ function currentCvCopy() {
 
 function rememberCv(images, pdf, text) {
     cvInMemory = currentUser?.id && images?.length
-        ? { uid: currentUser.id, images, pdf: pdf || '', text: text || '', stored: false, ocrText: '', uploadId: newUploadId() }
+        ? { uid: currentUser.id, images, pdf: pdf || '', text: text || '', stored: false, ocrText: '', ...freshUpload() }
         : null;
+}
+
+// A new upload: its own id, when it was made (an id is sent again for at most UPLOAD_ID_RETRY_MS: the Worker refuses
+// older ones) and how it was first sent ('plain' or 'fields': a retry of the same id is always sent the same way, so
+// an auto-fill upload, which the Worker stores only once the AI found it is a CV, never becomes an unchecked plain one).
+function freshUpload() {
+    return { uploadId: newUploadId(), uploadIdAt: Date.now(), uploadMode: '' };
+}
+
+// Before a send: an id past its retry lifetime is replaced (a new upload).
+function keepUploadIdFresh(cv) {
+    if (!cv.uploadIdAt || Date.now() - cv.uploadIdAt > UPLOAD_ID_RETRY_MS) Object.assign(cv, freshUpload());
 }
 
 async function accessToken() {
@@ -3332,10 +3344,19 @@ function storeCvNow() {
     cvSendingFor = cv;
     renderCvNotice('sending');
     const sending = (async () => {
-        const result = await sendCvToStorage(
-            { token: await accessToken(), images: cv.images, pdf: cv.pdf, pdfText: cv.text, uploadId: cv.uploadId },
-            { timeoutMs: CV_BACKUP_TIMEOUT_MS }
-        );
+        keepUploadIdFresh(cv);
+        const token = await accessToken();
+        const args = { token, images: cv.images, pdf: cv.pdf, pdfText: cv.text, uploadId: cv.uploadId };
+        let result;
+        if (cv.uploadMode === 'fields') {
+            // This id was first sent as an auto-fill: sent again the same way (the Worker stores it only once the AI
+            // found it is a CV). The fields are not used here.
+            const read = await readCvForProfile({ ...args, portalType: cv.portalType || '' }, { timeoutMs: CV_READ_TIMEOUT_MS });
+            result = { stored: read.stored, ocrText: read.ocrText, reason: read.reason || 'server', message: read.message, detail: read.error, uploadState: read.uploadState };
+        } else {
+            cv.uploadMode = 'plain';
+            result = await sendCvToStorage(args, { timeoutMs: CV_BACKUP_TIMEOUT_MS });
+        }
         return settleCvUpload(cv, result);
     })().finally(() => { if (cvSending === sending) { cvSending = null; cvSendingFor = null; } });
     cvSending = sending;
@@ -3362,8 +3383,9 @@ function settleCvUpload(cv, result) {
         refreshHeader();
         return true;
     }
-    // That upload will never become the CV (the Worker said so): "Upload it now" sends it as a new upload.
-    if (result.uploadState === 'failed') cv.uploadId = newUploadId();
+    // That upload will never become the CV (failed), or its id is too old to retry (expired): "Upload it now" sends it
+    // as a new upload.
+    if (result.uploadState === 'failed' || result.uploadState === 'expired') Object.assign(cv, freshUpload());
     // Not marked "no CV" here: an earlier CV may still be in storage, and hire.msc's check says which.
     console.error('CV did not reach storage:', result.reason, result.detail);
     clearCloudSyncFlag();
@@ -3381,10 +3403,13 @@ function readAndStoreCv(portalType) {
     const run = async () => {
         const wasStored = cv.stored;
         const token = await accessToken();
-        const result = await readCvForProfile(
-            { token, images: cv.images, pdf: cv.pdf, pdfText: cv.text, portalType, uploadId: cv.uploadId },
-            { timeoutMs: CV_READ_TIMEOUT_MS }
-        );
+        if (!wasStored) {
+            keepUploadIdFresh(cv);
+            if (!cv.uploadMode) cv.uploadMode = 'fields';
+            cv.portalType = portalType;
+        }
+        const readArgs = { token, images: cv.images, pdf: cv.pdf, pdfText: cv.text, portalType, uploadId: cv.uploadId };
+        let result = await readCvForProfile(readArgs, { timeoutMs: CV_READ_TIMEOUT_MS });
         if (wasStored) {
             renderCvNotice(null);
             return { ...result, stored: true }; // already stored: only the fields were wanted
@@ -3401,19 +3426,23 @@ function readAndStoreCv(portalType) {
         );
         // Today's auto-fills are used up: the Worker refused the whole call (before storing anything, so the same
         // upload id is still unused), and the CV still has to be stored: a deliberate plain upload.
-        if (!result.stored && result.error === 'daily_fields') upload = await plainUpload();
-        // We stopped waiting (or the Worker could not confirm it), and readCvForProfile already asked about this
-        // upload. Not decided yet: send the SAME upload again (same id). The Worker never stores an id twice: one it
-        // has is answered "uploaded", one still being stored "in_progress" (so wait once), one that never arrived is
-        // stored now. One the Worker refused for good ('failed', e.g. not a CV) is never sent again by itself: that
-        // would store a file the AI did not accept.
-        const undecided = result.reason === 'timeout' || result.uploadState === 'pending' || result.uploadState === 'unknown';
-        if (!result.stored && undecided && result.uploadState !== 'failed') {
+        if (!result.stored && result.error === 'daily_fields') {
+            cv.uploadMode = 'plain';
             upload = await plainUpload();
-            if (!upload.stored && upload.detail === 'in_progress') {
-                await new Promise((resolve) => setTimeout(resolve, 20000));
-                upload = await plainUpload();
-            }
+        }
+        // We stopped waiting (or the answer was cut off), and readCvForProfile already asked about this upload. Never a
+        // plain upload here: that would store a file the AI did not check. Instead:
+        //   'pending' (the Worker is still on it): asked once more after a pause;
+        //   'unknown' (the Worker never got it): the SAME auto-fill again, same id (the Worker never stores an id twice);
+        //   'failed' / 'expired' / not decided: the student is told and "Upload it now" starts over.
+        if (!result.stored && result.error !== 'daily_fields' && result.uploadState === 'pending') {
+            await new Promise((resolve) => setTimeout(resolve, 20000));
+            const state = await checkCvUpload(token, cv.uploadId);
+            upload = { ...upload, stored: state === 'current' || state === 'replaced', uploadState: state || 'pending' };
+        } else if (!result.stored && result.uploadState === 'unknown' && (result.reason === 'timeout' || result.reason === 'network')) {
+            const again = await readCvForProfile(readArgs, { timeoutMs: CV_READ_TIMEOUT_MS });
+            if (again.fields) result = again;
+            upload = { stored: again.stored, ocrText: again.ocrText, reason: again.reason || 'server', message: again.message, detail: again.error, uploadState: again.uploadState };
         }
         // settleCvUpload tells the student when the CV did not get there; reported stops the caller saying it again.
         const stored = settleCvUpload(cv, upload);
@@ -3649,7 +3678,16 @@ async function writeProfileRecord(profileData, ocrText, extraColumns) {
     // over newer app edits or over keys this form has no input for. The write is conditioned on the
     // updated_at just read (as the app does), so an app save landing in between is merged, not lost.
     const state = window.MSCProfileState;
-    const removingResume = resumeRemovedInTab;
+    let removingResume = resumeRemovedInTab;
+    if (removingResume) {
+        // The Worker removes the CV (a new generation with no CV) and clears its text with that generation. When it
+        // cannot, the CV stays on file here too and the next save tries again.
+        const out = await removeStoredCv(await accessToken());
+        if (!out.removed) {
+            removingResume = false;
+            showToast('We could not remove your resume just now. Please try again in a minute.', 'warning', 9000);
+        }
+    }
     const sendingOcr = !removingResume && ocrChangedInTab && !!(ocrText || '').trim();
     let merged = null;
     let written = false;
@@ -3672,9 +3710,7 @@ async function writeProfileRecord(profileData, ocrText, extraColumns) {
             delete merged.cv_cloud_synced;
         }
         const record = { profile: merged, updated_at: new Date().toISOString(), ...extraColumns };
-        // ocr_cv is written by the resume Worker only (with the upload's generation). The page only clears it when the
-        // student removes the CV here.
-        if (removingResume) record.ocr_cv = '';
+        // ocr_cv is written by the resume Worker only (with the upload's or the removal's generation), never here.
         lastRecord = record;
 
         if (!row) {
