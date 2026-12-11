@@ -7,7 +7,7 @@ window.addEventListener('message', (event) => {
     // Only the CV Builder page (this site) may drive a template. A message from any other origin (another site
     // framing this page) is dropped, and the templates' own message listeners (registered after this one) never
     // see it.
-    if (event.origin !== window.location.origin) {
+    if (!cvMessageFromThisSite(event)) {
         event.stopImmediatePropagation();
         return;
     }
@@ -20,6 +20,18 @@ window.addEventListener('message', (event) => {
     window._hasReceivedData = true;
     renderCV(data.payload);
 });
+
+// A message from this site: its origin is ours, or (an engine that leaves `origin` empty) it comes from our own
+// parent window and that parent is on this site. A page on another site that frames a template is never accepted.
+function cvMessageFromThisSite(event) {
+    if (event.origin === window.location.origin) return true;
+    if (event.origin) return false;
+    try {
+        return event.source === window.parent && window.parent !== window && window.parent.location.origin === window.location.origin;
+    } catch (e) {
+        return false;   // a parent on another site: its location can't even be read
+    }
+}
 
 // The markup a CV may carry into a template: formatting tags only. Anything that can load or run something is
 // removed with its content; other unknown tags are unwrapped (their text stays). Attributes: class, a style without
