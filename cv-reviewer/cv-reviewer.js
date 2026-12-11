@@ -953,13 +953,12 @@ async function analyzeCv() {
         await refreshAuthUser();
         updateAuthUI();
 
+        // The reviewer needs a login for every review (the Worker refuses one without a token).
         if (!authUser) {
-            if (getIpReviewCount() >= IP_REVIEW_LIMIT) {
-                loadingSection.style.display = 'none';
-                landingSection.style.display = 'block';
-                openReviewLoginModal();
-                return;
-            }
+            loadingSection.style.display = 'none';
+            landingSection.style.display = 'block';
+            openReviewLoginModal();
+            return;
         } else if (!isPremiumEnrolled) {
             const lifetimeCount = await getFreeUserLifetimeCount();
             if (lifetimeCount >= FREE_USER_LIFETIME_LIMIT) {
@@ -990,20 +989,27 @@ async function analyzeCv() {
                 'Origin': window.location.origin,
                 ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {})
             },
-            body: JSON.stringify({ images: pdfImages, isPremium: isPremiumEnrolled })
+            body: JSON.stringify({ images: pdfImages })
         });
 
         stopLoadingAnimation();
 
+        if (response.status === 401) {
+            loadingSection.style.display = 'none';
+            landingSection.style.display = 'block';
+            openReviewLoginModal();
+            return;
+        }
+
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response.' }));
-            throw new Error(`Analysis failed: ${response.status} - ${errorData.error || response.statusText}`);
+            throw new Error(errorData.message || errorData.error || 'Something went wrong. Please try again.');
         }
 
         const data = await response.json();
 
         if (!data.ok || !data.response) {
-            throw new Error(`Analysis unsuccessful: ${data.error || 'Received invalid data from server.'}`);
+            throw new Error(data.message || data.error || 'Received invalid data from server.');
         }
 
         analysisResultText = data.response;

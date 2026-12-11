@@ -504,14 +504,14 @@
         window.addEventListener('online', flushCvSync);
 
         // Initialization: the normal Builder starts at once; Articleship mode starts only from the gate's onAllow.
-        function startBuilder() {
+        function startBuilder(options = {}) {
             if ('scrollRestoration' in window.history) {
                 window.history.scrollRestoration = 'manual';
             }
 
             // Check if redirecting from CV Reviewer to import
             const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('import_from_reviewer') === 'true' && localStorage.getItem('import_cv_images')) {
+            if (!options.skipReviewerImport && urlParams.get('import_from_reviewer') === 'true' && localStorage.getItem('import_cv_images')) {
                 handleReviewerImport();
                 return;
             }
@@ -816,16 +816,26 @@
             const storedImages = localStorage.getItem('import_cv_images');
             if (!storedImages) return;
 
+            // Import needs the student's login (the CV Worker refuses it without one).
+            if (!(await readCvWorkerToken())) {
+                deferReviewerImportForLogin();
+                return;
+            }
+
             showImportLoadingOverlay();
 
             try {
                 const images = JSON.parse(storedImages);
                 const response = await fetch(`${WORKER_URL}/convert`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: await cvWorkerHeaders(),
                     body: JSON.stringify({ images: images })
                 });
 
+                if (response.status === 401) {
+                    deferReviewerImportForLogin();
+                    return;
+                }
                 const res = await response.json();
                 if (res.ok && res.data) {
                     cvData = normalizeImportedPayload(res.data);
@@ -876,7 +886,7 @@
                     }
                     showToast("CV Imported successfully from Reviewer!");
                 } else {
-                    throw new Error(res.error || "Failed to parse CV");
+                    throw new Error(res.error || res.message || "Failed to parse CV");
                 }
             } catch (e) {
                 console.error("Import failed:", e);
@@ -889,6 +899,19 @@
             } finally {
                 hideImportLoadingOverlay();
             }
+        }
+
+        // Logged out (or the login expired): open the builder as usual and keep the CV images and the link, so the
+        // import runs when the student comes back logged in. The Log in button returns here.
+        function deferReviewerImportForLogin() {
+            startBuilder({ skipReviewerImport: true });
+            landingLoginPromptShown = true; // keep this message instead of the general welcome one
+            openTemplateLoginModal({
+                title: 'Log in to import your CV',
+                text: 'Log in to your MSC account to import your CV from the reviewer. Your CV is kept on this device until then.'
+            });
+            const loginLink = document.querySelector('#template-login-overlay a[href^="/login.html"]');
+            if (loginLink) loginLink.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
         }
 
         function showImportLoadingOverlay() {
@@ -4492,7 +4515,7 @@ function showExportError(error, extension) {
     const message = String((error && error.message) || '').trim();
     if (!overlay || !title || !text) { console.error('Export error popup is missing from the page.'); return; }
     title.textContent = `Could not download your ${kind}`;
-    text.textContent = status === 429
+    text.textContent = (status === 429 && !(error && error.code))
         ? 'Our servers are busy right now. Please try again in a minute.'
         : (message && !/^Failed to fetch$|^Load failed$|^NetworkError/i.test(message)
             ? message
@@ -4565,6 +4588,13 @@ async function downloadCvFile(format = 'pdf') {
             });
 
             if (res.status === 429) {
+                let refusal = null;
+                try { refusal = await res.clone().json(); } catch (_) {}
+                const code = refusal && refusal.code;
+                // Daily limits, "one at a time" and "busy today" won't clear in 3 seconds: show the Worker's sentence now.
+                if (code && code !== 'capacity' && code !== 'rate_limited') {
+                    throw Object.assign(new Error(refusal.error || refusal.message || 'Please try again later.'), { status: 429, code });
+                }
                 retries--;
                 if (retries === 0) {
                     throw Object.assign(new Error("Servers are currently experiencing high traffic. Please try again in a minute."), { status: 429 });
@@ -4655,19 +4685,49 @@ async function downloadCvFile(format = 'pdf') {
             };
         }
 
+        // The CV Worker (import and AI) needs the student's Supabase login token on every call. The Supabase client
+        // may still be loading when the page opens straight into an import, so wait for it briefly.
+        async function readCvWorkerToken() {
+            if (!window.mscSupabase && typeof window.addEventListener === 'function') {
+                await new Promise(resolve => {
+                    window.addEventListener('msc-supabase-ready', resolve, { once: true });
+                    setTimeout(resolve, 5000);
+                });
+            }
+            if (!window.mscSupabase || typeof getExportAccessToken !== 'function') return '';
+            try { return await getExportAccessToken(); } catch (_) { return ''; }
+        }
+
+        async function cvWorkerHeaders() {
+            const headers = { 'Content-Type': 'application/json' };
+            const token = await readCvWorkerToken();
+            if (token) headers.Authorization = `Bearer ${token}`;
+            return headers;
+        }
+
+        // Set when a 401 opened the login box, so the AI error popup does not cover it.
+        let aiLoginPrompted = false;
+
         async function callCvWorker(path, payload) {
+            aiLoginPrompted = false;
             // Old WebViews without AbortController still work, just without the time limit.
             const controller = typeof AbortController === 'function' ? new AbortController() : null;
             const timer = controller ? setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS) : null;
             try {
                 const response = await fetch(`${WORKER_URL}${path}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: await cvWorkerHeaders(),
                     body: JSON.stringify(payload),
                     ...(controller ? { signal: controller.signal } : {})
                 });
                 let res = null;
                 try { res = await response.json(); } catch (_) { res = null; }
+                if (response.status === 401) {
+                    setAiBusy(false);
+                    aiLoginPrompted = true;
+                    openTemplateLoginModal({ title: 'Please log in again', text: 'Log in to your MSC account to use the AI tools.' });
+                    throw Object.assign(new Error((res && (res.error || res.message)) || 'Please log in again to use the AI.'), { status: 401 });
+                }
                 if (!res || typeof res !== 'object') {
                     throw new Error(response.ok
                         ? 'The AI answer could not be read, so nothing was changed. Please try again.'
@@ -4684,7 +4744,7 @@ async function downloadCvFile(format = 'pdf') {
         }
 
         function aiFailureMessage(res, fallback = 'The AI could not finish, so nothing was changed. Please try again.') {
-            let message = String(res?.error || fallback);
+            let message = String(res?.error || res?.message || fallback);
             const lines = Array.isArray(res?.failed_lines) ? res.failed_lines.filter(Boolean) : [];
             if (lines.length) {
                 message += `\n\nAdd a little detail to these lines (what you did, for whom, how many), then try again:\n• ${lines.slice(0, 6).join('\n• ')}`;
@@ -4727,6 +4787,7 @@ async function downloadCvFile(format = 'pdf') {
 
         function showAiError(title, message) {
             setAiBusy(false);
+            if (aiLoginPrompted) { aiLoginPrompted = false; return; } // the login box is already open
             if (typeof showNoticeModal === 'function') showNoticeModal(title, message, true);
             else alert(message);
         }
@@ -5559,10 +5620,14 @@ async function downloadCvFile(format = 'pdf') {
 
                 const response = await fetch(`${WORKER_URL}/convert`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: await cvWorkerHeaders(),
                     body: JSON.stringify({ images: images })
                 });
 
+                if (response.status === 401) {
+                    openTemplateLoginModal({ title: 'Please log in again', text: 'Log in to your MSC account to import your CV.' });
+                    return;
+                }
                 const res = await response.json();
                 if (res.ok && res.data) {
                     cvData = normalizeImportedPayload(res.data);
@@ -5578,7 +5643,7 @@ async function downloadCvFile(format = 'pdf') {
                     postToFrame();
                     createSnapshot('import');
                     showToast("CV Imported!");
-                } else throw new Error(res.error || "Unknown error");
+                } else throw new Error(res.error || res.message || "Unknown error");
             } catch (e) {
                 console.error(e);
                 showNoticeModal("Import Failed", "Import failed: " + e.message, true);
