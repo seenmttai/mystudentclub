@@ -49,17 +49,21 @@
         const directDomainParam = urlParams.get('domain');
         const directDomain = data.DOMAINS.find(d => d.id === directDomainParam);
 
+        const isPlainObj = v => Boolean(v && typeof v === 'object' && !Array.isArray(v));
         const state = {
             view: urlDecoded ? 'results' : (directDomain ? 'explore-domain' : 'landing'),
             stage: engine.normalizeStage((urlDecoded && urlDecoded.stage) || saved.stage || 'inter', data),
-            answers: urlDecoded ? { ...urlDecoded.answers } : (saved.answers && typeof saved.answers === 'object' ? { ...saved.answers } : {}),
+            answers: urlDecoded ? { ...urlDecoded.answers } : (isPlainObj(saved.answers) ? { ...saved.answers } : {}),
             step: 0,
             activeDomainId: directDomain ? directDomain.id : null,
+            enteredViaSkip: Boolean(directDomain),
             courseFilter: 'All',
             showCompare: false,
             dirQuery: '',
             dirCluster: 'all',
-            sprintTicks: (saved.sprintTicks && typeof saved.sprintTicks === 'object') ? { ...saved.sprintTicks } : {},
+            sprintTicks: isPlainObj(saved.sprintTicks) ? { ...saved.sprintTicks } : {},
+            realityRatings: isPlainObj(saved.realityRatings) ? { ...saved.realityRatings } : {},
+            domainPrefs: isPlainObj(saved.domainPrefs) ? { ...saved.domainPrefs } : {},
             autoTimer: null
         };
 
@@ -84,7 +88,9 @@
             writeStorage({
                 stage: state.stage,
                 answers: state.answers,
-                sprintTicks: state.sprintTicks
+                sprintTicks: state.sprintTicks,
+                realityRatings: state.realityRatings,
+                domainPrefs: state.domainPrefs
             });
         }
 
@@ -104,18 +110,253 @@
             return global.location.origin + global.location.pathname + hash;
         }
 
+        function getDomainShareUrl(domainId) {
+            const query = '?domain=' + encodeURIComponent(domainId);
+            if (typeof global.location === 'undefined') return query;
+            return global.location.origin + global.location.pathname + query;
+        }
+
+        function updateHashForResults() {
+            if (typeof global.history !== 'undefined' && typeof global.history.replaceState === 'function') {
+                try {
+                    const hash = '#' + engine.encodeShareState(state.stage, state.answers, data);
+                    global.history.replaceState(null, '', global.location.pathname + hash);
+                } catch (_) { /* ignore */ }
+            }
+        }
+
+        function updateUrlForDomain(domainId) {
+            if (typeof global.history !== 'undefined' && typeof global.history.replaceState === 'function') {
+                try {
+                    global.history.replaceState(null, '', global.location.pathname + '?domain=' + encodeURIComponent(domainId));
+                } catch (_) { /* ignore */ }
+            }
+        }
+
+        function clearUrlParams() {
+            if (typeof global.history !== 'undefined' && typeof global.history.replaceState === 'function') {
+                try {
+                    global.history.replaceState(null, '', global.location.pathname);
+                } catch (_) { /* ignore */ }
+            }
+        }
+
+        function renderFresherBanner(dom) {
+            const subline = dom
+                ? `Targeting ${dom.shortName}? This program has helped 1000s of newly qualified CAs land Big 4 & top corporate roles — domain clarity, ATS CV, applications & technical interviews.`
+                : 'This program has helped 1000s of newly qualified CAs land Big 4 & top corporate roles — domain clarity, ATS CV, applications & technical interviews.';
+
+            return `
+              <a class="dit-fresher-banner dit-no-print" href="/msc-ca-fresher-program/" data-testid="ca-fresher-banner" aria-label="MSC CA Fresher Program: view program">
+                <span class="dit-fpb-body">
+                  <span class="dit-fpb-eyebrow">MSC CA Fresher Program</span>
+                  <span class="dit-fpb-title">Launch Your <em>CA Fresher</em> Career</span>
+                  <span class="dit-fpb-sub">${esc(subline)}</span>
+                  <span class="dit-fpb-steps" aria-label="What the program covers">
+                    <span>Domain</span>
+                    <span>ATS CV</span>
+                    <span>Applications</span>
+                    <span>Interviews</span>
+                  </span>
+                </span>
+                <span class="dit-fpb-cta">View Program
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </span>
+              </a>
+            `;
+        }
+
+        function renderWorkRhythm(dom) {
+            if (!dom || !dom.workRhythm) return '';
+            return `
+              <div class="dit-rhythm-strip" aria-label="Typical work rhythm">
+                <div class="dit-rhythm-item">
+                  <span class="dit-rhythm-label">Typical Hours</span>
+                  <span class="dit-rhythm-val">${esc(dom.workRhythm.hours)}</span>
+                </div>
+                <div class="dit-rhythm-item">
+                  <span class="dit-rhythm-label">Busy Season</span>
+                  <span class="dit-rhythm-val">${esc(dom.workRhythm.busy)}</span>
+                </div>
+                <div class="dit-rhythm-item">
+                  <span class="dit-rhythm-label">Travel</span>
+                  <span class="dit-rhythm-val">${esc(dom.workRhythm.travel)}</span>
+                </div>
+              </div>
+            `;
+        }
+
+        function renderPrefButtons(domId) {
+            const pref = state.domainPrefs[domId] || null;
+            return `
+              <div class="dit-verdict-bar dit-no-print" role="group" aria-label="Mark whether this domain fits you">
+                <button type="button" class="dit-verdict-btn dit-verdict-like${pref === 'like' ? ' active' : ''}" data-action="set-domain-pref" data-domain="${esc(domId)}" data-pref="like" aria-pressed="${pref === 'like' ? 'true' : 'false'}">
+                  ${pref === 'like' ? '✓ Shortlisted' : '👍 Shortlist (Like)'}
+                </button>
+                <button type="button" class="dit-verdict-btn dit-verdict-dislike${pref === 'dislike' ? ' active' : ''}" data-action="set-domain-pref" data-domain="${esc(domId)}" data-pref="dislike" aria-pressed="${pref === 'dislike' ? 'true' : 'false'}">
+                  ${pref === 'dislike' ? '✕ Ruled Out' : '👎 Not for Me'}
+                </button>
+              </div>
+            `;
+        }
+
+        function renderPrefSummaryBar() {
+            const summary = engine.summarizePreferences(state.domainPrefs, data);
+            if (!summary.liked.length && !summary.disliked.length) return '';
+            return `
+              <div class="dit-pref-summary dit-no-print" aria-label="Your shortlisted and ruled out domains">
+                ${summary.liked.length ? `
+                  <div class="dit-pref-group">
+                    <span class="dit-pref-tag dit-pref-tag-like">Shortlisted (${summary.liked.length}):</span>
+                    <div class="dit-pref-chips">
+                      ${summary.liked.map(d => `
+                        <button type="button" class="dit-pref-chip dit-pref-chip-like" data-action="skip-to-domain" data-domain="${esc(d.id)}">${esc(d.shortName)}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+                ${summary.disliked.length ? `
+                  <div class="dit-pref-group">
+                    <span class="dit-pref-tag dit-pref-tag-dislike">Not for Me (${summary.disliked.length}):</span>
+                    <div class="dit-pref-chips">
+                      ${summary.disliked.map(d => `
+                        <button type="button" class="dit-pref-chip dit-pref-chip-dislike" data-action="skip-to-domain" data-domain="${esc(d.id)}">${esc(d.shortName)}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+        }
+
+        function renderRealityCheckSection(dom, isFromTest) {
+            const ratings = state.realityRatings[dom.id] || {};
+            const rc = engine.scoreRealityCheck(dom.id, ratings, data);
+            if (!rc) return '';
+            const pref = state.domainPrefs[dom.id] || null;
+
+            const badgeText = rc.ratedCount > 0
+                ? `${rc.ratedCount} / ${rc.total} Rated · ${rc.fitPct}% Liked`
+                : '60-Second Reality Check';
+
+            return `
+              <section class="dit-section dit-reality-section" aria-labelledby="dit-reality-h">
+                <div class="dit-section-head">
+                  <div>
+                    <h2 id="dit-reality-h">What You’ll Like vs Dislike in ${esc(dom.shortName)}</h2>
+                    <p class="dit-section-lead">Skip the hype — see the real highs, real trade-offs, and test your gut feel on 6 day-to-day moments.</p>
+                  </div>
+                  <div class="dit-reality-head-meta dit-no-print">
+                    <span class="dit-badge ${rc.status === 'strong' ? 'dit-badge-free' : (rc.status === 'rethink' ? 'dit-badge-warn' : 'dit-badge-core')}">${esc(badgeText)}</span>
+                    ${rc.ratedCount > 0 ? `
+                      <button type="button" class="dit-btn dit-btn-ghost dit-btn-sm" data-action="reset-reality" data-domain="${esc(dom.id)}">Reset</button>
+                    ` : ''}
+                  </div>
+                </div>
+
+                <div class="dit-reality-cols">
+                  <div class="dit-like-card">
+                    <h3>What You’ll Likely Enjoy</h3>
+                    <ul>
+                      ${(dom.likes || []).map(line => `<li>${esc(line)}</li>`).join('')}
+                    </ul>
+                  </div>
+                  <div class="dit-dislike-card">
+                    <h3>What Might Drain You (Think Twice)</h3>
+                    <ul>
+                      ${(dom.dislikes || []).map(line => `<li>${esc(line)}</li>`).join('')}
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="dit-check-wrap dit-no-print">
+                  <div class="dit-check-intro">
+                    <strong>Test Your Fit in 30 Seconds:</strong> Tap <em>Like</em> or <em>Dislike</em> on these 6 real ${esc(dom.shortName)} work moments to see if this domain genuinely suits you.
+                  </div>
+                  <div class="dit-check-list">
+                    ${(dom.realityChecks || []).map(item => {
+                        const val = ratings[item.id] || null;
+                        const kindLabel = item.kind === 'tradeoff' ? 'Real Trade-off' : 'Core Work';
+                        return `
+                          <div class="dit-check-row${val ? ' rated-' + val : ''}">
+                            <div class="dit-check-copy">
+                              <span class="dit-check-kind dit-check-kind-${esc(item.kind)}">${kindLabel}</span>
+                              <span class="dit-check-text">${esc(item.text)}</span>
+                            </div>
+                            <div class="dit-check-actions" role="group" aria-label="Rate: ${esc(item.text)}">
+                              <button type="button" class="dit-check-btn dit-check-like${val === 'like' ? ' active' : ''}" data-action="rate-reality" data-domain="${esc(dom.id)}" data-check="${esc(item.id)}" data-val="like" aria-pressed="${val === 'like' ? 'true' : 'false'}">👍 Like</button>
+                              <button type="button" class="dit-check-btn dit-check-dislike${val === 'dislike' ? ' active' : ''}" data-action="rate-reality" data-domain="${esc(dom.id)}" data-check="${esc(item.id)}" data-val="dislike" aria-pressed="${val === 'dislike' ? 'true' : 'false'}">👎 Dislike</button>
+                            </div>
+                          </div>
+                        `;
+                    }).join('')}
+                  </div>
+
+                  <div class="dit-fit-verdict dit-fit-${esc(rc.status)}" aria-live="polite">
+                    <div class="dit-fit-top">
+                      <strong>${esc(rc.headline)}</strong>
+                      ${rc.ratedCount > 0 ? `
+                        <span class="dit-fit-counts">${rc.likeCount} Liked · ${rc.dislikeCount} Disliked</span>
+                      ` : ''}
+                    </div>
+                    ${rc.ratedCount > 0 ? `
+                      <div class="dit-fit-meter" role="progressbar" aria-valuenow="${rc.fitPct}" aria-valuemin="0" aria-valuemax="100" aria-label="Domain reality check fit percentage">
+                        <div class="dit-fit-meter-fill" style="width:${Math.max(4, rc.fitPct)}%"></div>
+                      </div>
+                    ` : ''}
+                    <p class="dit-fit-summary">${esc(rc.summary)}</p>
+
+                    ${rc.status === 'strong' ? `
+                      <div class="dit-actions">
+                        ${pref !== 'like' ? `
+                          <button type="button" class="dit-btn dit-btn-primary dit-btn-sm" data-action="set-domain-pref" data-domain="${esc(dom.id)}" data-pref="like">✓ Save ${esc(dom.shortName)} to Shortlist</button>
+                        ` : ''}
+                        <a class="dit-btn dit-btn-secondary dit-btn-sm" href="#dit-areas-h">Jump to Free Upskilling Plan ↓</a>
+                      </div>
+                    ` : ''}
+
+                    ${(rc.status === 'tradeoff_warning' || rc.status === 'mixed' || rc.status === 'rethink') ? `
+                      ${rc.alternatives.length ? `
+                        <div class="dit-alt-wrap">
+                          <span class="dit-alt-label">Compare closer alternatives instead:</span>
+                          <div class="dit-alt-grid">
+                            ${rc.alternatives.map(alt => `
+                              <button type="button" class="dit-alt-card" data-action="${isFromTest ? 'select-domain' : 'skip-to-domain'}" data-domain="${esc(alt.id)}">
+                                <strong>Check ${esc(alt.shortName)} →</strong>
+                                <span>${esc(alt.why)}</span>
+                              </button>
+                            `).join('')}
+                          </div>
+                        </div>
+                      ` : ''}
+                      <div class="dit-actions" style="margin-top:12px;">
+                        ${rc.status === 'rethink' && pref !== 'dislike' ? `
+                          <button type="button" class="dit-btn dit-btn-secondary dit-btn-sm" data-action="set-domain-pref" data-domain="${esc(dom.id)}" data-pref="dislike">👎 Mark ${esc(dom.shortName)} as Not for Me</button>
+                        ` : ''}
+                        ${!isFromTest ? `
+                          <button type="button" class="dit-btn dit-btn-primary dit-btn-sm" data-action="start-quiz">Not Sure? Take 2-Min Full Test →</button>
+                        ` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              </section>
+            `;
+        }
+
         function renderLanding() {
             const hasSaved = hasCompletedSavedTest();
             const partialCount = Object.keys(state.answers).filter(k => Boolean(state.answers[k])).length;
+            const prefSummary = engine.summarizePreferences(state.domainPrefs, data);
 
             root.innerHTML = `
               <section class="dit-hero" aria-labelledby="dit-hero-title">
                 <span class="dit-eyebrow">Free CA Student Resource · My Student Club</span>
                 <h1 id="dit-hero-title">Discover Your <span class="dit-accent">CA Domain</span> &amp; Free Upskilling Plan</h1>
-                <p class="dit-lead">Answer 12 simple, fixed questions to find which CA career domains genuinely match your interest — and get a tailored list of free upskilling areas, proof-of-work mini-projects and verified 100% free courses.</p>
+                <p class="dit-lead">Take a 2-minute 12-question test to discover your best-fit CA domains — or skip the test and pick your target domain directly to see what you’ll genuinely like, what might drain you, and 100% free courses.</p>
                 <div class="dit-pills">
                   <span class="dit-pill"><span class="dit-pill-dot"></span>12 Fixed Questions · ~2 Min</span>
-                  <span class="dit-pill"><span class="dit-pill-dot purple"></span>10 Core CA Domains</span>
+                  <span class="dit-pill"><span class="dit-pill-dot purple"></span>Skip &amp; Test Any Target Domain</span>
                   <span class="dit-pill"><span class="dit-pill-dot green"></span>100% Free Courses &amp; Simulations</span>
                 </div>
 
@@ -135,23 +376,52 @@
                   <button type="button" class="dit-btn dit-btn-primary" data-action="start-quiz">
                     ${partialCount > 0 && !hasSaved ? `Continue Test (${partialCount}/${data.QUESTIONS.length}) →` : 'Start Free 12-Question Test →'}
                   </button>
+                  <button type="button" class="dit-btn dit-btn-secondary" data-action="open-directory">
+                    Skip Test &amp; Pick Target Domain →
+                  </button>
                   ${hasSaved ? `
                     <button type="button" class="dit-btn dit-btn-secondary" data-action="open-saved-results">View My Saved Plan</button>
                   ` : ''}
-                  <button type="button" class="dit-btn dit-btn-secondary" data-action="open-directory">Browse All 10 Domains &amp; Free Courses</button>
+                </div>
+
+                <div class="dit-skip-bar" aria-labelledby="dit-skip-heading">
+                  <div class="dit-skip-head">
+                    <span class="dit-skip-label" id="dit-skip-heading">Already have a target domain? Skip the test &amp; check what you’ll like vs dislike:</span>
+                    ${(prefSummary.liked.length || prefSummary.disliked.length) ? `
+                      <span class="dit-skip-tally">
+                        ${prefSummary.liked.length ? `👍 ${prefSummary.liked.length} shortlisted` : ''}
+                        ${prefSummary.liked.length && prefSummary.disliked.length ? ' · ' : ''}
+                        ${prefSummary.disliked.length ? `👎 ${prefSummary.disliked.length} ruled out` : ''}
+                      </span>
+                    ` : ''}
+                  </div>
+                  <div class="dit-skip-chips">
+                    ${data.DOMAINS.map(dom => {
+                        const pref = state.domainPrefs[dom.id];
+                        const mark = pref === 'like' ? '✓ ' : (pref === 'dislike' ? '✕ ' : '');
+                        const cls = pref === 'like' ? ' pref-like' : (pref === 'dislike' ? ' pref-dislike' : '');
+                        return `
+                          <button type="button" class="dit-skip-chip${cls}" data-action="skip-to-domain" data-domain="${esc(dom.id)}">
+                            ${mark}${esc(dom.shortName)}
+                          </button>
+                        `;
+                    }).join('')}
+                  </div>
                 </div>
               </section>
+
+              ${renderFresherBanner(null)}
 
               <section class="dit-preview-strip" aria-label="What this free resource gives you">
                 <article class="dit-preview-card">
                   <span class="dit-preview-num">1</span>
-                  <h2>Clear Top 3 Domain Matches</h2>
-                  <p>See your Primary Domain, natural Backup pairing and 5-cluster CA interest profile — no articleship experience needed to answer.</p>
+                  <h2>Take the Test or Pick Directly</h2>
+                  <p>Get your Top 3 matches from 12 simple questions — or skip straight to any target domain to gut-check what you’ll love and hate about it.</p>
                 </article>
                 <article class="dit-preview-card">
                   <span class="dit-preview-num">2</span>
-                  <h2>Prioritized Free Upskilling Areas</h2>
-                  <p>Know what to learn first, how many hours it takes and one concrete synthetic mini-project you can actually put on your CV.</p>
+                  <h2>Honest Likes, Dislikes &amp; Skills</h2>
+                  <p>See real work hours, busy seasons, dealbreakers, prioritized upskilling areas and a synthetic mini-project to put on your CV.</p>
                 </article>
                 <article class="dit-preview-card">
                   <span class="dit-preview-num">3</span>
@@ -220,6 +490,11 @@
                   `}
                 </div>
               </section>
+
+              <div class="dit-quiz-skip-bar">
+                <span>Already have a target domain in mind?</span>
+                <button type="button" class="dit-inline-link" data-action="open-directory">Skip test &amp; pick your target domain →</button>
+              </div>
             `;
         }
 
@@ -236,6 +511,10 @@
             const backupDom = data.DOMAINS.find(d => d.id === dom.backupId);
 
             return `
+              ${renderRealityCheckSection(dom, isFromTest)}
+
+              ${renderFresherBanner(dom)}
+
               <section class="dit-section" aria-labelledby="dit-snapshot-h">
                 <div class="dit-section-head">
                   <div>
@@ -243,7 +522,7 @@
                     <p class="dit-section-lead">Monday-morning reality, recruiters and your smart adjacent backup.</p>
                   </div>
                   ${backupDom ? `
-                    <button type="button" class="dit-btn dit-btn-secondary dit-btn-sm dit-no-print" data-action="select-domain" data-domain="${esc(backupDom.id)}">
+                    <button type="button" class="dit-btn dit-btn-secondary dit-btn-sm dit-no-print" data-action="${isFromTest ? 'select-domain' : 'skip-to-domain'}" data-domain="${esc(backupDom.id)}">
                       Natural Backup: ${esc(backupDom.shortName)} →
                     </button>
                   ` : ''}
@@ -473,6 +752,8 @@
                   </div>
                 </div>
 
+                ${renderPrefButtons(dom.id)}
+
                 ${activeScore.reasons.length ? `
                   <div class="dit-why-box">
                     <h2>Why your answers pointed here</h2>
@@ -481,6 +762,8 @@
                     </ul>
                   </div>
                 ` : ''}
+
+                ${renderWorkRhythm(dom)}
 
                 <div class="dit-stage-next">
                   <strong>Next move for ${esc(stageInfo.short)}:</strong> ${esc(dom.stageNext[state.stage] || dom.stageNext.inter)}
@@ -492,7 +775,7 @@
                   <div class="dit-panel-head">
                     <div>
                       <h2 id="dit-top3-h">Your Top 3 CA Domains</h2>
-                      <p class="dit-panel-sub">Tap any domain to switch your free upskilling plan below.</p>
+                      <p class="dit-panel-sub">Tap any domain to switch your reality check &amp; free upskilling plan below.</p>
                     </div>
                     <button type="button" class="dit-btn dit-btn-secondary dit-btn-sm dit-no-print" data-action="toggle-compare" aria-expanded="${state.showCompare ? 'true' : 'false'}">
                       ${state.showCompare ? 'Hide Compare' : 'Compare #1 vs #2'}
@@ -596,19 +879,42 @@
                   </select>
                 </div>
                 <div class="dit-toolbar-group">
+                  <button type="button" class="dit-btn dit-btn-secondary dit-btn-sm" data-action="copy-domain-link" data-domain="${esc(dom.id)}">Copy Link</button>
+                  <button type="button" class="dit-btn dit-btn-secondary dit-btn-sm" data-action="print-plan">Save / Print PDF</button>
                   ${hasSaved ? `<button type="button" class="dit-btn dit-btn-secondary dit-btn-sm" data-action="open-saved-results">My Test Results</button>` : ''}
                   <button type="button" class="dit-btn dit-btn-primary dit-btn-sm" data-action="start-quiz">Take 2-Min Interest Test →</button>
                 </div>
               </div>
 
+              <div class="dit-switcher-bar dit-no-print" aria-label="Switch target domain">
+                <span class="dit-switcher-label">Target Domain:</span>
+                <div class="dit-switcher-pills">
+                  ${data.DOMAINS.map(item => {
+                      const isCur = item.id === dom.id;
+                      const pref = state.domainPrefs[item.id];
+                      const mark = pref === 'like' ? '✓ ' : (pref === 'dislike' ? '✕ ' : '');
+                      const prefCls = pref === 'like' ? ' pref-like' : (pref === 'dislike' ? ' pref-dislike' : '');
+                      return `
+                        <button type="button" class="dit-switcher-pill${isCur ? ' current' : ''}${prefCls}" data-action="skip-to-domain" data-domain="${esc(item.id)}" aria-pressed="${isCur ? 'true' : 'false'}">
+                          ${mark}${esc(item.shortName)}
+                        </button>
+                      `;
+                  }).join('')}
+                </div>
+              </div>
+
+              ${renderPrefSummaryBar()}
+
               <section class="dit-result-hero" aria-labelledby="dit-exp-title">
                 <div class="dit-result-hero-top">
                   <div>
-                    <div class="dit-result-kicker">Free Upskilling Guide · CA Domain Explorer</div>
+                    <div class="dit-result-kicker">${state.enteredViaSkip ? 'Target Domain Reality Check · Skipped Test' : 'Target Domain Explorer · Free Upskilling Guide'}</div>
                     <h1 id="dit-exp-title">${esc(dom.name)}</h1>
                     <p class="dit-result-tagline">${esc(dom.tagline)}</p>
                   </div>
                 </div>
+                ${renderPrefButtons(dom.id)}
+                ${renderWorkRhythm(dom)}
                 <div class="dit-stage-next">
                   <strong>Next move for ${esc(stageInfo.short)}:</strong> ${esc(dom.stageNext[state.stage] || dom.stageNext.inter)}
                 </div>
@@ -616,6 +922,12 @@
 
               ${renderDomainPlanSections(dom, stageInfo, false, null)}
             `;
+
+            const pillsEl = root.querySelector('.dit-switcher-pills');
+            const curPill = pillsEl && pillsEl.querySelector('.dit-switcher-pill.current');
+            if (pillsEl && curPill && pillsEl.scrollWidth > pillsEl.clientWidth) {
+                pillsEl.scrollLeft = Math.max(0, curPill.offsetLeft - Math.round((pillsEl.clientWidth - curPill.offsetWidth) / 2));
+            }
         }
 
         function renderDirectory() {
@@ -625,6 +937,8 @@
                 if (!q) return true;
                 const hay = [
                     dom.name, dom.tagline, dom.whoHires,
+                    ...(dom.likes || []),
+                    ...(dom.dislikes || []),
                     ...dom.entryTitles,
                     ...dom.upskillingAreas.map(a => a.title),
                     ...dom.courses.map(c => c.title + ' ' + c.provider)
@@ -636,14 +950,18 @@
               <section class="dit-section" aria-labelledby="dit-dir-h">
                 <div class="dit-section-head">
                   <div>
-                    <h1 id="dit-dir-h" style="margin:0;font-size:clamp(1.4rem,3vw,1.9rem);color:var(--dit-ink);font-weight:800;">All 10 CA Domains &amp; Free Courses</h1>
-                    <p class="dit-section-lead">Browse any domain directly or take the 12-question test to discover your best fit.</p>
+                    <span class="dit-eyebrow" style="margin-bottom:8px;">Skip the Test · Direct Target Domain Picker</span>
+                    <h1 id="dit-dir-h" style="margin:0;font-size:clamp(1.4rem,3vw,1.9rem);color:var(--dit-ink);font-weight:800;">Pick Your Target CA Domain</h1>
+                    <p class="dit-section-lead">Select any domain to figure out what you’ll genuinely like, what might drain you, and unlock its 100% free upskilling plan.</p>
                   </div>
                   <div class="dit-actions">
+                    <button type="button" class="dit-btn dit-btn-ghost dit-btn-sm" data-action="go-landing">← Back to Start</button>
                     ${hasCompletedSavedTest() ? `<button type="button" class="dit-btn dit-btn-secondary dit-btn-sm" data-action="open-saved-results">My Test Results</button>` : ''}
                     <button type="button" class="dit-btn dit-btn-primary dit-btn-sm" data-action="start-quiz">Take 12-Question Test →</button>
                   </div>
                 </div>
+
+                ${renderPrefSummaryBar()}
 
                 <div class="dit-dir-controls">
                   <input type="search" id="dit-dir-search" class="dit-search-input" placeholder="Search domain, skill or free course (e.g. Power BI, GST, Valuation, SAP)" value="${esc(state.dirQuery)}" aria-label="Search domains and free courses">
@@ -657,24 +975,37 @@
                 </div>
 
                 <div class="dit-dir-grid">
-                  ${filtered.length ? filtered.map(dom => `
-                    <article class="dit-dir-card">
-                      <div class="dit-course-badges">
-                        <span class="dit-badge dit-badge-free">${dom.courses.length} Free Courses</span>
-                        <span class="dit-badge dit-badge-core">${dom.upskillingAreas.length} Skill Areas</span>
-                      </div>
-                      <h3>${esc(dom.name)}</h3>
-                      <p>${esc(dom.tagline)}</p>
-                      <div class="dit-tags">
-                        ${dom.upskillingAreas.slice(0, 2).map(a => `<span class="dit-tag">${esc(a.title)}</span>`).join('')}
-                      </div>
-                      <button type="button" class="dit-btn dit-btn-secondary dit-btn-sm" style="margin-top:auto;" data-action="explore-domain" data-domain="${esc(dom.id)}">
-                        Open Free Upskilling Plan →
-                      </button>
-                    </article>
-                  `).join('') : '<p class="dit-section-lead">No domains match that search. Try clearing the search box.</p>'}
+                  ${filtered.length ? filtered.map(dom => {
+                      const pref = state.domainPrefs[dom.id];
+                      const ratings = state.realityRatings[dom.id] || {};
+                      const rc = engine.scoreRealityCheck(dom.id, ratings, data);
+                      return `
+                        <article class="dit-dir-card${pref ? ' dit-dir-pref-' + pref : ''}">
+                          <div class="dit-course-badges">
+                            <span class="dit-badge dit-badge-free">${dom.courses.length} Free Courses</span>
+                            <span class="dit-badge dit-badge-core">${dom.upskillingAreas.length} Skill Areas</span>
+                            ${pref === 'like' ? '<span class="dit-badge dit-badge-free">✓ Shortlisted</span>' : ''}
+                            ${pref === 'dislike' ? '<span class="dit-badge dit-badge-warn">✕ Not for Me</span>' : ''}
+                            ${rc && rc.ratedCount > 0 ? `<span class="dit-badge dit-badge-start">${rc.fitPct}% Reality Fit</span>` : ''}
+                          </div>
+                          <h3>${esc(dom.name)}</h3>
+                          <p>${esc(dom.tagline)}</p>
+                          ${(dom.likes && dom.likes[0]) || (dom.dislikes && dom.dislikes[0]) ? `
+                            <div class="dit-dir-peek">
+                              ${dom.likes && dom.likes[0] ? `<div class="dit-peek-like"><strong>Like:</strong> ${esc(dom.likes[0])}</div>` : ''}
+                              ${dom.dislikes && dom.dislikes[0] ? `<div class="dit-peek-dislike"><strong>Watch out:</strong> ${esc(dom.dislikes[0])}</div>` : ''}
+                            </div>
+                          ` : ''}
+                          <button type="button" class="dit-btn dit-btn-secondary dit-btn-sm" style="margin-top:auto;" data-action="explore-domain" data-domain="${esc(dom.id)}">
+                            Check Likes, Dislikes &amp; Free Plan →
+                          </button>
+                        </article>
+                      `;
+                  }).join('') : '<p class="dit-section-lead">No domains match that search. Try clearing the search box.</p>'}
                 </div>
               </section>
+
+              ${renderFresherBanner(null)}
             `;
         }
 
@@ -687,20 +1018,18 @@
             else if (state.view === 'directory') renderDirectory();
         }
 
-        function updateHashForResults() {
-            if (typeof global.history !== 'undefined' && typeof global.history.replaceState === 'function') {
-                try {
-                    const hash = '#' + engine.encodeShareState(state.stage, state.answers, data);
-                    global.history.replaceState(null, '', global.location.pathname + hash);
-                } catch (_) { /* ignore */ }
-            }
-        }
-
         root.addEventListener('click', event => {
             const btn = event.target.closest('[data-action]');
             if (!btn) return;
             const action = btn.getAttribute('data-action');
 
+            if (action === 'go-landing') {
+                state.view = 'landing';
+                clearUrlParams();
+                render();
+                scrollTopSmooth();
+                return;
+            }
             if (action === 'pick-stage') {
                 state.stage = engine.normalizeStage(btn.getAttribute('data-stage'), data);
                 persist();
@@ -708,10 +1037,10 @@
                 return;
             }
             if (action === 'start-quiz') {
-                // Resume at first unanswered question, or start fresh if already finished
                 const firstUnanswered = data.QUESTIONS.findIndex(q => !state.answers[q.id]);
                 state.step = firstUnanswered === -1 ? 0 : firstUnanswered;
                 if (firstUnanswered === -1) state.answers = {};
+                state.enteredViaSkip = false;
                 state.view = 'quiz';
                 render();
                 scrollTopSmooth();
@@ -720,6 +1049,7 @@
             if (action === 'open-saved-results') {
                 state.view = 'results';
                 state.activeDomainId = null;
+                state.enteredViaSkip = false;
                 updateHashForResults();
                 render();
                 scrollTopSmooth();
@@ -727,16 +1057,68 @@
             }
             if (action === 'open-directory') {
                 state.view = 'directory';
+                clearUrlParams();
                 render();
                 scrollTopSmooth();
                 return;
             }
-            if (action === 'explore-domain') {
-                state.activeDomainId = btn.getAttribute('data-domain');
+            if (action === 'explore-domain' || action === 'skip-to-domain') {
+                const domId = btn.getAttribute('data-domain');
+                if (!data.DOMAINS.some(d => d.id === domId)) return;
+                state.activeDomainId = domId;
                 state.courseFilter = 'All';
+                state.enteredViaSkip = true;
                 state.view = 'explore-domain';
+                updateUrlForDomain(domId);
                 render();
                 scrollTopSmooth();
+                return;
+            }
+            if (action === 'rate-reality') {
+                const domId = btn.getAttribute('data-domain');
+                const checkId = btn.getAttribute('data-check');
+                const val = btn.getAttribute('data-val');
+                if (!domId || !checkId || (val !== 'like' && val !== 'dislike')) return;
+                if (!isPlainObj(state.realityRatings[domId])) state.realityRatings[domId] = {};
+                if (state.realityRatings[domId][checkId] === val) {
+                    delete state.realityRatings[domId][checkId];
+                } else {
+                    state.realityRatings[domId][checkId] = val;
+                }
+                persist();
+                render();
+                const refocused = root.querySelector(`[data-action="rate-reality"][data-check="${checkId}"][data-val="${val}"]`);
+                if (refocused) refocused.focus({ preventScroll: true });
+                return;
+            }
+            if (action === 'reset-reality') {
+                const domId = btn.getAttribute('data-domain');
+                if (domId && state.realityRatings[domId]) {
+                    delete state.realityRatings[domId];
+                    persist();
+                    render();
+                    showToast('Reality check cleared');
+                }
+                return;
+            }
+            if (action === 'set-domain-pref') {
+                const domId = btn.getAttribute('data-domain');
+                const pref = btn.getAttribute('data-pref');
+                if (!domId || (pref !== 'like' && pref !== 'dislike')) return;
+                const dom = data.DOMAINS.find(d => d.id === domId);
+                if (state.domainPrefs[domId] === pref) {
+                    delete state.domainPrefs[domId];
+                    showToast('Selection cleared');
+                } else {
+                    state.domainPrefs[domId] = pref;
+                    showToast(pref === 'like'
+                        ? `${dom ? dom.shortName : 'Domain'} added to your shortlist`
+                        : `${dom ? dom.shortName : 'Domain'} marked as Not for Me`);
+                }
+                persist();
+                render();
+                const refocused = root.querySelector(`[data-action="set-domain-pref"][data-domain="${domId}"][data-pref="${pref}"]`);
+                if (refocused) refocused.focus({ preventScroll: true });
                 return;
             }
             if (action === 'pick-option') {
@@ -783,6 +1165,7 @@
                 if (!hasCompletedSavedTest()) return;
                 state.view = 'results';
                 state.activeDomainId = null;
+                state.enteredViaSkip = false;
                 state.courseFilter = 'All';
                 state.showCompare = false;
                 updateHashForResults();
@@ -816,6 +1199,7 @@
                 state.answers = {};
                 state.step = 0;
                 state.activeDomainId = null;
+                state.enteredViaSkip = false;
                 state.showCompare = false;
                 state.view = 'quiz';
                 persist();
@@ -827,6 +1211,16 @@
                 const url = getShareUrl();
                 if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText) {
                     global.navigator.clipboard.writeText(url).then(() => showToast('Result link copied!')).catch(() => showToast('Copy from address bar'));
+                } else {
+                    showToast('Link ready in address bar');
+                }
+                return;
+            }
+            if (action === 'copy-domain-link') {
+                const domId = btn.getAttribute('data-domain') || state.activeDomainId;
+                const url = getDomainShareUrl(domId);
+                if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText) {
+                    global.navigator.clipboard.writeText(url).then(() => showToast('Target domain link copied!')).catch(() => showToast('Copy from address bar'));
                 } else {
                     showToast('Link ready in address bar');
                 }
@@ -907,7 +1301,7 @@
         });
 
         render();
-        return { state, render, getShareUrl };
+        return { state, render, getShareUrl, getDomainShareUrl };
     }
 
     const APP = { startApp };

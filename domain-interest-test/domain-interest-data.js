@@ -123,6 +123,35 @@
                 semi: 'Build strong Excel reconciliation and IFRS/US GAAP basics — Big 4 Global Delivery Centres actively hire semi-qualified talent.'
             },
             cvTip: 'List completed Forage simulations under "Projects & Job Simulations" (never under Work Experience) and check company-specific audit rounds on MSC CA Resource.',
+            workRhythm: {
+                hours: '9:30 AM – 7:30 PM (11+ hrs in audit season)',
+                busy: 'Apr–Jun (listed) & Jul–Sep (tax / unlisted audits)',
+                travel: 'Client offices & stock counts (low in Big 4 GCCs)'
+            },
+            likes: [
+                'Seeing how an entire business works end-to-end through its financial statements',
+                'Keeps the widest exit doors open — FDD, Controllership, FP&A or Big 4 Global',
+                'Working across multiple industries, clients and CFO teams early in your career',
+                'Clear annual promotion ladder and the highest fresher hiring volume across India'
+            ],
+            dislikes: [
+                'Heavy documentation — half the job is evidencing every check for review notes',
+                'Long evenings & occasional weekends during Apr–Jun (up to Sep in mid-size firms)',
+                'Checking historical books rather than making forward-looking business decisions',
+                'Client-site travel and physical inventory counts in India practice teams'
+            ],
+            realityChecks: [
+                { id: 'sa-1', kind: 'core', text: 'Checking revenue, inventory & bank records against Ind AS / Schedule III to spot misstatements' },
+                { id: 'sa-2', kind: 'core', text: 'Rotating across different companies and industries every few months instead of one desk' },
+                { id: 'sa-3', kind: 'core', text: 'Starting in a switchable foundation that opens exits into FDD, Reporting or FP&A later' },
+                { id: 'sa-4', kind: 'tradeoff', text: 'Maintaining detailed Excel workpapers, tick-marks and clearing manager/partner review notes' },
+                { id: 'sa-5', kind: 'tradeoff', text: 'Putting in late evenings and peak sprints during Apr–Jun / tax audit season' },
+                { id: 'sa-6', kind: 'tradeoff', text: 'Travelling to client offices or factories for walkthroughs and year-end stock counts' }
+            ],
+            altDomains: [
+                { id: 'fr', why: 'Same Ind AS depth inside one company, with steadier hours and less travel.' },
+                { id: 'val', why: 'Apply financial-statement analysis to live M&A deals instead of annual audits.' }
+            ],
             upskillingAreas: [
                 {
                     title: 'Ind AS, IFRS & Schedule III Disclosures',
@@ -237,6 +266,35 @@
                 semi: 'Combine Excel/Power Query anomaly checks with SOX/RCM knowledge — risk consulting teams value hands-on data testing.'
             },
             cvTip: 'Frame every risk project around business impact (e.g., "flagged duplicate vendor payouts") rather than just saying "conducted internal audit".',
+            workRhythm: {
+                hours: '9:30 AM – 7:00 PM (steadier than Statutory Audit)',
+                busy: 'Quarter-end audit committee & SOX testing cycles',
+                travel: 'Moderate–High (client sites, plants & branches)'
+            },
+            likes: [
+                'Digging into how real operations run (P2P, O2C, payroll, supply chain) and plugging leaks',
+                'Talking directly to plant heads, process owners and CXOs instead of only ledgers',
+                'Steadier year-round hours than Statutory Audit (no brutal Apr–Jun crunch)',
+                'Strong forensic & data analytics angle — catching duplicate payments, fraud and control gaps'
+            ],
+            dislikes: [
+                'Lots of walkthroughs, flowcharts, RCMs and report drafting — repetitive if you hate checklists',
+                'Frequent travel to outstation plants, warehouses or branches in firm and corporate IA',
+                'Harder to pivot into pure finance (FP&A / IB) later — IA mainly leads to more Risk / IA',
+                'Process owners can get defensive when your audit report flags gaps in their team’s work'
+            ],
+            realityChecks: [
+                { id: 'ia-1', kind: 'core', text: 'Sitting with operations teams to map how procurement, billing or inventory really works' },
+                { id: 'ia-2', kind: 'core', text: 'Testing sample transactions and writing crisp Issue → Root Cause → Fix observations' },
+                { id: 'ia-3', kind: 'core', text: 'Running full-ledger Excel/analytics tests to catch duplicate payouts or fraud red flags' },
+                { id: 'ia-4', kind: 'tradeoff', text: 'Documenting Risk & Control Matrices (RCMs), walkthrough narratives and SOX evidence' },
+                { id: 'ia-5', kind: 'tradeoff', text: 'Travelling outstation to plants, depots or client offices for 1–2 weeks at a stretch' },
+                { id: 'ia-6', kind: 'tradeoff', text: 'Building a specialist Risk & Controls career rather than a core financial-modeling track' }
+            ],
+            altDomains: [
+                { id: 'fpa', why: 'Work closely with business teams on margins & growth instead of compliance reviews.' },
+                { id: 'tech', why: 'Fix broken finance processes with SAP, Power BI and automation instead of audit checklists.' }
+            ],
             upskillingAreas: [
                 {
                     title: 'Business Process Cycles & Risk-Control Matrix (RCM)',
@@ -351,6 +409,35 @@
                 semi: 'Learn corporate tax computation, TDS verification and US/global tax basics — Big 4 Global Tax centres hire strongly year-round.'
             },
             cvTip: 'In tax interviews, always cite official sources (incometaxindia.gov.in, ITAT Online, Indian Kanoon) — never say "WhatsApp groups or Google".',
+            workRhythm: {
+                hours: '9:30 AM – 7:00 PM (US tax GCCs run evening shifts)',
+                busy: 'Jul–Oct (tax audits & ITRs) + quarter-end TDS',
+                travel: 'Low (desk-based work & local hearings)'
+            },
+            likes: [
+                'Sharp legal puzzles — interpreting sections, DTAA treaties and winning case-law arguments',
+                'High specialist respect and strong long-term independent practice or partner upside',
+                'Minimal outstation travel compared to audit or consulting',
+                'Transfer Pricing & M&A Tax blend law with global economics and deal structuring'
+            ],
+            dislikes: [
+                'Long hours reading statutes, drafting technical memos and writing detailed submissions',
+                'Compliance crunch every Jul–Oct (tax audits, ITRs) and quarter-end TDS deadlines',
+                'Fewer in-house corporate seats — switching from pure tax into FP&A/IB takes extra proof',
+                'Annual Budget and Finance Act amendments mean constant re-reading of evolving law'
+            ],
+            realityChecks: [
+                { id: 'dt-1', kind: 'core', text: 'Reading Income-tax sections, DTAA clauses and ITAT rulings to defend a client’s position' },
+                { id: 'dt-2', kind: 'core', text: 'Structuring cross-border transactions, ESOPs or corporate M&A tax implications cleanly' },
+                { id: 'dt-3', kind: 'core', text: 'Doing desk-based research & drafting with almost zero outstation client travel' },
+                { id: 'dt-4', kind: 'tradeoff', text: 'Writing long technical memos, TP documentation and replies to scrutiny notices' },
+                { id: 'dt-5', kind: 'tradeoff', text: 'Handling recurring return and tax-audit deadline crunches every Jul–Oct' },
+                { id: 'dt-6', kind: 'tradeoff', text: 'Going deep into a specialist tax track rather than broad corporate finance or markets' }
+            ],
+            altDomains: [
+                { id: 'gst', why: 'Faster commercial & supply-chain tax puzzles with more in-house corporate seats.' },
+                { id: 'fr', why: 'Technical Ind AS / IFRS standards interpretation without tax-return compliance seasons.' }
+            ],
             upskillingAreas: [
                 {
                     title: 'Dual-Law Mapping: Income-tax Act 2025 vs 1961',
@@ -465,6 +552,35 @@
                 semi: 'Combine GST compliance accuracy with Excel Power Query reconciliation — companies urgently need people who can reconcile 50,000+ invoice lines fast.'
             },
             cvTip: 'Write clean corporate terms: "ITC reconciliation (GSTR-2B vs books)" and "GST litigation support" instead of generic "filed GST returns".',
+            workRhythm: {
+                hours: '9:30 AM – 7:00 PM',
+                busy: 'Monthly return window (10th–20th) & annual GSTR-9/9C',
+                travel: 'Low (mostly office & local departmental hearings)'
+            },
+            likes: [
+                'Fast-moving commercial law tied directly to live supply chains, FMCG, e-commerce & manufacturing',
+                'Practical blend of Excel reconciliations (2B vs books), advisory and litigation drafting',
+                'Growing in-house Indirect Tax seats at large Indian corporates and MNCs',
+                'Low outstation travel and direct cash-flow impact (unlocking blocked ITC or refunds)'
+            ],
+            dislikes: [
+                'Relentless monthly rhythm — GSTR-1/3B/2B deadlines repeat every single month',
+                'Frequent GST Council circulars, notifications and portal glitches to keep tracking',
+                'Pure GST background makes pivoting into FP&A, Valuation or IB harder later',
+                'Chasing vendors and internal branches for missing invoices or ITC mismatches gets tiring'
+            ],
+            realityChecks: [
+                { id: 'gst-1', kind: 'core', text: 'Solving live supply-chain tax questions on ITC eligibility, place of supply and Customs' },
+                { id: 'gst-2', kind: 'core', text: 'Drafting replies to GST show-cause notices (DRC-01) and tracking High Court orders' },
+                { id: 'gst-3', kind: 'core', text: 'Reconciling large purchase registers against GSTR-2B / IMS in Excel to recover credit' },
+                { id: 'gst-4', kind: 'tradeoff', text: 'Working around tight monthly GST filing deadlines (10th–20th) every 30 days' },
+                { id: 'gst-5', kind: 'tradeoff', text: 'Chasing vendors and internal teams to fix invoice mismatches on the GST portal' },
+                { id: 'gst-6', kind: 'tradeoff', text: 'Specialising deeply in indirect tax rather than financial modeling or corporate finance' }
+            ],
+            altDomains: [
+                { id: 'dt', why: 'Deep tax advisory & treaty research on annual/quarterly cycles instead of monthly filings.' },
+                { id: 'fpa', why: 'Partner with supply chain & e-commerce teams on margins and pricing instead of tax filings.' }
+            ],
             upskillingAreas: [
                 {
                     title: 'Automated GSTR-2B vs Books ITC Reconciliation',
@@ -579,6 +695,35 @@
                 semi: 'Startups and fintechs hire heavily on practical Excel, Power BI and SQL execution — ship a clean synthetic P&L dashboard portfolio.'
             },
             cvTip: 'Keep Power BI and Excel dashboards strictly on synthetic/public data (never real client data) and hyperlink a clean portfolio visual on your CV.',
+            workRhythm: {
+                hours: '9:30 AM – 7:00 PM (US GCCs run afternoon–late evening)',
+                busy: 'Month-end MIS (days 1–7) & Annual Plan (Jan–Mar)',
+                travel: 'Low'
+            },
+            likes: [
+                'Closest finance seat to real business decisions — pricing, margins, launches and CEO/CFO decks',
+                'Forward-looking strategy & forecasting instead of only auditing historical numbers',
+                'Broadest corporate exits — CFO track, Strategy, Revenue Ops and Startup Finance',
+                'Balanced corporate lifestyle outside month-end MIS week and annual budgeting season'
+            ],
+            dislikes: [
+                'Half the job is chasing sales, ops and accounting teams for clean numbers before MIS lock',
+                'Less technical Ind AS or tax-law depth — you barely use CA Final DT/Audit theory daily',
+                'Some GCC FP&A roles are narrow variance reporting or run on US afternoon/evening shifts',
+                'Sudden ad-hoc CFO data pulls at 6 PM ahead of next morning’s leadership review'
+            ],
+            realityChecks: [
+                { id: 'fpa-1', kind: 'core', text: 'Investigating why gross margin dipped this month using Price–Volume–Mix bridges in Excel' },
+                { id: 'fpa-2', kind: 'core', text: 'Partnering with sales, marketing or category heads on discounts, pricing and capex ROI' },
+                { id: 'fpa-3', kind: 'core', text: 'Turning raw Excel sheets into crisp 5-slide CFO / board presentation decks' },
+                { id: 'fpa-4', kind: 'tradeoff', text: 'Following up repeatedly with business & accounting teams who send late or messy inputs' },
+                { id: 'fpa-5', kind: 'tradeoff', text: 'Handling urgent ad-hoc leadership requests during month-end MIS and Jan–Mar budgeting' },
+                { id: 'fpa-6', kind: 'tradeoff', text: 'Letting go of deep Ind AS / tax-law technicality in favour of commercial business judgment' }
+            ],
+            altDomains: [
+                { id: 'fr', why: 'Corporate balance with deeper Ind AS / technical accounting ownership.' },
+                { id: 'val', why: 'Deeper financial modeling & company valuation without monthly MIS chasing.' }
+            ],
             upskillingAreas: [
                 {
                     title: 'Monthly MIS, Budgeting & Variance Waterfalls (PVM)',
@@ -693,6 +838,35 @@
                 semi: 'MNC Global Capability Centres (GCCs) hire strongly for Record-to-Report (R2R) roles when you show clean Excel close & reconciliation skill.'
             },
             cvTip: 'Be honest about ERP exposure: if you used Tally in articleship, explain the accounting flow cleanly and study SAP FI concepts — never fake SAP T-codes.',
+            workRhythm: {
+                hours: '9:30 AM – 6:30 PM outside close week',
+                busy: 'First 5 working days each month, quarter-ends & year-end audit',
+                travel: 'Low (rare plant visits in manufacturing)'
+            },
+            likes: [
+                'Predictable corporate hours and structured monthly/quarterly closing calendar',
+                'High technical respect — owning Ind AS / IFRS policy, consolidations and IPO-grade books',
+                'Clear path to Financial Controller, VP Finance and statutory CFO leadership',
+                'Almost zero outstation travel compared to Big 4 audit or consulting'
+            ],
+            dislikes: [
+                'Intense first 5 working days of every month (close crunch) plus quarter-end pressure',
+                'Narrow R2R / shared-services seats get repetitive if you only own one recurring journal',
+                'Less glamorous than IB/FP&A — focus is accuracy, controls and clean audit sign-offs',
+                'Moving back from industry into a Big 4 firm later is hard (easy the other way round)'
+            ],
+            realityChecks: [
+                { id: 'fr-1', kind: 'core', text: 'Owning clean month-end close, reconciliations, provisions and consolidated financials' },
+                { id: 'fr-2', kind: 'core', text: 'Writing technical Ind AS / IFRS memos on complex revenue, lease or ESOP deals' },
+                { id: 'fr-3', kind: 'core', text: 'Working a predictable corporate schedule with minimal client travel' },
+                { id: 'fr-4', kind: 'tradeoff', text: 'Sprinting through tight deadlines during the first 5 working days of every month' },
+                { id: 'fr-5', kind: 'tradeoff', text: 'Handling statutory auditor queries, tie-outs and recurring close checklists' },
+                { id: 'fr-6', kind: 'tradeoff', text: 'Focusing on accounting precision & compliance rather than stock markets or pricing' }
+            ],
+            altDomains: [
+                { id: 'fpa', why: 'Corporate balance with forward-looking business strategy instead of close checklists.' },
+                { id: 'sa', why: 'Multi-client variety and Big 4 brand before settling into one company’s books.' }
+            ],
             upskillingAreas: [
                 {
                     title: 'Complex Ind AS / IFRS Technical Mastery',
@@ -807,6 +981,35 @@
                 semi: 'A live public Equity Research note + clean Excel valuation model on LinkedIn Featured can beat degrees at boutique research firms.'
             },
             cvTip: 'Never copy a classmate’s template model — build your own valuation of one NSE-listed company from its real Annual Report so you can defend every single assumption.',
+            workRhythm: {
+                hours: 'Long (10 AM – 10 PM+ in IB; early pre-market starts in ER)',
+                busy: 'Live deal sprints (IB) / quarterly results season (ER)',
+                travel: 'Low–Moderate (management & investor meetings)'
+            },
+            likes: [
+                'Direct exposure to live M&A deals, IPOs, stock markets, founders and institutional investors',
+                'Steepest financial modeling, valuation and sector-analysis learning curve',
+                'High pay upside, bonuses and elite exits into PE, VC, Corporate M&A or Buy-Side Funds',
+                'Daily work connects directly to real business news, earnings calls and capital markets'
+            ],
+            dislikes: [
+                'Brutal, unpredictable hours — late nights & weekend deck edits before live deal pitches',
+                'Tiny number of Indian CA fresher seats — slow, irregular hiring requires a strong backup',
+                'Heavy early-career slide formatting, comp-sheet updates and annual-report footnote scraping',
+                'Constant pressure defending stock/valuation calls when markets move against your thesis'
+            ],
+            realityChecks: [
+                { id: 'ib-1', kind: 'core', text: 'Reading annual reports & earnings concalls to build 3-statement and DCF models' },
+                { id: 'ib-2', kind: 'core', text: 'Checking stock markets, IPOs and company results before morning messages' },
+                { id: 'ib-3', kind: 'core', text: 'Writing a sharp investment view or deal pitch and defending assumptions under pressure' },
+                { id: 'ib-4', kind: 'tradeoff', text: 'Staying online late nights or weekends when a live deal pitch or quarterly result drops' },
+                { id: 'ib-5', kind: 'tradeoff', text: 'Spending hours polishing PowerPoint pitchbooks and updating peer-multiple tables' },
+                { id: 'ib-6', kind: 'tradeoff', text: 'Competing for very few fresher seats while keeping a solid backup domain active' }
+            ],
+            altDomains: [
+                { id: 'val', why: 'Similar DCF & M&A modeling depth with far more Big 4 / advisory seats for CA freshers.' },
+                { id: 'fpa', why: 'Business & strategy analysis with saner hours and abundant corporate hiring.' }
+            ],
             upskillingAreas: [
                 {
                     title: '3-Statement Financial Modelling (Blank Sheet)',
@@ -921,6 +1124,35 @@
                 semi: 'Combine clean Excel databook manipulation (Power Query + PivotTables) with valuation basics to target Deal Analytics & KPO Valuation desks.'
             },
             cvTip: 'In FDD interviews, prove you think like a buyer: ask "is this EBITDA sustainable cash, and what hidden liabilities behave like debt?"',
+            workRhythm: {
+                hours: 'Moderate between deals; long nights/weekends before signing',
+                busy: 'Live deal closings (unpredictable) & quarter-end valuations',
+                travel: 'Low (mostly virtual management meetings)'
+            },
+            likes: [
+                'Analyzing a brand-new real business every 3–6 weeks right before an investor buys it',
+                'True blend of CA accounting depth (QoE, Net Debt) + financial modeling and M&A deals',
+                'Far more realistic fresher seats (Big 4 Deals, A&M, BDO, Kroll) than pure Investment Banking',
+                'Strong launchpad into Corporate M&A, Private Equity, IB or CFO-office roles'
+            ],
+            dislikes: [
+                'Unpredictable deal crunches — quiet one week, weekend databook panic the next',
+                'Massive messy Excel databooks (100k+ ledger rows) when cleaning client trial balances in FDD',
+                'Some valuation seats are routine regulatory/tax compliance reports rather than live deals',
+                'FDD panels screen strongly for Statutory Audit depth or solid financial-modeling proof'
+            ],
+            realityChecks: [
+                { id: 'val-1', kind: 'core', text: 'Stripping out one-offs from a target’s books to find true Quality of Earnings (Adjusted EBITDA)' },
+                { id: 'val-2', kind: 'core', text: 'Building DCF, trading-multiples or Purchase Price Allocation models for live deals' },
+                { id: 'val-3', kind: 'core', text: 'Studying a fresh company and sector every month instead of one company’s routine close' },
+                { id: 'val-4', kind: 'tradeoff', text: 'Cleaning huge multi-sheet client trial balances and working-capital databooks in Excel' },
+                { id: 'val-5', kind: 'tradeoff', text: 'Handling sudden late evenings or weekend sprints whenever an M&A deal approaches signing' },
+                { id: 'val-6', kind: 'tradeoff', text: 'Verifying JD scope carefully so you get real deal work, not only routine compliance reports' }
+            ],
+            altDomains: [
+                { id: 'fpa', why: 'Business-driver analysis and Excel modeling on a steadier corporate calendar.' },
+                { id: 'sa', why: 'Fastest Big 4 stepping stone if you don’t yet have audit experience for FDD panels.' }
+            ],
             upskillingAreas: [
                 {
                     title: 'Quality of Earnings (QoE), Net Debt & NWC Peg',
@@ -1035,6 +1267,35 @@
                 semi: 'Fund Accounting & Banking Operations at global GCCs (State Street, Northern Trust, BNY, JPM) offer strong structured entry with clear growth.'
             },
             cvTip: 'Read 3 real CRISIL/ICRA credit rating rationales before any banking interview — they show you the exact structure credit committees use.',
+            workRhythm: {
+                hours: '9:30 AM – 7:00 PM (UK/US shifts in Fund Accounting GCCs)',
+                busy: 'Quarter-end sanctions, annual renewals & month-end NAV close',
+                travel: 'Low–Moderate (borrower visits in Credit; none in Fund Ops)'
+            },
+            likes: [
+                'Judging real companies’ financial health — deciding whether a ₹100 Cr loan is safe',
+                'Steady fresher hiring at top Indian & global banks (ICICI, HDFC, HSBC, JPM, GS, CRISIL)',
+                'Exposure to debt markets, FX hedging, corporate liquidity or global investment funds',
+                'Structured banking progression with predictable hours in Credit and Treasury desks'
+            ],
+            dislikes: [
+                'Many bank “RM” titles are actually sales-target roles — you must confirm Credit vs RM early',
+                'Global Fund Accounting GCCs often run UK/US shifts and can feel operational if NAV-only',
+                'Pivoting from Credit or Fund Ops into non-banking FP&A or IB later takes extra proof',
+                'Credit underwriting involves chasing borrowers for documents, bank statements and covenants'
+            ],
+            realityChecks: [
+                { id: 'bank-1', kind: 'core', text: 'Spreading borrower financials (DSCR, cash flows, working capital) to approve or reject a loan' },
+                { id: 'bank-2', kind: 'core', text: 'Managing debt covenants, FX hedges, liquidity or global investment fund NAV calculations' },
+                { id: 'bank-3', kind: 'core', text: 'Joining major Indian or global banking brands with structured fresher intakes' },
+                { id: 'bank-4', kind: 'tradeoff', text: 'Checking bank JDs carefully to avoid sales-target Relationship Manager (RM) roles' },
+                { id: 'bank-5', kind: 'tradeoff', text: 'Working UK/US shifts (in Fund Accounting GCCs) or high-volume month-end NAV closes' },
+                { id: 'bank-6', kind: 'tradeoff', text: 'Building a BFSI-focused career path rather than general corporate/FMCG finance' }
+            ],
+            altDomains: [
+                { id: 'fpa', why: 'Corporate cash-flow & P&L analysis without BFSI-specific exits or RM sales risk.' },
+                { id: 'val', why: 'Deep business financial evaluation focused on equity/M&A deals instead of lending.' }
+            ],
             upskillingAreas: [
                 {
                     title: 'Credit Appraisal, CMA Data & Debt Ratios',
@@ -1149,6 +1410,35 @@
                 semi: 'Strong SQL + Power BI + CA Inter accounting logic is one of the highest-demand, attempt-agnostic skill stacks in India’s GCC and fintech market.'
             },
             cvTip: 'Never claim VBA, Python or SAP T-codes after watching one YouTube video — ship 1 real synthetic project you built yourself so you ace live technical screens.',
+            workRhythm: {
+                hours: '9:30 AM – 7:00 PM (occasional ERP go-live weekends)',
+                busy: 'ERP go-live cut-overs & quarter-end dashboard rollouts',
+                travel: 'Low–Moderate (client workshops during ERP rollouts)'
+            },
+            likes: [
+                'Rare, future-proof edge — CAs who truly know SAP, Power BI, SQL or Python stand out fast',
+                'Building automated dashboards and ERP flows that save finance teams hours every week',
+                'Less routine voucher-checking; more systems problem-solving, design and user training',
+                'Strong global demand across Big 4 Tech Consulting, GCCs and tech-first corporates'
+            ],
+            dislikes: [
+                'Requires real patience for debugging broken formulas, messy data schemas and ERP errors',
+                'ERP go-live weekends and post-launch user-support tickets can get intense',
+                'You move further away from pure CA tax/audit law and direct company P&L ownership',
+                'Some entry ERP support roles are repetitive ticket-fixing unless you verify implementation scope'
+            ],
+            realityChecks: [
+                { id: 'tech-1', kind: 'core', text: 'Replacing 3-day manual Excel reports with automated Power BI dashboards, SQL or Python' },
+                { id: 'tech-2', kind: 'core', text: 'Translating CA accounting rules into SAP S/4HANA / Oracle finance modules and workflows' },
+                { id: 'tech-3', kind: 'core', text: 'Standing out with a rare CA + Tech skill stack that most traditional CAs overlook' },
+                { id: 'tech-4', kind: 'tradeoff', text: 'Debugging messy raw datasets, query errors and ERP configuration issues patiently' },
+                { id: 'tech-5', kind: 'tradeoff', text: 'Handling occasional ERP go-live weekends or user-support tickets during rollout' },
+                { id: 'tech-6', kind: 'tradeoff', text: 'Stepping away from traditional CA tax/audit practice toward systems and analytics' }
+            ],
+            altDomains: [
+                { id: 'fpa', why: 'Use Power BI & Excel analytics directly inside a business team to drive P&L decisions.' },
+                { id: 'ia', why: 'Combine ERP/IT systems understanding with ITGC controls & Risk Advisory.' }
+            ],
             upskillingAreas: [
                 {
                     title: 'Power BI, Data Modelling & DAX',
