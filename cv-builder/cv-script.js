@@ -3450,7 +3450,7 @@
             try {
                 if (iframe.contentWindow) {
                     const payload = buildPreviewPayload({ useDemoFallback: true, templateFile: iframe.dataset.template });
-                    iframe.contentWindow.postMessage({ type: 'update-cv', payload }, '*');
+                    iframe.contentWindow.postMessage({ type: 'update-cv', payload }, window.location.origin);
                 }
             } catch (e) {
                 // Silently fail for cross-origin issues
@@ -3482,7 +3482,7 @@
             if (frame && frame.contentWindow) {
                 try {
                     const payload = buildPreviewPayload({ useDemoFallback: false });
-                    frame.contentWindow.postMessage({ type: 'update-cv', payload }, '*');
+                    frame.contentWindow.postMessage({ type: 'update-cv', payload }, window.location.origin);
                 } catch (e) {
                     console.error('postToFrame error:', e);
                 }

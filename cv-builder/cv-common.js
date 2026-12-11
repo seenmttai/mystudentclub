@@ -80,13 +80,17 @@ function sanitizeCvHTML(value) {
     return tpl.innerHTML;
 }
 
-// Cleans every string of a CV payload in place (objects and arrays, any depth up to 12).
+// Cleans every string of a CV payload in place (objects and arrays, up to 12 levels deep). Anything nested deeper
+// than that is no CV field: it is dropped (set to null), never left unsanitised.
 function sanitizeCvPayload(value, depth = 0) {
-    if (!value || typeof value !== 'object' || depth > 12) return value;
+    if (!value || typeof value !== 'object') return value;
     Object.keys(value).forEach((key) => {
         const v = value[key];
         if (typeof v === 'string') value[key] = sanitizeCvHTML(v);
-        else if (v && typeof v === 'object') sanitizeCvPayload(v, depth + 1);
+        else if (v && typeof v === 'object') {
+            if (depth >= 12) value[key] = null;
+            else sanitizeCvPayload(v, depth + 1);
+        }
     });
     return value;
 }
