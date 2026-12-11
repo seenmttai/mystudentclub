@@ -1117,18 +1117,18 @@
 
         function normalizeImportedString(value) {
             if (value === null || value === undefined) return '';
-            const tmp = document.createElement('div');
+            const tmp = document.createElement('template'); // inert: nothing in it loads or runs
             tmp.innerHTML = convertMarkdownBoldToHTML(String(value));
-            return (tmp.textContent || '')
+            return (tmp.content.textContent || '')
                 .replace(/\u00a0/g, ' ')
                 .replace(/\s+/g, ' ')
                 .trim();
         }
 
         function htmlToMultilineText(value) {
-            const tmp = document.createElement('div');
+            const tmp = document.createElement('template'); // inert: nothing in it loads or runs
             tmp.innerHTML = String(value || '').replace(/<br\s*\/?>/gi, '\n');
-            return (tmp.textContent || '')
+            return (tmp.content.textContent || '')
                 .replace(/\r/g, '')
                 .split('\n')
                 .map(line => line.trim())
@@ -1311,6 +1311,8 @@
             };
             normalized.personal.socialLinks = Array.isArray(personalIncoming.socialLinks)
                 ? personalIncoming.socialLinks
+                    .filter(link => link && typeof link === 'object')
+                    .map(link => ({ url: normalizeImportedString(link.url), label: normalizeImportedString(link.label) }))
                 : (Array.isArray(normalized.personal.socialLinks) ? normalized.personal.socialLinks : []);
 
             if (incoming.summary !== undefined) {
@@ -1372,7 +1374,7 @@
 
             const incomingCustom = Array.isArray(incoming.customSections) ? incoming.customSections : [];
             const customSections = incomingCustom.map(section => ({
-                id: normalizeImportedString(section?.id) || `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                id: safeCustomSectionId(normalizeImportedString(section?.id)),
                 title: normalizeImportedString(section?.title) || 'Custom Section',
                 items: (Array.isArray(section?.items) ? section.items : [])
                     .map(item => normalizeImportedRichText(item, 'experience'))
@@ -1467,9 +1469,9 @@
         }
 
         function getPlainTextFromHTML(value) {
-            const tmp = document.createElement('div');
+            const tmp = document.createElement('template'); // inert: nothing in it loads or runs
             tmp.innerHTML = String(value || '');
-            return (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+            return (tmp.content.textContent || '').replace(/\s+/g, ' ').trim();
         }
 
         function bulletsToRichHTML(items) {
@@ -1866,7 +1868,7 @@
                 <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                     <label for="section-label-text-${sectionId}" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;">Label text</label>
                     <input type="text" id="section-label-text-${sectionId}" name="section-label-text-${sectionId}" class="form-control section-label-text-input" style="flex:1; min-width:120px;"
-                        value="${(config.text || '').replace(/"/g, '&quot;')}"
+                        value="${escapeHtml(config.text)}"
                         placeholder="e.g. Certifications"
                         oninput="updateSectionLabel('${sectionId}', 'text', this.value)">
                     <label for="section-label-visible-${sectionId}" style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer;">
@@ -2248,7 +2250,7 @@
                     </div>
                     <div class="form-group" style="margin-bottom:0">
                         <label>Key Points (Bullets)</label>
-                        <textarea class="form-control" style="min-height:60px" data-rich-list-key="${key}" data-rich-list-index="${index}" oninput="updateListItem('${key}', ${index}, this.value)" placeholder="${placeholder}">${item || ''}</textarea>
+                        <textarea class="form-control" style="min-height:60px" data-rich-list-key="${key}" data-rich-list-index="${index}" oninput="updateListItem('${key}', ${index}, this.value)" placeholder="${placeholder}">${escapeHtml(item)}</textarea>
                     </div>
                 `;
                 container.appendChild(div);
@@ -2307,25 +2309,25 @@
                         <div class="chip-container" style="margin-bottom:6px">
                             ${CA_DEGREES.map(d => `<span class="chip" onclick="updateEdu(${index}, 'degree', '${d}')">${d}</span>`).join('')}
                         </div>
-                        <input class="form-control" value="${edu.degree || ''}" oninput="updateEdu(${index}, 'degree', this.value)" placeholder="e.g. CA Intermediate">
+                        <input class="form-control" value="${escapeHtml(edu.degree)}" oninput="updateEdu(${index}, 'degree', this.value)" placeholder="e.g. CA Intermediate">
                     </div>
                     <div class="form-group">
                         <label>Institute / Board</label>
-                        <input class="form-control" value="${edu.institute || ''}" oninput="updateEdu(${index}, 'institute', this.value)" placeholder="e.g. ICAI">
+                        <input class="form-control" value="${escapeHtml(edu.institute)}" oninput="updateEdu(${index}, 'institute', this.value)" placeholder="e.g. ICAI">
                     </div>
                     <div style="display:flex; gap:10px;">
                         <div class="form-group" style="flex:1">
                             <label>Year</label>
-                            <input class="form-control" value="${edu.year || ''}" oninput="updateEdu(${index}, 'year', this.value)" placeholder="2023">
+                            <input class="form-control" value="${escapeHtml(edu.year)}" oninput="updateEdu(${index}, 'year', this.value)" placeholder="2023">
                         </div>
                         <div class="form-group" style="flex:1">
                             <label>Marks / Grade</label>
-                            <input class="form-control" value="${edu.marks || ''}" oninput="updateEdu(${index}, 'marks', this.value)" placeholder="65%">
+                            <input class="form-control" value="${escapeHtml(edu.marks)}" oninput="updateEdu(${index}, 'marks', this.value)" placeholder="65%">
                         </div>
                     </div>
                     <div class="form-group" style="margin-bottom:0">
                         <label>Remarks</label>
-                        <input class="form-control" value="${edu.remarks || ''}" oninput="updateEdu(${index}, 'remarks', this.value)" placeholder="Optional (e.g. AIR 50)">
+                        <input class="form-control" value="${escapeHtml(edu.remarks)}" oninput="updateEdu(${index}, 'remarks', this.value)" placeholder="Optional (e.g. AIR 50)">
                     </div>
                 `;
                 container.appendChild(div);
@@ -2371,19 +2373,19 @@
                     ${isTitleMergedChild ? `<div style="margin-bottom:8px; padding:8px 10px; border:1px solid #d1fae5; background:#ecfdf5; border-radius:12px; color:#047857; font-size:12px;">This subsection reuses the title above in preview and PDF, but keeps its own category and bullets.</div>` : ''}
                     <div class="form-group">
                         <label>Role</label>
-                        <input class="form-control" value="${exp.role || ''}" oninput="updateExp(${index}, 'role', this.value)" placeholder="e.g. Articled Assistant">
+                        <input class="form-control" value="${escapeHtml(exp.role)}" oninput="updateExp(${index}, 'role', this.value)" placeholder="e.g. Articled Assistant">
                     </div>
                     <div class="form-group">
                         <label>Firm / Company</label>
-                        <input class="form-control" value="${exp.company || ''}" oninput="updateExp(${index}, 'company', this.value)" placeholder="e.g. ABC & Associates">
+                        <input class="form-control" value="${escapeHtml(exp.company)}" oninput="updateExp(${index}, 'company', this.value)" placeholder="e.g. ABC & Associates">
                     </div>
                     <div class="form-group">
                         <label>Duration</label>
-                        <input class="form-control" value="${exp.dates || ''}" oninput="updateExp(${index}, 'dates', this.value)" placeholder="e.g. Jan 2023 - Present">
+                        <input class="form-control" value="${escapeHtml(exp.dates)}" oninput="updateExp(${index}, 'dates', this.value)" placeholder="e.g. Jan 2023 - Present">
                     </div>
                     <div class="form-group" data-section="category">
                         <label>Department / Category (optional)</label>
-                        <textarea class="form-control" style="min-height:78px" oninput="updateExp(${index}, 'category', this.value)" placeholder="Add one department/category per line&#10;e.g. Accounting&#10;Auditing & Assurance">${htmlToMultilineText(exp.category || '')}</textarea>
+                        <textarea class="form-control" style="min-height:78px" oninput="updateExp(${index}, 'category', this.value)" placeholder="Add one department/category per line&#10;e.g. Accounting&#10;Auditing & Assurance">${escapeHtml(htmlToMultilineText(exp.category || ''))}</textarea>
                     </div>
                     <div class="form-group" style="margin-bottom:0">
                         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
@@ -2398,7 +2400,7 @@
                         <div class="chip-container" style="margin-bottom:6px">
                             ${AUDIT_VERBS.map(v => `<span class="chip" onclick="appendBullet(${index}, '${v} ')">${v}</span>`).join('')}
                         </div>
-                        <textarea id="exp-bullets-${index}" class="form-control" data-rich-exp-index="${index}" oninput="updateExp(${index}, 'bullets', this.value)" placeholder="Add bullet points with formatting">${bulletsToRichHTML(exp.bullets || [])}</textarea>
+                        <textarea id="exp-bullets-${index}" class="form-control" data-rich-exp-index="${index}" oninput="updateExp(${index}, 'bullets', this.value)" placeholder="Add bullet points with formatting">${escapeHtml(bulletsToRichHTML(exp.bullets || []))}</textarea>
                     </div>
                 `;
                 container.appendChild(div);
@@ -2421,15 +2423,15 @@
                     </div>
                     <div class="form-group">
                         <label>Project Title</label>
-                        <input class="form-control" value="${proj.title || ''}" oninput="updateProj(${index}, 'title', this.value)" placeholder="e.g. Parag Milk Foods Ltd">
+                        <input class="form-control" value="${escapeHtml(proj.title)}" oninput="updateProj(${index}, 'title', this.value)" placeholder="e.g. Parag Milk Foods Ltd">
                     </div>
                     <div class="form-group">
                         <label>Description</label>
-                        <input class="form-control" value="${proj.description || ''}" oninput="updateProj(${index}, 'description', this.value)" placeholder="e.g. Valued a leading dairy company">
+                        <input class="form-control" value="${escapeHtml(proj.description)}" oninput="updateProj(${index}, 'description', this.value)" placeholder="e.g. Valued a leading dairy company">
                     </div>
                     <div class="form-group" style="margin-bottom:0">
                         <label>Key Points (Bullets)</label>
-                        <textarea id="proj-bullets-${index}" class="form-control" data-rich-proj-index="${index}" oninput="updateProj(${index}, 'bullets', this.value)" placeholder="Add bullet points with formatting">${bulletsToRichHTML(proj.bullets || [])}</textarea>
+                        <textarea id="proj-bullets-${index}" class="form-control" data-rich-proj-index="${index}" oninput="updateProj(${index}, 'bullets', this.value)" placeholder="Add bullet points with formatting">${escapeHtml(bulletsToRichHTML(proj.bullets || []))}</textarea>
                     </div>
                 `;
                 container.appendChild(div);
@@ -2449,11 +2451,11 @@
                     </div>
                     <div class="form-group">
                         <label>Certification Name/ Bullet Point</label>
-                        <input class="form-control" value="${cert.name || ''}" oninput="updateCert(${index}, 'name', this.value)" placeholder="e.g. Power BI Course/Cleared CFA Level 1 in first attempt ">
+                        <input class="form-control" value="${escapeHtml(cert.name)}" oninput="updateCert(${index}, 'name', this.value)" placeholder="e.g. Power BI Course/Cleared CFA Level 1 in first attempt ">
                     </div>
                     <div class="form-group" style="margin-bottom:0">
                         <label>Issuer / Date (optional)</label>
-                        <input class="form-control" value="${cert.issuer || ''}" oninput="updateCert(${index}, 'issuer', this.value)" placeholder="e.g. CFI/2024">
+                        <input class="form-control" value="${escapeHtml(cert.issuer)}" oninput="updateCert(${index}, 'issuer', this.value)" placeholder="e.g. CFI/2024">
                     </div>
                 `;
                 container.appendChild(div);
@@ -2732,9 +2734,9 @@
                 div.innerHTML = `
                     <div style="flex:1">
                         <input type="text" class="form-control" placeholder="URL (e.g. linkedin.com/in/user)" 
-                            value="${link.url || ''}" oninput="updateSocialLink(${index}, 'url', this.value)" style="margin-bottom:2px">
+                            value="${escapeHtml(link.url)}" oninput="updateSocialLink(${index}, 'url', this.value)" style="margin-bottom:2px">
                         <input type="text" class="form-control" placeholder="Label (Optional, e.g. LinkedIn)" 
-                            value="${link.label || ''}" oninput="updateSocialLink(${index}, 'label', this.value)">
+                            value="${escapeHtml(link.label)}" oninput="updateSocialLink(${index}, 'label', this.value)">
                     </div>
                     <div class="action-btn delete" onclick="removeSocialLink(${index})" style="height:auto; align-self:stretch; display:flex; align-items:center;">×</div>
                 `;
@@ -2851,20 +2853,38 @@
             saveLocal();
         }
 
+        // A custom section's id is used inside element ids and onclick handlers, so it may only hold letters, digits,
+        // _ and - (an imported CV could carry any text there). Anything else gets a fresh id.
+        function safeCustomSectionId(id) {
+            const value = String(id || '');
+            return /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        // Repairs ids saved before the check above (the section order follows the new id).
+        function repairCustomSectionIds() {
+            (cvData.customSections || []).forEach(section => {
+                if (!section || /^[A-Za-z0-9_-]{1,64}$/.test(String(section.id || ''))) return;
+                const fresh = safeCustomSectionId('');
+                if (Array.isArray(cvData.sectionOrder)) cvData.sectionOrder = cvData.sectionOrder.map(id => (id === section.id ? fresh : id));
+                section.id = fresh;
+            });
+        }
+
         function renderCustomSectionEditors() {
             const area = document.getElementById('custom-sections-area');
             if (!area) return;
+            repairCustomSectionIds();
             area.innerHTML = '';
             (cvData.customSections || []).forEach((section) => {
                 const details = document.createElement('details');
                 details.open = true;
                 details.setAttribute('data-section', section.id || '');
                 details.innerHTML = `
-                    <summary>${section.title || 'Custom Section'}</summary>
+                    <summary>${escapeHtml(section.title || 'Custom Section')}</summary>
                     <div class="section-body">
                         <div class="form-group">
                             <label>Section Title</label>
-                            <input type="text" class="form-control" value="${section.title || ''}"
+                            <input type="text" class="form-control" value="${escapeHtml(section.title)}"
                                 oninput="updateCustomSectionTitle('${section.id}', this.value)"
                                 placeholder="e.g. Languages, Volunteering">
                         </div>
@@ -2878,7 +2898,7 @@
                                         <label>Key Points (Bullets)</label>
                                         <textarea class="form-control" style="min-height:60px" data-rich-custom-id="${section.id}" data-rich-custom-index="${index}"
                                             oninput="updateCustomSectionItem('${section.id}', ${index}, this.value)"
-                                            placeholder="One bullet per line or short item">${item || ''}</textarea>
+                                            placeholder="One bullet per line or short item">${escapeHtml(item)}</textarea>
                                     </div>
                                 </div>
                             `).join('')}
@@ -3021,7 +3041,7 @@
                     : '';
                 row.innerHTML = `
                     <span class="reorder-item-handle">::</span>
-                    <span class="reorder-item-label">${getSectionLabel(sectionId)}${isGrouped ? '<span class="reorder-grouped-tag">grouped</span>' : ''}</span>
+                    <span class="reorder-item-label">${escapeHtml(getSectionLabel(sectionId))}${isGrouped ? '<span class="reorder-grouped-tag">grouped</span>' : ''}</span>
                     <span class="reorder-mini-actions">
                         <button class="reorder-mini-btn" onclick="moveSectionOrder(${index}, -1)" ${index > 0 ? '' : 'disabled'} title="Move Up">&#9650;</button>
                         <button class="reorder-mini-btn" onclick="moveSectionOrder(${index}, 1)" ${index < cvData.sectionOrder.length - 1 ? '' : 'disabled'} title="Move Down">&#9660;</button>
@@ -3100,7 +3120,7 @@
                             <div class="action-btn" onclick="moveSectionOrder(${index}, 1)">&#9660;</div>
                         </div>
                         <div class="form-group" style="margin-bottom:0">
-                            <label style="margin-bottom:0">${getSectionLabel(sectionId)}</label>
+                            <label style="margin-bottom:0">${escapeHtml(getSectionLabel(sectionId))}</label>
                         </div>
                     `;
                     list.appendChild(row);
@@ -3132,7 +3152,7 @@
         function autoLink(text) {
             if (!text) return '';
             // Escape HTML but allow our generated tags later
-            let escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            let escaped = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
             // 1. URLs (including naked professional domains like linkedin.com/in/...)
             // Matches http, https, www, or specific professional domains
@@ -3370,7 +3390,7 @@
                         if (link.label) {
                             let href = link.url;
                             if (!/^https?:\/\//i.test(href)) href = 'https://' + (href.startsWith('www.') ? href : href);
-                            contactParts.push(`<a href="${href}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:#2563eb; border-bottom:1px solid rgba(37,99,235,0.45); padding-bottom:1px; font-weight:500;">${link.label}</a>`);
+                            contactParts.push(`<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:#2563eb; border-bottom:1px solid rgba(37,99,235,0.45); padding-bottom:1px; font-weight:500;">${escapeHtml(link.label)}</a>`);
                         } else {
                             contactParts.push(autoLink(link.url));
                         }
