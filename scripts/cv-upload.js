@@ -8,8 +8,14 @@
 // network dropped) or the Worker could not confirm it ("pending"), the page asks what became of THAT upload
 // (GET /cv?upload_id=) instead of sending a fresh one that could replace a newer CV. The Worker never stores the same
 // id twice, so sending it again is safe too.
+// 12 Dec 2026 (round 3): a 200/202 whose body could not be read is unsure too (checked by its id); an id is retried
+// for at most UPLOAD_ID_RETRY_MS (the Worker refuses older ids: "expired"); removing the CV goes through the Worker
+// (DELETE /cv), which clears the CV text with the right generation (a page never clears ocr_cv itself).
 // Self-contained on purpose (like cv-on-file.js): no other import, so a cached older page cannot break it.
 export const RESUME_URL = 'https://resume.mystudentclub.com';
+
+// How long one upload id may be sent again (the Worker allows 24 hours; a little less here for clock drift).
+export const UPLOAD_ID_RETRY_MS = 23 * 60 * 60 * 1000;
 
 // A new id for one upload attempt ('' where the browser has no crypto.randomUUID: the Worker then makes one).
 export function newUploadId() {
@@ -39,8 +45,11 @@ async function callResume(path, { token, method = 'POST', body } = {}, { fetchIm
             method, headers, body: body ? JSON.stringify(body) : undefined, signal: controller?.signal
         });
         let data = null;
-        try { data = await res.json(); } catch (_) { /* not JSON: a server error page */ }
-        return { status: res?.status || 0, data };
+        let unreadable = false;
+        try { data = await res.json(); } catch (_) { unreadable = true; /* not JSON (an error page), or cut off */ }
+        const status = res?.status || 0;
+        // A success whose body was cut off (the connection dropped while it was read): the upload may be on file.
+        return { status, data, unsure: unreadable && (status === 200 || status === 202) };
     } catch (error) {
         const reason = error && error.name === 'AbortError' ? 'timeout' : 'network';
         return { status: 0, data: null, reason, detail: String(error?.message || error).slice(0, 200) };
@@ -50,12 +59,13 @@ async function callResume(path, { token, method = 'POST', body } = {}, { fetchIm
 }
 
 // What became of one upload: 'current' | 'replaced' (a newer CV is on file) | 'failed' (never made the CV) |
-// 'pending' (still being stored) | 'unknown' (the Worker never got it) | '' (could not ask).
+// 'pending' (still being stored) | 'expired' (too old to retry: start a new upload) | 'unknown' (the Worker never
+// got it) | '' (could not ask).
 export async function checkCvUpload(token, uploadId, opts = {}) {
     if (!token || !uploadId) return '';
     const { data } = await callResume(`/cv?upload_id=${encodeURIComponent(uploadId)}`, { token, method: 'GET' }, { timeoutMs: 20000, ...opts });
     const state = data && typeof data.upload_state === 'string' ? data.upload_state : '';
-    return ['current', 'replaced', 'failed', 'pending', 'unknown'].includes(state) ? state : '';
+    return ['current', 'replaced', 'failed', 'pending', 'expired', 'unknown'].includes(state) ? state : '';
 }
 
 // Asks a few times while the answer is "pending" (or the check itself failed). opts.waitsMs: the pauses before
@@ -92,7 +102,8 @@ export async function sendCvToStorage({ token, images, pdf = '', pdfText = '', u
     const body = { images, pdf_text: pdfText || '' };
     if (pdf) body.pdf = pdf;
     if (uploadId) body.upload_id = uploadId;
-    const { status, data, reason, detail } = await callResume('/cv', { token, body }, opts);
+    const { status, data, reason: failed, detail, unsure: cutOff } = await callResume('/cv', { token, body }, opts);
+    const reason = failed || (cutOff ? 'network' : '');
     if (reason) {
         const unsure = await settleUnsure(token, uploadId, opts);
         if (unsure?.stored) return { stored: true, reason: '', detail: '', message: '', ocrText: '', unchanged: false, uploadState: unsure.uploadState };
@@ -111,7 +122,8 @@ export async function sendCvToStorage({ token, images, pdf = '', pdfText = '', u
         stored: false, reason: reasonFor(status, data), ocrText,
         detail: String((data && data.error) || `HTTP ${status}`).slice(0, 200),
         message: (data && typeof data.message === 'string' && data.message) || '',
-        uploadState: data && data.error === 'upload_failed' ? 'failed' : (data && typeof data.upload_state === 'string' ? data.upload_state : '')
+        uploadState: data && data.error === 'upload_failed' ? 'failed' : data && data.error === 'upload_expired' ? 'expired'
+            : (data && typeof data.upload_state === 'string' ? data.upload_state : '')
     };
 }
 
@@ -127,7 +139,8 @@ export async function readCvForProfile({ token, images, pdf = '', pdfText = '', 
     if (portalType) body.portal_type = portalType;
     if (store === false) body.store = false; // read the fields only: nothing is stored (mobile, before consent)
     if (uploadId && store !== false) body.upload_id = uploadId;
-    const { status, data, reason } = await callResume('/cv', { token, body }, { timeoutMs: 90000, ...opts });
+    const { status, data, reason: failed, unsure: cutOff } = await callResume('/cv', { token, body }, { timeoutMs: 90000, ...opts });
+    const reason = failed || (cutOff ? 'network' : '');
     if (reason) {
         // We stopped waiting (or the connection dropped): the Worker may have stored it. Ask about this upload.
         const unsure = store === false ? null : await settleUnsure(token, uploadId, opts);
@@ -152,6 +165,15 @@ export async function readCvForProfile({ token, images, pdf = '', pdfText = '', 
         message: (!ok && data && typeof data.message === 'string' && data.message) || '',
         uploadState
     };
+}
+
+// Removes the student's CV (the profile page's "remove"): the Worker makes a new generation with no CV, so hire.msc
+// and the interview stop showing it, and clears the CV text with that generation. { removed, textCleared, reason }.
+export async function removeStoredCv(token, opts = {}) {
+    if (!token) return { removed: false, textCleared: false, reason: 'signed-out' };
+    const { status, data, reason } = await callResume('/cv', { token, method: 'DELETE' }, { timeoutMs: 30000, ...opts });
+    if (data && data.ok === true && data.removed === true) return { removed: true, textCleared: data.text_cleared === true, reason: '' };
+    return { removed: false, textCleared: false, reason: reason || reasonFor(status, data) };
 }
 
 // Signed links to the student's stored pages (they open for 1–2 hours). { pages: [url] } or { pages: [], status }.
