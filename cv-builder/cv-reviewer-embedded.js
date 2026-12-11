@@ -732,6 +732,35 @@ async function saveReview(reviewText, cvFileName = 'CV') {
     }
 }
 
+/* ── Login for the review: the page's shared session (cv-script.js window.mscCvAuth) ── */
+// { token } signed in; { token: '' } signed out; { token: '', timedOut: true } when a stored session could not be checked.
+async function readReviewToken() {
+    if (window.mscCvAuth) return window.mscCvAuth.readToken();
+    try {
+        if (!supabase) initializeSupabase();
+        const { data } = await supabase.auth.getSession();
+        return { token: data?.session?.access_token || '', timedOut: false };
+    } catch (_) {
+        return { token: '', timedOut: true };
+    }
+}
+
+// Signed out: "Sign in" opens the site's / app's normal login. Timed out: "Try again" runs the review again.
+// relogin (a 401 after one refresh): "Sign in again" signs the stale session out on this device first.
+function askReviewLogin(state, force) {
+    const auth = window.mscCvAuth;
+    if (state.timedOut) {
+        if (auth) auth.loginTimeout(() => runReviewEvaluation(force));
+        else showNoticeModal('Could not check your login', 'We could not check your login in time. Check your internet connection and try again.');
+        return;
+    }
+    const text = state.relogin
+        ? 'Your login has expired. Please sign in again to review your CV.'
+        : 'Please sign in to your MSC account to review your CV. You get 3 free reviews.';
+    if (auth) auth.askLogin(text, { relogin: !!state.relogin });
+    else showNoticeModal('Login Required', text);
+}
+
 /* ── Core Review Evaluation Flow ── */
 export async function runReviewEvaluation(force = false) {
     const currentHash = getCvDataSignature();
@@ -757,6 +786,18 @@ export async function runReviewEvaluation(force = false) {
     startLoadingAnimation();
 
     try {
+        // A login is needed for every review (the Worker refuses one without a token). The login is read from the page's
+        // shared session (the one the app injects into the WebView, through the site's shared client), with a real wait
+        // instead of a race against a timer: a slow cold start gets "Try again", never a false sign-in prompt.
+        const first = await readReviewToken();
+        if (!first.token) {
+            stopLoadingAnimation();
+            showLoadingView(false);
+            askReviewLogin(first, force);
+            return;
+        }
+
+        // Enrollment and the free-review count. Only advisory here: the Worker enforces the limits itself.
         try {
             await Promise.race([
                 refreshAuthUser(),
@@ -766,13 +807,7 @@ export async function runReviewEvaluation(force = false) {
             console.warn('Auth check non-fatal error:', authErr);
         }
 
-        // A login is needed for every review (the Worker refuses one without a token).
-        if (!authUser) {
-            stopLoadingAnimation();
-            showLoadingView(false);
-            showNoticeModal('Login Required', 'Please sign in to your MSC account to review your CV. You get 3 free reviews.');
-            return;
-        } else if (!isPremiumEnrolled) {
+        if (authUser && !isPremiumEnrolled) {
             let lifetimeCount = 0;
             try {
                 lifetimeCount = await Promise.race([
@@ -793,16 +828,17 @@ export async function runReviewEvaluation(force = false) {
         const { image, fileName } = await captureCvPreviewBase64(window);
         if (!image) throw new Error('Could not capture the current CV preview.');
 
-        const { data: sessionData } = await supabase.auth.getSession();
-        const accessToken = sessionData?.session?.access_token;
-        if (!accessToken) {
+        // The token is read again right before the request; without one the CV is not sent.
+        const current = await readReviewToken();
+        if (!current.token) {
             stopLoadingAnimation();
             showLoadingView(false);
-            showNoticeModal('Login Required', 'Please sign in again to review your CV.');
+            askReviewLogin(current, force);
             return;
         }
 
-        const response = await fetch('https://cv-reviewer.bhansalimanan55.workers.dev/', {
+        const body = JSON.stringify({ images: [image] });
+        const send = accessToken => fetch('https://cv-reviewer.bhansalimanan55.workers.dev/', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -810,25 +846,31 @@ export async function runReviewEvaluation(force = false) {
                 'X-Specialization': 'Accounting',
                 'Authorization': `Bearer ${accessToken}`
             },
-            body: JSON.stringify({ images: [image] })
+            body
         });
+        let response = await send(current.token);
+        // One token refresh and one retry on a 401, never more.
+        if (response.status === 401) {
+            const fresh = window.mscCvAuth ? await window.mscCvAuth.refreshToken() : '';
+            if (fresh) response = await send(fresh);
+        }
 
         stopLoadingAnimation();
 
         if (response.status === 401) {
             showLoadingView(false);
-            showNoticeModal('Login Required', 'Your login has expired. Please sign in again to review your CV.');
+            askReviewLogin({ token: '', timedOut: false, relogin: true }, force);
             return;
         }
 
+        let data = null;
+        try { data = JSON.parse(await response.text()); } catch (_) { data = null; }
+        const sentence = [data?.message, data?.error].find(v => typeof v === 'string' && v.trim() && !/[<>]/.test(v));
         if (!response.ok) {
-            const errData = await response.json().catch(() => ({}));
-            throw new Error(errData.message || errData.error || `Server returned ${response.status}`);
+            throw new Error(sentence || `The review service is not answering right now (${response.status}). Please try again in a minute.`);
         }
-
-        const data = await response.json();
-        if (!data.ok || !data.response) {
-            throw new Error(data.message || data.error || 'Received invalid evaluation data.');
+        if (!data || !data.ok || !data.response) {
+            throw new Error(sentence || 'Received invalid evaluation data.');
         }
 
         const resultText = data.response;

@@ -408,9 +408,22 @@ async function convertPdfToImages() {
             pdfImages.push(imageDataUrl.split(',')[1]);
         }
         localStorage.setItem('import_cv_images', JSON.stringify(pdfImages));
+        // The CV Builder imports these later from this device's storage: remember which account left them ('' when
+        // unknown), so the Builder never imports them into another account unasked.
+        localStorage.setItem('import_cv_owner', authUser?.id || storedSessionUserId());
     } catch (error) {
         pdfImages = [];
         throw error;
+    }
+}
+
+// The signed-in user id from the stored session (the one the app injects into the WebView), without a network call.
+function storedSessionUserId() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem('sb-izsggdtdiacxdsjjncdq-auth-token') || 'null');
+        return parsed?.user?.id || parsed?.currentSession?.user?.id || '';
+    } catch (_) {
+        return '';
     }
 }
 
