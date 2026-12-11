@@ -4,8 +4,21 @@
 // student from it, so nobody can upload or read a CV for someone else.
 // 7 Dec 2026: 430 profiles in 14 days named a CV that never reached storage, so pages send the CV as soon as it is
 // picked, keep it in memory for a retry, and tell the student when it did not get there.
+// 12 Dec 2026: every upload carries its own id (upload_id). When the answer never came (the page stopped waiting, the
+// network dropped) or the Worker could not confirm it ("pending"), the page asks what became of THAT upload
+// (GET /cv?upload_id=) instead of sending a fresh one that could replace a newer CV. The Worker never stores the same
+// id twice, so sending it again is safe too.
 // Self-contained on purpose (like cv-on-file.js): no other import, so a cached older page cannot break it.
 export const RESUME_URL = 'https://resume.mystudentclub.com';
+
+// A new id for one upload attempt ('' where the browser has no crypto.randomUUID: the Worker then makes one).
+export function newUploadId() {
+    try {
+        return typeof globalThis.crypto?.randomUUID === 'function' ? globalThis.crypto.randomUUID() : '';
+    } catch (_) {
+        return '';
+    }
+}
 
 // What a refusal means for the student. The Worker sends a ready message for its limits.
 function reasonFor(status, data) {
@@ -36,47 +49,108 @@ async function callResume(path, { token, method = 'POST', body } = {}, { fetchIm
     }
 }
 
-// Stores the CV (and reads its text). token: the Supabase session's access_token.
-// { stored: true, ocrText, unchanged } or { stored: false, reason, detail, message, ocrText }.
+// What became of one upload: 'current' | 'replaced' (a newer CV is on file) | 'failed' (never made the CV) |
+// 'pending' (still being stored) | 'unknown' (the Worker never got it) | '' (could not ask).
+export async function checkCvUpload(token, uploadId, opts = {}) {
+    if (!token || !uploadId) return '';
+    const { data } = await callResume(`/cv?upload_id=${encodeURIComponent(uploadId)}`, { token, method: 'GET' }, { timeoutMs: 20000, ...opts });
+    const state = data && typeof data.upload_state === 'string' ? data.upload_state : '';
+    return ['current', 'replaced', 'failed', 'pending', 'unknown'].includes(state) ? state : '';
+}
+
+// Asks a few times while the answer is "pending" (or the check itself failed). opts.waitsMs: the pauses before
+// each check (the first is short: the Worker settles an unsure upload right after it answers).
+async function confirmUpload(token, uploadId, opts = {}) {
+    const waits = Array.isArray(opts.waitsMs) ? opts.waitsMs : [3000, 6000, 10000];
+    let state = '';
+    for (const ms of waits) {
+        if (ms > 0) await new Promise((resolve) => setTimeout(resolve, ms));
+        state = await checkCvUpload(token, uploadId, opts);
+        if (state && state !== 'pending') return state;
+    }
+    return state || 'pending';
+}
+
+// After an answer that does not say whether the upload is the CV now (202 "pending", a timeout, a dropped
+// connection): what the page should take from it. null = nothing to check (no id).
+// { stored, uploadState }: stored when it is the CV, or a newer CV is already on file (nothing to send again).
+async function settleUnsure(token, uploadId, opts) {
+    if (!uploadId) return null;
+    const state = await confirmUpload(token, uploadId, opts);
+    return { stored: state === 'current' || state === 'replaced', uploadState: state };
+}
+
+// Stores the CV (and reads its text). token: the Supabase session's access_token. uploadId: newUploadId() for this
+// upload; the same id again for a retry of the same upload.
+// { stored: true, ocrText, unchanged, uploadState } or { stored: false, reason, detail, message, ocrText, uploadState }.
 // reason: 'signed-out' | 'no-pages' | 'timeout' | 'network' | 'limit' | 'too-large' | 'bad-file' | 'server'.
-export async function sendCvToStorage({ token, images, pdf = '', pdfText = '' } = {}, opts = {}) {
+// uploadState (when known): 'current' | 'replaced' | 'failed' | 'pending' | 'unknown'. 'failed' = that upload will
+// never become the CV: a retry needs a new id. 'unknown' = the Worker never got it: sending the same id again is safe.
+export async function sendCvToStorage({ token, images, pdf = '', pdfText = '', uploadId = '' } = {}, opts = {}) {
     if (!token) return { stored: false, reason: 'signed-out', detail: '', message: '', ocrText: '' };
     if (!Array.isArray(images) || !images.length) return { stored: false, reason: 'no-pages', detail: '', message: '', ocrText: '' };
     const body = { images, pdf_text: pdfText || '' };
     if (pdf) body.pdf = pdf;
+    if (uploadId) body.upload_id = uploadId;
     const { status, data, reason, detail } = await callResume('/cv', { token, body }, opts);
-    if (reason) return { stored: false, reason, detail, message: '', ocrText: '' };
+    if (reason) {
+        const unsure = await settleUnsure(token, uploadId, opts);
+        if (unsure?.stored) return { stored: true, reason: '', detail: '', message: '', ocrText: '', unchanged: false, uploadState: unsure.uploadState };
+        return { stored: false, reason, detail, message: '', ocrText: '', uploadState: unsure?.uploadState || '' };
+    }
     const ocrText = data && data.ok === true && typeof data.ocr_text === 'string' ? data.ocr_text : '';
-    if (data && data.uploaded === true) return { stored: true, reason: '', detail: '', message: '', ocrText, unchanged: data.unchanged === true };
+    if (data && data.uploaded === true) return { stored: true, reason: '', detail: '', message: '', ocrText, unchanged: data.unchanged === true, uploadState: 'current' };
+    if (data && data.uploaded === 'pending') {
+        const unsure = await settleUnsure(token, uploadId || data.upload_id || '', opts);
+        if (unsure?.stored) return { stored: true, reason: '', detail: '', message: '', ocrText, unchanged: false, uploadState: unsure.uploadState };
+        return { stored: false, reason: unsure?.uploadState === 'failed' ? 'server' : 'timeout', detail: 'pending', message: '', ocrText, uploadState: unsure?.uploadState || 'pending' };
+    }
+    // This id was already used: a newer CV is on file (nothing to send), or it failed for good.
+    if (data && data.error === 'upload_replaced') return { stored: true, reason: '', detail: '', message: '', ocrText: '', unchanged: true, uploadState: 'replaced' };
     return {
         stored: false, reason: reasonFor(status, data), ocrText,
         detail: String((data && data.error) || `HTTP ${status}`).slice(0, 200),
-        message: (data && typeof data.message === 'string' && data.message) || ''
+        message: (data && typeof data.message === 'string' && data.message) || '',
+        uploadState: data && data.error === 'upload_failed' ? 'failed' : (data && typeof data.upload_state === 'string' ? data.upload_state : '')
     };
 }
 
 // Stores the CV and reads the profile fields from it in one AI read (the profile page's auto-fill).
-// { fields: <the AI's JSON text> | '', stored, ocrText, reason, error, message }. fields is empty when the read failed
-// or was refused; the CV may still have been stored (stored: true). error is the Worker's code, e.g. 'daily_fields'
-// (today's auto-fills are used up: the CV was not stored, so send it with sendCvToStorage). notCv: the AI found the
-// file is not a CV, so it was not stored and the CV already on file stays.
-export async function readCvForProfile({ token, images, pdf = '', pdfText = '', portalType = '', store = true } = {}, opts = {}) {
+// { fields: <the AI's JSON text> | '', stored, ocrText, reason, error, message, uploadState }. fields is empty when
+// the read failed or was refused; the CV may still have been stored (stored: true). error is the Worker's code, e.g.
+// 'daily_fields' (today's auto-fills are used up: the CV was not stored, so send it with sendCvToStorage and the
+// same uploadId). notCv: the AI found the file is not a CV, so it was not stored and the CV already on file stays.
+export async function readCvForProfile({ token, images, pdf = '', pdfText = '', portalType = '', store = true, uploadId = '' } = {}, opts = {}) {
     if (!token) return { fields: '', stored: false, ocrText: '', reason: 'signed-out', error: '', message: '' };
     const body = { images: Array.isArray(images) ? images : [], pdf_text: pdfText || '', read_fields: true };
     if (pdf) body.pdf = pdf;
     if (portalType) body.portal_type = portalType;
     if (store === false) body.store = false; // read the fields only: nothing is stored (mobile, before consent)
+    if (uploadId && store !== false) body.upload_id = uploadId;
     const { status, data, reason } = await callResume('/cv', { token, body }, { timeoutMs: 90000, ...opts });
-    if (reason) return { fields: '', stored: false, ocrText: '', reason, error: '', message: '' };
+    if (reason) {
+        // We stopped waiting (or the connection dropped): the Worker may have stored it. Ask about this upload.
+        const unsure = store === false ? null : await settleUnsure(token, uploadId, opts);
+        return { fields: '', stored: Boolean(unsure?.stored), ocrText: '', reason: unsure?.stored ? '' : reason, error: '', message: '', uploadState: unsure?.uploadState || '' };
+    }
     const ok = Boolean(data && data.ok === true && typeof data.response === 'string' && data.response);
+    let stored = Boolean(data && data.uploaded === true);
+    let uploadState = stored ? 'current' : '';
+    if (data && data.uploaded === 'pending') {
+        // The fields were read; whether the CV became the student's CV could not be confirmed in time.
+        const unsure = await settleUnsure(token, uploadId || data.upload_id || '', opts);
+        stored = Boolean(unsure?.stored);
+        uploadState = unsure?.uploadState || 'pending';
+    }
     return {
         fields: ok ? data.response : '',
-        stored: Boolean(data && data.uploaded === true),
+        stored,
         ocrText: data && typeof data.ocr_text === 'string' ? data.ocr_text : '',
         reason: ok ? '' : reasonFor(status, data),
         error: (!ok && data && typeof data.error === 'string' && data.error) || '',
         notCv: Boolean(data && data.not_a_cv === true), // the AI found it is not a CV: nothing was stored
-        message: (!ok && data && typeof data.message === 'string' && data.message) || ''
+        message: (!ok && data && typeof data.message === 'string' && data.message) || '',
+        uploadState
     };
 }
 
