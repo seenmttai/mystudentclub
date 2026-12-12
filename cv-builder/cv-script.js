@@ -504,14 +504,14 @@
         window.addEventListener('online', flushCvSync);
 
         // Initialization: the normal Builder starts at once; Articleship mode starts only from the gate's onAllow.
-        function startBuilder() {
+        function startBuilder(options = {}) {
             if ('scrollRestoration' in window.history) {
                 window.history.scrollRestoration = 'manual';
             }
 
             // Check if redirecting from CV Reviewer to import
             const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('import_from_reviewer') === 'true' && localStorage.getItem('import_cv_images')) {
+            if (!options.skipReviewerImport && urlParams.get('import_from_reviewer') === 'true' && localStorage.getItem('import_cv_images')) {
                 handleReviewerImport();
                 return;
             }
@@ -812,21 +812,122 @@
             overlay.onclick = (e) => { if (e.target === overlay) dismiss(); };
         }
 
+        // The CV images the Reviewer left on this device, and the account that left them (import_cv_owner).
+        function clearStagedReviewerImport() {
+            localStorage.removeItem('import_cv_images');
+            localStorage.removeItem('import_cv_filename');
+            localStorage.removeItem('import_cv_owner');
+        }
+
+        async function currentCvUserId() {
+            try {
+                const { data } = await window.mscSupabase.auth.getSession();
+                return data?.session?.user?.id || '';
+            } catch (_) {
+                return '';
+            }
+        }
+
+        // A small two-button popup. Resolves 'primary', 'secondary' or 'close'.
+        function askReviewerImportChoice({ title, text, primary, secondary }) {
+            return new Promise(resolve => {
+                document.getElementById('reviewer-import-choice')?.remove();
+                const overlay = document.createElement('div');
+                overlay.id = 'reviewer-import-choice';
+                overlay.setAttribute('role', 'dialog');
+                overlay.setAttribute('aria-modal', 'true');
+                overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.45);z-index:9999999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;';
+                const card = document.createElement('div');
+                card.style.cssText = 'max-width:400px;width:100%;padding:2rem;background:#fff;border-radius:20px;box-shadow:0 20px 50px -12px rgba(0,0,0,0.15);text-align:center;box-sizing:border-box;';
+                const h = document.createElement('h3');
+                h.style.cssText = 'color:#0f172a;font-size:1.2rem;font-weight:800;margin:0 0 0.5rem 0;';
+                h.textContent = title;
+                const p = document.createElement('p');
+                p.style.cssText = 'color:#64748b;font-size:0.9rem;line-height:1.6;margin:0;white-space:pre-line;';
+                p.textContent = text;
+                const makeButton = (label, dark, value) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = label;
+                    button.style.cssText = `margin-top:0.75rem;width:100%;border-radius:12px;font-weight:600;padding:0.85rem;cursor:pointer;font-size:0.95rem;${dark ? 'background:#0f172a;color:#fff;border:none;' : 'background:#fff;color:#0f172a;border:1px solid #cbd5e1;'}`;
+                    button.onclick = () => { overlay.remove(); resolve(value); };
+                    return button;
+                };
+                card.append(h, p, makeButton(primary, true, 'primary'), makeButton(secondary, false, 'secondary'));
+                overlay.appendChild(card);
+                overlay.onclick = e => { if (e.target === overlay) { overlay.remove(); resolve('close'); } };
+                document.body.appendChild(overlay);
+            });
+        }
+
+        // The builder opens without the import; the staged images stay unless the student discards them.
+        function openBuilderWithoutReviewerImport({ discard = false } = {}) {
+            if (discard) clearStagedReviewerImport();
+            window.history.replaceState({}, document.title, window.location.pathname);
+            startBuilder({ skipReviewerImport: true });
+        }
+
         async function handleReviewerImport() {
             const storedImages = localStorage.getItem('import_cv_images');
             if (!storedImages) return;
 
+            // Import needs the student's login (the CV Worker refuses it without one).
+            if (!(await readCvWorkerToken())) {
+                deferReviewerImportForLogin();
+                return;
+            }
+
+            // The images were left by the Reviewer in this browser. Import them only into the account that reviewed
+            // them; if that is unknown or another account, the student decides.
+            const userId = await currentCvUserId();
+            const owner = localStorage.getItem('import_cv_owner') || '';
+            if (!userId || owner !== userId) {
+                const choice = await askReviewerImportChoice({
+                    title: owner ? 'This CV belongs to another account' : 'Import this CV?',
+                    text: owner
+                        ? 'The CV waiting on this device was reviewed while a different MSC account was logged in. Import it into the account you are using now, or discard it?'
+                        : 'A CV from the CV Reviewer is waiting on this device, but we cannot tell which account reviewed it. Import it into the account you are using now, or discard it?',
+                    primary: 'Import into this account',
+                    secondary: 'Discard it'
+                });
+                if (choice !== 'primary' || !userId) {
+                    openBuilderWithoutReviewerImport({ discard: choice === 'secondary' });
+                    return;
+                }
+                localStorage.setItem('import_cv_owner', userId);
+            }
+
             showImportLoadingOverlay();
 
-            try {
-                const images = JSON.parse(storedImages);
-                const response = await fetch(`${WORKER_URL}/convert`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ images: images })
-                });
+            let images;
+            try { images = JSON.parse(storedImages); } catch (_) { images = null; }
+            if (!Array.isArray(images) || !images.length) {
+                hideImportLoadingOverlay();
+                clearStagedReviewerImport();
+                showNoticeModal('Import Failed', 'The CV saved from the reviewer could not be read. Please send it from the CV Reviewer again.', true,
+                    () => openBuilderWithoutReviewerImport());
+                return;
+            }
 
-                const res = await response.json();
+            try {
+                const { response, noToken } = await cvWorkerFetch('/convert', { images: images });
+                if (noToken) {
+                    deferReviewerImportForLogin();
+                    return;
+                }
+                // Still refused after one token refresh: a real re-login (the old session is signed out on this device
+                // first, or login.html would send the student straight back here).
+                if (response.status === 401) {
+                    deferReviewerImportForLogin({ relogin: true });
+                    return;
+                }
+                const res = await readCvWorkerJson(response);
+                if (!res) throw Object.assign(new Error(cvImportUnreadableMessage(response)), { recoverable: true });
+                if (!res.ok || !res.data) {
+                    throw Object.assign(new Error(cvWorkerSentence(res) || 'The CV could not be read. Please try again.'), {
+                        recoverable: response.status === 429 || response.status >= 500
+                    });
+                }
                 if (res.ok && res.data) {
                     cvData = normalizeImportedPayload(res.data);
                     ensureCvDataShape();
@@ -847,9 +948,8 @@
                     writeDraft(cvData);
                     
                     // Clear temporary values
-                    localStorage.removeItem('import_cv_images');
-                    localStorage.removeItem('import_cv_filename');
-                    
+                    clearStagedReviewerImport();
+
                     // Remove query parameter from URL
                     window.history.replaceState({}, document.title, window.location.pathname);
                     
@@ -875,20 +975,40 @@
                         };
                     }
                     showToast("CV Imported successfully from Reviewer!");
-                } else {
-                    throw new Error(res.error || "Failed to parse CV");
                 }
             } catch (e) {
                 console.error("Import failed:", e);
-                showNoticeModal("Import Failed", "Failed to import CV: " + e.message, true, () => {
-                    // On failure, fall back to standard load
-                    localStorage.removeItem('import_cv_images');
-                    window.history.replaceState({}, document.title, window.location.pathname);
-                    window.location.reload();
+                hideImportLoadingOverlay();
+                // The staged CV stays on this device unless the student discards it, so a busy server or a dropped
+                // connection costs nothing: Try again runs the import once more, no page reload.
+                const recoverable = e instanceof TypeError || !!e?.recoverable;
+                const choice = await askReviewerImportChoice({
+                    title: 'Import Failed',
+                    text: 'Failed to import CV: ' + cvImportErrorText(e) + (recoverable ? '' : '\n\nYour CV is still saved on this device.'),
+                    primary: 'Try again',
+                    secondary: 'Discard this CV'
                 });
+                if (choice === 'primary') { handleReviewerImport(); return; }
+                openBuilderWithoutReviewerImport({ discard: choice === 'secondary' });
             } finally {
                 hideImportLoadingOverlay();
             }
+        }
+
+        // Logged out (or the login expired): open the builder as usual and keep the CV images and the link, so the
+        // import runs when the student comes back logged in. The Log in button returns here. relogin: the Worker
+        // refused the token even after a refresh, so the Log in button signs out on this device first.
+        function deferReviewerImportForLogin({ relogin = false } = {}) {
+            startBuilder({ skipReviewerImport: true });
+            landingLoginPromptShown = true; // keep this message instead of the general welcome one
+            openTemplateLoginModal({
+                title: relogin ? 'Please log in again' : 'Log in to import your CV',
+                text: relogin
+                    ? 'Your login has expired. Log in again to import your CV from the reviewer. Your CV is kept on this device until then.'
+                    : 'Log in to your MSC account to import your CV from the reviewer. Your CV is kept on this device until then.',
+                returnHere: true,
+                relogin
+            });
         }
 
         function showImportLoadingOverlay() {
@@ -1370,9 +1490,9 @@
 
         function normalizeImportedString(value) {
             if (value === null || value === undefined) return '';
-            const tmp = document.createElement('div');
+            const tmp = document.createElement('template'); // inert: nothing in it loads or runs
             tmp.innerHTML = convertMarkdownBoldToHTML(String(value));
-            return (tmp.textContent || '')
+            return (tmp.content.textContent || '')
                 .replace(/\r/g, '')
                 .split('\n')
                 .map(line => line.replace(/[^\S\r\n]+/g, ' ').trim())
@@ -1381,9 +1501,9 @@
         }
 
         function htmlToMultilineText(value) {
-            const tmp = document.createElement('div');
+            const tmp = document.createElement('template'); // inert: nothing in it loads or runs
             tmp.innerHTML = String(value || '').replace(/<br\s*\/?>/gi, '\n');
-            return (tmp.textContent || '')
+            return (tmp.content.textContent || '')
                 .replace(/\r/g, '')
                 .split('\n')
                 .map(line => line.trim())
@@ -1566,6 +1686,8 @@
             };
             normalized.personal.socialLinks = Array.isArray(personalIncoming.socialLinks)
                 ? personalIncoming.socialLinks
+                    .filter(link => link && typeof link === 'object')
+                    .map(link => ({ url: normalizeImportedString(link.url), label: normalizeImportedString(link.label) }))
                 : (Array.isArray(normalized.personal.socialLinks) ? normalized.personal.socialLinks : []);
 
             if (incoming.summary !== undefined) {
@@ -1630,7 +1752,7 @@
 
             const incomingCustom = Array.isArray(incoming.customSections) ? incoming.customSections : [];
             const customSections = incomingCustom.map(section => ({
-                id: normalizeImportedString(section?.id) || `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                id: safeCustomSectionId(normalizeImportedString(section?.id)),
                 title: normalizeImportedString(section?.title) || 'Custom Section',
                 items: (Array.isArray(section?.items) ? section.items : [])
                     .map(item => normalizeImportedRichText(item, 'experience'))
@@ -1725,9 +1847,9 @@
         }
 
         function getPlainTextFromHTML(value) {
-            const tmp = document.createElement('div');
+            const tmp = document.createElement('template'); // inert: nothing in it loads or runs
             tmp.innerHTML = String(value || '');
-            return (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+            return (tmp.content.textContent || '').replace(/\s+/g, ' ').trim();
         }
 
         function bulletsToRichHTML(items) {
@@ -2146,7 +2268,7 @@
                 <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                     <label for="section-label-text-${sectionId}" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;">Label text</label>
                     <input type="text" id="section-label-text-${sectionId}" name="section-label-text-${sectionId}" class="form-control section-label-text-input" style="flex:1; min-width:120px;"
-                        value="${(config.text || '').replace(/"/g, '&quot;')}"
+                        value="${escapeHtml(config.text)}"
                         placeholder="e.g. Certifications"
                         oninput="updateSectionLabel('${sectionId}', 'text', this.value)">
                     <label for="section-label-visible-${sectionId}" style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer;">
@@ -2511,7 +2633,7 @@
                         <div class="action-btn delete" onclick="removeListItem('${key}', ${index})">×</div>
                     </div>
                     <div class="form-group" style="margin-bottom:0">
-                        <textarea class="form-control" style="min-height:60px" data-rich-list-key="${key}" data-rich-list-index="${index}" oninput="updateListItem('${key}', ${index}, this.value)" placeholder="${placeholder}">${item || ''}</textarea>
+                        <textarea class="form-control" style="min-height:60px" data-rich-list-key="${key}" data-rich-list-index="${index}" oninput="updateListItem('${key}', ${index}, this.value)" placeholder="${placeholder}">${escapeHtml(item)}</textarea>
                     </div>
                 `;
                 container.appendChild(div);
@@ -2581,25 +2703,25 @@
                         <div class="chip-container" style="margin-bottom:6px">
                             ${CA_DEGREES.map(d => `<span class="chip" style="font-size:10px; padding:2px 8px;" onclick="updateEdu(${index}, 'degree', '${d}')">${d}</span>`).join('')}
                         </div>
-                        <input id="edu-degree-${index}" name="edu-degree-${index}" class="form-control" value="${edu.degree || ''}" oninput="updateEdu(${index}, 'degree', this.value)" placeholder="e.g. CA Intermediate">
+                        <input id="edu-degree-${index}" name="edu-degree-${index}" class="form-control" value="${escapeHtml(edu.degree)}" oninput="updateEdu(${index}, 'degree', this.value)" placeholder="e.g. CA Intermediate">
                     </div>
                     <div class="form-group">
                         <label for="edu-institute-${index}">Institute / Board <span style="font-size:10px; color:#6b7280; font-weight:400;">(Enter for new line)</span></label>
-                        <textarea id="edu-institute-${index}" name="edu-institute-${index}" class="form-control" style="min-height:56px; resize:vertical;" oninput="updateEdu(${index}, 'institute', this.value)" placeholder="e.g. ICAI&#10;(Mumbai University)">${htmlToMultilineText(edu.institute || '')}</textarea>
+                        <textarea id="edu-institute-${index}" name="edu-institute-${index}" class="form-control" style="min-height:56px; resize:vertical;" oninput="updateEdu(${index}, 'institute', this.value)" placeholder="e.g. ICAI&#10;(Mumbai University)">${escapeHtml(htmlToMultilineText(edu.institute || ''))}</textarea>
                     </div>
                     <div style="display:flex; gap:10px;">
                         <div class="form-group" style="flex:1">
                             <label for="edu-year-${index}">Year</label>
-                            <input id="edu-year-${index}" name="edu-year-${index}" class="form-control" value="${edu.year || ''}" oninput="updateEdu(${index}, 'year', this.value)" placeholder="2023">
+                            <input id="edu-year-${index}" name="edu-year-${index}" class="form-control" value="${escapeHtml(edu.year)}" oninput="updateEdu(${index}, 'year', this.value)" placeholder="2023">
                         </div>
                         <div class="form-group" style="flex:1">
                             <label for="edu-marks-${index}">Marks / Grade</label>
-                            <input id="edu-marks-${index}" name="edu-marks-${index}" class="form-control" value="${edu.marks || ''}" oninput="updateEdu(${index}, 'marks', this.value)" placeholder="65%">
+                            <input id="edu-marks-${index}" name="edu-marks-${index}" class="form-control" value="${escapeHtml(edu.marks)}" oninput="updateEdu(${index}, 'marks', this.value)" placeholder="65%">
                         </div>
                     </div>
                     <div class="form-group" style="margin-bottom:0">
                         <label for="edu-remarks-${index}">Remarks</label>
-                        <input id="edu-remarks-${index}" name="edu-remarks-${index}" class="form-control" value="${edu.remarks || ''}" oninput="updateEdu(${index}, 'remarks', this.value)" placeholder="Optional (e.g. AIR 50)">
+                        <input id="edu-remarks-${index}" name="edu-remarks-${index}" class="form-control" value="${escapeHtml(edu.remarks)}" oninput="updateEdu(${index}, 'remarks', this.value)" placeholder="Optional (e.g. AIR 50)">
                     </div>
                 `;
                 container.appendChild(div);
@@ -2645,28 +2767,28 @@
                     ${isTitleMergedChild ? `<div style="margin-bottom:8px; padding:8px 10px; border:1px solid #d1fae5; background:#ecfdf5; border-radius:12px; color:#047857; font-size:12px;">This subsection reuses the title above in preview and PDF, but keeps its own category and bullets.</div>` : ''}
                     <div class="form-group">
                         <label for="exp-role-${index}">Role</label>
-                        <input id="exp-role-${index}" name="exp-role-${index}" class="form-control" value="${exp.role || ''}" oninput="updateExp(${index}, 'role', this.value)" placeholder="e.g. Articled Assistant">
+                        <input id="exp-role-${index}" name="exp-role-${index}" class="form-control" value="${escapeHtml(exp.role)}" oninput="updateExp(${index}, 'role', this.value)" placeholder="e.g. Articled Assistant">
                     </div>
                     <div class="form-group">
                         <label for="exp-company-${index}">Firm / Company</label>
-                        <input id="exp-company-${index}" name="exp-company-${index}" class="form-control" value="${exp.company || ''}" oninput="updateExp(${index}, 'company', this.value)" placeholder="e.g. ABC & Associates">
+                        <input id="exp-company-${index}" name="exp-company-${index}" class="form-control" value="${escapeHtml(exp.company)}" oninput="updateExp(${index}, 'company', this.value)" placeholder="e.g. ABC & Associates">
                     </div>
                     <div class="form-group">
                         <label for="exp-link-${index}">Link <span style="font-weight:400;color:var(--text-muted);">(optional — shows a clickable [Link] next to the firm)</span></label>
-                        <input id="exp-link-${index}" name="exp-link-${index}" class="form-control" value="${exp.link || ''}" oninput="updateExp(${index}, 'link', this.value)" placeholder="e.g. company website or LinkedIn URL">
+                        <input id="exp-link-${index}" name="exp-link-${index}" class="form-control" value="${escapeHtml(exp.link)}" oninput="updateExp(${index}, 'link', this.value)" placeholder="e.g. company website or LinkedIn URL">
                     </div>
                     <div class="form-group">
                         <label for="exp-dates-${index}">Duration</label>
-                        <input id="exp-dates-${index}" name="exp-dates-${index}" class="form-control" value="${exp.dates || ''}" oninput="updateExp(${index}, 'dates', this.value)" placeholder="e.g. Jan 2023 - Present">
+                        <input id="exp-dates-${index}" name="exp-dates-${index}" class="form-control" value="${escapeHtml(exp.dates)}" oninput="updateExp(${index}, 'dates', this.value)" placeholder="e.g. Jan 2023 - Present">
                     </div>
                     ${!isMergedChild && !isTitleMergedChild ? `
                     <div class="form-group">
                         <label for="exp-intro-${index}">Intro / Description (optional)</label>
-                        <textarea id="exp-intro-${index}" name="exp-intro-${index}" class="form-control" style="min-height:60px" oninput="updateExp(${index}, 'intro', this.value)" placeholder="Short italic intro shown once under the header&#10;e.g. Top-tier CA firm (est. 1928) serving 3000+ clients">${exp.intro || ''}</textarea>
+                        <textarea id="exp-intro-${index}" name="exp-intro-${index}" class="form-control" style="min-height:60px" oninput="updateExp(${index}, 'intro', this.value)" placeholder="Short italic intro shown once under the header&#10;e.g. Top-tier CA firm (est. 1928) serving 3000+ clients">${escapeHtml(exp.intro)}</textarea>
                     </div>` : ''}
                     <div class="form-group" data-section="category">
                         <label for="exp-category-${index}">Department / Category (optional)</label>
-                        <textarea id="exp-category-${index}" name="exp-category-${index}" class="form-control" style="min-height:78px" oninput="updateExp(${index}, 'category', this.value)" placeholder="Add one department/category per line&#10;e.g. Accounting&#10;Auditing & Assurance">${htmlToMultilineText(exp.category || '')}</textarea>
+                        <textarea id="exp-category-${index}" name="exp-category-${index}" class="form-control" style="min-height:78px" oninput="updateExp(${index}, 'category', this.value)" placeholder="Add one department/category per line&#10;e.g. Accounting&#10;Auditing & Assurance">${escapeHtml(htmlToMultilineText(exp.category || ''))}</textarea>
                     </div>
                     <div class="form-group" style="margin-bottom:0">
                         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
@@ -2681,7 +2803,7 @@
                         <div class="chip-container" style="margin-bottom:6px">
                             ${AUDIT_VERBS.map(v => `<span class="chip" style="font-size:10px; padding:2px 8px;" onclick="appendBullet(${index}, '${v} ')">${v}</span>`).join('')}
                         </div>
-                        <textarea id="exp-bullets-${index}" class="form-control" data-rich-exp-index="${index}" oninput="updateExp(${index}, 'bullets', this.value)" placeholder="Add bullet points with formatting">${bulletsToRichHTML(exp.bullets || [])}</textarea>
+                        <textarea id="exp-bullets-${index}" class="form-control" data-rich-exp-index="${index}" oninput="updateExp(${index}, 'bullets', this.value)" placeholder="Add bullet points with formatting">${escapeHtml(bulletsToRichHTML(exp.bullets || []))}</textarea>
                     </div>
                     ${!isMergedChild ? `
                     <button type="button" class="btn-dashed" style="margin-top:10px; font-size:11px; color:#0369a1; border-color:#bae6fd;" onclick="addSubsectionAfter(${index})" title="Add a subsection under this role (reuses the same title)">
@@ -2708,19 +2830,19 @@
                     </div>
                     <div class="form-group">
                         <label for="proj-title-${index}">Project Title</label>
-                        <input id="proj-title-${index}" name="proj-title-${index}" class="form-control" value="${proj.title || ''}" oninput="updateProj(${index}, 'title', this.value)" placeholder="e.g. Parag Milk Foods Ltd">
+                        <input id="proj-title-${index}" name="proj-title-${index}" class="form-control" value="${escapeHtml(proj.title)}" oninput="updateProj(${index}, 'title', this.value)" placeholder="e.g. Parag Milk Foods Ltd">
                     </div>
                     <div class="form-group">
                         <label for="proj-link-${index}">Link <span style="font-weight:400;color:var(--text-muted);">(optional — shows a clickable [Link] next to the title)</span></label>
-                        <input id="proj-link-${index}" name="proj-link-${index}" class="form-control" value="${proj.titleLink || ''}" oninput="updateProj(${index}, 'titleLink', this.value)" placeholder="e.g. https://drive.google.com/...">
+                        <input id="proj-link-${index}" name="proj-link-${index}" class="form-control" value="${escapeHtml(proj.titleLink)}" oninput="updateProj(${index}, 'titleLink', this.value)" placeholder="e.g. https://drive.google.com/...">
                     </div>
                     <div class="form-group">
                         <label for="proj-description-${index}">Description</label>
-                        <input id="proj-description-${index}" name="proj-description-${index}" class="form-control" value="${proj.description || ''}" oninput="updateProj(${index}, 'description', this.value)" placeholder="e.g. Valued a leading dairy company">
+                        <input id="proj-description-${index}" name="proj-description-${index}" class="form-control" value="${escapeHtml(proj.description)}" oninput="updateProj(${index}, 'description', this.value)" placeholder="e.g. Valued a leading dairy company">
                     </div>
                     <div class="form-group" style="margin-bottom:0">
                         <label for="proj-bullets-${index}">Key Points (Bullets)</label>
-                        <textarea id="proj-bullets-${index}" class="form-control" data-rich-proj-index="${index}" oninput="updateProj(${index}, 'bullets', this.value)" placeholder="Add bullet points with formatting">${bulletsToRichHTML(proj.bullets || [])}</textarea>
+                        <textarea id="proj-bullets-${index}" class="form-control" data-rich-proj-index="${index}" oninput="updateProj(${index}, 'bullets', this.value)" placeholder="Add bullet points with formatting">${escapeHtml(bulletsToRichHTML(proj.bullets || []))}</textarea>
                     </div>
                 `;
                 container.appendChild(div);
@@ -2740,11 +2862,11 @@
                     </div>
                     <div class="form-group">
                         <label for="cert-name-${index}">Certification Name/ Bullet Point</label>
-                        <input id="cert-name-${index}" name="cert-name-${index}" class="form-control" value="${cert.name || ''}" oninput="updateCert(${index}, 'name', this.value)" placeholder="e.g. Power BI Course/Cleared CFA Level 1 in first attempt ">
+                        <input id="cert-name-${index}" name="cert-name-${index}" class="form-control" value="${escapeHtml(cert.name)}" oninput="updateCert(${index}, 'name', this.value)" placeholder="e.g. Power BI Course/Cleared CFA Level 1 in first attempt ">
                     </div>
                     <div class="form-group" style="margin-bottom:0">
                         <label for="cert-issuer-${index}">Issuer / Date (optional)</label>
-                        <input id="cert-issuer-${index}" name="cert-issuer-${index}" class="form-control" value="${cert.issuer || ''}" oninput="updateCert(${index}, 'issuer', this.value)" placeholder="e.g. CFI/2024">
+                        <input id="cert-issuer-${index}" name="cert-issuer-${index}" class="form-control" value="${escapeHtml(cert.issuer)}" oninput="updateCert(${index}, 'issuer', this.value)" placeholder="e.g. CFI/2024">
                     </div>
                 `;
                 container.appendChild(div);
@@ -3067,9 +3189,9 @@
                 div.innerHTML = `
                     <div style="flex:1">
                         <input type="text" class="form-control" placeholder="URL (e.g. linkedin.com/in/user)" 
-                            value="${link.url || ''}" oninput="updateSocialLink(${index}, 'url', this.value)" style="margin-bottom:2px">
+                            value="${escapeHtml(link.url)}" oninput="updateSocialLink(${index}, 'url', this.value)" style="margin-bottom:2px">
                         <input type="text" class="form-control" placeholder="Label (Optional, e.g. LinkedIn)" 
-                            value="${link.label || ''}" oninput="updateSocialLink(${index}, 'label', this.value)">
+                            value="${escapeHtml(link.label)}" oninput="updateSocialLink(${index}, 'label', this.value)">
                     </div>
                     <div class="action-btn delete" onclick="removeSocialLink(${index})" style="height:auto; align-self:stretch; display:flex; align-items:center;">×</div>
                 `;
@@ -3193,9 +3315,27 @@
             saveLocal();
         }
 
+        // A custom section's id is used inside element ids and onclick handlers, so it may only hold letters, digits,
+        // _ and - (an imported CV could carry any text there). Anything else gets a fresh id.
+        function safeCustomSectionId(id) {
+            const value = String(id || '');
+            return /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        // Repairs ids saved before the check above (the section order follows the new id).
+        function repairCustomSectionIds() {
+            (cvData.customSections || []).forEach(section => {
+                if (!section || /^[A-Za-z0-9_-]{1,64}$/.test(String(section.id || ''))) return;
+                const fresh = safeCustomSectionId('');
+                if (Array.isArray(cvData.sectionOrder)) cvData.sectionOrder = cvData.sectionOrder.map(id => (id === section.id ? fresh : id));
+                section.id = fresh;
+            });
+        }
+
         function renderCustomSectionEditors() {
             const area = document.getElementById('custom-sections-area');
             if (!area) return;
+            repairCustomSectionIds();
             area.innerHTML = '';
             (cvData.customSections || []).forEach((section) => {
                 const details = document.createElement('details');
@@ -3203,7 +3343,7 @@
                 details.setAttribute('data-section', section.id || '');
                 details.innerHTML = `
                     <summary>
-                        <span>${section.title || 'Custom Section'}</span>
+                        <span>${escapeHtml(section.title || 'Custom Section')}</span>
                         <div class="summary-actions">
                             <button class="chip" type="button" onclick="toggleSectionLabelPanel('${section.id}', event)"
                                 style="font-size:10px; padding:4px 8px;">Label</button>
@@ -3213,7 +3353,7 @@
                         <div id="section-label-panel-${section.id}" class="table-format-panel-wrap" aria-hidden="true"></div>
                         <div class="form-group">
                             <label for="custom-title-${section.id}">Section Title</label>
-                            <input type="text" id="custom-title-${section.id}" name="custom-title-${section.id}" class="form-control" value="${section.title || ''}"
+                            <input type="text" id="custom-title-${section.id}" name="custom-title-${section.id}" class="form-control" value="${escapeHtml(section.title)}"
                                 oninput="updateCustomSectionTitle('${section.id}', this.value)"
                                 placeholder="e.g. Languages, Volunteering">
                         </div>
@@ -3226,7 +3366,7 @@
                                     <div class="form-group" style="margin-bottom:0">
                                         <textarea id="custom-item-${section.id}-${index}" name="custom-item-${section.id}-${index}" class="form-control" style="min-height:60px" data-rich-custom-id="${section.id}" data-rich-custom-index="${index}"
                                             oninput="updateCustomSectionItem('${section.id}', ${index}, this.value)"
-                                            placeholder="One bullet per line or short item">${item || ''}</textarea>
+                                            placeholder="One bullet per line or short item">${escapeHtml(item)}</textarea>
                                     </div>
                                 </div>
                             `).join('')}
@@ -3369,7 +3509,7 @@
                     : '';
                 row.innerHTML = `
                     <span class="reorder-item-handle">::</span>
-                    <span class="reorder-item-label">${getSectionLabel(sectionId)}${isGrouped ? '<span class="reorder-grouped-tag">grouped</span>' : ''}</span>
+                    <span class="reorder-item-label">${escapeHtml(getSectionLabel(sectionId))}${isGrouped ? '<span class="reorder-grouped-tag">grouped</span>' : ''}</span>
                     <span class="reorder-mini-actions">
                         <button class="reorder-mini-btn" onclick="moveSectionOrder(${index}, -1)" ${index > 0 ? '' : 'disabled'} title="Move Up">&#9650;</button>
                         <button class="reorder-mini-btn" onclick="moveSectionOrder(${index}, 1)" ${index < cvData.sectionOrder.length - 1 ? '' : 'disabled'} title="Move Down">&#9660;</button>
@@ -3456,7 +3596,7 @@
                             <div class="action-btn" onclick="moveSectionOrder(${index}, 1)">&#9660;</div>
                         </div>
                         <div class="form-group" style="margin-bottom:0">
-                            <div class="form-label-heading" style="margin-bottom:0">${getSectionLabel(sectionId)}</div>
+                            <div class="form-label-heading" style="margin-bottom:0">${escapeHtml(getSectionLabel(sectionId))}</div>
                         </div>
                     `;
                     list.appendChild(row);
@@ -3544,7 +3684,7 @@
         function autoLink(text) {
             if (!text) return '';
             // Escape HTML but allow our generated tags later
-            let escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            let escaped = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
             // 1. URLs (including naked professional domains like linkedin.com/in/...)
             // Matches http, https, www, or specific professional domains
@@ -3738,11 +3878,25 @@
             title: 'Log in for premium templates',
             text: "This template is part of MSC's premium collection. Sign in to your MSC account to continue."
         };
+        // opts.returnHere: the Log in button comes back to this page (keeping its ?import_from_reviewer link).
+        // opts.relogin: a CV Worker refused the token this browser still holds. login.html sends anyone with a local
+        // session straight on, so the Log in button first signs out on this device only, then opens the login page.
         function openTemplateLoginModal(opts = {}) {
             const titleEl = document.getElementById('tpl-login-title');
             const textEl = document.getElementById('tpl-login-text');
             if (titleEl) titleEl.textContent = opts.title || TPL_LOGIN_DEFAULTS.title;
             if (textEl) textEl.textContent = opts.text || TPL_LOGIN_DEFAULTS.text;
+            const link = document.querySelector('#template-login-overlay a[href^="/login.html"]');
+            if (link) {
+                const here = window.location.pathname + window.location.search;
+                link.href = (opts.returnHere || opts.relogin) ? '/login.html?redirect=' + encodeURIComponent(here) : '/login.html';
+                link.onclick = opts.relogin ? async (event) => {
+                    event.preventDefault();
+                    const target = link.href;
+                    try { await window.mscSupabase?.auth?.signOut({ scope: 'local' }); } catch (_) { /* open the login anyway */ }
+                    window.location.href = target;
+                } : null;
+            }
             const overlay = document.getElementById('template-login-overlay');
             if (overlay) overlay.classList.add('active');
         }
@@ -4147,7 +4301,7 @@
                         if (link.label) {
                             let href = link.url;
                             if (!/^https?:\/\//i.test(href)) href = 'https://' + (href.startsWith('www.') ? href : href);
-                            contactParts.push(`<a href="${href}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:#2563eb; border-bottom:1px solid rgba(37,99,235,0.45); padding-bottom:1px; font-weight:500;">${link.label}</a>`);
+                            contactParts.push(`<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:#2563eb; border-bottom:1px solid rgba(37,99,235,0.45); padding-bottom:1px; font-weight:500;">${escapeHtml(link.label)}</a>`);
                         } else {
                             contactParts.push(autoLink(link.url));
                         }
@@ -4204,7 +4358,7 @@
             try {
                 if (iframe.contentWindow) {
                     const payload = buildPreviewPayload({ useDemoFallback: true, templateFile: iframe.dataset.template });
-                    iframe.contentWindow.postMessage({ type: 'update-cv', payload }, '*');
+                    iframe.contentWindow.postMessage({ type: 'update-cv', payload }, window.location.origin);
                 }
             } catch (e) {
                 // Silently fail for cross-origin issues
@@ -4220,7 +4374,7 @@
                 try {
                     if (iframe.contentWindow && iframe.src) {
                         const payload = buildPreviewPayload({ useDemoFallback: true, templateFile: iframe.dataset.template });
-                        iframe.contentWindow.postMessage({ type: 'update-cv', payload }, '*');
+                        iframe.contentWindow.postMessage({ type: 'update-cv', payload }, window.location.origin);
                     }
                 } catch (e) {}
             });
@@ -4259,7 +4413,7 @@
             if (frame && frame.contentWindow) {
                 try {
                     const payload = buildPreviewPayload({ useDemoFallback: false });
-                    frame.contentWindow.postMessage({ type: 'update-cv', payload }, '*');
+                    frame.contentWindow.postMessage({ type: 'update-cv', payload }, window.location.origin);
                 } catch (e) {
                     console.error('postToFrame error:', e);
                 }
@@ -4482,8 +4636,10 @@ function showExportError(error, extension) {
     try { closeDocxInfoModal(); } catch (_) { /* the notice is only a courtesy */ }
     const status = error && error.status;
     if (status === 403) { openTemplateBuyModal(); return; }
-    if (status === 401) {
-        openTemplateLoginModal({ title: 'Please log in again', text: 'Your login has expired. Log in again to download your CV.' });
+    // login_unconfirmed: the account is fine but its email is not confirmed yet. Logging in again cannot fix that, so
+    // the Worker's own instruction is shown in the error popup below instead of the login box.
+    if (status === 401 && !(error && error.code === 'login_unconfirmed')) {
+        openTemplateLoginModal({ title: 'Please log in again', text: 'Your login has expired. Log in again to download your CV.', relogin: true });
         return;
     }
     const overlay = document.getElementById('export-error-overlay');
@@ -4491,8 +4647,10 @@ function showExportError(error, extension) {
     const text = document.getElementById('export-error-text');
     const message = String((error && error.message) || '').trim();
     if (!overlay || !title || !text) { console.error('Export error popup is missing from the page.'); return; }
-    title.textContent = `Could not download your ${kind}`;
-    text.textContent = status === 429
+    title.textContent = error && error.code === 'login_unconfirmed' ? 'Please confirm your email' : `Could not download your ${kind}`;
+    text.textContent = (error && error.code === 'login_unconfirmed')
+        ? (message || 'Please confirm your email address, then sign in again.')
+        : (status === 429 && !(error && error.code))
         ? 'Our servers are busy right now. Please try again in a minute.'
         : (message && !/^Failed to fetch$|^Load failed$|^NetworkError/i.test(message)
             ? message
@@ -4565,6 +4723,13 @@ async function downloadCvFile(format = 'pdf') {
             });
 
             if (res.status === 429) {
+                let refusal = null;
+                try { refusal = await res.clone().json(); } catch (_) {}
+                const code = refusal && refusal.code;
+                // Daily limits, "one at a time" and "busy today" won't clear in 3 seconds: show the Worker's sentence now.
+                if (code && code !== 'capacity' && code !== 'rate_limited') {
+                    throw Object.assign(new Error(refusal.error || refusal.message || 'Please try again later.'), { status: 429, code });
+                }
                 retries--;
                 if (retries === 0) {
                     throw Object.assign(new Error("Servers are currently experiencing high traffic. Please try again in a minute."), { status: 429 });
@@ -4579,11 +4744,13 @@ async function downloadCvFile(format = 'pdf') {
         // ── Step 3: Handle errors from the Worker ────────────────────
         if (!res.ok) {
             let errMsg = `${extension.toUpperCase()} generation failed`;
+            let errCode;
             try {
                 const errJSON = await res.json();
-                errMsg = errJSON.error || errMsg;
+                if (errJSON && typeof errJSON.error === 'string' && errJSON.error) errMsg = errJSON.error;
+                if (errJSON && typeof errJSON.code === 'string') errCode = errJSON.code;
             } catch (_) {}
-            throw Object.assign(new Error(errMsg), { status: res.status });
+            throw Object.assign(new Error(errMsg), { status: res.status, code: errCode });
         }
 
         // ── Step 4: Trigger the download ─────────────────────────────
@@ -4655,20 +4822,105 @@ async function downloadCvFile(format = 'pdf') {
             };
         }
 
+        // The CV Worker (import and AI) needs the student's Supabase login token on every call. The Supabase client
+        // may still be loading when the page opens straight into an import, so wait for it briefly.
+        async function readCvWorkerToken() {
+            if (!window.mscSupabase && typeof window.addEventListener === 'function') {
+                await new Promise(resolve => {
+                    window.addEventListener('msc-supabase-ready', resolve, { once: true });
+                    setTimeout(resolve, 5000);
+                });
+            }
+            if (!window.mscSupabase || typeof getExportAccessToken !== 'function') return '';
+            try { return await getExportAccessToken(); } catch (_) { return ''; }
+        }
+
+        // After a Worker 401: ask Supabase for a fresh token, once. '' when that is not possible.
+        async function refreshCvWorkerToken() {
+            try {
+                const { data } = await window.mscSupabase.auth.refreshSession();
+                return data?.session?.access_token || '';
+            } catch (_) {
+                return '';
+            }
+        }
+
+        // Every protected cv-maker call (import and AI) goes through here. The token is read right before the request;
+        // without one nothing is sent (the CV never leaves the browser without a login) and the answer is
+        // { noToken: true }. A 401 gets one token refresh and one retry, never more.
+        async function cvWorkerFetch(path, payload, init = {}) {
+            const token = await readCvWorkerToken();
+            if (!token) return { response: null, noToken: true };
+            const body = JSON.stringify(payload);
+            const send = accessToken => fetch(`${WORKER_URL}${path}`, {
+                ...init,
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+                body
+            });
+            let response = await send(token);
+            if (response.status === 401) {
+                const fresh = await refreshCvWorkerToken();
+                if (fresh) response = await send(fresh);
+            }
+            return { response, noToken: false };
+        }
+
+        // Reads a Worker answer without trusting it to be JSON (a gateway can answer with an HTML page). null if not.
+        async function readCvWorkerJson(response) {
+            let text = '';
+            try { text = await response.text(); } catch (_) { return null; }
+            try {
+                const parsed = JSON.parse(text);
+                return parsed && typeof parsed === 'object' ? parsed : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        // The Worker's own sentence, only when it is plain text (never markup).
+        function cvWorkerSentence(res) {
+            const sentence = [res?.message, res?.error].find(v => typeof v === 'string' && v.trim() && !/[<>]/.test(v));
+            return sentence ? sentence.trim() : '';
+        }
+
+        // An import answer that is not JSON (a gateway page, an empty body): a plain sentence instead of markup.
+        function cvImportUnreadableMessage(response) {
+            if (response.status === 429) return 'The import service is busy right now. Please try again in a minute.';
+            return response.ok
+                ? 'The import answer could not be read. Please try again.'
+                : `The import service is not answering right now (${response.status}). Please try again in a minute.`;
+        }
+
+        function cvImportErrorText(error) {
+            if (error instanceof TypeError) return 'Could not reach the import service. Check your internet connection and try again.';
+            return String(error?.message || 'Please try again.');
+        }
+
+        // Set when a 401 opened the login box, so the AI error popup does not cover it.
+        let aiLoginPrompted = false;
+
         async function callCvWorker(path, payload) {
+            aiLoginPrompted = false;
             // Old WebViews without AbortController still work, just without the time limit.
             const controller = typeof AbortController === 'function' ? new AbortController() : null;
             const timer = controller ? setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS) : null;
             try {
-                const response = await fetch(`${WORKER_URL}${path}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload),
-                    ...(controller ? { signal: controller.signal } : {})
-                });
-                let res = null;
-                try { res = await response.json(); } catch (_) { res = null; }
-                if (!res || typeof res !== 'object') {
+                const { response, noToken } = await cvWorkerFetch(path, payload, controller ? { signal: controller.signal } : {});
+                if (noToken) {
+                    setAiBusy(false);
+                    aiLoginPrompted = true;
+                    openTemplateLoginModal({ title: 'Log in to continue', text: 'Log in to your MSC account to use the AI tools.', returnHere: true });
+                    throw Object.assign(new Error('Please log in to use the AI.'), { status: 401 });
+                }
+                const res = await readCvWorkerJson(response);
+                if (response.status === 401) {
+                    setAiBusy(false);
+                    aiLoginPrompted = true;
+                    openTemplateLoginModal({ title: 'Please log in again', text: 'Log in to your MSC account to use the AI tools.', relogin: true });
+                    throw Object.assign(new Error(cvWorkerSentence(res) || 'Please log in again to use the AI.'), { status: 401 });
+                }
+                if (!res) {
                     throw new Error(response.ok
                         ? 'The AI answer could not be read, so nothing was changed. Please try again.'
                         : `The AI is not answering right now (${response.status}), so nothing was changed. Please try again in a minute.`);
@@ -4684,7 +4936,7 @@ async function downloadCvFile(format = 'pdf') {
         }
 
         function aiFailureMessage(res, fallback = 'The AI could not finish, so nothing was changed. Please try again.') {
-            let message = String(res?.error || fallback);
+            let message = String(res?.error || res?.message || fallback);
             const lines = Array.isArray(res?.failed_lines) ? res.failed_lines.filter(Boolean) : [];
             if (lines.length) {
                 message += `\n\nAdd a little detail to these lines (what you did, for whom, how many), then try again:\n• ${lines.slice(0, 6).join('\n• ')}`;
@@ -4727,6 +4979,7 @@ async function downloadCvFile(format = 'pdf') {
 
         function showAiError(title, message) {
             setAiBusy(false);
+            if (aiLoginPrompted) { aiLoginPrompted = false; return; } // the login box is already open
             if (typeof showNoticeModal === 'function') showNoticeModal(title, message, true);
             else alert(message);
         }
@@ -5557,13 +5810,17 @@ async function downloadCvFile(format = 'pdf') {
                     images.push(base64);
                 }
 
-                const response = await fetch(`${WORKER_URL}/convert`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ images: images })
-                });
-
-                const res = await response.json();
+                const { response, noToken } = await cvWorkerFetch('/convert', { images: images });
+                if (noToken) {
+                    openTemplateLoginModal({ title: 'Log in to continue', text: 'Log in to your MSC account to import your CV.', returnHere: true });
+                    return;
+                }
+                const res = await readCvWorkerJson(response);
+                if (response.status === 401) {
+                    openTemplateLoginModal({ title: 'Please log in again', text: 'Log in to your MSC account to import your CV.', relogin: true });
+                    return;
+                }
+                if (!res) throw new Error(cvImportUnreadableMessage(response));
                 if (res.ok && res.data) {
                     cvData = normalizeImportedPayload(res.data);
                     ensureCvDataShape();
@@ -5578,10 +5835,10 @@ async function downloadCvFile(format = 'pdf') {
                     postToFrame();
                     createSnapshot('import');
                     showToast("CV Imported!");
-                } else throw new Error(res.error || "Unknown error");
+                } else throw new Error(cvWorkerSentence(res) || 'The CV could not be read. Please try again.');
             } catch (e) {
                 console.error(e);
-                showNoticeModal("Import Failed", "Import failed: " + e.message, true);
+                showNoticeModal("Import Failed", "Import failed: " + cvImportErrorText(e), true);
             } finally {
                 overlay.classList.remove('active');
                 input.value = '';

@@ -1164,12 +1164,59 @@
 
         function resetToUploadStage() {
             resetUpload();
+            els.loadingSection.style.display = 'none';
             els.resultsSection.style.display = 'none';
             els.heroSection.style.display = 'block';
         }
 
+        // The review did not run but can be tried again (login needed, or a "try again in a minute" refusal): hide the
+        // loading view and go back to the prepared file, so the student retries without choosing the PDF again.
+        function backToPreview() {
+            els.loadingSection.style.display = 'none';
+            els.resultsSection.style.display = 'none';
+            els.heroSection.style.display = 'block';
+            if (!pdfImages.length) { resetToUploadStage(); return; }
+            els.uploadSection.style.display = 'block';
+            els.dropArea.parentElement.style.display = 'none';
+            if (selectedFile?.name) els.fileName.innerText = selectedFile.name;
+            els.previewArea.style.display = 'block';
+            els.proceedToReviewBtn.disabled = false;
+        }
+
+        // Refusals the student can simply retry with the same file (the Worker's own message says when).
+        function retryableRefusal(status, error) {
+            return status === 503 || (status === 429 && (error === 'rate_limited' || error === 'in_progress'));
+        }
+
+        // The reviewer needs the student's login: ask for it in the page's login box (plain alert as a fallback).
+        // relogin: the Worker refused the token this browser holds, so the Log in button signs out on this device first.
+        function askReviewLogin(text, relogin = false) {
+            if (typeof openTemplateLoginModal === 'function') openTemplateLoginModal({ title: relogin ? 'Please log in again' : 'Log in to review your CV', text, relogin });
+            else alert(text);
+        }
+
+        // Logged-out visitors get one review per browser (same key as the CV Reviewer page).
+        const GUEST_REVIEW_LIMIT = 1;
+        const GUEST_REVIEW_COUNT_KEY = 'msc_cv_ip_review_count';
+        function guestReviewCount() {
+            try { return parseInt(localStorage.getItem(GUEST_REVIEW_COUNT_KEY) || '0', 10) || 0; } catch (e) { return 0; }
+        }
+        function incrementGuestReviewCount() {
+            try { localStorage.setItem(GUEST_REVIEW_COUNT_KEY, String(guestReviewCount() + 1)); } catch (e) { /* storage blocked */ }
+        }
+
         async function analyzeCv() {
             if (!pdfImages.length) return;
+            let accessToken = null;
+            try {
+                accessToken = (await supabase.auth.getSession()).data?.session?.access_token || null;
+            } catch (e) { accessToken = null; }
+            // Logged out: one guest review per browser (sent with no login at all), then the login box.
+            const isGuest = !accessToken;
+            if (isGuest && guestReviewCount() >= GUEST_REVIEW_LIMIT) {
+                askReviewLogin('You have used your free review. Log in to your My Student Club account to review your CV again.');
+                return;
+            }
             els.heroSection.style.display = 'none';
             els.uploadSection.style.display = 'none';
             els.previewArea.style.display = 'none';
@@ -1178,16 +1225,37 @@
             try {
                 const res = await fetch('https://cv-reviewer.bhansalimanan55.workers.dev/', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-Domain': 'Finance', 'X-Specialization': 'Audit' },
+                    headers: { 'Content-Type': 'application/json', 'X-Domain': 'Finance', 'X-Specialization': 'Audit', ...(accessToken ? { 'Authorization': 'Bearer ' + accessToken } : {}) },
                     body: JSON.stringify({ images: pdfImages })
                 });
 
-                const data = await res.json();
-                if (!data.ok) throw new Error(data.error || 'Analysis failed');
+                const data = await res.json().catch(() => ({}));
+                if (res.status === 401) {
+                    backToPreview(); // keep the prepared PDF: after logging in, "Analyze CV" works again
+                    askReviewLogin(data.message || 'Your login has expired. Please log in again to review your CV.', true);
+                    return;
+                }
+                if (data.error === 'daily_guest_ip') {
+                    backToPreview(); // this network used its guest reviews for today: log in to continue
+                    askReviewLogin(data.message || 'Please log in to your My Student Club account to review your CV.');
+                    return;
+                }
+                if (data.error === 'free_used') {
+                    backToPreview();
+                    alert(data.message || 'You have used your 3 free CV reviews. Join an MSC course for unlimited reviews.');
+                    return;
+                }
+                if (retryableRefusal(res.status, data.error)) {
+                    backToPreview();
+                    alert(data.message || 'We could not review your CV just now. Please try again in a minute.');
+                    return;
+                }
+                if (!res.ok || !data.ok) throw new Error(data.message || data.error || 'Analysis failed. Please try again.');
 
                 analysisResultText = data.response;
                 processResults(analysisResultText);
-                saveReview(analysisResultText);
+                if (!isGuest) saveReview(analysisResultText); // a guest review has no account to save to
+                if (isGuest) incrementGuestReviewCount();
 
                 els.loadingSection.style.display = 'none';
                 els.resultsSection.style.display = 'block';
@@ -1719,6 +1787,6 @@
 </body>
 <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
 <script src="/scripts/program-access.js?v=20261203-r1"></script>
-<script src="cv-script.js?v=20261206-r1"></script>
+<script src="cv-script.js?v=20261212-escape-fix"></script>
 
 </html>
