@@ -578,15 +578,24 @@
     async function askWorker(raw, data, built, fetchImpl, now, getToken) {
         const doFetch = fetchImpl || (typeof fetch === 'function' ? fetch : null);
         if (!doFetch || !data.ai || !data.ai.endpoint) return null;
-        let token = '';
-        if (typeof getToken === 'function') {
-            try { token = (await getToken()) || ''; } catch (_) { token = ''; }
-        }
-        const headers = { 'Content-Type': 'application/json' };
-        if (token) headers.Authorization = 'Bearer ' + token;
+        // One deadline covers the login lookup and the request, so a slow session refresh can't hold the note past it.
         const controller = typeof AbortController === 'function' ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), data.ai.timeoutMs || 8000) : null;
+        let timedOut = false;
+        let onTimeout = null;
+        const deadline = new Promise(resolve => { onTimeout = resolve; });
+        const timer = setTimeout(() => {
+            timedOut = true;
+            if (controller) controller.abort();
+            onTimeout('');
+        }, data.ai.timeoutMs || 8000);
         try {
+            let token = '';
+            if (typeof getToken === 'function') {
+                try { token = (await Promise.race([Promise.resolve().then(getToken), deadline])) || ''; } catch (_) { token = ''; }
+            }
+            if (timedOut) return null;
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers.Authorization = 'Bearer ' + token;
             const response = await doFetch(data.ai.endpoint, {
                 method: 'POST',
                 headers,
@@ -598,7 +607,7 @@
         } catch (_) {
             return null;
         } finally {
-            if (timer) clearTimeout(timer);
+            clearTimeout(timer);
         }
     }
 

@@ -1,7 +1,7 @@
 import { getDaysAgo } from './date-utils.js';
 import { assessmentGate, stoppedByCriteria } from './apply-assessment.js';
 import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
-import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_1';
+import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 
 async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) {
     if (!currentSession) {

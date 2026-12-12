@@ -5,7 +5,7 @@ import {
   showResumeRedirectModal,
   showToast,
   aiApplyFailMessage,
-} from "./ai-helper.js?v=20261213_1";
+} from "./ai-helper.js?v=20261213_2";
 import { unlockJobDetails, getCachedUnlockedJob } from "./browser-guard.js";
 import { openApplyLinks, openQueuedApplyLink } from "./apply-links.js";
 import {
