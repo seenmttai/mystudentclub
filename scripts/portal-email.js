@@ -1,6 +1,6 @@
 import { getDaysAgo, isJobExpired, getPostedLabel } from './date-utils.js?v=20261118_1';
 import './job-seo.js';
-import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
+import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 import { calculateProfileCompletion as calculateSharedProfileCompletion, readCachedProfile } from './profile-completion.js';
 import { checkCvOnFile } from './cv-on-file.js?v=20261125_1';
 import { ARTICLESHIP_TABLE, isExclusiveLocked, showExclusiveLockPopup } from './exclusive-vacancy.js';
@@ -59,7 +59,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
         openMailtoLink(`mailto:${email}?subject=${subject}&body=${encodeURIComponent(emailBody)}`);
     } catch (error) {
         console.error("AI Apply Failed:", error);
-        showToast("Server busy, reverting to simple apply", "error");
+        showToast(aiApplyFailMessage(error), "error");
         const rawLink = job['Application ID'];
         const emailMatch = rawLink.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
         const email = emailMatch ? emailMatch[0] : '';
