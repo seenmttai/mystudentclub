@@ -92,6 +92,17 @@
         return `mailto:${toEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       }
 
+      // The student's login token, read from the saved session (this page has no Supabase client).
+      function accessToken() {
+        for (const key of ["sb-auth-auth-token", "sb-izsggdtdiacxdsjjncdq-auth-token"]) {
+          try {
+            const t = JSON.parse(localStorage.getItem(key) || "null")?.access_token;
+            if (t) return t;
+          } catch (_) { /* storage may be blocked */ }
+        }
+        return "";
+      }
+
       async function generateAiBody({ profile = {}, job = {} }) {
         const payload = {
           profile_data: profile,
@@ -102,12 +113,23 @@
             job_title: job.title || ""
           }
         };
+        const headers = { "Content-Type": "application/json" };
+        const token = accessToken();
+        if (token) headers.Authorization = "Bearer " + token;
         const res = await fetch(AI_MAIL_ENDPOINT, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error(`AI endpoint error: ${res.status}`);
+        if (!res.ok) {
+          // Refusals are { ok: false, error, message }. A limit (429) or busy (503) message is shown above, never in the email.
+          const err = await res.json().catch(() => null);
+          const failure = new Error(`AI endpoint error: ${res.status}`);
+          if ((res.status === 429 || res.status === 503) && typeof err?.message === "string" && err.message.trim()) {
+            failure.studentMessage = err.message.trim().slice(0, 300);
+          }
+          throw failure;
+        }
         const data = await res.json();
         return data.email_body || "";
       }
@@ -131,7 +153,9 @@
           });
           window.location.href = buildMailto(to, subject, body || "");
         } catch (e) {
-          errEl.textContent = "AI email generation failed, opening a simple email draft instead.";
+          errEl.textContent = e && e.studentMessage
+            ? `${e.studentMessage} Opening a simple email draft instead.`
+            : "AI email generation failed, opening a simple email draft instead.";
           show(errEl);
           window.location.href = buildMailto(to, subject, "");
         } finally {
