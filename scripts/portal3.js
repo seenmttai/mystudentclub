@@ -19,6 +19,7 @@ import {
   formatDeadline,
 } from "./job-filters.js";
 import { assessmentGate, stoppedByCriteria } from "./apply-assessment.js";
+import { sendCvToStorage } from "./cv-upload.js?v=20261211_1";
 
 // config
 const supabaseUrl = "https://auth.mystudentclub.com";
@@ -27,7 +28,6 @@ const supabaseKey =
 const supabaseClient =
   window._mscSupabaseClient || supabase.createClient(supabaseUrl, supabaseKey, { auth: { storageKey: 'sb-izsggdtdiacxdsjjncdq-auth-token' } });
 window._mscSupabaseClient = supabaseClient;
-const WORKER_URL = "https://storer.bhansalimanan55.workers.dev";
 const BROWSER_GUARD_WORKER_URL =
   (typeof window !== "undefined" && window.BROWSER_GUARD_WORKER_URL) ||
   "https://browser.mystudentclub.com";
@@ -2486,34 +2486,18 @@ async function checkAndSyncCVBackground() {
     return isCloudSynced() ? true : false;
   }
   try {
+    // The resume Worker takes the student from the login token, and answers a CV it already has as "unchanged"
+    // without storing or reading it again. (Until Dec 2026 this checked a field storer never sent, so the CV
+    // kept in the browser was re-sent, and read by AI, on every visit.)
     const images = JSON.parse(userCVImages);
-    const response = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        user_id: currentSession.user.id,
-        images,
-        pdf_text: userCVText || "",
-      }),
-    });
-    if (!response.ok) {
-      clearCloudSyncFlag();
-      return false;
-    }
-    const data = await response.json();
-    if (data.ok && data.response && data.uploaded) {
-      const finalText = data.ocr_text || userCVText || "";
-      if (data.ocr_text) localStorage.setItem("userCVText", finalText);
-      await supabaseClient
-        .from("profiles")
-        .upsert({
-          uuid: currentSession.user.id,
-          ocr_cv: finalText,
-          updated_at: new Date().toISOString(),
-        });
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const result = await sendCvToStorage({ token: session?.access_token || '', images, pdfText: userCVText || '' });
+    if (result.stored) {
+      if (result.ocrText) localStorage.setItem('userCVText', result.ocrText);
       setCloudSyncFlag();
       return true;
     }
+    console.error('Background Sync: CV not stored', result.reason, result.detail);
     clearCloudSyncFlag();
     return false;
   } catch (_) {
