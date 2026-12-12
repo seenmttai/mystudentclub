@@ -408,9 +408,22 @@ async function convertPdfToImages() {
             pdfImages.push(imageDataUrl.split(',')[1]);
         }
         localStorage.setItem('import_cv_images', JSON.stringify(pdfImages));
+        // The CV Builder imports these later from this device's storage: remember which account left them ('' when
+        // unknown), so the Builder never imports them into another account unasked.
+        localStorage.setItem('import_cv_owner', authUser?.id || storedSessionUserId());
     } catch (error) {
         pdfImages = [];
         throw error;
+    }
+}
+
+// The signed-in user id from the stored session (the one the app injects into the WebView), without a network call.
+function storedSessionUserId() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem('sb-izsggdtdiacxdsjjncdq-auth-token') || 'null');
+        return parsed?.user?.id || parsed?.currentSession?.user?.id || '';
+    } catch (_) {
+        return '';
     }
 }
 
@@ -521,7 +534,8 @@ async function analyzeCv() {
 
     await refreshAuthUser();
 
-    // 1) Guest Logged-Out Users: 1 Free Review limit -> prompt Login/Signup
+    // 1) Logged-out visitors: 1 guest review per device (sent with no login at all), then Login/Signup.
+    //    The Worker also allows only 3 guest reviews per network per day.
     if (!authUser) {
         const ipCount = getIpReviewCount();
         if (ipCount >= IP_REVIEW_LIMIT) {
@@ -541,9 +555,7 @@ async function analyzeCv() {
             if (loadingSection) loadingSection.style.display = 'none';
             if (heroSection) heroSection.style.display = 'block';
             if (uploadSection) uploadSection.style.display = 'block';
-            openReviewBuyModal();
-            const titleEl = document.getElementById('reviewBuyTitle');
-            if (titleEl) titleEl.textContent = "You've used all 3 free reviews";
+            openFreeReviewsUsedModal();
             return;
         }
     }
@@ -583,14 +595,25 @@ async function analyzeCv() {
         stopLoadingAnimation();
 
         if (!response.ok) {
-            const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response.' }));
-            throw new Error(`Analysis failed: ${response.status} - ${errorData.error || response.statusText}`);
+            const errorData = await response.json().catch(() => ({}));
+            // 401 login_required, or 429 daily_guest_ip (this network used its guest reviews today): log in.
+            // 429 free_used: this student has used the 3 free reviews.
+            const needsLogin = response.status === 401 || errorData.error === 'login_required' || errorData.error === 'daily_guest_ip';
+            if (needsLogin || errorData.error === 'free_used') {
+                if (loadingSection) loadingSection.style.display = 'none';
+                if (heroSection) heroSection.style.display = 'block';
+                if (uploadSection) uploadSection.style.display = 'block';
+                if (needsLogin) openReviewLoginModal();
+                else openFreeReviewsUsedModal();
+                return;
+            }
+            throw new Error(errorData.message || errorData.error || 'Something went wrong. Please try again.');
         }
 
         const data = await response.json();
 
         if (!data.ok || !data.response) {
-            throw new Error(`Analysis unsuccessful: ${data.error || 'Received invalid data from server.'}`);
+            throw new Error(data.message || data.error || 'Received invalid data from server.');
         }
 
         analysisResultText = data.response;
@@ -1104,6 +1127,11 @@ function closeReviewLoginModal() {
     ensureUploadSectionVisible();
 }
 
+function openFreeReviewsUsedModal() {
+    openReviewBuyModal();
+    const titleEl = document.getElementById('reviewBuyTitle');
+    if (titleEl) titleEl.textContent = "You've used all 3 free reviews";
+}
 function openReviewBuyModal() {
     const list = document.getElementById('reviewBuyCourseList');
     if (list) {

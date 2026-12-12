@@ -735,7 +735,7 @@
         </div>
     </div>
 
-    <script src="cv-common.js"></script>
+    <script src="cv-common.js?v=20261212-escape-fix"></script>
     <script>
         const originalRenderCV = window.renderCV;
         window.renderCV = function (data) {
@@ -812,15 +812,17 @@
             });
         }
 
-        function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
         /* Capture personal info to render the contact line as plain text (email | phone | linkedin) */
         var _lastPersonal = null, _lastCerts = null, _lastSectionOrder = null, _lastSectionLabels = {};
         window.addEventListener('message', function (ev) {
             try {
-                var d = (typeof ev.data === 'string') ? JSON.parse(ev.data) : ev.data;
-                if (!d) return;
-                if (d.type === 'update-cv' && d.payload) d = d.payload;
+                // Only the builder's { type:'update-cv', payload } object: cv-common.js has already origin-checked and
+                // sanitised that payload in place. Strings and other shapes skip the sanitiser, so they are ignored.
+                var d = ev.data;
+                if (!d || typeof d !== 'object' || d.type !== 'update-cv' || !d.payload || typeof d.payload !== 'object') return;
+                d = d.payload;
                 if (d.personal) _lastPersonal = d.personal;
                 if (Array.isArray(d.certifications)) _lastCerts = d.certifications;
                 if (Array.isArray(d.sectionOrder)) _lastSectionOrder = d.sectionOrder;
@@ -1043,10 +1045,18 @@
                 + '#projects-render li';
             document.querySelectorAll(sel).forEach(function (li) {
                 if (li.querySelector('.rt')) return;            // already processed
-                var m = li.innerHTML.match(/^([\s\S]*?)\s*(\[[^\]\[]*\])\s*$/);
+                // Only a [date] at the very end of the item's own last text node; moved with DOM methods so
+                // the item's markup is never re-sliced as a string.
+                var last = li.lastChild;
+                if (!last || last.nodeType !== 3) return;
+                var m = last.nodeValue.match(/^([\s\S]*?)\s*(\[[^\]\[]*\])\s*$/);
                 if (!m) return;
+                last.nodeValue = m[1];
+                var rt = document.createElement('span');
+                rt.className = 'rt';
+                rt.textContent = m[2];
                 // float:right element must come first so text flows around it
-                li.innerHTML = '<span class="rt">' + m[2] + '</span>' + m[1];
+                li.insertBefore(rt, li.firstChild);
             });
         }
 
