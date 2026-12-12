@@ -368,6 +368,8 @@
   <link rel="icon" href="https://www.mystudentclub.com/favicon.png" sizes="192x192" type="image/png">
   <link rel="shortcut icon" href="https://www.mystudentclub.com/favicon.ico">
   <link rel="apple-touch-icon" href="https://www.mystudentclub.com/assets/icon-70x70.png">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/scripts/supabase-init.js"></script>
 </head>
 <body>
 
@@ -446,6 +448,7 @@
                         <span id="btnText">Generate Candidate Dossier</span>
                         <div class="spinner" id="btnSpinner"></div>
                     </button>
+                    <div id="iqpMessage" role="alert" style="display:none;margin-top:12px;color:#B91C1C;font-weight:600"></div>
                 </div>
             </div>
         </form>
@@ -505,6 +508,14 @@
         let cvBase64 = null;
         document.getElementById('cvFile').addEventListener('change', function(e) {
             const file = e.target.files[0];
+            if (file && file.size > 5 * 1024 * 1024) {
+                // Same limit and wording as the Worker, so the student finds out before waiting.
+                e.target.value = '';
+                cvBase64 = null;
+                document.getElementById('fileNameDisplay').innerText = "Click or drag PDF to upload";
+                showMessage("This file is too large. Please upload a smaller PDF (up to 5 MB).");
+                return;
+            }
             if (file) {
                 document.getElementById('fileNameDisplay').innerText = "📄 " + file.name;
                 const reader = new FileReader();
@@ -519,8 +530,20 @@
             }
         });
 
+        function showMessage(text) {
+            const msg = document.getElementById('iqpMessage');
+            msg.textContent = text;
+            msg.style.display = text ? 'block' : 'none';
+        }
+
+        // Same site as the page (relative address), so a preview visitor logs in on, and returns to, the preview.
+        function goLogin() {
+            location.href = '/login?redirect=' + encodeURIComponent(location.pathname + location.search);
+        }
+
         document.getElementById('iqpForm').addEventListener('submit', async function(e) {
             e.preventDefault();
+            showMessage('');
 
             const submitBtn = document.getElementById('submitBtn');
             const btnText = document.getElementById('btnText');
@@ -541,30 +564,62 @@
                 cv_base64: cvBase64 // Send the base64 encoded PDF if available
             };
 
+            // The predictor needs a login (it counts each student's daily predictions).
+            let session = null;
             try {
-                const response = await fetch(API_ENDPOINT, {
+                const result = window.supabaseClient ? await window.supabaseClient.auth.getSession() : null;
+                session = result && result.data ? result.data.session : null;
+            } catch (authErr) {
+                session = null;
+            }
+            if (!session) {
+                submitBtn.disabled = false;
+                btnText.innerText = "Generate Candidate Dossier";
+                btnSpinner.style.display = "none";
+                goLogin();
+                return;
+            }
+
+            let response;
+            try {
+                response = await fetch(API_ENDPOINT, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
                     body: JSON.stringify(formData)
                 });
+            } catch (err) {
+                // Network failure only: keep the built-in dossier as before.
+                console.warn("Worker call fallback to knowledge graph generator:", err);
+                const localData = generateLocalDossier(formData);
+                renderDossier(localData, formData);
+                dossierOutput.style.display = 'block';
+                dossierOutput.scrollIntoView({ behavior: 'smooth' });
+                submitBtn.disabled = false;
+                btnText.innerText = "Generate Candidate Dossier";
+                btnSpinner.style.display = "none";
+                return;
+            }
 
-                let data;
-                if (response.ok) {
-                    data = await response.json();
-                } else {
-                    data = generateLocalDossier(formData);
+            try {
+                if (response.status === 401) {
+                    goLogin();
+                    return;
                 }
+                if (!response.ok) {
+                    // Show the real reason (daily limit, busy, file problem) instead of a generic dossier.
+                    const err = await response.json().catch(() => null);
+                    showMessage((err && typeof err.message === 'string' && err.message) || "Something went wrong. Please try again in a minute.");
+                    return;
+                }
+                const data = await response.json();
 
                 renderDossier(data, formData);
                 dossierOutput.style.display = 'block';
                 dossierOutput.scrollIntoView({ behavior: 'smooth' });
 
             } catch (err) {
-                console.warn("Worker call fallback to knowledge graph generator:", err);
-                const localData = generateLocalDossier(formData);
-                renderDossier(localData, formData);
-                dossierOutput.style.display = 'block';
-                dossierOutput.scrollIntoView({ behavior: 'smooth' });
+                console.warn("Could not show the dossier:", err);
+                showMessage("Something went wrong. Please try again in a minute.");
             } finally {
                 submitBtn.disabled = false;
                 btnText.innerText = "Generate Candidate Dossier";
