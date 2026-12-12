@@ -39,6 +39,34 @@ export function getJobPayload(job, tableName) {
 
 
 /**
+ * The student's Supabase access token from the page's shared client (scripts/supabase-init.js), or ''.
+ * @param {Object} [supabaseClient]
+ * @returns {Promise<string>}
+ */
+export async function aiAccessToken(supabaseClient) {
+    try {
+        const client = supabaseClient || (typeof window !== 'undefined' ? window.supabaseClient : null);
+        if (!client?.auth?.getSession) return '';
+        const { data } = await client.auth.getSession();
+        return data?.session?.access_token || '';
+    } catch (_) {
+        return '';
+    }
+}
+
+/**
+ * The toast shown when AI Apply falls back to the simple email: the Worker's own words for a limit or a busy
+ * server, else the usual line.
+ * @param {Error} error
+ * @returns {string}
+ */
+export function aiApplyFailMessage(error) {
+    return error?.studentMessage
+        ? `${error.studentMessage} Opening the simple email instead.`
+        : 'Server busy, reverting to simple apply';
+}
+
+/**
  * Calls the worker to generate the email body.
  * @param {Object} job 
  * @param {string} tableName 
@@ -102,14 +130,26 @@ export async function generateEmailBody(job, tableName, supabaseClient, user) {
     }
 
     try {
+        // The Worker needs the student's login. Without a token it answers 401 and the caller opens the simple email.
+        const token = await aiAccessToken(supabaseClient);
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = `Bearer ${token}`;
         const response = await fetch(AI_WORKER_URL, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers,
             body: JSON.stringify(payload)
         });
 
         if (!response.ok) {
-            throw new Error(`AI worker responded with status: ${response.status}`);
+            // Refusals are { ok: false, error, message }. Only a limit (429) or a busy server (503) message is shown
+            // to the student, in the toast; it never goes into the email.
+            const err = await response.json().catch(() => null);
+            const failure = new Error(`AI worker responded with status: ${response.status}`);
+            failure.status = response.status;
+            if ((response.status === 429 || response.status === 503) && typeof err?.message === 'string' && err.message.trim()) {
+                failure.studentMessage = err.message.trim().slice(0, 300);
+            }
+            throw failure;
         }
 
         const data = await response.json();
