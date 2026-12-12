@@ -311,6 +311,11 @@ function openReviewBuyModal() {
     const overlay = document.getElementById('reviewBuyOverlay');
     if (overlay) overlay.classList.add('active');
 }
+function openFreeReviewsUsedModal() {
+    openReviewBuyModal();
+    const titleEl = document.getElementById('reviewBuyTitle');
+    if (titleEl) titleEl.textContent = "You've used all 3 free reviews";
+}
 function closeReviewBuyModal() {
     const overlay = document.getElementById('reviewBuyOverlay');
     if (overlay) overlay.classList.remove('active');
@@ -969,20 +974,21 @@ async function analyzeCv() {
         await refreshAuthUser();
         updateAuthUI();
 
-        // The reviewer needs a login for every review (the Worker refuses one without a token).
+        // Guest (logged out): 1 review per browser, sent with no login at all. Free student: 3 for ever.
+        // Paid: unlimited here. The Worker enforces its own limits too (guest 3 per network per day).
         if (!authUser) {
-            loadingSection.style.display = 'none';
-            landingSection.style.display = 'block';
-            openReviewLoginModal();
-            return;
+            if (getIpReviewCount() >= IP_REVIEW_LIMIT) {
+                loadingSection.style.display = 'none';
+                landingSection.style.display = 'block';
+                openReviewLoginModal();
+                return;
+            }
         } else if (!isPremiumEnrolled) {
             const lifetimeCount = await getFreeUserLifetimeCount();
             if (lifetimeCount >= FREE_USER_LIFETIME_LIMIT) {
                 loadingSection.style.display = 'none';
                 landingSection.style.display = 'block';
-                openReviewBuyModal();
-                const titleEl = document.getElementById('reviewBuyTitle');
-                if (titleEl) titleEl.textContent = "You've used all 3 free reviews";
+                openFreeReviewsUsedModal();
                 return;
             }
         }
@@ -1010,15 +1016,22 @@ async function analyzeCv() {
 
         stopLoadingAnimation();
 
-        if (response.status === 401) {
-            loadingSection.style.display = 'none';
-            landingSection.style.display = 'block';
-            openReviewLoginModal();
-            return;
-        }
-
         if (!response.ok) {
-            const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response.' }));
+            const errorData = await response.json().catch(() => ({}));
+            // 401 login_required, or 429 daily_guest_ip (this network used its guest reviews today): log in.
+            if (response.status === 401 || errorData.error === 'login_required' || errorData.error === 'daily_guest_ip') {
+                loadingSection.style.display = 'none';
+                landingSection.style.display = 'block';
+                openReviewLoginModal();
+                return;
+            }
+            // 429 free_used: this student has used the 3 free reviews.
+            if (errorData.error === 'free_used') {
+                loadingSection.style.display = 'none';
+                landingSection.style.display = 'block';
+                openFreeReviewsUsedModal();
+                return;
+            }
             throw new Error(errorData.message || errorData.error || 'Something went wrong. Please try again.');
         }
 

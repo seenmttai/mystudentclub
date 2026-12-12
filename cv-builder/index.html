@@ -1195,14 +1195,26 @@
             else alert(text);
         }
 
+        // Logged-out visitors get one review per browser (same key as the CV Reviewer page).
+        const GUEST_REVIEW_LIMIT = 1;
+        const GUEST_REVIEW_COUNT_KEY = 'msc_cv_ip_review_count';
+        function guestReviewCount() {
+            try { return parseInt(localStorage.getItem(GUEST_REVIEW_COUNT_KEY) || '0', 10) || 0; } catch (e) { return 0; }
+        }
+        function incrementGuestReviewCount() {
+            try { localStorage.setItem(GUEST_REVIEW_COUNT_KEY, String(guestReviewCount() + 1)); } catch (e) { /* storage blocked */ }
+        }
+
         async function analyzeCv() {
             if (!pdfImages.length) return;
             let accessToken = null;
             try {
                 accessToken = (await supabase.auth.getSession()).data?.session?.access_token || null;
             } catch (e) { accessToken = null; }
-            if (!accessToken) {
-                askReviewLogin('Please log in to your My Student Club account to review your CV.');
+            // Logged out: one guest review per browser (sent with no login at all), then the login box.
+            const isGuest = !accessToken;
+            if (isGuest && guestReviewCount() >= GUEST_REVIEW_LIMIT) {
+                askReviewLogin('You have used your free review. Log in to your My Student Club account to review your CV again.');
                 return;
             }
             els.heroSection.style.display = 'none';
@@ -1213,7 +1225,7 @@
             try {
                 const res = await fetch('https://cv-reviewer.bhansalimanan55.workers.dev/', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-Domain': 'Finance', 'X-Specialization': 'Audit', 'Authorization': 'Bearer ' + accessToken },
+                    headers: { 'Content-Type': 'application/json', 'X-Domain': 'Finance', 'X-Specialization': 'Audit', ...(accessToken ? { 'Authorization': 'Bearer ' + accessToken } : {}) },
                     body: JSON.stringify({ images: pdfImages })
                 });
 
@@ -1221,6 +1233,16 @@
                 if (res.status === 401) {
                     backToPreview(); // keep the prepared PDF: after logging in, "Analyze CV" works again
                     askReviewLogin(data.message || 'Your login has expired. Please log in again to review your CV.', true);
+                    return;
+                }
+                if (data.error === 'daily_guest_ip') {
+                    backToPreview(); // this network used its guest reviews for today: log in to continue
+                    askReviewLogin(data.message || 'Please log in to your My Student Club account to review your CV.');
+                    return;
+                }
+                if (data.error === 'free_used') {
+                    backToPreview();
+                    alert(data.message || 'You have used your 3 free CV reviews. Join an MSC course for unlimited reviews.');
                     return;
                 }
                 if (retryableRefusal(res.status, data.error)) {
@@ -1232,7 +1254,8 @@
 
                 analysisResultText = data.response;
                 processResults(analysisResultText);
-                saveReview(analysisResultText);
+                if (!isGuest) saveReview(analysisResultText); // a guest review has no account to save to
+                if (isGuest) incrementGuestReviewCount();
 
                 els.loadingSection.style.display = 'none';
                 els.resultsSection.style.display = 'block';
