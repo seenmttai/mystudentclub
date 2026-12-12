@@ -534,14 +534,18 @@ async function analyzeCv() {
 
     await refreshAuthUser();
 
-    // 1) Logged-out visitors: a login is needed for every review (the Worker refuses one without a token)
+    // 1) Logged-out visitors: 1 guest review per device (sent with no login at all), then Login/Signup.
+    //    The Worker also allows only 3 guest reviews per network per day.
     if (!authUser) {
-        stopLoadingAnimation();
-        if (loadingSection) loadingSection.style.display = 'none';
-        if (heroSection) heroSection.style.display = 'block';
-        if (uploadSection) uploadSection.style.display = 'block';
-        openReviewLoginModal();
-        return;
+        const ipCount = getIpReviewCount();
+        if (ipCount >= IP_REVIEW_LIMIT) {
+            stopLoadingAnimation();
+            if (loadingSection) loadingSection.style.display = 'none';
+            if (heroSection) heroSection.style.display = 'block';
+            if (uploadSection) uploadSection.style.display = 'block';
+            openReviewLoginModal();
+            return;
+        }
     }
     // 2) Free Logged-In Users: 3 Lifetime Reviews limit -> prompt Course Enrollment
     else if (!isPremiumEnrolled) {
@@ -551,9 +555,7 @@ async function analyzeCv() {
             if (loadingSection) loadingSection.style.display = 'none';
             if (heroSection) heroSection.style.display = 'block';
             if (uploadSection) uploadSection.style.display = 'block';
-            openReviewBuyModal();
-            const titleEl = document.getElementById('reviewBuyTitle');
-            if (titleEl) titleEl.textContent = "You've used all 3 free reviews";
+            openFreeReviewsUsedModal();
             return;
         }
     }
@@ -592,16 +594,19 @@ async function analyzeCv() {
 
         stopLoadingAnimation();
 
-        if (response.status === 401) {
-            if (loadingSection) loadingSection.style.display = 'none';
-            if (heroSection) heroSection.style.display = 'block';
-            if (uploadSection) uploadSection.style.display = 'block';
-            openReviewLoginModal();
-            return;
-        }
-
         if (!response.ok) {
-            const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response.' }));
+            const errorData = await response.json().catch(() => ({}));
+            // 401 login_required, or 429 daily_guest_ip (this network used its guest reviews today): log in.
+            // 429 free_used: this student has used the 3 free reviews.
+            const needsLogin = response.status === 401 || errorData.error === 'login_required' || errorData.error === 'daily_guest_ip';
+            if (needsLogin || errorData.error === 'free_used') {
+                if (loadingSection) loadingSection.style.display = 'none';
+                if (heroSection) heroSection.style.display = 'block';
+                if (uploadSection) uploadSection.style.display = 'block';
+                if (needsLogin) openReviewLoginModal();
+                else openFreeReviewsUsedModal();
+                return;
+            }
             throw new Error(errorData.message || errorData.error || 'Something went wrong. Please try again.');
         }
 
@@ -1122,6 +1127,11 @@ function closeReviewLoginModal() {
     ensureUploadSectionVisible();
 }
 
+function openFreeReviewsUsedModal() {
+    openReviewBuyModal();
+    const titleEl = document.getElementById('reviewBuyTitle');
+    if (titleEl) titleEl.textContent = "You've used all 3 free reviews";
+}
 function openReviewBuyModal() {
     const list = document.getElementById('reviewBuyCourseList');
     if (list) {

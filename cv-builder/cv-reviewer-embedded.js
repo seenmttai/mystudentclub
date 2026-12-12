@@ -643,7 +643,10 @@ function clearRoleLocks() {
 }
 
 /* ── Modals ── */
-export function openReviewBuyModal() {
+// title: "You've used all 3 free reviews" when the free reviews are used up; the default otherwise.
+export function openReviewBuyModal(title) {
+    const titleEl = document.getElementById('reviewBuyTitle');
+    if (titleEl) titleEl.textContent = typeof title === 'string' && title ? title : 'Enroll to unlock full report';
     const list = document.getElementById('reviewBuyCourseList');
     if (list) {
         list.innerHTML = PREMIUM_COURSES.map(c => `
@@ -746,7 +749,7 @@ async function readReviewToken() {
 }
 
 // Signed out or refused (a 401 after one refresh): a message only; the builder stays open with the CV as it is.
-// Timed out: "Try again" runs the review again.
+// Timed out: "Try again" runs the review again. state.text: the Worker's own sentence, when it gave one.
 function askReviewLogin(state, force) {
     const auth = window.mscCvAuth;
     if (state.timedOut) {
@@ -754,9 +757,11 @@ function askReviewLogin(state, force) {
         else showNoticeModal('Could not check your login', 'We could not check your login in time. Check your internet connection and try again.');
         return;
     }
-    const text = state.relogin
+    const text = state.text || (state.relogin
         ? 'Please log in again to review your CV. Nothing was changed.'
-        : 'Please log in to your MSC account to review your CV. You get 3 free reviews.';
+        : state.guestUsed
+            ? 'You have used your 1 free guest review. Please log in to your MSC account to get 3 free reviews.'
+            : 'Please log in to your MSC account to review your CV. You get 3 free reviews.');
     if (auth) auth.askLogin(text);
     else showNoticeModal('Login Required', text);
 }
@@ -786,14 +791,16 @@ export async function runReviewEvaluation(force = false) {
     startLoadingAnimation();
 
     try {
-        // A login is needed for every review (the Worker refuses one without a token). The login is read from the page's
-        // shared session (the one the app injects into the WebView, through the site's shared client), with a real wait
-        // instead of a race against a timer: a slow cold start gets "Try again", never a false sign-in prompt.
+        // The login is read from the page's shared session (the one the app injects into the WebView, through the
+        // site's shared client), with a real wait instead of a race against a timer: a slow cold start gets
+        // "Try again", never a false sign-in prompt. Logged out: 1 guest review per device, sent with no login at all
+        // (the Worker also allows only 3 guest reviews per network per day); after that, a login message.
         const first = await readReviewToken();
-        if (!first.token) {
+        const isGuest = !first.token;
+        if (isGuest && (first.timedOut || getIpReviewCount() >= IP_REVIEW_LIMIT)) {
             stopLoadingAnimation();
             showLoadingView(false);
-            askReviewLogin(first, force);
+            askReviewLogin({ ...first, guestUsed: !first.timedOut }, force);
             return;
         }
 
@@ -820,7 +827,7 @@ export async function runReviewEvaluation(force = false) {
             if (lifetimeCount >= FREE_USER_LIFETIME_LIMIT) {
                 stopLoadingAnimation();
                 showLoadingView(false);
-                openReviewBuyModal();
+                openReviewBuyModal("You've used all 3 free reviews");
                 return;
             }
         }
@@ -828,9 +835,10 @@ export async function runReviewEvaluation(force = false) {
         const { image, fileName } = await captureCvPreviewBase64(window);
         if (!image) throw new Error('Could not capture the current CV preview.');
 
-        // The token is read again right before the request; without one the CV is not sent.
-        const current = await readReviewToken();
-        if (!current.token) {
+        // The token is read again right before the request; a logged-in student's CV is not sent without one.
+        // A guest review is sent with no Authorization header at all (never a stale token).
+        const current = isGuest ? { token: '', timedOut: false } : await readReviewToken();
+        if (!isGuest && !current.token) {
             stopLoadingAnimation();
             showLoadingView(false);
             askReviewLogin(current, force);
@@ -844,28 +852,41 @@ export async function runReviewEvaluation(force = false) {
                 'Content-Type': 'application/json',
                 'X-Domain': 'Financing',
                 'X-Specialization': 'Accounting',
-                'Authorization': `Bearer ${accessToken}`
+                ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {})
             },
             body
         });
         let response = await send(current.token);
-        // One token refresh and one retry on a 401, never more.
-        if (response.status === 401) {
+        // One token refresh and one retry on a 401, never more (not for a guest: there is no token to refresh).
+        if (response.status === 401 && !isGuest) {
             const fresh = window.mscCvAuth ? await window.mscCvAuth.refreshToken() : '';
             if (fresh) response = await send(fresh);
         }
 
         stopLoadingAnimation();
 
-        if (response.status === 401) {
-            showLoadingView(false);
-            askReviewLogin({ token: '', timedOut: false, relogin: true }, force);
-            return;
-        }
-
         let data = null;
         try { data = JSON.parse(await response.text()); } catch (_) { data = null; }
         const sentence = [data?.message, data?.error].find(v => typeof v === 'string' && v.trim() && !/[<>]/.test(v));
+        const workerMessage = typeof data?.message === 'string' && data.message.trim() && !/[<>]/.test(data.message) ? data.message.trim() : '';
+
+        if (response.status === 401) {
+            showLoadingView(false);
+            askReviewLogin({ token: '', timedOut: false, relogin: !isGuest }, force);
+            return;
+        }
+        // 429 daily_guest_ip: this network used its guest reviews for today; the Worker's message asks to log in.
+        if (data?.error === 'daily_guest_ip') {
+            showLoadingView(false);
+            askReviewLogin({ token: '', timedOut: false, text: workerMessage }, force);
+            return;
+        }
+        // 429 free_used: this student has used the 3 free reviews.
+        if (data?.error === 'free_used') {
+            showLoadingView(false);
+            openReviewBuyModal("You've used all 3 free reviews");
+            return;
+        }
         if (!response.ok) {
             throw new Error(sentence || `The review service is not answering right now (${response.status}). Please try again in a minute.`);
         }
@@ -898,7 +919,7 @@ export async function runReviewEvaluation(force = false) {
         applyRoleLocks();
         await saveReview(resultText, fileName);
 
-        if (!authUser) {
+        if (isGuest) {
             incrementIpReviewCount();
         }
 
