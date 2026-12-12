@@ -1,6 +1,6 @@
 
 import { getDaysAgo, getPostedLabel } from './date-utils.js?v=20261118_1';
-import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
+import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_1';
 import { getApplyUrls, openApplyLinks, openQueuedApplyLink } from './apply-links.js';
 
 const supabaseUrl = 'https://auth.mystudentclub.com';
@@ -371,11 +371,11 @@ async function handleAiApply(job, buttonElement, tableName) {
     buttonElement.disabled = true;
 
     try {
-        const emailBody = await generateEmailBody(job, tableName);
+        const emailBody = await generateEmailBody(job, tableName, supabaseClient, session.user);
         window.location.href = constructMailto(job, tableName, emailBody);
     } catch (e) {
         console.error('AI Apply error:', e);
-        showToast("Server busy, reverting to simple apply", "error");
+        showToast(aiApplyFailMessage(e), "error");
 
         // Use timeout to allow toast to render before opening mailto (which might block UI thread briefly)
         setTimeout(() => {
