@@ -3716,20 +3716,6 @@ async function refreshCvWorkerToken() {
     }
 }
 
-// The site's normal login: /login.html, back to this page afterwards. In the app the WebView hands /login.html to the
-// app's own login screen. relogin: a Worker refused the token this device still holds, so it is signed out here
-// first; otherwise login.html (and the app) would see the old session and send the student straight back.
-async function startCvLogin({ relogin = false } = {}) {
-    if (relogin) {
-        try {
-            const client = await whenSyncClient(8000);
-            if (client) await client.auth.signOut({ scope: 'local' });
-        } catch (_) { /* the stored copy is removed below */ }
-        try { localStorage.removeItem('sb-izsggdtdiacxdsjjncdq-auth-token'); } catch (_) { /* storage blocked */ }
-    }
-    window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
-}
-
 // A notice with its own buttons (the page's notice popup has only Dismiss). actions: [{ label, onClick, primary }].
 function showCvActionNotice(title, text, actions) {
     document.getElementById('cvActionNoticeOverlay')?.remove();
@@ -3762,11 +3748,12 @@ function showCvActionNotice(title, text, actions) {
     document.body.appendChild(overlay);
 }
 
-// "Sign in" (or "Sign in again" after a Worker 401) opens the normal login; "Not now" closes.
-function askCvLogin(text, { relogin = false, title, onDismiss } = {}) {
-    showCvActionNotice(title || (relogin ? 'Please sign in again' : 'Login Required'), text, [
-        { label: relogin ? 'Sign in again' : 'Sign in', primary: true, onClick: () => startCvLogin({ relogin }) },
-        { label: 'Not now', onClick: onDismiss, onDismiss }
+// A missing or refused login only shows a message (Aniket, 13 Dec 2026): the builder never opens a login screen,
+// never redirects and never signs the session out, so the CV and any unsaved edits stay exactly as they are. In the app
+// the WebView keeps the app's own session; on the mobile site the student logs in from the menu as usual.
+function askCvLogin(text, { title, onDismiss } = {}) {
+    showCvActionNotice(title || 'Please log in again', text, [
+        { label: 'OK', primary: true, onClick: onDismiss, onDismiss }
     ]);
 }
 
@@ -3972,7 +3959,8 @@ async function deliverDownloadedBlob(blob, filename) {
             };
         }
 
-        const AI_LOGIN_TEXT = 'Please sign in to your MSC account to use the AI tools.';
+        const AI_LOGIN_TEXT = 'Please log in to your MSC account to use the AI. Nothing was changed.';
+        const AI_RELOGIN_TEXT = 'Please log in again to use the AI. Nothing was changed.';
 
         // Early login gate for the AI tools and import (each request still reads its own token right before it is sent).
         // Returns true when the student is signed in. onRetry: what "Try again" runs when the login check timed out.
@@ -4057,8 +4045,10 @@ async function deliverDownloadedBlob(blob, filename) {
                 if (response.status === 401) {
                     setAiBusy(false);
                     aiLoginPrompted = true;
-                    askCvLogin('Your login has expired. Please sign in again to use the AI tools.', { relogin: true });
-                    throw Object.assign(new Error(cvWorkerSentence(res) || 'Please sign in again to use the AI.'), { status: 401 });
+                    // Still refused after one token refresh: show the Worker's sentence; the CV is left untouched.
+                    const sentence = cvWorkerSentence(res) || AI_RELOGIN_TEXT;
+                    askCvLogin(sentence);
+                    throw Object.assign(new Error(sentence), { status: 401 });
                 }
                 if (!res) {
                     throw new Error(response.ok
@@ -4925,7 +4915,7 @@ async function deliverDownloadedBlob(blob, filename) {
 
         async function handleImageUpload(input) {
             if (!input.files[0]) return;
-            if (!(await ensureAiLogin('Please sign in to your MSC account to import your CV.'))) { input.value = ''; return; }
+            if (!(await ensureAiLogin('Please log in to your MSC account to import your CV. Nothing was changed.'))) { input.value = ''; return; }
             const overlay = document.querySelector('.loading-overlay');
             if (overlay) overlay.classList.add('active');
             showEditorLoader(true, "Importing & Parsing CV...", "Processing your document and preparing for AI extraction...");
@@ -4972,12 +4962,12 @@ async function deliverDownloadedBlob(blob, filename) {
                 const { response, noToken, timedOut } = await cvWorkerFetch('/convert', { images: images });
                 if (noToken) {
                     if (timedOut) showCvLoginTimeout(null);
-                    else askCvLogin('Please sign in to your MSC account to import your CV.');
+                    else askCvLogin('Please log in to your MSC account to import your CV. Nothing was changed.');
                     return;
                 }
                 const res = await readCvWorkerJson(response);
                 if (response.status === 401) {
-                    askCvLogin('Your login has expired. Please sign in again to import your CV.', { relogin: true });
+                    askCvLogin(cvWorkerSentence(res) || 'Please log in again to import your CV. Nothing was changed.');
                     return;
                 }
                 if (!res) throw new Error(cvImportUnreadableMessage(response));
@@ -5423,12 +5413,12 @@ async function deliverDownloadedBlob(blob, filename) {
                 const { response, noToken, timedOut } = await cvWorkerFetch('/convert', { images: images });
                 if (noToken) {
                     if (timedOut) showCvLoginTimeout(handleReviewerImport);
-                    else askCvLogin('Please sign in to your MSC account to import your CV. Your CV is kept on this device until then.');
+                    else askCvLogin('Please log in to your MSC account to import your CV. Your CV is kept on this device until then.');
                     return;
                 }
-                // Still refused after one token refresh: sign in again (the old session is signed out on this device first).
+                // Still refused after one token refresh: a message only; the images stay for the next try.
                 if (response.status === 401) {
-                    askCvLogin('Your login has expired. Please sign in again to import your CV. Your CV is kept on this device until then.', { relogin: true });
+                    askCvLogin('Please log in again to import your CV. Your CV is kept on this device until then.');
                     return;
                 }
                 const res = await readCvWorkerJson(response);

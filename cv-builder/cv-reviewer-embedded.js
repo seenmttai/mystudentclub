@@ -745,8 +745,8 @@ async function readReviewToken() {
     }
 }
 
-// Signed out: "Sign in" opens the site's / app's normal login. Timed out: "Try again" runs the review again.
-// relogin (a 401 after one refresh): "Sign in again" signs the stale session out on this device first.
+// Signed out or refused (a 401 after one refresh): a message only; the builder stays open with the CV as it is.
+// Timed out: "Try again" runs the review again.
 function askReviewLogin(state, force) {
     const auth = window.mscCvAuth;
     if (state.timedOut) {
@@ -755,9 +755,9 @@ function askReviewLogin(state, force) {
         return;
     }
     const text = state.relogin
-        ? 'Your login has expired. Please sign in again to review your CV.'
-        : 'Please sign in to your MSC account to review your CV. You get 3 free reviews.';
-    if (auth) auth.askLogin(text, { relogin: !!state.relogin });
+        ? 'Please log in again to review your CV. Nothing was changed.'
+        : 'Please log in to your MSC account to review your CV. You get 3 free reviews.';
+    if (auth) auth.askLogin(text);
     else showNoticeModal('Login Required', text);
 }
 
