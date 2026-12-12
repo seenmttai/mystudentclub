@@ -1,6 +1,6 @@
 import { getDaysAgo, isJobExpired, getPostedLabel } from './date-utils.js?v=20261118_1';
 import './job-seo.js';
-import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_1';
+import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 import { calculateProfileCompletion as calculateSharedProfileCompletion, readCachedProfile } from './profile-completion.js';
 import { checkCvOnFile } from './cv-on-file.js?v=20261125_1';
 import { ARTICLESHIP_TABLE, isExclusiveLocked, showExclusiveLockPopup } from './exclusive-vacancy.js';

@@ -46,6 +46,9 @@
             loading="eager">
     </iframe>
 
+    <!-- The shared login client, only to send a fresh login with the AI email. Async: the simple email never waits for it. -->
+    <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/scripts/supabase-init.js"></script>
     <script>
       const AI_MAIL_ENDPOINT = "https://emailgenerator.bhansalimanan55.workers.dev/";
 
@@ -92,15 +95,39 @@
         return `mailto:${toEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       }
 
-      // The student's login token, read from the saved session (this page has no Supabase client).
-      function accessToken() {
+      // A saved login token that is still good for at least 30 seconds, or "". An expired token is
+      // refused by the Worker (401), while no token is still served until 20 Dec 2026.
+      function savedAccessToken() {
         for (const key of ["sb-auth-auth-token", "sb-izsggdtdiacxdsjjncdq-auth-token"]) {
           try {
-            const t = JSON.parse(localStorage.getItem(key) || "null")?.access_token;
-            if (t) return t;
+            const saved = JSON.parse(localStorage.getItem(key) || "null");
+            const t = saved?.access_token;
+            if (!t) continue;
+            const expiresAt = Number(saved.expires_at) || 0;
+            if (expiresAt && expiresAt * 1000 <= Date.now() + 30000) continue;
+            return t;
           } catch (_) { /* storage may be blocked */ }
         }
         return "";
+      }
+
+      function wait(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      // The student's login token from the shared client (scripts/supabase-init.js), which refreshes an
+      // expired session. supabase-js loads async so it never holds up the page: wait up to 3 s for it,
+      // give the session at most 5 s, and fall back to the saved token. Never throws.
+      async function accessToken() {
+        try {
+          for (let waited = 0; !window.supabase?.createClient && waited < 3000; waited += 100) await wait(100);
+          const client = typeof window.getSupabaseClient === "function" ? window.getSupabaseClient() : window.supabaseClient;
+          if (client?.auth?.getSession) {
+            const result = await Promise.race([client.auth.getSession(), wait(5000).then(() => null)]);
+            if (result) return result.data?.session?.access_token || "";
+          }
+        } catch (_) { /* fall back to the saved token */ }
+        return savedAccessToken();
       }
 
       async function generateAiBody({ profile = {}, job = {} }) {
@@ -114,7 +141,7 @@
           }
         };
         const headers = { "Content-Type": "application/json" };
-        const token = accessToken();
+        const token = await accessToken();
         if (token) headers.Authorization = "Bearer " + token;
         const res = await fetch(AI_MAIL_ENDPOINT, {
           method: "POST",

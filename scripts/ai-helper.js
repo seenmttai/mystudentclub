@@ -237,9 +237,12 @@ export function showToast(message, type = 'info') {
     toast.innerHTML = `
         <div class="toast-content">
             <i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
-            <span>${message}</span>
         </div>
     `;
+    // The message can carry the Worker's own words, so it goes in as text, never as HTML.
+    const messageSpan = document.createElement('span');
+    messageSpan.textContent = String(message ?? '');
+    toast.querySelector('.toast-content').appendChild(messageSpan);
 
     document.body.appendChild(toast);
 
