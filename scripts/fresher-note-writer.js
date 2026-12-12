@@ -574,15 +574,22 @@
         return { note: built, source: 'rule' };
     }
 
-    async function askWorker(raw, data, built, fetchImpl, now) {
+    /** getToken (optional): async () => the student's Supabase access token; the Worker needs it. */
+    async function askWorker(raw, data, built, fetchImpl, now, getToken) {
         const doFetch = fetchImpl || (typeof fetch === 'function' ? fetch : null);
         if (!doFetch || !data.ai || !data.ai.endpoint) return null;
+        let token = '';
+        if (typeof getToken === 'function') {
+            try { token = (await getToken()) || ''; } catch (_) { token = ''; }
+        }
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = 'Bearer ' + token;
         const controller = typeof AbortController === 'function' ? new AbortController() : null;
         const timer = controller ? setTimeout(() => controller.abort(), data.ai.timeoutMs || 8000) : null;
         try {
             const response = await doFetch(data.ai.endpoint, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers,
                 body: JSON.stringify(request(raw, data, built, now)),
                 signal: controller ? controller.signal : undefined
             });
@@ -675,7 +682,7 @@
 
     /**
      * Draws fresher mode into opts.container and wires it. opts: { doc, container, data, storage, fetchImpl, root,
-     * clipboard }. Returns { form, output, count, copy } for tests.
+     * clipboard, getToken }. Returns { form, output, count, copy } for tests.
      */
     function mount(opts) {
         const doc = opts.doc;
@@ -848,7 +855,7 @@
             button.querySelector('span').textContent = w.again;
             // after the layout settles (cleared error lines above the button move the page)
             if (root && typeof root.requestAnimationFrame === 'function') root.requestAnimationFrame(() => reveal()); else reveal();
-            const reply = await askWorker(v, data, ready.note, opts.fetchImpl);
+            const reply = await askWorker(v, data, ready.note, opts.fetchImpl, undefined, opts.getToken);
             if (mine !== current || normalise(output.textContent) !== ready.note) return;
             const picked = pickNote(reply, v, data, ready.note);
             if (picked.source === 'ai') { showNote(picked.note, 'ai'); showDropped(missing(picked.note, v, data)); }
