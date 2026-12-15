@@ -164,17 +164,28 @@ for (const file of PAGES) {
   });
 }
 
-test('portal3.js: Apply Now pressed while the link loads opens it before noting, and an Easy Apply address never opens a mail', () => {
+test('portal3.js: Apply Now pressed while the link loads opens a link before noting, saves before a mail, and an Easy Apply address never opens a mail', () => {
   const source = read('scripts/portal3.js');
   const start = source.indexOf('const handleUnlockAndApply = async');
   const body = source.slice(start, source.indexOf('friendlyApplicationLoadError(error)', start));
   const easyCheck = body.indexOf('if (isRecruiterPostedJob(unlockedJob)) {');
+  const mailSave = body.indexOf('await recordApplication(unlockedJob,', easyCheck + 1);
   const mailOpen = body.indexOf('window.location.href = targetApplyLink');
   const linkOpen = body.indexOf('openApplyLinks(details.applicationId,');
   const lastNote = body.lastIndexOf('recordApplication(unlockedJob,');
   assert.ok(easyCheck > 0, 'checks for Easy Apply once the Application ID is known');
   assert.ok(easyCheck < mailOpen && easyCheck < linkOpen, 'the Easy Apply check comes before anything opens');
   assert.match(body.slice(easyCheck, mailOpen), /return;/, 'Easy Apply stops before the mail/link opener');
-  assert.ok(mailOpen < lastNote && linkOpen < lastNote, 'the link or mail opens before the application is noted');
+  // A mailto navigation can cancel a save in flight: the save finishes first (a mail needs no click to open).
+  assert.ok(mailSave > easyCheck && mailSave < mailOpen, 'the application is saved before the mail opens');
+  // A new tab needs the click: the link opens first, then the application is noted.
+  assert.ok(linkOpen < lastNote, 'the link opens before the application is noted');
   assert.doesNotMatch(body.slice(linkOpen), /await recordApplication\(/);
+});
+
+test('portal-email.js: a job is saved under its own portal, and an id from another portal does not block the save', () => {
+  const source = read('scripts/portal-email.js');
+  const body = functionSource(source, 'async function markJobAsApplied(job) {');
+  assert.doesNotMatch(body, /currentTable/, 'the UUID piggyback uses the job\'s own portal, not the page default');
+  assert.doesNotMatch(body, /if \(!currentSession \|\| appliedJobIds\.has\(job\.id\)\) return;/, 'the cross-portal id set alone must not skip the save');
 });

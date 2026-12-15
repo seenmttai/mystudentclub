@@ -889,7 +889,7 @@ async function recordApplication(job, btnElement) {
     }
 
     if (!isRecruiterPostedJob(job)) {
-        markJobAsApplied(job);
+        await markJobAsApplied(job);
         return true;
     }
 
@@ -1378,14 +1378,15 @@ function showModal(job) {
 
             // The company's own link or email opens first, while the browser still counts this as the
             // student's click (a tab opened after more waiting can be blocked), then the application is noted.
+            // A mail is a navigation, which can cancel a save still in flight, so it waits for the save;
+            // a mail needs no click to open, unlike a new tab.
             const targetApplyLink = getApplicationLink(details.applicationId, job.Company);
-            if (targetApplyLink && targetApplyLink !== '#') {
-                if (targetApplyLink.startsWith('mailto:')) {
-                    window.location.href = targetApplyLink;
-                } else {
-                    openApplyLinks(details.applicationId, targetApplyLink, shownApplyBtn);
-                }
+            if (targetApplyLink.startsWith('mailto:')) {
+                await recordApplication(unlockedJob, shownApplyBtn || btnElement);
+                window.location.href = targetApplyLink;
+                return;
             }
+            if (targetApplyLink && targetApplyLink !== '#') openApplyLinks(details.applicationId, targetApplyLink, shownApplyBtn);
             recordApplication(unlockedJob, shownApplyBtn || btnElement);
         } catch (error) {
             console.error('Application link load failed:', error);
@@ -3253,9 +3254,11 @@ async function markJobAsApplied(job) {
         const { error } = await supabaseClient
             .from('job_applications')
             .insert({ user_id: currentSession.user.id, job_id: dbJobId, job_table: dbJobTable });
-        if (error) throw error;
+        // 23505 = already applied (unique key).
+        if (error && error.code !== '23505') throw error;
     } catch (error) {
         console.error('Failed to save application status:', error);
+        appliedJobIds.delete(job.id); // a later click may save it
     }
 }
 

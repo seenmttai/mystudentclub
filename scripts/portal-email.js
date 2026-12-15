@@ -437,7 +437,7 @@ async function recordApplication(job, btnElement) {
     }
 
     if (!isRecruiterPostedJob(job)) {
-        markJobAsApplied(job);
+        await markJobAsApplied(job);
         return true;
     }
 
@@ -1605,9 +1605,18 @@ async function executeActualApply(job, buttonElement, isAiApply = false) {
     return true;
 }
 
-async function markJobAsApplied(job) {
-    if (!currentSession || appliedJobIds.has(job.id)) return;
+// Applications this page has saved, by portal and id.
+const recordedApplicationKeys = new Set();
 
+async function markJobAsApplied(job) {
+    if (!currentSession) return;
+    const jobTable = job.source_table || state.portalType;
+    const recordKey = `${jobTable}:${job.id}`;
+    // appliedJobIds mixes every portal, and numeric ids repeat across portals, so it can only vouch for a UUID
+    // (unique everywhere). A repeat numeric application is caught by the database's unique key instead.
+    if (recordedApplicationKeys.has(recordKey) || (isNaN(job.id) && appliedJobIds.has(job.id))) return;
+
+    recordedApplicationKeys.add(recordKey);
     appliedJobIds.add(job.id);
 
     // Update modal buttons
@@ -1631,7 +1640,7 @@ async function markJobAsApplied(job) {
 
     // Hack for UUIDs in BigInt column (Frontend-only solution)
     let dbJobId = job.id;
-    let dbJobTable = job.source_table || state.portalType;
+    let dbJobTable = jobTable;
 
     // Check if ID is UUID/String (non-numeric)
     if (isNaN(job.id)) {
@@ -1639,17 +1648,19 @@ async function markJobAsApplied(job) {
         // Using timestamp + random to minimize collision
         dbJobId = Date.now() + Math.floor(Math.random() * 1000);
 
-        // Store the REAL UUID in the table name column (Piggyback)
-        dbJobTable = `${currentTable}|${job.id}`;
+        // Store the REAL UUID in the table name column (Piggyback), under the job's own portal.
+        dbJobTable = `${jobTable}|${job.id}`;
     }
 
     try {
         const { error } = await supabaseClient
             .from('job_applications')
             .insert({ user_id: currentSession.user.id, job_id: dbJobId, job_table: dbJobTable });
-        if (error) throw error;
+        // 23505 = already applied (unique key).
+        if (error && error.code !== '23505') throw error;
     } catch (error) {
         console.error('Failed to save application status:', error);
+        recordedApplicationKeys.delete(recordKey); // a later click may save it
     }
 }
 
