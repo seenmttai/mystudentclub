@@ -1,9 +1,11 @@
 /*
- * Courses & payments admin (/admin-courses.html), 20 Nov 2026.
+ * Courses & payments admin (/admin-courses.html), updated 8 Dec 2026.
  *
  * Super admins only. Every read and write goes through the admin_* database functions in
- * supabase/migrations/202611200001_payments_course_admin.sql; each one checks is_super_admin()
- * on the server, so hiding this page is not the security boundary.
+ * supabase/migrations/202611200001_payments_course_admin.sql and
+ * supabase/migrations/202612080001_admin_devices_watchtime_reg_filter.sql, ...0002 (lets the watch-time
+ * reset past the rollback trigger on video_watch_time) and ...0003 (Activity log entries); each one checks
+ * is_super_admin() on the server, so hiding this page is not the security boundary.
  *
  * Student data is always written with textContent (the h() helper), never as HTML.
  */
@@ -42,8 +44,14 @@
     payment_ignored: 'Ignored a payment',
     payment_resend_mail: 'Asked for the welcome mail again',
     payment_note: 'Edited a note',
-    payment_add: 'Added a payment or access'
+    payment_add: 'Added a payment or access',
+    devices_check: 'Checked registered devices',
+    devices_reset: 'Reset registered devices',
+    watch_time_check: 'Checked video watch time',
+    watch_time_reset: 'Reset video watch time'
   };
+  // Colour for the Activity log "What" badge: resets are loud, lookups are quiet.
+  var LOG_TONE = { devices_reset: 'bad', watch_time_reset: 'bad', revoke: 'bad', payment_refunded: 'bad', devices_check: 'muted', watch_time_check: 'muted', grant: 'ok', payment_give_access: 'ok', payment_add: 'ok' };
   var PAGE = 50;
   var REFUND_MARKER = 'refunded-payu-txn';
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -93,6 +101,18 @@
     var v = Number(n || 0);
     return '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: 2 });
   }
+  function formatSeconds(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    if (s === 0) return '0s';
+    var hrs = Math.floor(s / 3600);
+    var mins = Math.floor((s % 3600) / 60);
+    var rem = s % 60;
+    var parts = [];
+    if (hrs) parts.push(hrs + 'h');
+    if (mins) parts.push(mins + 'm');
+    if (rem || !parts.length) parts.push(rem + 's');
+    return parts.join(' ') + ' (' + s + 's)';
+  }
   function courseLabel(id) {
     var c = COURSES.find(function (x) { return x.id === id; });
     return c ? c.label : (id || 'Not set');
@@ -116,11 +136,15 @@
     return 'Payment ' + batch + (paymentStatus ? ' · ' + (STATUS[paymentStatus] || { label: paymentStatus }).label : '');
   }
 
+  function isMissingFunctionError(msg) {
+    return /Could not find the function|does not exist|schema cache/i.test(String(msg || ''));
+  }
+
   async function rpc(name, args) {
     var res = await db.rpc(name, args || {});
     if (res.error) {
       var msg = res.error.message || 'Request failed';
-      if (/Could not find the function|does not exist|schema cache/i.test(msg)) $('#setup-banner').hidden = false;
+      if (isMissingFunctionError(msg)) $('#setup-banner').hidden = false;
       throw new Error(msg);
     }
     return res.data;
@@ -140,6 +164,34 @@
     if (!btn) return;
     btn.disabled = !!busy;
     btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+  }
+
+  async function copyText(text, label) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast((label || 'Record') + ' copied to clipboard.');
+    } catch (_) {
+      toast('Could not copy automatically — select the text and copy manually.', true);
+    }
+  }
+
+  function inspectStudent(email) {
+    if (!email) return;
+    $('#stu-search').value = email;
+    loaded.students = true;
+    showTab('students');
+    findStudents(email);
+  }
+
+  function buildRecordBox(title, data, onDismiss) {
+    var jsonText = JSON.stringify(data, null, 2);
+    return h('div', { class: 'record-box' },
+      h('div', { class: 'record-head' },
+        h('strong', { text: title }),
+        h('div', { class: 'actions-inline' },
+          actionButton('Copy record', function () { copyText(jsonText, 'Undo record'); }),
+          actionButton('Hide', function () { if (onDismiss) onDismiss(); }))),
+      h('pre', { class: 'record-pre', text: jsonText }));
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -256,6 +308,7 @@
       });
       var att = $('#stat-attention');
       att.classList.toggle('stat-alert', Number(s.attention) > 0);
+      $all('.nav-count').forEach(function (el) { el.hidden = !(Number(s[el.dataset.stat]) > 0); });
     } catch (e) {
       toast('Summary: ' + e.message, true);
     }
@@ -291,8 +344,9 @@
     }
   }
 
-  function listFooter(prefix, shown, total, noun, emptyText) {
-    $('#' + prefix + '-count').textContent = total ? ('Showing ' + shown + ' of ' + total + ' ' + noun + (total === 1 ? '' : 's')) : '';
+  function listFooter(prefix, shown, total, noun, emptyText, suffix) {
+    var base = total ? ('Showing ' + shown + ' of ' + total + ' ' + noun + (total === 1 ? '' : 's')) : '';
+    $('#' + prefix + '-count').textContent = base + (suffix ? (base ? ' · ' + suffix : suffix) : '');
     var empty = $('#' + prefix + '-empty');
     empty.hidden = shown > 0;
     empty.textContent = emptyText;
@@ -316,10 +370,10 @@
       r.last_error ? h('div', { class: 'error-text', text: r.last_error }) : null,
       r.note ? h('div', { class: 'note-text', text: r.note }) : null);
     return h('tr', { dataset: { txnid: r.txnid } },
-      h('td', { class: 'nowrap' }, h('div', { text: ist(r.paid_at || r.created_at) }), h('div', { class: 'muted small mono', text: r.txnid })),
+      h('td', { class: 'cell-date' }, h('div', { text: ist(r.paid_at || r.created_at) }), h('div', { class: 'muted small mono', text: r.txnid })),
       student,
-      h('td', { text: courseLabel(r.course) }),
-      h('td', { class: 'nowrap', text: money(r.amount) }),
+      h('td', {}, r.course ? h('span', { class: 'course-chip', text: courseLabel(r.course) }) : h('span', { class: 'muted', text: 'Not set' })),
+      h('td', { class: 'nowrap strong', text: money(r.amount) }),
       status,
       info,
       h('td', { class: 'cell-actions' }, paymentActions(r)));
@@ -329,28 +383,69 @@
     return h('button', { type: 'button', class: 'btn btn-small' + (tone ? ' btn-' + tone : ''), text: label, on: { click: onClick } });
   }
 
+  /**
+   * A "More" button whose list is position:fixed, so the table's horizontal scroll area cannot clip it.
+   * items: [{ label, run, tone }]
+   */
+  function menuButton(items) {
+    var details = h('details', { class: 'menu' });
+    var summary = h('summary', { class: 'btn btn-small', text: 'More' });
+    var list = h('div', { class: 'menu-list', role: 'menu' });
+    items.forEach(function (it) {
+      list.append(h('button', {
+        type: 'button', role: 'menuitem', class: 'menu-item' + (it.tone ? ' menu-item-' + it.tone : ''), text: it.label,
+        on: { click: function () { details.open = false; it.run(); } }
+      }));
+    });
+    details.append(summary, list);
+    details.addEventListener('toggle', function () {
+      if (!details.open) return;
+      closeMenus(details);
+      var r = summary.getBoundingClientRect();
+      var height = list.offsetHeight;
+      var top = r.bottom + 4;
+      if (top + height > window.innerHeight - 8) top = Math.max(8, r.top - 4 - height);
+      list.style.top = top + 'px';
+      list.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px';
+    });
+    return details;
+  }
+
+  function closeMenus(except) {
+    $all('details.menu[open]').forEach(function (d) { if (d !== except) d.open = false; });
+  }
+
   function paymentActions(r) {
-    var wrap = h('div', { class: 'actions' });
+    var wrap = h('div', { class: 'actions-inline' });
     var open = ['paid', 'needs_review', 'duplicate', 'ignored'].indexOf(r.status) !== -1;
+    var more = [];
     if ((r.status === 'paid' || r.status === 'ignored') && r.course) {
       wrap.append(actionButton('Retry now', function () { payAction(r, 'retry'); }, 'primary'));
     }
     if (r.status === 'needs_review' || (r.status === 'ignored' && !r.course)) {
       wrap.append(actionButton('Give access', function () { payAction(r, 'give_access'); }, 'primary'));
     }
-    if (['paid', 'needs_review', 'duplicate', 'ignored'].indexOf(r.status) !== -1) {
-      wrap.append(actionButton('Fix email', function () { payAction(r, 'set_email'); }));
+    var manage = r.account_email || r.email
+      ? { label: 'Manage student', run: function () { inspectStudent(r.account_email || r.email); } } : null;
+    if (manage) {
+      // Keep the row compact: Manage is a button only when no primary action is shown.
+      if (wrap.children.length) more.push(manage);
+      else wrap.append(actionButton('Manage', manage.run));
+    }
+    if (open) {
+      more.push({ label: 'Fix email', run: function () { payAction(r, 'set_email'); } });
     }
     if (r.status === 'enrolled') {
-      wrap.append(actionButton('Send welcome mail again', function () { payAction(r, 'resend_mail'); }));
-    }
-    if (r.status !== 'refunded') {
-      wrap.append(actionButton('Mark refunded', function () { payAction(r, 'refunded'); }, 'danger-ghost'));
+      more.push({ label: 'Send welcome mail again', run: function () { payAction(r, 'resend_mail'); } });
     }
     if (open && r.status !== 'ignored') {
-      wrap.append(actionButton('Ignore', function () { payAction(r, 'ignored'); }));
+      more.push({ label: 'Ignore', run: function () { payAction(r, 'ignored'); } });
     }
-    wrap.append(actionButton('Note', function () { payAction(r, 'note'); }));
+    more.push({ label: 'Note', run: function () { payAction(r, 'note'); } });
+    if (r.status !== 'refunded') {
+      more.push({ label: 'Mark refunded', tone: 'danger', run: function () { payAction(r, 'refunded'); } });
+    }
+    wrap.append(menuButton(more));
     return wrap;
   }
 
@@ -439,7 +534,7 @@
   }
 
   // ---------------------------------------------------------------------------------------------
-  // Students & access
+  // Students & access (courses, devices, video watch time)
   // ---------------------------------------------------------------------------------------------
 
   var lastStudentQuery = '';
@@ -497,7 +592,7 @@
       out.push(h('div', { class: 'card' },
         h('h3', { text: 'Articleship registrations' }),
         h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
-          h('thead', {}, h('tr', {}, ['Date', 'Student', 'Amount', 'Status', 'Transaction', 'Confirmation mail'].map(function (t) { return h('th', { text: t }); }))),
+          h('thead', {}, h('tr', {}, ['Date', 'Student', 'Amount', 'Status', 'Transaction', 'Confirmation mail', ''].map(function (t) { return h('th', { text: t }); }))),
           rb))));
     }
 
@@ -505,6 +600,367 @@
       out.push(h('p', { class: 'muted', text: 'No payments or registrations with this email.' }));
     }
     box.replaceChildren.apply(box, out);
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Shared student header, and the lookup behind the Devices and Watch time pages
+  // ---------------------------------------------------------------------------------------------
+
+  function initials(email) {
+    return String(email || '?').trim().charAt(0).toUpperCase() || '?';
+  }
+
+  function accountMeta(a) {
+    return 'Account since ' + (ist(a.created_at) || '–') + ' · ' +
+      (a.last_sign_in_at ? 'last login ' + ist(a.last_sign_in_at) : 'never logged in') +
+      (a.email_confirmed_at ? '' : ' · email not confirmed');
+  }
+
+  /** The student's name plate, with links to the other tools for the same student. */
+  function studentHead(account, kind, opts) {
+    var o = opts || {};
+    var held = (account.enrollments || []).filter(function (e) { return e.course !== REFUND_MARKER; });
+    var info = h('div', { class: 'student-id' },
+      h('div', { class: 'student-email', text: account.email }),
+      h('div', { class: 'muted small', text: accountMeta(account) }));
+    if (o.chips !== false) {
+      var chips = h('div', { class: 'chip-row' });
+      if (held.length) {
+        held.forEach(function (e) { chips.append(h('span', { class: 'badge badge-info', text: courseLabel(e.course) })); });
+      } else {
+        chips.append(h('span', { class: 'badge badge-muted', text: 'No courses' }));
+      }
+      info.append(chips);
+    }
+    var links = h('div', { class: 'actions-inline' });
+    if (kind !== 'students') links.append(actionButton('Courses & access', function () { inspectStudent(account.email); }));
+    if (kind !== 'devices') links.append(actionButton('Devices', function () { openTool('devices', account.email); }));
+    if (kind !== 'watchtime') links.append(actionButton('Watch time', function () { openTool('watchtime', account.email); }));
+    if (o.onSwitch) links.append(actionButton('Choose another', o.onSwitch));
+    return h('div', { class: 'student-head' },
+      h('div', { class: 'avatar', 'aria-hidden': 'true', text: initials(account.email) }),
+      info,
+      links);
+  }
+
+  function stateBox(title, text) {
+    return h('div', { class: 'empty-state' },
+      h('div', { class: 'empty-title', text: title }),
+      text ? h('p', { text: text }) : null);
+  }
+
+  var TOOLS = {
+    devices: { input: '#dev-search', box: '#dev-results', build: function (a) { return devicesTool(a); }, query: '' },
+    watchtime: { input: '#wt-search', box: '#wt-results', build: function (a) { return watchTimeTool(a); }, query: '' }
+  };
+
+  async function lookupTool(kind, q) {
+    var t = TOOLS[kind];
+    var box = $(t.box);
+    var query = (q === undefined ? $(t.input).value : q).trim();
+    if (query.length < 3) {
+      box.replaceChildren(stateBox('Type at least 3 letters of the email.'));
+      return;
+    }
+    t.query = query;
+    box.replaceChildren(h('p', { class: 'muted', text: 'Searching…' }));
+    try {
+      var res = await rpc('admin_find_students', { p_query: query });
+      var accounts = (res && res.accounts) || [];
+      if (!accounts.length) {
+        box.replaceChildren(stateBox('No account matches "' + query + '"', 'Check the spelling, or search with a different part of the email.'));
+        return;
+      }
+      var exact = accounts.filter(function (a) { return a.exact; });
+      var pick = accounts.length === 1 ? accounts[0] : (exact.length === 1 ? exact[0] : null);
+      if (pick) showToolAccount(kind, pick, accounts.length > 1 ? accounts : null);
+      else showPicker(kind, accounts);
+    } catch (e) {
+      box.replaceChildren(stateBox('Could not search', e.message));
+    }
+  }
+
+  function showToolAccount(kind, account, siblings) {
+    var onSwitch = siblings ? function () { showPicker(kind, siblings); } : null;
+    $(TOOLS[kind].box).replaceChildren(
+      studentHead(account, kind, { onSwitch: onSwitch }),
+      TOOLS[kind].build(account));
+  }
+
+  function showPicker(kind, accounts) {
+    var list = h('div', { class: 'picker' });
+    accounts.forEach(function (a) {
+      list.append(h('button', { type: 'button', class: 'picker-item', on: { click: function () { showToolAccount(kind, a, accounts); } } },
+        h('span', { class: 'avatar avatar-sm', text: initials(a.email) }),
+        h('span', { class: 'picker-main' },
+          h('span', { class: 'strong', text: a.email }),
+          h('span', { class: 'muted small', text: accountMeta(a) })),
+        h('span', { class: 'picker-go', text: 'Select →' })));
+    });
+    $(TOOLS[kind].box).replaceChildren(h('div', { class: 'card' },
+      h('h3', { text: accounts.length + ' accounts match' }),
+      h('p', { class: 'muted small', text: 'Pick the student to continue.' }),
+      list));
+  }
+
+  function openTool(kind, email) {
+    if (!email) return;
+    $(TOOLS[kind].input).value = email;
+    loaded[kind] = true;
+    showTab(kind);
+    lookupTool(kind, email);
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Registered devices
+  // ---------------------------------------------------------------------------------------------
+
+  function devicesTool(account) {
+    var badgeEl = h('span', { class: 'badge badge-muted', text: 'Checking…' });
+    var slotsEl = h('div', { class: 'slots' });
+    var recordSlot = h('div', {});
+    var refreshBtn = actionButton('Refresh', loadDevices);
+    var resetBtn = h('button', { type: 'button', class: 'btn btn-danger btn-block', text: 'Reset all devices', disabled: true, on: { click: confirmResetDevices } });
+    var loadedDevices = null;
+
+    async function loadDevices(skipLog) {
+      setBusy(refreshBtn, true);
+      slotsEl.replaceChildren(h('p', { class: 'muted small', text: 'Checking devices…' }));
+      try {
+        var devArgs = { p_email: account.email };
+        if (skipLog === true) devArgs.p_log = false; // reload after a reset: the reset is already logged
+        var res = await rpc('admin_student_devices', devArgs);
+        var devices = (res && res.devices) || [];
+        var limit = Number(res && res.limit) || 2;
+        loadedDevices = devices;
+
+        var tone = devices.length >= limit ? 'warn' : (devices.length > 0 ? 'ok' : 'muted');
+        badgeEl.className = 'badge badge-' + tone;
+        badgeEl.textContent = devices.length + ' / ' + limit + (devices.length >= limit ? ' · At limit' : '');
+        resetBtn.disabled = devices.length === 0;
+
+        slotsEl.replaceChildren();
+        var total = Math.max(limit, devices.length);
+        for (var i = 0; i < total; i++) slotsEl.append(deviceSlot(devices[i], i));
+      } catch (e) {
+        badgeEl.className = 'badge badge-bad';
+        badgeEl.textContent = 'Unavailable';
+        var msg = isMissingFunctionError(e.message)
+          ? 'Run supabase/migrations/202612080001_admin_devices_watchtime_reg_filter.sql in the Supabase SQL editor first.'
+          : e.message;
+        slotsEl.replaceChildren(h('p', { class: 'error-text', text: msg }));
+      } finally {
+        setBusy(refreshBtn, false);
+      }
+    }
+
+    function deviceSlot(d, idx) {
+      if (!d) {
+        return h('div', { class: 'slot slot-empty' },
+          h('div', { class: 'slot-top' }, h('span', { class: 'slot-num', text: 'Slot ' + (idx + 1) }), h('span', { class: 'badge badge-muted', text: 'Free' })),
+          h('p', { class: 'muted small', text: 'Nothing registered. The next login fills this slot.' }));
+      }
+      var meta = [];
+      if (d.created_at) meta.push('Added ' + ist(d.created_at));
+      if (d.updated_at && d.updated_at !== d.created_at) meta.push('Last seen ' + ist(d.updated_at));
+      if (d.id !== undefined && d.id !== null) meta.push('ID ' + d.id);
+      return h('div', { class: 'slot' },
+        h('div', { class: 'slot-top' },
+          h('span', { class: 'slot-num', text: 'Device ' + (idx + 1) }),
+          d.fingerprint ? actionButton('Copy', function () { copyText(d.fingerprint, 'Device fingerprint'); }) : null),
+        h('div', { class: 'mono device-fp', text: d.fingerprint || JSON.stringify(d) }),
+        h('div', { class: 'slot-meta' }, meta.map(function (m) { return h('div', { class: 'muted small', text: m }); })));
+    }
+
+    function confirmResetDevices() {
+      var countHint = Array.isArray(loadedDevices) ? ' (' + loadedDevices.length + ' currently registered)' : '';
+      openDialog({
+        title: 'Reset all registered devices',
+        intro: 'Removes all registered devices for ' + account.email + countHint + '. Their next login re-registers devices, up to the limit of 2.',
+        ok: 'Reset all devices',
+        danger: true,
+        run: async function () {
+          var res = await rpc('admin_reset_devices', { p_email: account.email });
+          var removed = (res && res.removed) || [];
+          if (removed.length) {
+            recordSlot.replaceChildren(buildRecordBox(
+              'Removed ' + removed.length + ' device(s) — save this undo record if needed:',
+              removed,
+              function () { recordSlot.replaceChildren(); }
+            ));
+          } else {
+            recordSlot.replaceChildren();
+          }
+          await loadDevices(true);
+          return removed.length
+            ? 'Removed ' + removed.length + ' device(s) for ' + account.email + '.'
+            : 'No devices were registered for ' + account.email + '.';
+        }
+      });
+    }
+
+    loadDevices();
+
+    return h('div', { class: 'tool-grid' },
+      h('div', { class: 'card' },
+        h('div', { class: 'card-title-row' },
+          h('div', { class: 'sub-title-row' }, h('h3', { text: 'Registered devices' }), badgeEl),
+          refreshBtn),
+        slotsEl),
+      h('div', { class: 'card tool-aside' },
+        h('h3', { text: 'Reset devices' }),
+        h('p', { class: 'muted', text: 'Removes every registered device. The student can then log in on up to 2 new devices. Use it when a student is locked out after changing phone or browser.' }),
+        resetBtn,
+        recordSlot));
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Video watch time
+  // ---------------------------------------------------------------------------------------------
+
+  function watchTimeTool(account) {
+    var courseSelect = courseOptions(h('select', { id: 'wt-course', 'aria-label': 'Course for watch time' }));
+    courseSelect.value = 'industrial-training-mastery';
+    var dayInput = h('input', { type: 'number', min: 0, step: 1, placeholder: 'e.g. 4', 'aria-label': 'Day number to reset' });
+    var resetDayBtn = h('button', { type: 'button', class: 'btn', text: 'Reset day', on: { click: function () {
+      var raw = dayInput.value.trim();
+      if (!raw || !/^\d+$/.test(raw)) {
+        toast('Enter a valid day number (e.g. 2 or 4).', true);
+        dayInput.focus();
+        return;
+      }
+      confirmResetWatchTime(Number(raw));
+    } } });
+    var resetAllBtn = h('button', { type: 'button', class: 'btn btn-danger-ghost', text: 'Reset all days', on: { click: function () { confirmResetWatchTime(null); } } });
+    var summaryEl = h('div', { class: 'mini-stats' });
+    var bodyEl = h('div', {});
+    var recordSlot = h('div', {});
+
+    courseSelect.addEventListener('change', function () { loadWatchTime(); });
+
+    async function loadWatchTime(skipLog) {
+      var course = courseSelect.value || 'industrial-training-mastery';
+      bodyEl.replaceChildren(h('p', { class: 'muted small', text: 'Loading watch time…' }));
+      summaryEl.replaceChildren();
+      try {
+        var wtArgs = { p_email: account.email, p_course: course };
+        if (skipLog === true) wtArgs.p_log = false; // reload after a reset: the reset is already logged
+        var res = await rpc('admin_student_watch_time', wtArgs);
+        var rows = (res && res.rows) || [];
+        if (!rows.length) {
+          bodyEl.replaceChildren(stateBox('No watch time yet', 'There are no watch-time records for ' + courseLabel(course) + '.'));
+          return;
+        }
+        var total = 0;
+        var days = {};
+        rows.forEach(function (r) {
+          var sec = Number(r.watched_seconds) || 0;
+          total += sec;
+          if (sec > 0 && r.day_number !== null && r.day_number !== undefined) days[r.day_number] = true;
+        });
+        summaryEl.replaceChildren(
+          miniStat('Total watched', formatHours(total)),
+          miniStat('Days with watch time', String(Object.keys(days).length)),
+          miniStat('Videos tracked', String(rows.length)));
+
+        var tbody = h('tbody', {});
+        rows.forEach(function (r) {
+          var hasDay = r.day_number !== null && r.day_number !== undefined;
+          var sec = Number(r.watched_seconds) || 0;
+          tbody.append(h('tr', {},
+            h('td', { class: 'nowrap strong', text: hasDay ? ('Day ' + r.day_number) : '–' }),
+            h('td', { class: 'nowrap mono small', text: r.video_number !== null && r.video_number !== undefined ? String(r.video_number) : String(r.video_id || '–') }),
+            h('td', { text: r.title || ('Video ' + (r.video_id || '')) }),
+            h('td', { class: 'nowrap' },
+              h('span', { class: sec > 0 ? 'strong' : 'muted', text: formatSeconds(sec) })),
+            h('td', { class: 'nowrap muted small', text: ist(r.updated_at) || '–' }),
+            h('td', { class: 'cell-actions' },
+              hasDay
+                ? actionButton('Reset Day ' + r.day_number, function () { confirmResetWatchTime(Number(r.day_number)); }, sec > 0 ? 'danger-ghost' : null)
+                : h('span', { class: 'muted small', text: 'No day map' }))));
+        });
+        bodyEl.replaceChildren(
+          h('div', { class: 'table-wrap' },
+            h('table', { class: 'table table-compact' },
+              h('thead', {}, h('tr', {}, ['Day', 'Video #', 'Title', 'Watched', 'Updated', ''].map(function (t) { return h('th', { text: t }); }))),
+              tbody)));
+      } catch (e) {
+        var msg = isMissingFunctionError(e.message)
+          ? 'Run supabase/migrations/202612080001_admin_devices_watchtime_reg_filter.sql in the Supabase SQL editor first.'
+          : e.message;
+        bodyEl.replaceChildren(h('p', { class: 'error-text', text: msg }));
+      }
+    }
+
+    function confirmResetWatchTime(dayNum) {
+      var course = courseSelect.value || 'industrial-training-mastery';
+      var isSingle = dayNum !== null && dayNum !== undefined;
+      openDialog({
+        title: isSingle ? ('Reset Day ' + dayNum + ' watch time') : ('Reset all days watch time'),
+        intro: (isSingle
+          ? ('Sets watched_seconds = 0 for Day ' + dayNum + ' of ' + courseLabel(course) + ' for ' + account.email + '.')
+          : ('Sets watched_seconds = 0 for ALL watched days of ' + courseLabel(course) + ' for ' + account.email + '.')) +
+          ' Make sure the student\'s LMS tabs are closed before resetting so local storage does not overwrite it.',
+        ok: isSingle ? ('Reset Day ' + dayNum) : 'Reset all days',
+        danger: true,
+        run: async function () {
+          var res = await rpc('admin_reset_watch_time', {
+            p_email: account.email,
+            p_course: course,
+            p_day: isSingle ? dayNum : null
+          });
+          var updated = (res && res.rows) || [];
+          var stuck = updated.filter(function (r) { return Number(r.watched_seconds) > 0; });
+          if (stuck.length) {
+            // The database kept the old time for these rows, so do not report a reset that did not happen.
+            await loadWatchTime(true);
+            throw new Error(stuck.length + ' row(s) did not reset. The database rule on video_watch_time blocked it. Run supabase/migrations/202612080002_admin_reset_watch_time_bypass_rollback_trigger.sql in the Supabase SQL editor.');
+          }
+          if (updated.length) {
+            recordSlot.replaceChildren(buildRecordBox(
+              'Watch-time reset (' + updated.length + ' row(s)) — previous values (undo record):',
+              updated,
+              function () { recordSlot.replaceChildren(); }
+            ));
+          } else {
+            recordSlot.replaceChildren();
+          }
+          await loadWatchTime(true);
+          return updated.length
+            ? ('Reset watch time (' + updated.length + ' row(s)) for ' + account.email + '.')
+            : ('No matching watch-time rows found for ' + (isSingle ? ('Day ' + dayNum) : courseLabel(course)) + '.');
+        }
+      });
+    }
+
+    loadWatchTime();
+
+    return h('div', { class: 'stack' },
+      h('div', { class: 'notice notice-warn', text: 'Ask the student to close every LMS tab before resetting, otherwise the browser can write the old time back.' }),
+      h('div', { class: 'card' },
+        h('div', { class: 'tool-bar' },
+          h('label', { class: 'field' }, h('span', { text: 'Course' }), courseSelect),
+          h('div', { class: 'tool-bar-actions' },
+            h('label', { class: 'field field-sm' }, h('span', { text: 'Reset one day' }), dayInput),
+            resetDayBtn,
+            resetAllBtn)),
+        summaryEl,
+        bodyEl,
+        recordSlot));
+  }
+
+  function miniStat(label, value) {
+    return h('div', { class: 'mini-stat' },
+      h('span', { class: 'mini-stat-label', text: label }),
+      h('span', { class: 'mini-stat-value', text: value }));
+  }
+
+  function formatHours(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    var hrs = Math.floor(s / 3600);
+    var mins = Math.floor((s % 3600) / 60);
+    if (!hrs && !mins) return s + 's';
+    return (hrs ? hrs + 'h ' : '') + mins + 'm';
   }
 
   function accountCard(a) {
@@ -538,17 +994,12 @@
         actionButton('Give course', function () { grantDialog(a, sel.value); }, 'primary'));
     }
 
-    return h('div', { class: 'card' },
-      h('div', { class: 'card-head' },
-        h('div', {},
-          h('h3', { text: a.email }),
-          h('div', { class: 'muted small', text:
-            'Account since ' + (ist(a.created_at) || '–') + ' · ' +
-            (a.last_sign_in_at ? 'last login ' + ist(a.last_sign_in_at) : 'never logged in') +
-            (a.email_confirmed_at ? '' : ' · email not confirmed') })),
-        a.exact ? h('span', { class: 'badge badge-info', text: 'Exact match' }) : null),
-      list,
-      grant);
+    return h('div', { class: 'stack' },
+      studentHead(a, 'students', { chips: false }),
+      h('div', { class: 'card' },
+        h('h3', { text: 'Courses' }),
+        list,
+        grant));
   }
 
   function grantDialog(account, course) {
@@ -618,7 +1069,9 @@
       h('td', { text: howLabel(r.batch, r.payment_status) + (r.payment_amount ? ' · ' + money(r.payment_amount) : '') }),
       h('td', { class: 'nowrap', text: r.last_sign_in_at ? ist(r.last_sign_in_at) : 'Never' }),
       h('td', { class: 'cell-actions' },
-        actionButton('Remove', function () { revokeDialog({ id: r.user_id, email: r.email }, r.course); }, 'danger-ghost')));
+        h('div', { class: 'actions-inline' },
+          r.email ? actionButton('Manage', function () { inspectStudent(r.email); }) : null,
+          actionButton('Remove', function () { revokeDialog({ id: r.user_id, email: r.email }, r.course); }, 'danger-ghost'))));
   }
 
   function csvCell(v) {
@@ -643,7 +1096,7 @@
       all.forEach(function (r) {
         lines.push([r.email, courseLabel(r.course), ist(r.created_at), r.batch || '', r.payment_status || '', r.payment_amount || '', ist(r.last_sign_in_at)].map(csvCell).join(','));
       });
-      var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
       var a = h('a', { href: URL.createObjectURL(blob), download: course + '-students-' + new Date().toISOString().slice(0, 10) + '.csv' });
       document.body.append(a);
       a.click();
@@ -662,27 +1115,63 @@
 
   var reg = { offset: 0, total: 0 };
 
+  function registrationTimestamp(r) {
+    var raw = r && (r.paid_at || r.created_at);
+    var ms = raw ? Date.parse(raw) : NaN;
+    return isNaN(ms) ? 0 : ms;
+  }
+
   async function loadRegistrations(reset) {
     var tbody = $('#reg-rows');
     if (reset !== false) { reg.offset = 0; reg.total = 0; tbody.replaceChildren(); }
     var more = $('#reg-more');
     setBusy(more, true);
+    var status = $('#reg-status').value || null;
+    var search = $('#reg-search').value.trim() || null;
+    var daysVal = $('#reg-days') ? Number($('#reg-days').value) : 0;
+    var days = daysVal > 0 ? daysVal : null;
     try {
-      var res = await rpc('admin_program_registrations', {
-        p_status: $('#reg-status').value || null,
-        p_search: $('#reg-search').value.trim() || null,
+      var res = null;
+      var clientFiltered = false;
+      var filteredAttempt = await db.rpc('admin_program_registrations_filtered', {
+        p_status: status,
+        p_search: search,
+        p_days: days,
         p_limit: PAGE,
         p_offset: reg.offset
-      }) || {};
+      });
+      if (filteredAttempt.error) {
+        if (!isMissingFunctionError(filteredAttempt.error.message)) {
+          throw new Error(filteredAttempt.error.message || 'Request failed');
+        }
+        // Fallback when the 202612080001 migration is not yet applied in Supabase.
+        if (days) $('#setup-banner').hidden = false;
+        res = await rpc('admin_program_registrations', {
+          p_status: status,
+          p_search: search,
+          p_limit: days ? 500 : PAGE,
+          p_offset: days ? 0 : reg.offset
+        }) || {};
+        clientFiltered = !!days;
+      } else {
+        res = filteredAttempt.data || {};
+      }
       if (res.available === false) {
         listFooter('reg', 0, 0, 'registration', 'The registrations table does not exist in this database.');
         return;
       }
       var rows = res.rows || [];
-      reg.total = Number(res.total) || 0;
+      if (clientFiltered) {
+        var cutoff = Date.now() - days * 86400000;
+        rows = rows.filter(function (r) { return registrationTimestamp(r) >= cutoff; });
+        reg.total = rows.length;
+      } else {
+        reg.total = Number(res.total) || 0;
+      }
       rows.forEach(function (r) { tbody.append(registrationRow(r)); });
       reg.offset += rows.length;
-      listFooter('reg', reg.offset, reg.total, 'registration', 'No registrations match.');
+      var suffix = days ? ('Last ' + days + ' days') : '';
+      listFooter('reg', reg.offset, reg.total, 'registration', 'No registrations match.', suffix);
     } catch (e) {
       listFooter('reg', 0, 0, 'registration', 'Could not load registrations: ' + e.message);
     } finally {
@@ -699,7 +1188,9 @@
       h('td', { class: 'nowrap', text: money(r.amount) + (r.coupon ? ' · ' + r.coupon : '') }),
       h('td', {}, badge(REG_STATUS, r.status)),
       h('td', { class: 'mono small', text: r.txnid || '' }),
-      h('td', { class: 'nowrap', text: r.confirmation_sent_at ? ist(r.confirmation_sent_at) : (r.status === 'paid' || r.status === 'free' ? 'Not sent' : '–') }));
+      h('td', { class: 'nowrap', text: r.confirmation_sent_at ? ist(r.confirmation_sent_at) : (r.status === 'paid' || r.status === 'free' ? 'Not sent' : '–') }),
+      h('td', { class: 'cell-actions' },
+        r.email ? actionButton('Manage', function () { inspectStudent(r.email); }) : null));
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -724,7 +1215,7 @@
         tbody.append(h('tr', {},
           h('td', { class: 'nowrap', text: ist(r.at) }),
           h('td', { text: r.actor_email || 'Worker' }),
-          h('td', { text: LOG_ACTIONS[r.action] || r.action }),
+          h('td', {}, h('span', { class: 'badge badge-' + (LOG_TONE[r.action] || 'info'), text: LOG_ACTIONS[r.action] || r.action })),
           h('td', { text: r.email || '' }),
           h('td', { text: r.course ? courseLabel(r.course) : '' }),
           h('td', { class: 'cell-info' },
@@ -749,12 +1240,34 @@
     students: function () { if (lastStudentQuery) return findStudents(lastStudentQuery); },
     courses: function () { return loadCourse(); },
     registrations: function () { return loadRegistrations(); },
+    devices: function () { if (TOOLS.devices.query) return lookupTool('devices', TOOLS.devices.query); },
+    watchtime: function () { if (TOOLS.watchtime.query) return lookupTool('watchtime', TOOLS.watchtime.query); },
     log: function () { return loadLog(); }
   };
+
+  var TAB_META = {
+    payments: { group: 'Money', title: 'Payments', sub: 'Every PayU payment the Worker has seen, and payments added here. A "Paid, no access yet" row is retried every 10 minutes until the student has access.' },
+    registrations: { group: 'Money', title: 'Articleship registrations', sub: 'Articleship Program payments (registration only, no LMS access). To give LMS access, use Students & access.' },
+    students: { group: 'Students', title: 'Students & access', sub: 'Find a student by email to see their courses, give or remove access, and review their payments and registrations.' },
+    devices: { group: 'Students', title: 'Registered devices', sub: 'Check which devices a student is logged in from (limit 2) and reset them when the student is locked out.' },
+    watchtime: { group: 'Students', title: 'Video watch time', sub: 'Check watched time per day for a student, and reset one day or the whole course.' },
+    courses: { group: 'Students', title: 'Course lists', sub: 'Everyone who has a course now, newest first.' },
+    log: { group: 'Audit', title: 'Activity log', sub: 'Every change and every device or watch-time lookup a super admin made here, newest first.' }
+  };
+
+  // The summary cards only help on the money and course-list pages.
+  var STATS_TABS = ['payments', 'courses'];
 
   function currentTab() {
     var t = $('[role="tab"][aria-selected="true"]');
     return t ? t.dataset.tab : 'payments';
+  }
+
+  function setPayFilter(value) {
+    $('#pay-filter').value = value;
+    $all('#pay-chips [data-filter]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.filter === value ? 'true' : 'false');
+    });
   }
 
   function showTab(name, focus) {
@@ -763,8 +1276,19 @@
       t.setAttribute('aria-selected', on ? 'true' : 'false');
       t.tabIndex = on ? 0 : -1;
       if (on && focus) t.focus();
+      // On a phone the tabs scroll sideways; keep the open one in view.
+      if (on && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
     $all('[role="tabpanel"]').forEach(function (p) { p.hidden = p.id !== 'panel-' + name; });
+    var meta = TAB_META[name];
+    if (meta) {
+      $('#page-crumb').textContent = meta.group;
+      $('#page-title').textContent = meta.title;
+      $('#page-sub').textContent = meta.sub;
+    }
+    $('#stats').hidden = STATS_TABS.indexOf(name) === -1;
+    $('#pay-add').hidden = name !== 'payments';
+    closeMenus();
     if (!loaded[name]) {
       loaded[name] = true;
       LOADERS[name]();
@@ -786,7 +1310,7 @@
     $all('[role="tab"]').forEach(function (t, i, tabs) {
       t.addEventListener('click', function () { showTab(t.dataset.tab); });
       t.addEventListener('keydown', function (ev) {
-        var d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+        var d = (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') ? 1 : (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') ? -1 : 0;
         if (!d) return;
         ev.preventDefault();
         showTab(tabs[(i + d + tabs.length) % tabs.length].dataset.tab, true);
@@ -794,12 +1318,16 @@
     });
 
     $('#pay-form').addEventListener('submit', function (ev) { ev.preventDefault(); loadPayments(); });
-    $('#pay-filter').addEventListener('change', function () { loadPayments(); });
+    $all('#pay-chips [data-filter]').forEach(function (chip) {
+      chip.addEventListener('click', function () { setPayFilter(chip.dataset.filter); loadPayments(); });
+    });
     $('#pay-course').addEventListener('change', function () { loadPayments(); });
     $('#pay-more').addEventListener('click', function () { loadPayments(false); });
     $('#pay-add').addEventListener('click', function () { addPaymentDialog(); });
 
     $('#stu-form').addEventListener('submit', function (ev) { ev.preventDefault(); findStudents(); });
+    $('#dev-form').addEventListener('submit', function (ev) { ev.preventDefault(); lookupTool('devices'); });
+    $('#wt-form').addEventListener('submit', function (ev) { ev.preventDefault(); lookupTool('watchtime'); });
 
     $('#crs-form').addEventListener('submit', function (ev) { ev.preventDefault(); loadCourse(); });
     $('#crs-course').addEventListener('change', function () { loadCourse(); });
@@ -808,17 +1336,36 @@
 
     $('#reg-form').addEventListener('submit', function (ev) { ev.preventDefault(); loadRegistrations(); });
     $('#reg-status').addEventListener('change', function () { loadRegistrations(); });
+    if ($('#reg-days')) $('#reg-days').addEventListener('change', function () { loadRegistrations(); });
     $('#reg-more').addEventListener('click', function () { loadRegistrations(false); });
 
     $('#log-form').addEventListener('submit', function (ev) { ev.preventDefault(); loadLog(); });
+    $('#log-search').addEventListener('input', function () {
+      $all('#log-chips [data-search]').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.search === $('#log-search').value.trim() ? 'true' : 'false'); });
+    });
+    $all('#log-chips [data-search]').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        $('#log-search').value = chip.dataset.search;
+        $all('#log-chips [data-search]').forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+        loadLog();
+      });
+    });
     $('#log-more').addEventListener('click', function () { loadLog(false); });
 
     $('#stat-attention').addEventListener('click', function () {
-      $('#pay-filter').value = 'attention';
+      setPayFilter('attention');
       $('#pay-course').value = '';
       $('#pay-search').value = '';
       loaded.payments = false;
       showTab('payments');
+    });
+    $all('[data-course-jump]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('#crs-course').value = btn.dataset.courseJump;
+        $('#crs-search').value = '';
+        loaded.courses = false;
+        showTab('courses');
+      });
     });
     $('#refresh-all').addEventListener('click', function () {
       loaded = {};
@@ -829,8 +1376,17 @@
     $('#modal-form').addEventListener('submit', submitDialog);
     $all('[data-close]').forEach(function (el) { el.addEventListener('click', closeDialog); });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && !$('#modal').hidden) closeDialog();
+      if (ev.key === 'Escape') {
+        if (!$('#modal').hidden) closeDialog();
+        else closeMenus();
+      }
     });
+    // The "More" lists are position:fixed, so close them rather than let them drift off their button.
+    document.addEventListener('click', function (ev) {
+      if (!ev.target.closest || !ev.target.closest('details.menu')) closeMenus();
+    });
+    document.addEventListener('scroll', function () { closeMenus(); }, true);
+    window.addEventListener('resize', function () { closeMenus(); });
   }
 
   function gate(title, text, action) {

@@ -1,15 +1,15 @@
 /**
  * MSC Articleship Program: the CV checklist (row 1.8), /articleship-program/cv-checklist/.
  * The one home of the CV checks: ~22 ticks in the order you build a CV, "14 of 22 done", an example and a fix link on
- * each, saved through the progress engine (device at once, account when available). Ends on CV Reviewer, then the
- * personal review.
+ * each, saved through the progress engine (device at once, account when available). Ends on CV Reviewer (and a
+ * review link, if the content has one).
  *
  * Built on the shared checklist engine (scripts/articleship-checklist.js). This file adds the page around it: the
- * content load, a "Jump to N" button for the next unticked check (at 100% it becomes "Next: two reviews" and takes the
+ * content load, a "Jump to N" button for the next unticked check (at 100% it becomes "Next: the CV Reviewer" and takes the
  * student to the closing card), a section list on wide screens, folds inside an example ("▸ More questions"), a
  * "Checking: GST CV / Direct Tax CV" switch when the student has a backup domain (ticks are kept per domain; with one
  * domain, "Add a second CV" sets the shared backup domain), the
- * closing card (always visible, green at 100%) with the one question for the personal review, "Untick all" with an
+ * closing card (always visible, green at 100%) with the one question for a WhatsApp review link if the content has one, "Untick all" with an
  * inline Yes / Cancel, the shared "my domain" in the file-name example and the review message, and a slimmer progress
  * row on phones once the student scrolls past the title.
  *
@@ -252,9 +252,9 @@
         const p = pending || {};
         return {
             complete: false,
-            title: (typeof p.title === 'string' && p.title.trim()) || 'Then, two reviews',
+            title: (typeof p.title === 'string' && p.title.trim()) || 'Then, run the CV Reviewer',
             text: (typeof p.text === 'string' && p.text.trim()) ||
-                'Run the CV Reviewer on your PDF. Then send it for your one personal review, once all ' + summary.total + ' are ticked.',
+                'Run the CV Reviewer on your PDF once all ' + summary.total + ' are ticked, and fix what it flags.',
             links
         };
     }
@@ -282,12 +282,12 @@
 
     /**
      * What the button in the progress row offers: nothing before the first tick (check 1 is in view), the next unticked
-     * check while some are left, and the two reviews once all are ticked.
+     * check while some are left, and the CV Reviewer once all are ticked.
      */
     function nextStep(model, summary, endLabel) {
         if (!summary.done) return null;
         if (summary.complete) {
-            const label = (typeof endLabel === 'string' && endLabel.trim()) || 'Next: two reviews';
+            const label = (typeof endLabel === 'string' && endLabel.trim()) || 'Next: the CV Reviewer';
             return { kind: 'end', label, aria: label + ', after the checklist' };
         }
         const item = nextItem(model, summary);
@@ -584,7 +584,7 @@
             countEl.setAttribute('aria-live', 'polite');
         }
 
-        // "Jump to N" in the sticky progress row; "Next: two reviews" once all are ticked.
+        // "Jump to N" in the sticky progress row; "Next: the CV Reviewer" once all are ticked.
         const progressText = container.querySelector('.ap-progress-text');
         const next = el(doc, 'button', 'cvc-next');
         next.type = 'button';
@@ -792,7 +792,7 @@
             opts.nav.appendChild(ol);
         }
 
-        // Closing card: always there, so the next step is never hidden; it turns green at 100%. The personal review is
+        // Closing card: always there, so the next step is never hidden; it turns green at 100%. A review link (if any) is
         // open at any time, like its LMS row; its message carries the student's one question first, built when tapped.
         let endParts = null;
         if (opts.end) {
@@ -920,7 +920,7 @@
             return true;
         }
 
-        /** The closing card: CV Reviewer, then the personal review. */
+        /** The closing card: the CV Reviewer, then a review link if the content has one. */
         function jumpToEnd() {
             const card = endParts && endParts.card;
             if (!card) return false;

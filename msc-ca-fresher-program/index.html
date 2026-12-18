@@ -24,7 +24,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="../scripts/portal-style.css?v=20261008.1">
-  <link rel="stylesheet" href="sections.css?v=20261207.editorial.2">
+  <link rel="stylesheet" href="sections.css?v=20261219.mobile1">
   <link rel="stylesheet" href="footer.css?v=20261006.16">
 
   <!-- Scripts for Auth, Waitlist & Firebase -->
@@ -45,16 +45,6 @@
         <img src="/assets/logo.png" alt="My Student Club" class="brand-logo">
       </a>
 
-      <nav class="header-nav" aria-label="Page Sections">
-        <a href="#the-note" class="header-nav-link">A Note to You</a>
-        <a href="#placed-section" class="header-nav-link">Our Students</a>
-        <a href="#curriculum" class="header-nav-link">10-Day Journey</a>
-        <a href="#toolkit" class="header-nav-link">Inside the LMS</a>
-        <a href="#mentor-section" class="header-nav-link">Mentor</a>
-        <a href="#faq" class="header-nav-link">FAQs</a>
-        <a href="#waitlist-section" class="header-nav-link">Waitlist</a>
-      </nav>
-
       <div class="header-actions">
         <div class="auth-buttons-container"></div>
         <button class="menu-button-style" aria-label="Open menu" id="menuButton" type="button">
@@ -65,6 +55,19 @@
       </div>
     </div>
   </header>
+
+  <!-- Desktop: section tabs + price + Notify Me float as a dock at the bottom (Aniket, 19 Dec 2026) -->
+  <div class="section-dock" id="sectionDock">
+    <nav class="header-nav" aria-label="Page Sections">
+      <a href="#the-note" class="header-nav-link">A Note to You</a>
+      <a href="#placed-section" class="header-nav-link">Our Students</a>
+      <a href="#curriculum" class="header-nav-link">10-Day Journey</a>
+      <a href="#toolkit" class="header-nav-link">Inside the LMS</a>
+      <a href="#mentor-section" class="header-nav-link">Mentor</a>
+      <a href="#faq" class="header-nav-link">FAQs</a>
+      <a href="#waitlist-section" class="header-nav-link">Waitlist</a>
+    </nav>
+  </div>
   <div class="reading-progress-bar" id="readingProgressBar" aria-hidden="true"></div>
 
   <!-- ─── SLIDE-OUT DRAWER NAVIGATION ─── -->
@@ -108,12 +111,11 @@
       <div class="ed-container">
         <div class="hero-grid">
           <div class="hero-left">
-            <div class="hero-promo-banner hero-batch-top">
-              <span class="hero-batch-dot" aria-hidden="true"></span>
-              <span class="hero-promo-text">Exclusive Pre Result Batch for Nov’26 CAs</span>
-            </div>
-
-            <div class="hero-status-row">
+            <div class="hero-status-row hero-badges-row">
+              <div class="hero-promo-banner hero-batch-top">
+                <span class="hero-batch-dot" aria-hidden="true"></span>
+                <span class="hero-promo-text">Exclusive Pre Result Batch for Nov’26 CAs</span>
+              </div>
               <div class="eyebrow-pill">
                 <span class="eyebrow-status-dot" aria-hidden="true"></span>
                 <span>MSC CA Fresher Program • Registration Closed</span>
@@ -142,16 +144,6 @@
                 <span>Read My Note</span>
                 <i class="fas fa-arrow-down" aria-hidden="true"></i>
               </a>
-            </div>
-
-            <div class="hero-author-byline">
-              <div class="hero-author-avatar">
-                <img src="/assets/mentor-portrait.webp" alt="CA Padam Bhansali" width="42" height="42">
-              </div>
-              <div class="hero-author-text">
-                <span class="hero-author-name">Written &amp; led personally by CA Padam Bhansali</span>
-                <span class="hero-author-role">Founder, My Student Club · Ex-Flipkart Business Finance</span>
-              </div>
             </div>
           </div>
 
@@ -201,6 +193,8 @@
 
     <!-- ═══ SECTION 2: A PERSONAL NOTE FROM PADAM + CONFUSION → CLARITY ═══ -->
     <section class="note-section" id="the-note">
+      <!-- On desktop the card stays on screen while you scroll; the letter turns its three pages (Aniket, 19 Dec 2026) -->
+      <div class="note-stage">
       <div class="ed-container">
         <div class="note-layout">
           <!-- Tactile Personal Letter -->
@@ -210,48 +204,73 @@
               <span>From My Desk to Yours</span>
             </div>
 
-            <h2 class="letter-salutation" id="letterHeading">
-              Nobody teaches you what happens the morning after CA Final.
-            </h2>
+            <div class="letter-main">
+              <h2 class="letter-salutation" id="letterHeading">
+                Nobody teaches you what happens the morning after CA Final.
+              </h2>
 
-            <div class="letter-body">
-              <p>
-                Whether you're waiting for your Nov’26 CA Final results or you just cleared — I know the exact noise running in your head right now.
-              </p>
-              <p>
-                One senior says start in Big 4 Statutory Audit. Another says jump straight into FP&amp;A or IB. A third says wait for ICAI Campus. Meanwhile, you scroll LinkedIn at midnight and it feels like everyone else already knows what they're doing.
-              </p>
+              <div class="letter-body">
+                <div class="letter-page is-current" data-letter-page="0">
+                  <p>
+                    Whether you're waiting for your Nov’26 CA Final results or you just cleared — I know the exact noise running in your head right now.
+                  </p>
+                  <p>
+                    One senior says start in Big 4 Statutory Audit. Another says jump straight into FP&amp;A or IB. A third says wait for ICAI Campus. Meanwhile, you scroll LinkedIn at midnight and it feels like everyone else already knows what they're doing.
+                  </p>
+                </div>
+                <div class="letter-page" data-letter-page="1">
+                  <blockquote class="letter-pullquote">
+                    “You want to go from Mumbai to Goa, so you take the best highway in India — towards Delhi. Great highway. Wrong direction.”
+                  </blockquote>
+                  <p>
+                    That's what happens to most CA freshers. Smart, hardworking people lose 3 to 6 months — not because they lack capability, but because they send one generic CV to 200 portals, wait in silence, and walk into interviews hoping nobody brings up their attempts or articleship.
+                  </p>
+                </div>
+                <div class="letter-page" data-letter-page="2">
+                  <p>
+                    I've walked that transition myself — from articleship in Ahmedabad, to cold-messaging CAs on LinkedIn to land Business Finance at Flipkart, to leaving a PSU role at IOCL to build My Student Club. And after sitting across thousands of student cases, I rebuilt the <strong>MSC CA Fresher Program</strong> from scratch into the exact workspace I wish existed back then.
+                  </p>
+                  <p>
+                    Not a rushed 7-day lecture dump. A complete 10-day system with my live &amp; recorded sessions, <strong>18-domain Job Simulations</strong>, Company-Wise Selected CVs, the AI CV Reviewer, Automail, Mock Interviews, real ICAI Campus data, and direct visibility through <strong>Hire MSC</strong>.
+                  </p>
+                </div>
+              </div>
 
-              <blockquote class="letter-pullquote">
-                “You want to go from Mumbai to Goa, so you take the best highway in India — towards Delhi. Great highway. Wrong direction.”
-              </blockquote>
+              <div class="letter-progress">
+                <span class="letter-progress-count" aria-live="polite"><b>1</b> / 3</span>
+                <span class="letter-progress-bar" aria-hidden="true"><i></i></span>
+                <button type="button" class="letter-next">Keep reading <span aria-hidden="true">↓</span></button>
+              </div>
+            </div>
 
-              <p>
-                That's what happens to most CA freshers. Smart, hardworking people lose 3 to 6 months — not because they lack capability, but because they send one generic CV to 200 portals, wait in silence, and walk into interviews hoping nobody brings up their attempts or articleship.
-              </p>
-              <p>
-                I've walked that transition myself — from articleship in Ahmedabad, to cold-messaging CAs on LinkedIn to land Business Finance at Flipkart, to leaving a PSU role at IOCL to build My Student Club. And after sitting across thousands of student cases, I rebuilt the <strong>MSC CA Fresher Program</strong> from scratch into the exact workspace I wish existed back then.
-              </p>
-              <p>
-                Not a rushed 7-day lecture dump. A complete 10-day system with my live &amp; recorded sessions, <strong>18-domain Job Simulations</strong>, Company-Wise Selected CVs, AI + human CV reviews, Automail, Mock Interviews, real ICAI Campus data, and direct visibility through <strong>Hire MSC</strong>.
-              </p>
+            <aside class="letter-promise" aria-label="My promise to you">
               <p>
                 I'll be straight with you: no honest mentor can sell you a “guaranteed job”. We solve 99 of the 100 structural problems for you. You bring consistent daily effort — and we stay in your corner until you sign your offer letter.
               </p>
-            </div>
-
-            <div class="letter-signature-row">
-              <div>
-                <div class="letter-sig-name">CA Padam Bhansali</div>
-                <div class="letter-sig-title">Founder, My Student Club · Mentor</div>
+              <div class="letter-signature-row">
+                <div>
+                  <div class="letter-sig-name">CA Padam Bhansali</div>
+                  <div class="letter-sig-title">Founder, My Student Club · Mentor</div>
+                </div>
+                <div class="hojayega-stamp">
+                  <span>Tension mat lo —</span>
+                  <em>Hojayega</em><span class="heart-accent" aria-hidden="true">♥</span>
+                </div>
               </div>
-              <div class="hojayega-stamp">
-                <span>Tension mat lo —</span>
-                <em>Hojayega</em><span class="heart-accent" aria-hidden="true">♥</span>
-              </div>
-            </div>
+            </aside>
           </article>
+        </div>
+      </div>
+      </div>
+      <span class="note-snap" aria-hidden="true"></span>
+      <span class="note-snap" aria-hidden="true"></span>
+      <span class="note-snap" aria-hidden="true"></span>
+    </section>
 
+    <!-- ═══ SECTION 2B: CONFUSION → CLARITY (its own screen on desktop) ═══ -->
+    <section class="note-section clarity-section" id="clarity">
+      <div class="ed-container">
+        <div class="clarity-layout">
           <!-- Interactive Confusion → Clarity Panel -->
           <aside class="clarity-panel" aria-labelledby="clarityHeading">
             <div class="clarity-panel-head">
@@ -270,6 +289,11 @@
                   <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
                 </button>
                 <div class="dilemma-reply">
+                  <div class="dilemma-reply-from" aria-hidden="true">
+                    <img src="/assets/mentor-portrait.webp" alt="" width="42" height="42" loading="lazy">
+                    <span><b>CA Padam Bhansali</b><small>How I'd answer you</small></span>
+                  </div>
+                  <p class="dilemma-reply-q" aria-hidden="true">“Big 4 vs Corporate? Audit, Tax, FP&amp;A, or Deals — I genuinely don't know.”</p>
                   <p class="dilemma-reply-text">
                     Never choose a domain off a 60-second reel. In our system, you pick one primary domain + one backup after checking real day-to-day work, pay bands, exit paths, and actually trying a 1-hour hands-on simulation in that domain.
                   </p>
@@ -286,6 +310,11 @@
                   <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
                 </button>
                 <div class="dilemma-reply">
+                  <div class="dilemma-reply-from" aria-hidden="true">
+                    <img src="/assets/mentor-portrait.webp" alt="" width="42" height="42" loading="lazy">
+                    <span><b>CA Padam Bhansali</b><small>How I'd answer you</small></span>
+                  </div>
+                  <p class="dilemma-reply-q" aria-hidden="true">“I have multiple attempts, a small-firm articleship, or a transfer.”</p>
                   <p class="dilemma-reply-text">
                     Drop the shame first. We've seen 6-attempt mid-size candidates crack Big 4 FDD and top MNCs. You'll get our honest positioning playbook, proof-of-work simulations, and a list of employer buckets that don't screen blindly on attempts.
                   </p>
@@ -302,10 +331,15 @@
                   <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
                 </button>
                 <div class="dilemma-reply">
+                  <div class="dilemma-reply-from" aria-hidden="true">
+                    <img src="/assets/mentor-portrait.webp" alt="" width="42" height="42" loading="lazy">
+                    <span><b>CA Padam Bhansali</b><small>How I'd answer you</small></span>
+                  </div>
+                  <p class="dilemma-reply-q" aria-hidden="true">“My CV looks like every other CA fresher's — no recruiter replies.”</p>
                   <p class="dilemma-reply-text">
-                    Articleship is real work experience — most CAs just describe it like a textbook syllabus. You get Company-Wise Selected CVs, 62 ATS templates, JD Match, instant AI CV Review, and a human review from our team.
+                    Articleship is real work experience — most CAs just describe it like a textbook syllabus. You get Company-Wise Selected CVs, 62 ATS templates, JD Match and an instant AI CV Review.
                   </p>
-                  <span class="dilemma-solve-pill"><i class="fas fa-file-alt" aria-hidden="true"></i> Day 2 · CV Builder + Selected CVs + Personal Review</span>
+                  <span class="dilemma-solve-pill"><i class="fas fa-file-alt" aria-hidden="true"></i> Day 2 · CV Builder + Selected CVs + AI CV Review</span>
                 </div>
               </div>
 
@@ -318,6 +352,11 @@
                   <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
                 </button>
                 <div class="dilemma-reply">
+                  <div class="dilemma-reply-from" aria-hidden="true">
+                    <img src="/assets/mentor-portrait.webp" alt="" width="42" height="42" loading="lazy">
+                    <span><b>CA Padam Bhansali</b><small>How I'd answer you</small></span>
+                  </div>
+                  <p class="dilemma-reply-q" aria-hidden="true">“I keep applying on portals and hearing ‘no vacancy’ or pure silence.”</p>
                   <p class="dilemma-reply-text">
                     Most fresher seats fill through referrals, direct HR mails, and active hiring managers before a portal ad closes. We set up your Naukri ranking, LinkedIn referral ladder, Cold Mail Generator, Automail, and Hire MSC visibility.
                   </p>
@@ -334,6 +373,11 @@
                   <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
                 </button>
                 <div class="dilemma-reply">
+                  <div class="dilemma-reply-from" aria-hidden="true">
+                    <img src="/assets/mentor-portrait.webp" alt="" width="42" height="42" loading="lazy">
+                    <span><b>CA Padam Bhansali</b><small>How I'd answer you</small></span>
+                  </div>
+                  <p class="dilemma-reply-q" aria-hidden="true">“I freeze in Spoken English tests, GDs, HR calls, or technical cases.”</p>
                   <p class="dilemma-reply-text">
                     Confidence comes from reps, not reading answers silently. Practise aloud on our AI Interview Bot, run Versant-style spoken English &amp; psychometric drills, join peer Mock GD rooms, and drill 10 updated domain booklets.
                   </p>
@@ -350,6 +394,11 @@
                   <i class="fas fa-chevron-down dilemma-chevron" aria-hidden="true"></i>
                 </button>
                 <div class="dilemma-reply">
+                  <div class="dilemma-reply-from" aria-hidden="true">
+                    <img src="/assets/mentor-portrait.webp" alt="" width="42" height="42" loading="lazy">
+                    <span><b>CA Padam Bhansali</b><small>How I'd answer you</small></span>
+                  </div>
+                  <p class="dilemma-reply-q" aria-hidden="true">“Which ICAI Campus centre? Which 4 consents? And is this CTC fair?”</p>
                   <p class="dilemma-reply-text">
                     Stop guessing on campus consents or signing blind bonds. Use our 513-profile Campus Shortlisting Predictor, Consent Planner, CTC-to-In-Hand Calculator, Offer Comparer, and exact negotiation scripts.
                   </p>
@@ -479,7 +528,7 @@
             </div>
             <h3>Weekly Doubts, Hire MSC &amp; Live Roadmap</h3>
             <p>
-              Weekly live doubt-solving sessions, human CV reviews, direct recruiter visibility on <strong>Hire MSC</strong> with exclusive vacancies, special situation tracks, and our live Roadmap session until you land your role.
+              Weekly live doubt-solving sessions, direct recruiter visibility on <strong>Hire MSC</strong> with exclusive vacancies, special situation tracks, and our live Roadmap session until you land your role.
             </p>
           </div>
         </div>
@@ -508,43 +557,43 @@
           <!-- Day Rail -->
           <div class="journey-rail" role="tablist" aria-label="10-Day CA Fresher Curriculum">
             <button type="button" class="journey-tab is-active" role="tab" aria-selected="true">
-              <span class="journey-tab-day">Day 0</span>
+              <span class="journey-tab-dot" aria-hidden="true">0</span><span class="journey-tab-day">Day 0</span>
               <span class="journey-tab-label">Start Here &amp; Direction</span>
             </button>
             <button type="button" class="journey-tab" role="tab" aria-selected="false">
-              <span class="journey-tab-day">Day 1</span>
+              <span class="journey-tab-dot" aria-hidden="true">1</span><span class="journey-tab-day">Day 1</span>
               <span class="journey-tab-label">Choose Your Domain</span>
             </button>
             <button type="button" class="journey-tab" role="tab" aria-selected="false">
-              <span class="journey-tab-day">Day 2</span>
+              <span class="journey-tab-dot" aria-hidden="true">2</span><span class="journey-tab-day">Day 2</span>
               <span class="journey-tab-label">Your CV &amp; Proof of Work</span>
             </button>
             <button type="button" class="journey-tab" role="tab" aria-selected="false">
-              <span class="journey-tab-day">Day 3</span>
+              <span class="journey-tab-dot" aria-hidden="true">3</span><span class="journey-tab-day">Day 3</span>
               <span class="journey-tab-label">Applying &amp; Cold Outreach</span>
             </button>
             <button type="button" class="journey-tab" role="tab" aria-selected="false">
-              <span class="journey-tab-day">Day 4</span>
+              <span class="journey-tab-dot" aria-hidden="true">4</span><span class="journey-tab-day">Day 4</span>
               <span class="journey-tab-label">LinkedIn &amp; Referrals</span>
             </button>
             <button type="button" class="journey-tab" role="tab" aria-selected="false">
-              <span class="journey-tab-day">Day 5</span>
+              <span class="journey-tab-dot" aria-hidden="true">5</span><span class="journey-tab-day">Day 5</span>
               <span class="journey-tab-label">Tests &amp; Group Discussion</span>
             </button>
             <button type="button" class="journey-tab" role="tab" aria-selected="false">
-              <span class="journey-tab-day">Day 6</span>
+              <span class="journey-tab-dot" aria-hidden="true">6</span><span class="journey-tab-day">Day 6</span>
               <span class="journey-tab-label">HR &amp; Technical Interviews</span>
             </button>
             <button type="button" class="journey-tab" role="tab" aria-selected="false">
-              <span class="journey-tab-day">Day 7</span>
+              <span class="journey-tab-dot" aria-hidden="true">7</span><span class="journey-tab-day">Day 7</span>
               <span class="journey-tab-label">ICAI Campus Placement</span>
             </button>
             <button type="button" class="journey-tab" role="tab" aria-selected="false">
-              <span class="journey-tab-day">Day 8</span>
+              <span class="journey-tab-dot" aria-hidden="true">8</span><span class="journey-tab-day">Day 8</span>
               <span class="journey-tab-label">Offer, CTC &amp; Joining</span>
             </button>
             <button type="button" class="journey-tab" role="tab" aria-selected="false">
-              <span class="journey-tab-day">Day 9</span>
+              <span class="journey-tab-dot" aria-hidden="true">9</span><span class="journey-tab-day">Day 9</span>
               <span class="journey-tab-label">AI &amp; Special Tracks</span>
             </button>
           </div>
@@ -622,7 +671,7 @@
                   <div class="day-panel-eyebrow">Day 2 · Your Positioning</div>
                   <h3 class="day-panel-title">Build a Recruiter-Ready CV &amp; Proof of Work</h3>
                 </div>
-                <span class="day-panel-format">AI Review + Human Review</span>
+                <span class="day-panel-format">AI Reviewer + 24-Point Checklist</span>
               </div>
               <p class="day-panel-summary">
                 Turn three years of articleship into a sharp, one-page story that clears ATS bots and stands out in 15 seconds on a hiring manager's screen.
@@ -631,14 +680,14 @@
                 <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Company-Wise Selected CVs:</strong> inspect real anonymised fresher CVs that actually got shortlisted at top MNCs &amp; Big 4s.</span></li>
                 <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Section-by-Section Playbooks:</strong> how to describe your CA firm, frame attempts honestly, write domain-specific bullets, and showcase simulations.</span></li>
                 <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>CV Builder (62 templates), 24-Point Checklist &amp; JD Match:</strong> tailor your CV to any job description in minutes.</span></li>
-                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Instant AI CV Reviewer + Personal Human CV Review</strong> from the MSC team, plus 10 ready-to-use Cover Letters.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Instant AI CV Reviewer</strong> to score and sharpen your CV, plus 10 ready-to-use Cover Letters.</span></li>
               </ul>
               <div class="day-tools-strip">
                 <span class="day-tool-chip">CV Builder</span>
                 <span class="day-tool-chip">Company-Wise Selected CVs</span>
                 <span class="day-tool-chip">24-Point Checklist</span>
                 <span class="day-tool-chip">JD Match</span>
-                <span class="day-tool-chip">Personal CV Review</span>
+                <span class="day-tool-chip">AI CV Reviewer</span>
               </div>
               <div class="day-outcome-box">
                 <strong>You finish Day 2 with:</strong> a clean, checklist-verified 1-page CV tailored to your domain, plus cover letters ready to send.
@@ -933,8 +982,8 @@
               <div class="tool-icon"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i></div>
               <span class="tool-day-tag">Day 2</span>
             </div>
-            <h3>AI CV Reviewer + Human Review + JD Match</h3>
-            <p>Get instant AI scoring first, paste any JD to fix missing keywords and skill gaps, and receive a personal human review from the MSC team.</p>
+            <h3>AI CV Reviewer + JD Match</h3>
+            <p>Get instant AI scoring, then paste any JD to fix missing keywords and skill gaps.</p>
           </div>
 
           <div class="tool-card" data-category="cv">
@@ -1211,7 +1260,7 @@
               <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
             </button>
             <div class="faq-answer">
-              No — and please be wary of anyone who promises a guaranteed job. You are the one applying daily and sitting in the interview room. What we give you is the complete system: every class, 30+ built-in tools, human CV feedback, Hire MSC recruiter visibility, exclusive fresher drives, and weekly live mentorship until you sign your offer.
+              No — and please be wary of anyone who promises a guaranteed job. You are the one applying daily and sitting in the interview room. What we give you is the complete system: every class, 30+ built-in tools, Hire MSC recruiter visibility, exclusive fresher drives, and weekly live mentorship until you sign your offer.
             </div>
           </div>
 
@@ -1343,7 +1392,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="script.js?v=20261207.editorial" type="module"></script>
+  <script src="script.js?v=20261219.mobile1" type="module"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       // Drawer Menu

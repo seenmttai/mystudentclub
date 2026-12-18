@@ -4,13 +4,96 @@
  */
 
 window.addEventListener('message', (event) => {
-    // Basic security check: ensure message is data we expect
+    // Only the CV Builder page (this site) may drive a template. A message from any other origin (another site
+    // framing this page) is dropped, and the templates' own message listeners (registered after this one) never
+    // see it.
+    if (!cvMessageFromThisSite(event)) {
+        event.stopImmediatePropagation();
+        return;
+    }
     const data = event.data;
     if (!data || data.type !== 'update-cv') return;
+    // CV text can come from an imported file (the AI's reading of it): every string that holds markup is cleaned
+    // IN PLACE, before this or any template listener renders it.
+    sanitizeCvPayload(data.payload);
 
     window._hasReceivedData = true;
     renderCV(data.payload);
 });
+
+// A message from this site: its origin is ours, or (an engine that leaves `origin` empty) it comes from our own
+// parent window and that parent is on this site. A page on another site that frames a template is never accepted.
+function cvMessageFromThisSite(event) {
+    if (event.origin === window.location.origin) return true;
+    if (event.origin) return false;
+    try {
+        return event.source === window.parent && window.parent !== window && window.parent.location.origin === window.location.origin;
+    } catch (e) {
+        return false;   // a parent on another site: its location can't even be read
+    }
+}
+
+// The markup a CV may carry into a template: formatting tags only. Anything that can load or run something is
+// removed with its content; other unknown tags are unwrapped (their text stays). Attributes: class, a style without
+// url()/expression(), and on links an http(s)/mailto/tel href. Strings with no tag in them are left exactly as they are.
+const CV_SAFE_TAGS = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'A', 'SPAN', 'DIV', 'SUB', 'SUP', 'MARK', 'SMALL']);
+const CV_DROP_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'FRAME', 'FRAMESET', 'OBJECT', 'EMBED', 'APPLET', 'TEMPLATE', 'NOSCRIPT',
+    'SVG', 'MATH', 'LINK', 'META', 'BASE', 'FORM', 'INPUT', 'TEXTAREA', 'SELECT', 'OPTION', 'BUTTON', 'IMG', 'IMAGE', 'PICTURE',
+    'VIDEO', 'AUDIO', 'SOURCE', 'TRACK', 'CANVAS', 'PORTAL', 'TITLE', 'HEAD', 'BODY', 'HTML', 'XMP', 'PLAINTEXT', 'NOEMBED', 'NOFRAMES']);
+
+function sanitizeCvHTML(value) {
+    const raw = String(value);
+    if (!/<[A-Za-z!\/?]/.test(raw)) return raw;
+    const tpl = document.createElement('template');   // inert: nothing parsed here loads or runs
+    tpl.innerHTML = raw;
+    const clean = (node) => {
+        Array.from(node.childNodes).forEach((child) => {
+            if (child.nodeType === Node.COMMENT_NODE || child.nodeType === Node.PROCESSING_INSTRUCTION_NODE) {
+                child.remove();
+                return;
+            }
+            if (child.nodeType !== Node.ELEMENT_NODE) return;
+            const tag = String(child.tagName || '').toUpperCase();
+            if (CV_DROP_TAGS.has(tag) || child.namespaceURI !== 'http://www.w3.org/1999/xhtml') {
+                child.remove();
+                return;
+            }
+            clean(child);
+            if (!CV_SAFE_TAGS.has(tag)) {
+                child.replaceWith(...Array.from(child.childNodes));
+                return;
+            }
+            Array.from(child.attributes).forEach((attr) => {
+                const name = attr.name.toLowerCase();
+                const v = String(attr.value || '');
+                let keep = false;
+                if (name === 'class') keep = true;
+                else if (name === 'style') keep = !/url\s*\(|expression\s*\(|@import|javascript:|behavior\s*:|-moz-binding/i.test(v);
+                else if (tag === 'A' && name === 'href') keep = /^(https?:|mailto:|tel:)/i.test(v.trim());
+                else if (tag === 'A' && (name === 'target' || name === 'rel')) keep = true;
+                if (!keep) child.removeAttribute(attr.name);
+            });
+            if (tag === 'A' && child.getAttribute('target')) child.setAttribute('rel', 'noopener noreferrer');
+        });
+    };
+    clean(tpl.content);
+    return tpl.innerHTML;
+}
+
+// Cleans every string of a CV payload in place (objects and arrays, up to 12 levels deep). Anything nested deeper
+// than that is no CV field: it is dropped (set to null), never left unsanitised.
+function sanitizeCvPayload(value, depth = 0) {
+    if (!value || typeof value !== 'object') return value;
+    Object.keys(value).forEach((key) => {
+        const v = value[key];
+        if (typeof v === 'string') value[key] = sanitizeCvHTML(v);
+        else if (v && typeof v === 'object') {
+            if (depth >= 12) value[key] = null;
+            else sanitizeCvPayload(v, depth + 1);
+        }
+    });
+    return value;
+}
 
 // Initialize with empty data on load, but only if we don't get a message immediately
 document.addEventListener('DOMContentLoaded', () => {

@@ -690,8 +690,8 @@
       "trap": "Leaving years off your CV and then freezing in guilt when HR asks 'How many attempts did you take?' on Call 1 — prepare your calm 20-second honest answer before applying.",
       "risk_note": "Never obtain a backdated or fake experience certificate from a relative's business to cover attempt years. BGV teams check PF/UAN, bank salary credits, and Form 26AS/AIS.",
       "next_tool": {
-        "label": "Open Personal CV Review",
-        "url": "/msc-ca-fresher-program/personal-cv-review/"
+        "label": "Open the AI CV Reviewer",
+        "url": "/cv-reviewer/"
       },
       "related": [
         "cv-multiple-attempts",
@@ -881,8 +881,8 @@
       "trap": "Getting defensive, over-explaining personal drama for 4 minutes, or manufacturing a fake job at a relative's shop to plug the timeline.",
       "risk_note": "Never submit a fake experience letter or fake bank transfers to mask an exam gap. An honest CA Final preparation gap is widely accepted; a failed BGV check gets you blacklisted.",
       "next_tool": {
-        "label": "Open Personal CV Review",
-        "url": "/msc-ca-fresher-program/personal-cv-review/"
+        "label": "Open the AI CV Reviewer",
+        "url": "/cv-reviewer/"
       },
       "related": [
         "cv-multiple-attempts",

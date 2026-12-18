@@ -614,7 +614,7 @@
         </div>
     </div>
 
-    <script src="cv-common.js"></script>
+    <script src="cv-common.js?v=20261212-escape-fix"></script>
     <script>
         // ── Template-specific post-processing over the shared renderer ──
         const originalRenderCV = window.renderCV;
@@ -748,7 +748,7 @@
                 } else {
                     // Same comma heuristic the builder uses for plain-text skills
                     const commaParts = text.split(',').map(s => s.trim()).filter(Boolean);
-                    lines = commaParts.length >= 3 ? commaParts : [html];
+                    lines = commaParts.length >= 3 ? commaParts.map(escapeHTML) : [html];  // textContent is decoded text: escape it again
                 }
             }
             host.innerHTML = '<ul class="bullet-list">' + lines.map(l => '<li>' + l + '</li>').join('') + '</ul>';

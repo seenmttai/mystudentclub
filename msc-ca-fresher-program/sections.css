@@ -112,7 +112,7 @@ section[id] {
 
 .ed-container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 0 28px;
 }
@@ -187,7 +187,7 @@ section[id] {
 
 .header-container {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 0 28px;
   height: 100%;
@@ -967,6 +967,56 @@ section[id] {
   font-weight: 400;
 }
 
+/* The letter in three pages, and the promise on a dark card (Aniket, 19 Dec 2026).
+   On phones and tablets the pages simply follow one another. */
+.letter-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.letter-progress,
+.note-snap {
+  display: none;
+}
+
+.letter-promise {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: var(--ed-ink);
+  color: #E2E8F0;
+  border-radius: 22px;
+  padding: 26px 24px 22px;
+}
+
+.letter-promise > p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.35rem;
+  line-height: 1.4;
+  color: #fff;
+}
+
+.letter-promise .letter-signature-row {
+  margin-top: 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.letter-promise .letter-sig-name {
+  color: #fff;
+}
+
+.letter-promise .letter-sig-title {
+  color: #94A3B8;
+}
+
 /* Right Column: Interactive Confusion -> Clarity Panel */
 .clarity-panel {
   position: sticky;
@@ -1088,6 +1138,12 @@ section[id] {
   line-height: 1.65;
   color: var(--ed-ink-soft);
   margin-bottom: 10px;
+}
+
+/* The answer card's header (mentor + the question again) only shows on desktop */
+.dilemma-reply-from,
+.dilemma-reply-q {
+  display: none;
 }
 
 .dilemma-solve-pill {
@@ -2708,5 +2764,1466 @@ section[id] {
   }
   .journey-day-panel.is-active {
     animation: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESKTOP: EVERY SECTION IS ONE FULL SCREEN (Aniket, 19 Dec 2026)
+   Each section fills the viewport between the fixed header (64px) and the
+   fixed bottom bar (66px), with its content centred, so it reads complete in a
+   single view. Tablets and phones keep the stacked layout above.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1025px) and (min-height: 640px) {
+  :root {
+    --fit-head: 64px;
+    --fit-foot: 80px;
+    --fit-gap: clamp(18px, 3vh, 40px);
+  }
+
+  /* The hero's own top padding clears the fixed header, so the body's 70px offset (forced with !important in
+     scripts/portal-style.css) would push it under the bottom bar. This page only. */
+  body[data-program="fresher"] {
+    padding-top: 0 !important;
+  }
+
+  section[id] {
+    scroll-margin-top: 0;
+  }
+
+  .hero-section,
+  .note-section,
+  .placements-section,
+  .spine-section,
+  .curriculum-section,
+  .toolkit-section,
+  .fit-section,
+  .get-certified,
+  .mentor-section,
+  .faq-section,
+  .final-cta-section {
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-top: calc(var(--fit-head) + var(--fit-gap));
+    padding-bottom: calc(var(--fit-foot) + var(--fit-gap));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .ed-section-head {
+    margin-bottom: clamp(24px, 3.6vh, 44px);
+  }
+
+  /* Hero: wider copy, a heading sized to the screen height, a slimmer proof strip */
+  .hero-heading {
+    font-size: clamp(2.6rem, 6.3vh, 4.15rem);
+    margin-bottom: clamp(10px, 1.6vh, 18px);
+  }
+
+  .hero-status-row {
+    margin-bottom: clamp(12px, 2vh, 22px);
+  }
+
+  .hero-message-lead {
+    max-width: 660px;
+    line-height: 1.62;
+    margin-bottom: 10px;
+  }
+
+  .hero-message-sub {
+    max-width: 660px;
+    line-height: 1.6;
+    margin-bottom: clamp(16px, 2.6vh, 28px);
+  }
+
+  .hero-cta-group {
+    margin-bottom: clamp(12px, 1.8vh, 20px);
+  }
+
+  .hero-grid {
+    align-items: center;
+  }
+
+  .hero-portrait-stage {
+    max-width: min(440px, 44vh);
+    margin-inline: auto;
+  }
+
+  .hero-quote-card {
+    margin-inline: auto;
+  }
+
+  .hero-proof-strip {
+    margin-top: clamp(20px, 3.4vh, 56px);
+  }
+
+  .proof-cell {
+    padding: clamp(12px, 1.8vh, 22px) 24px;
+  }
+
+  /* A Note to You: the letter on the left, the promise on a dark card on the right */
+  .note-section:not(.clarity-section) .note-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .founder-letter-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+    column-gap: 56px;
+    padding: clamp(24px, 3.6vh, 36px) 52px clamp(22px, 3.4vh, 32px);
+  }
+
+  .letter-top-meta {
+    grid-column: 1 / -1;
+    padding-bottom: 10px;
+    margin-bottom: clamp(12px, 2.2vh, 20px);
+  }
+
+  .letter-salutation {
+    font-size: clamp(2.1rem, 3vw, 2.8rem);
+    line-height: 1.08;
+    margin-bottom: clamp(12px, 2.2vh, 18px);
+  }
+
+  .letter-body {
+    gap: 14px;
+    font-size: 17px;
+    line-height: 1.65;
+    color: #1E293B;
+  }
+
+  .letter-page {
+    gap: 14px;
+  }
+
+  .letter-body p {
+    max-width: 64ch;
+  }
+
+  .letter-pullquote {
+    margin: 0;
+    max-width: 62ch;
+    padding: 14px 22px;
+    border-left-color: var(--ed-gold);
+    background: rgba(176, 125, 43, 0.07);
+    font-size: 1.45rem;
+    line-height: 1.35;
+  }
+
+  .letter-promise {
+    margin-top: 0;
+    align-self: stretch;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 30px 30px 26px;
+  }
+
+  .letter-promise > p {
+    font-size: 1.55rem;
+    line-height: 1.35;
+  }
+
+  /* Read the whole note by scrolling: the card stays on screen and the letter turns its pages.
+     script.js adds html.note-story; three snap points make one scroll step one page. */
+  html.note-story,
+  html.note-story body {
+    overflow-x: clip;
+  }
+
+  .note-story #the-note {
+    position: relative;
+    display: block;
+    height: 300vh;
+    height: 300svh;
+    min-height: 0;
+    padding: 0;
+    scroll-snap-align: none;
+  }
+
+  .note-story .note-stage {
+    position: sticky;
+    top: 0;
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100svh;
+    padding: calc(var(--fit-head) + var(--fit-gap)) 0 calc(var(--fit-foot) + var(--fit-gap));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .note-story .note-snap {
+    display: block;
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+    scroll-snap-align: start;
+  }
+
+  .note-story .note-snap:nth-of-type(1) { top: 0; }
+  .note-story .note-snap:nth-of-type(2) { top: 100vh; top: 100svh; }
+  .note-story .note-snap:nth-of-type(3) { top: 200vh; top: 200svh; }
+
+  .note-story .letter-body {
+    display: grid;
+  }
+
+  .note-story .letter-page {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(24px);
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .note-story .letter-page.is-past {
+    transform: translateY(-24px);
+  }
+
+  .note-story .letter-page.is-current {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0.12s;
+  }
+
+  .note-story .letter-progress {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: clamp(14px, 2.4vh, 24px);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ed-muted);
+  }
+
+  .letter-progress-count b {
+    color: var(--ed-ink);
+  }
+
+  .letter-progress-bar {
+    position: relative;
+    width: 120px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--ed-paper-edge);
+    overflow: hidden;
+  }
+
+  .letter-progress-bar i {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform: scaleX(calc(var(--letter-progress, 1) / 3));
+    background: linear-gradient(90deg, var(--ed-cobalt), var(--ed-gold));
+    transition: transform 0.5s ease;
+  }
+
+  .letter-next {
+    order: -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border: 1px solid rgba(0, 87, 255, 0.25);
+    border-radius: 999px;
+    background: none;
+    font: 700 14px var(--font-sans);
+    color: var(--ed-cobalt);
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .letter-next:hover {
+    background: var(--ed-cobalt-soft);
+    border-color: rgba(0, 87, 255, 0.45);
+  }
+
+  .letter-next span {
+    display: inline-block;
+    animation: edNudge 1.6s ease-in-out infinite;
+  }
+
+  @keyframes edNudge {
+    0%, 100% { transform: none; }
+    50% { transform: translateY(3px); }
+  }
+
+  /* Confusion → Clarity (Aniket, 19 Dec 2026): the six questions on the left, the open answer as a card on the right.
+     Each .dilemma-item becomes display: contents, so its button and its answer join one grid. */
+  .clarity-panel {
+    position: static;
+    padding: clamp(24px, 4vh, 34px) 44px clamp(24px, 4vh, 34px);
+    box-shadow: var(--ed-shadow-md);
+  }
+
+  .clarity-panel-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    column-gap: 48px;
+    align-items: end;
+    margin-bottom: clamp(16px, 2.8vh, 24px);
+  }
+
+  .clarity-panel-head .ed-kicker {
+    grid-column: 1;
+  }
+
+  .clarity-panel-title {
+    grid-column: 1;
+    font-size: clamp(2rem, 4.6vh, 2.7rem);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    margin: 6px 0 0;
+  }
+
+  .clarity-panel-sub {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+    max-width: 46ch;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .dilemma-list {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-rows: repeat(6, auto);
+    column-gap: 28px;
+    row-gap: 8px;
+  }
+
+  .dilemma-item {
+    display: contents;
+  }
+
+  .dilemma-item:nth-child(1) .dilemma-trigger { grid-row: 1; }
+  .dilemma-item:nth-child(2) .dilemma-trigger { grid-row: 2; }
+  .dilemma-item:nth-child(3) .dilemma-trigger { grid-row: 3; }
+  .dilemma-item:nth-child(4) .dilemma-trigger { grid-row: 4; }
+  .dilemma-item:nth-child(5) .dilemma-trigger { grid-row: 5; }
+  .dilemma-item:nth-child(6) .dilemma-trigger { grid-row: 6; }
+
+  .dilemma-trigger {
+    grid-column: 1;
+    padding: 11px 16px;
+    border: 1px solid var(--ed-border);
+    border-radius: 14px;
+    background: var(--ed-canvas);
+    font-size: 14.5px;
+    line-height: 1.35;
+    color: var(--ed-ink-soft);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  }
+
+  .dilemma-trigger:hover {
+    background: var(--ed-surface);
+    border-color: var(--ed-cobalt-border);
+  }
+
+  .dilemma-item.is-active .dilemma-trigger {
+    background: var(--ed-surface);
+    border-color: var(--ed-cobalt);
+    color: var(--ed-ink);
+    box-shadow: 0 10px 24px -14px rgba(0, 87, 255, 0.45);
+  }
+
+  /* The chevron points at the answer card, and only on the open question */
+  .dilemma-chevron,
+  .dilemma-item.is-active .dilemma-chevron {
+    transform: rotate(-90deg);
+  }
+
+  .dilemma-chevron {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .dilemma-trigger:hover .dilemma-chevron,
+  .dilemma-item.is-active .dilemma-chevron {
+    opacity: 1;
+  }
+
+  .dilemma-reply {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    position: relative;
+    overflow: hidden;
+    flex-direction: column;
+    gap: 14px;
+    padding: clamp(20px, 3.4vh, 26px) 32px;
+    background: var(--ed-paper);
+    border: 1px solid var(--ed-paper-edge);
+    border-radius: 24px;
+  }
+
+  .dilemma-item.is-active .dilemma-reply {
+    display: flex;
+  }
+
+  .dilemma-reply::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--ed-cobalt) 0%, var(--ed-gold) 65%, transparent 100%);
+  }
+
+  .dilemma-reply > * {
+    animation: edAnswerIn 0.45s ease both;
+  }
+
+  .dilemma-reply > :nth-child(2) { animation-delay: 0.05s; }
+  .dilemma-reply > :nth-child(3) { animation-delay: 0.1s; }
+  .dilemma-reply > :nth-child(4) { animation-delay: 0.15s; }
+
+  @keyframes edAnswerIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .dilemma-reply-from {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dilemma-reply-from img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+    background: var(--ed-canvas-alt);
+    border: 2px solid var(--ed-surface);
+    box-shadow: var(--ed-shadow-xs);
+  }
+
+  .dilemma-reply-from b {
+    display: block;
+    font-size: 14px;
+    color: var(--ed-ink);
+  }
+
+  .dilemma-reply-from small {
+    display: block;
+    font-size: 12.5px;
+    color: var(--ed-muted);
+  }
+
+  .dilemma-reply-q {
+    display: block;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    color: var(--ed-ink);
+  }
+
+  .dilemma-reply-text {
+    margin: 0;
+    font-size: 16.5px;
+    line-height: 1.65;
+    color: #1E293B;
+  }
+
+  .dilemma-reply .dilemma-solve-pill {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  /* 10-Day Journey: one-line title, tighter rail */
+  .curriculum-top-bar {
+    margin-bottom: clamp(14px, 2.2vh, 36px);
+    align-items: flex-end;
+  }
+
+  .curriculum-top-bar .ed-section-head {
+    max-width: 980px;
+    margin-bottom: 0;
+  }
+
+  .curriculum-top-bar .ed-section-title {
+    margin-bottom: 8px;
+  }
+
+  .journey-rail {
+    gap: 4px;
+  }
+
+  .journey-tab {
+    padding-top: clamp(6px, 0.9vh, 11px);
+    padding-bottom: clamp(6px, 0.9vh, 11px);
+  }
+
+  .journey-day-panel {
+    padding: clamp(22px, 3.4vh, 36px) 36px clamp(18px, 3vh, 30px);
+  }
+
+  /* 10-Day Journey: the day's points in two columns */
+  .day-points {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 28px;
+    margin-bottom: clamp(14px, 2.2vh, 22px);
+  }
+
+  .day-tools-strip {
+    margin-bottom: clamp(14px, 2.2vh, 22px);
+  }
+
+  /* Inside the LMS: title on the left; its lead and the filters on the right; four compact columns */
+  .toolkit-section .ed-container {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-areas:
+      "kicker kicker"
+      "title lead"
+      "title filters"
+      "grid grid";
+    column-gap: 56px;
+    align-items: end;
+  }
+
+  .toolkit-section .ed-section-head {
+    display: contents;
+  }
+
+  .toolkit-section .ed-kicker {
+    grid-area: kicker;
+    justify-self: start;
+  }
+
+  .toolkit-section .ed-section-title {
+    grid-area: title;
+    text-align: left;
+    margin: 0;
+    align-self: center;
+  }
+
+  .toolkit-section .ed-section-lead {
+    grid-area: lead;
+    text-align: left;
+    margin: 0 0 14px;
+  }
+
+  .toolkit-filters {
+    grid-area: filters;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin: 0;
+  }
+
+  .toolkit-filters .toolkit-filter-btn {
+    padding: 8px 13px;
+    font-size: 13px;
+  }
+
+  .toolkit-grid {
+    grid-area: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: clamp(18px, 3vh, 32px);
+  }
+
+  .tool-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "icon title"
+      "text text";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 8px;
+    padding: clamp(12px, 1.9vh, 20px) 18px;
+  }
+
+  .tool-card-top {
+    display: contents;
+  }
+
+  .tool-card .tool-icon {
+    grid-area: icon;
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .tool-card .tool-day-tag {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+  }
+
+  .tool-card h3 {
+    grid-area: title;
+    margin: 0;
+    padding-right: 52px;
+  }
+
+  .tool-card p {
+    grid-area: text;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    align-self: start;
+  }
+
+  /* FAQs: heading on the left, questions on the right */
+  .faq-section .ed-container {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 64px;
+    align-items: center;
+  }
+
+  .faq-section .ed-section-head {
+    text-align: left;
+    margin: 0;
+  }
+
+  .faq-list {
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* Desktop: the bottom bar's price and Notify Me sit in the header instead (script.js initializeHeaderCta) */
+.fixed-cta.fixed-cta--header {
+  position: static;
+  z-index: auto;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  gap: 12px;
+  margin-right: 4px;
+}
+
+.fixed-cta.fixed-cta--header .timer-container {
+  display: none;
+}
+
+.fixed-cta.fixed-cta--header .price-container {
+  gap: 6px;
+}
+
+.fixed-cta.fixed-cta--header .price-container .original {
+  font-size: 12.5px;
+  color: var(--ed-muted);
+}
+
+.fixed-cta.fixed-cta--header .price-container .discounted {
+  font-size: 17px;
+  color: var(--ed-ink);
+}
+
+.fixed-cta.fixed-cta--header .notify-me-footer-btn {
+  padding: 9px 16px;
+  font-size: 13.5px;
+  background: var(--ed-ink);
+  color: #FFFFFF;
+}
+
+.fixed-cta.fixed-cta--header .notify-me-footer-btn:hover {
+  background: var(--ed-cobalt);
+  color: #FFFFFF;
+}
+
+.cta-in-header .notify-status {
+  bottom: 24px;
+}
+
+@media (min-width: 1025px) and (min-height: 640px) {
+  /* Scrolling stops on whole screens, never halfway between two sections */
+  html.cta-in-header {
+    scroll-snap-type: y mandatory;
+  }
+
+  .cta-in-header .hero-section,
+  .cta-in-header .note-section,
+  .cta-in-header .placements-section,
+  .cta-in-header .spine-section,
+  .cta-in-header .curriculum-section,
+  .cta-in-header .toolkit-section,
+  .cta-in-header .fit-section,
+  .cta-in-header .get-certified,
+  .cta-in-header .mentor-section,
+  .cta-in-header .faq-section,
+  .cta-in-header .final-cta-section {
+    scroll-snap-align: start;
+  }
+
+  .cta-in-header .page-footer {
+    scroll-snap-align: end;
+  }
+}
+
+/* ═══ DESKTOP: SECTION DOCK AT THE BOTTOM (Aniket, 19 Dec 2026) ═══
+   The top header stays as it was (logo, profile/login, menu). The section tabs and the price + Notify Me float as a
+   pill at the bottom of the screen and slide up on load. A dark pill glides under the section you're reading
+   (script.js initializeDockNav); the price + Notify Me node is moved in by initializeHeaderCta. */
+.section-dock {
+  display: none;
+}
+
+@keyframes edDockIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 140%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (min-width: 1025px) {
+  .section-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    z-index: 995;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: calc(100% - 32px);
+    padding: 8px 8px 8px 10px;
+    border: 1px solid var(--ed-border);
+    border-radius: 999px;
+    background: rgba(250, 248, 244, 0.88);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 18px 50px -18px rgba(11, 19, 36, 0.35), 0 2px 8px rgba(11, 19, 36, 0.06);
+    transform: translateX(-50%);
+    animation: edDockIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+
+  .section-dock .header-nav {
+    position: relative;
+  }
+
+  .section-dock .nav-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: var(--ed-ink);
+    box-shadow: 0 6px 16px -6px rgba(11, 19, 36, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition:
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s ease;
+  }
+
+  .section-dock .nav-indicator.is-on {
+    opacity: 1;
+  }
+
+  .section-dock .header-nav-link {
+    position: relative;
+    z-index: 1;
+    transition: color 0.35s ease, background 0.2s ease;
+  }
+
+  .section-dock .header-nav-link.active {
+    color: #FFFFFF;
+    background: transparent;
+  }
+
+  .section-dock .fixed-cta.fixed-cta--header {
+    margin: 0;
+    padding-left: 14px;
+    border-left: 1px solid var(--ed-border);
+  }
+
+  .section-dock .fixed-cta.fixed-cta--header .notify-me-footer-btn {
+    min-height: 0;
+    height: 40px;
+    padding: 0 16px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .notify-status,
+  .cta-in-header .notify-status {
+    bottom: 96px;
+  }
+}
+
+/* Narrower desktops: slimmer tabs so the dock keeps one line */
+@media (min-width: 1025px) and (max-width: 1280px) {
+  .section-dock .header-nav-link {
+    padding: 7px 10px;
+  }
+
+  .fixed-cta.fixed-cta--header .price-container .original {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-dock {
+    animation: none;
+  }
+
+  .section-dock .nav-indicator {
+    transition: none;
+  }
+}
+
+/* Laptop heights (640–920px, e.g. 1536×864 and 1440×900): tighter spacing so every screen still fits */
+@media (min-width: 1025px) and (min-height: 640px) and (max-height: 920px) {
+  :root {
+    --fit-gap: clamp(12px, 2vh, 22px);
+  }
+
+  .hero-portrait-stage {
+    max-width: min(440px, 41vh);
+  }
+
+  .hero-heading {
+    font-size: clamp(2.4rem, 5.9vh, 4.15rem);
+  }
+
+  .hero-message-lead {
+    line-height: 1.55;
+  }
+
+  .journey-tab {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .journey-day-panel {
+    padding: 20px 32px 16px;
+  }
+
+  .day-panel-summary {
+    line-height: 1.55;
+  }
+
+  .day-points li {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .tool-card p {
+    line-height: 1.45;
+  }
+}
+
+/* Short laptop screens (640–800px tall, e.g. 1536×730 at 125% scaling, 1366×768): tighter still */
+@media (min-width: 1025px) and (min-height: 640px) and (max-height: 800px) {
+  :root {
+    --fit-gap: 12px;
+  }
+
+  .ed-section-title {
+    font-size: clamp(1.75rem, 4.9vh, 2.9rem);
+  }
+
+  .ed-section-lead {
+    line-height: 1.6;
+  }
+
+  .hero-heading {
+    font-size: clamp(2.2rem, 5.7vh, 4.15rem);
+  }
+
+  .hero-portrait-stage {
+    max-width: min(440px, max(36vh, 290px));
+  }
+
+  .hero-portrait-chip {
+    white-space: nowrap;
+  }
+
+  .hero-proof-strip {
+    margin-top: 14px;
+  }
+
+  .day-panel-nav {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  .hero-message-lead {
+    line-height: 1.5;
+  }
+
+
+  .journey-tab {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .journey-day-panel {
+    padding: 16px 28px 12px;
+  }
+
+  .day-points {
+    gap: 8px 24px;
+  }
+
+  .toolkit-grid {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .tool-card {
+    padding: 10px 16px;
+    row-gap: 6px;
+  }
+
+  .tool-card p {
+    font-size: 13px;
+    line-height: 1.42;
+  }
+
+
+  .letter-signature-row {
+    margin-top: 8px;
+    padding-top: 10px;
+  }
+
+  .dilemma-list {
+    gap: 8px;
+  }
+
+  /* The rail on the left already moves between days, so the Previous / Next row can go on short screens */
+  .day-panel-nav {
+    display: none;
+  }
+
+  .day-outcome-box {
+    padding: 10px 14px;
+  }
+
+  .faq-trigger {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+/* Hero badges (Aniket, 19 Dec 2026): the batch badge and the programme status sit on one line, wrapping on phones */
+.hero-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-badges-row .hero-batch-top {
+  margin-bottom: 0;
+}
+
+/* ═══ SCROLL ANIMATIONS: content rises in as each screen comes into view ═══ */
+.js-reveal .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js-reveal .reveal.reveal--left {
+  transform: translateX(-32px);
+}
+
+.js-reveal .reveal.reveal--right {
+  transform: translateX(32px);
+}
+
+.js-reveal .reveal.reveal--zoom {
+  transform: scale(0.94);
+}
+
+.js-reveal .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero portrait: a slow float once it is in */
+@keyframes edFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.js-reveal .hero-portrait-stage.is-in img {
+  animation: edFloat 7s ease-in-out 1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal .reveal,
+  .js-reveal .reveal.reveal--left,
+  .js-reveal .reveal.reveal--right,
+  .js-reveal .reveal.reveal--zoom {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .js-reveal .hero-portrait-stage.is-in img {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-story .letter-page,
+  .letter-progress-bar i {
+    transition: none;
+  }
+
+  .letter-next span {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dilemma-reply > * {
+    animation: none;
+  }
+}
+
+/* Confusion → Clarity on 1025–1280px laptops: the questions wrap to two lines, so keep the card off the dock */
+@media (min-width: 1025px) and (max-width: 1280px) and (min-height: 640px) {
+  .clarity-panel {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .dilemma-list {
+    column-gap: 22px;
+    row-gap: 6px;
+  }
+
+  .dilemma-trigger {
+    padding: 8px 14px;
+    font-size: 13.5px;
+  }
+
+  .dilemma-reply {
+    padding: 18px 26px;
+    gap: 12px;
+  }
+
+  .dilemma-reply-q {
+    font-size: 1.3rem;
+  }
+
+  .dilemma-reply-text {
+    font-size: 15.5px;
+    line-height: 1.6;
+  }
+}
+
+/* script.js glides between screens itself on desktop (initializePager), so the CSS snap and smooth-scroll step aside */
+html.ed-pager,
+html.cta-in-header.ed-pager {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+/* ─── 10-Day Journey (Aniket, 19 Dec 2026) ───
+   Desktop: the ten days as a timeline across the top (the line fills up to the chosen day), that day in one card below.
+   Phones and tablets: one list of the ten days; tapping a day opens it under its own header, one at a time. */
+.journey-tab-dot {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .view-all-days-btn {
+    display: none;
+  }
+
+  .journey-explorer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .journey-rail,
+  .journey-stage {
+    display: contents;
+  }
+
+  .journey-rail .journey-tab:nth-child(1) { order: 0; }
+  .journey-rail .journey-tab:nth-child(2) { order: 2; }
+  .journey-rail .journey-tab:nth-child(3) { order: 4; }
+  .journey-rail .journey-tab:nth-child(4) { order: 6; }
+  .journey-rail .journey-tab:nth-child(5) { order: 8; }
+  .journey-rail .journey-tab:nth-child(6) { order: 10; }
+  .journey-rail .journey-tab:nth-child(7) { order: 12; }
+  .journey-rail .journey-tab:nth-child(8) { order: 14; }
+  .journey-rail .journey-tab:nth-child(9) { order: 16; }
+  .journey-rail .journey-tab:nth-child(10) { order: 18; }
+
+  .journey-stage .journey-day-panel:nth-child(1) { order: 1; }
+  .journey-stage .journey-day-panel:nth-child(2) { order: 3; }
+  .journey-stage .journey-day-panel:nth-child(3) { order: 5; }
+  .journey-stage .journey-day-panel:nth-child(4) { order: 7; }
+  .journey-stage .journey-day-panel:nth-child(5) { order: 9; }
+  .journey-stage .journey-day-panel:nth-child(6) { order: 11; }
+  .journey-stage .journey-day-panel:nth-child(7) { order: 13; }
+  .journey-stage .journey-day-panel:nth-child(8) { order: 15; }
+  .journey-stage .journey-day-panel:nth-child(9) { order: 17; }
+  .journey-stage .journey-day-panel:nth-child(10) { order: 19; }
+
+  .journey-tab {
+    flex: none;
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--ed-surface);
+    border: 1px solid var(--ed-border);
+    border-radius: 16px;
+    scroll-margin-top: 84px;
+  }
+
+  .journey-tab::after {
+    content: "\f078";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 12px;
+    margin-left: auto;
+    color: var(--ed-subtle);
+    transition: transform 0.22s ease, color 0.2s ease;
+  }
+
+  .journey-tab.is-active {
+    background: var(--ed-paper);
+    border-color: var(--ed-paper-edge);
+    border-bottom-color: transparent;
+    border-radius: 16px 16px 0 0;
+    box-shadow: none;
+  }
+
+  .journey-tab.is-active::after {
+    transform: rotate(180deg);
+    color: var(--ed-cobalt);
+  }
+
+  .journey-day-panel {
+    margin-top: -8px;
+    padding: 2px 18px 20px;
+    border-top: 0;
+    border-radius: 0 0 20px 20px;
+    box-shadow: none;
+  }
+
+  .day-panel-head {
+    margin-bottom: 10px;
+  }
+
+  .day-panel-title {
+    font-size: 1.3rem;
+  }
+
+  .day-panel-summary {
+    margin-bottom: 16px;
+  }
+
+  .day-points {
+    margin-bottom: 16px;
+  }
+
+  .day-tools-strip {
+    margin-bottom: 16px;
+  }
+
+  /* The list itself moves between days, so Previous / Next go */
+  .day-panel-nav {
+    display: none;
+  }
+}
+
+@media (min-width: 1025px) {
+  .view-all-days-btn {
+    display: none;
+  }
+
+  .curriculum-top-bar {
+    display: block;
+    margin-bottom: clamp(16px, 2.6vh, 26px);
+  }
+
+  .curriculum-top-bar .ed-section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    column-gap: 48px;
+    align-items: end;
+    max-width: none;
+    margin: 0;
+  }
+
+  .curriculum-top-bar .ed-kicker {
+    grid-column: 1;
+  }
+
+  .curriculum-top-bar .ed-section-title {
+    grid-column: 1;
+    margin: 6px 0 0;
+    font-size: clamp(2rem, 4.6vh, 2.8rem);
+    line-height: 1.06;
+  }
+
+  .curriculum-top-bar .ed-section-lead {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+
+  .journey-explorer {
+    display: block;
+  }
+
+  .journey-rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+    margin-bottom: 14px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .journey-rail::before,
+  .journey-rail::after {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 5%;
+    height: 3px;
+    border-radius: 3px;
+  }
+
+  .journey-rail::before {
+    right: 5%;
+    background: var(--ed-paper-edge);
+  }
+
+  .journey-rail::after {
+    width: calc(90% * var(--journey-progress, 0));
+    background: linear-gradient(90deg, var(--ed-cobalt), var(--ed-gold));
+    transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .journey-tab,
+  .journey-tab:hover,
+  .journey-tab.is-active {
+    position: relative;
+    z-index: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 0 4px;
+    text-align: center;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .journey-tab-dot {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--ed-surface);
+    border: 2px solid var(--ed-paper-edge);
+    font: 800 12.5px var(--font-sans);
+    color: var(--ed-muted);
+    transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .journey-tab:hover .journey-tab-dot,
+  .journey-tab.is-done .journey-tab-dot {
+    border-color: var(--ed-cobalt);
+    color: var(--ed-cobalt);
+  }
+
+  .journey-tab.is-active .journey-tab-dot {
+    background: var(--ed-cobalt);
+    border-color: var(--ed-cobalt);
+    color: #FFFFFF;
+    transform: scale(1.12);
+    box-shadow: 0 0 0 6px rgba(0, 87, 255, 0.12);
+  }
+
+  .journey-tab-day,
+  .journey-tab.is-active .journey-tab-day {
+    min-width: 0;
+    padding: 0;
+    background: none;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ed-subtle);
+  }
+
+  .journey-tab-label {
+    max-width: 130px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ed-ink-soft);
+  }
+
+  .journey-tab.is-active .journey-tab-label {
+    font-weight: 700;
+    color: var(--ed-ink);
+  }
+
+  /* Every day is laid out in the same spot and only the chosen one shows, so the card keeps the tallest day's
+     height and the timeline doesn't jump when you switch days */
+  .journey-stage {
+    display: grid;
+  }
+
+  .journey-day-panel,
+  .journey-day-panel.is-active {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 36px;
+    row-gap: 10px;
+    padding: clamp(18px, 3vh, 24px) 32px;
+    border-radius: 28px;
+    box-shadow: var(--ed-shadow-md);
+  }
+
+  .journey-day-panel.is-active {
+    visibility: visible;
+  }
+
+  .day-panel-head {
+    grid-column: 1;
+    grid-row: 1;
+    display: block;
+    margin: 0;
+  }
+
+  .day-panel-eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .day-panel-title {
+    margin: 0;
+    font-size: 1.45rem;
+    line-height: 1.18;
+  }
+
+  /* The day's format sits on the card's top edge, out of the way of the text */
+  .day-panel-format {
+    position: absolute;
+    top: -12px;
+    right: 28px;
+    background: linear-gradient(var(--ed-gold-soft), var(--ed-gold-soft)), var(--ed-paper);
+  }
+
+  .day-panel-summary {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .day-outcome-box {
+    grid-column: 1;
+    grid-row: 4;
+    padding: 10px 14px;
+    font-size: 13.5px;
+  }
+
+  .day-points {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 0;
+  }
+
+  .day-points li {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .day-tools-strip {
+    grid-column: 2;
+    grid-row: 4;
+    align-self: end;
+    margin: 0;
+  }
+
+  .day-panel-nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-rail::after,
+  .journey-tab-dot {
+    transition: none;
+  }
+}
+
+/* The letter on phones and tablets (Aniket, 19 Dec 2026): page 1, then "Read the full note" opens the rest in place */
+@media (max-width: 1024px) {
+  .note-section:not(.is-letter-open) .letter-page:not(:first-child) {
+    display: none;
+  }
+
+  .letter-progress {
+    display: flex;
+    margin-top: 18px;
+  }
+
+  .letter-progress-count,
+  .letter-progress-bar,
+  .is-letter-open .letter-progress {
+    display: none;
+  }
+
+  .letter-next {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 1px solid rgba(0, 87, 255, 0.25);
+    border-radius: 999px;
+    background: none;
+    font: 700 14px var(--font-sans);
+    color: var(--ed-cobalt);
+    cursor: pointer;
+  }
+
+  .is-letter-open .letter-page:not(:first-child) {
+    animation: fadeSlideIn 0.35s ease-out;
   }
 }

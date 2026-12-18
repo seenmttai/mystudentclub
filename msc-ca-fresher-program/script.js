@@ -352,6 +352,8 @@ const initializeDilemmas = () => {
 
     trigger.addEventListener("click", () => {
       const wasActive = item.classList.contains("is-active");
+      // On desktop the open answer fills the card on the right, so one answer always stays open (Aniket, 19 Dec 2026)
+      if (wasActive && window.matchMedia("(min-width: 1025px) and (min-height: 640px)").matches) return;
       items.forEach((el) => {
         el.classList.remove("is-active");
         const btn = el.querySelector(".dilemma-trigger");
@@ -383,15 +385,36 @@ const initializeJourneyExplorer = () => {
     tabs.forEach((tab, i) => {
       const selected = i === bounded;
       tab.classList.toggle("is-active", selected);
+      tab.classList.toggle("is-done", i < bounded);
       tab.setAttribute("aria-selected", String(selected));
-      if (selected && scrollTabIntoView && window.innerWidth <= 1024) {
-        tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-      }
+      tab.setAttribute("aria-expanded", String(selected));
     });
 
     panels.forEach((panel, i) => {
       panel.classList.toggle("is-active", i === bounded);
     });
+
+    // Desktop timeline: the line fills up to the chosen day (Aniket, 19 Dec 2026)
+    explorer.style.setProperty("--journey-progress", String(bounded / Math.max(1, panels.length - 1)));
+
+    // Phones and tablets show the days as a list that opens one day at a time: bring the opened day's header into view
+    if (scrollTabIntoView && compact.matches && tabs[bounded]) {
+      requestAnimationFrame(() => {
+        const top = tabs[bounded].getBoundingClientRect().top;
+        if (top < 72 || top > window.innerHeight * 0.6) tabs[bounded].scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  };
+
+  const compact = window.matchMedia("(max-width: 1024px)");
+  const closeAll = () => {
+    activeIndex = -1;
+    tabs.forEach((tab) => {
+      tab.classList.remove("is-active", "is-done");
+      tab.setAttribute("aria-selected", "false");
+      tab.setAttribute("aria-expanded", "false");
+    });
+    panels.forEach((panel) => panel.classList.remove("is-active"));
   };
 
   tabs.forEach((tab, i) => {
@@ -402,6 +425,11 @@ const initializeJourneyExplorer = () => {
           toggleAllBtn.setAttribute("aria-pressed", "false");
           toggleAllBtn.innerHTML = '<i class="fas fa-layer-group"></i><span>View all 10 days</span>';
         }
+      }
+      // On phones and tablets a second tap on the open day closes it, like any dropdown
+      if (compact.matches && i === activeIndex) {
+        closeAll();
+        return;
       }
       selectDay(i, true);
     });
@@ -486,6 +514,362 @@ const initializeReadingChrome = () => {
   update();
 };
 
+// Section dock (Aniket, 19 Dec 2026): a pill glides under the tab of the section on screen. A section with no tab of
+// its own (Confusion -> Clarity, Who it's for...) keeps the tab before it lit; the hero lights none.
+function initializeDockNav() {
+  const nav = document.querySelector(".section-dock .header-nav");
+  if (!nav) return;
+  const links = Array.from(nav.querySelectorAll('.header-nav-link[href^="#"]'));
+  const targets = links.map((link) => document.getElementById(link.getAttribute("href").slice(1)));
+  if (!links.length) return;
+  const sections = Array.from(document.querySelectorAll("main > section[id]"));
+  const indicator = document.createElement("span");
+  indicator.className = "nav-indicator";
+  indicator.setAttribute("aria-hidden", "true");
+  nav.insertBefore(indicator, nav.firstChild);
+
+  let current = null;
+  const move = (link) => {
+    if (!link) {
+      indicator.classList.remove("is-on");
+      return;
+    }
+    indicator.style.width = `${link.offsetWidth}px`;
+    indicator.style.transform = `translateX(${link.offsetLeft}px)`;
+    indicator.classList.add("is-on");
+  };
+  const update = () => {
+    const line = window.innerHeight * 0.4;
+    let link = null;
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top > line) break;
+      const i = targets.indexOf(section);
+      if (i >= 0) link = links[i];
+      else if (section.id === "hero") link = null;
+    }
+    if (link !== current) {
+      links.forEach((l) => {
+        l.classList.toggle("active", l === link);
+        if (l === link) l.setAttribute("aria-current", "true");
+        else l.removeAttribute("aria-current");
+      });
+      current = link;
+    }
+    move(link);
+  };
+  let queued = false;
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      update();
+    });
+  };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
+  update();
+}
+
+// Desktop (Aniket, 19 Dec 2026): the bottom bar's price and Notify Me move into the section dock, beside the tabs.
+// The node itself moves, so its Notify Me listeners and enrolled-state swaps stay attached. Below 1025px it goes
+// back to the bottom of the page.
+function initializeHeaderCta() {
+  const cta = document.getElementById("cta-footer");
+  const dock = document.getElementById("sectionDock");
+  if (!cta || !dock || !window.matchMedia) return;
+  const home = cta.parentNode, next = cta.nextSibling;
+  const desktop = window.matchMedia("(min-width: 1025px)");
+  const place = () => {
+    const inHeader = desktop.matches;
+    if (inHeader && cta.parentNode !== dock) dock.appendChild(cta);
+    if (!inHeader && cta.parentNode !== home) home.insertBefore(cta, next);
+    cta.classList.toggle("fixed-cta--header", inHeader);
+    document.documentElement.classList.toggle("cta-in-header", inHeader);
+  };
+  place();
+  if (desktop.addEventListener) desktop.addEventListener("change", place);
+  else if (desktop.addListener) desktop.addListener(place);
+}
+
+// Screen-by-screen scrolling (Aniket, 19 Dec 2026). The browser's own scroll-snap jumps between screens too quickly
+// and its speed can't be set, so on desktop the page does the moving itself: one wheel step, trackpad swipe or key
+// press glides to the next screen with an ease-in-out over about a second. Dock links and "Read My Note" glide the
+// same way. With reduced motion, or below the desktop size, the CSS scroll-snap stays in charge.
+let pageScrollTo = null;
+
+function initializePager() {
+  if (!window.matchMedia || !window.requestAnimationFrame) return;
+  const root = document.documentElement;
+  const desktop = window.matchMedia("(min-width: 1025px) and (min-height: 640px)");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const on = () => desktop.matches && !calm.matches;
+
+  let raf = 0;
+  let animating = false;
+  let lastWheel = 0;
+
+  const maxY = () => Math.max(0, root.scrollHeight - window.innerHeight);
+
+  // Every place a screen starts: sections and the letter's page points (scroll-snap-align: start), the footer (end).
+  const stops = () => {
+    const ys = [0, maxY()];
+    document.querySelectorAll("main > section, .note-snap, .page-footer").forEach((el) => {
+      const align = getComputedStyle(el).scrollSnapAlign || "";
+      if (!align || align === "none") return;
+      const box = el.getBoundingClientRect();
+      const y = align.indexOf("end") === 0 ? box.bottom + window.scrollY - window.innerHeight : box.top + window.scrollY;
+      ys.push(Math.min(maxY(), Math.max(0, Math.round(y))));
+    });
+    return Array.from(new Set(ys)).sort((a, b) => a - b);
+  };
+
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  const glide = (target) => {
+    const start = window.scrollY;
+    const end = Math.min(maxY(), Math.max(0, Math.round(target)));
+    const distance = end - start;
+    cancelAnimationFrame(raf);
+    if (Math.abs(distance) < 2) return;
+    const screens = Math.abs(distance) / window.innerHeight;
+    const duration = Math.min(1500, 900 + Math.max(0, screens - 1) * 120);
+    const t0 = performance.now();
+    animating = true;
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / duration);
+      window.scrollTo({ top: start + distance * ease(t), behavior: "instant" });
+      if (t < 1) raf = requestAnimationFrame(step);
+      else animating = false;
+    };
+    raf = requestAnimationFrame(step);
+  };
+
+  // One screen up or down. A screen taller than the window is read in steps of most of a window.
+  const go = (dir) => {
+    const y = window.scrollY;
+    const list = stops();
+    const vh = window.innerHeight;
+    if (dir > 0) {
+      const next = list.find((s) => s > y + 4);
+      if (next === undefined) return;
+      glide(next - y > vh * 1.1 ? y + vh * 0.85 : next);
+    } else {
+      const prev = list.filter((s) => s < y - 4).pop();
+      if (prev === undefined) return;
+      glide(y - prev > vh * 1.1 ? y - vh * 0.85 : prev);
+    }
+  };
+
+  // Something that scrolls on its own (the side menu, a long list) keeps its normal wheel.
+  const scrollsItself = (el, dy) => {
+    for (let n = el; n && n !== document.body && n !== root; n = n.parentElement) {
+      const oy = getComputedStyle(n).overflowY;
+      if ((oy === "auto" || oy === "scroll") && n.scrollHeight > n.clientHeight + 1) {
+        if (dy > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0) return true;
+      }
+    }
+    return false;
+  };
+
+  window.addEventListener("wheel", (e) => {
+    if (!on() || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    if ((e.target.closest && e.target.closest(".expanded-menu")) || scrollsItself(e.target, e.deltaY)) return;
+    e.preventDefault();
+    const now = performance.now();
+    const newGesture = now - lastWheel > 220; // a trackpad's flick keeps sending events; one flick is one screen
+    lastWheel = now;
+    if (animating || !newGesture) return;
+    go(e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+
+  window.addEventListener("keydown", (e) => {
+    if (!on() || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
+    const down = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey);
+    const up = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
+    if (!down && !up) return;
+    e.preventDefault();
+    if (!animating) go(down ? 1 : -1);
+  });
+
+  // In-page links (the dock tabs, "Read My Note") glide too.
+  document.addEventListener("click", (e) => {
+    if (!on() || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const link = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const id = link.getAttribute("href").slice(1);
+    const target = id && document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    glide(target.getBoundingClientRect().top + window.scrollY);
+    if (history.replaceState) history.replaceState(null, "", `#${id}`);
+  });
+
+  // After a scrollbar drag or a touch swipe, settle on the nearest screen (what scroll-snap used to do).
+  window.addEventListener("scrollend", () => {
+    if (!on() || animating) return;
+    const y = window.scrollY;
+    const list = stops();
+    const next = list.find((s) => s >= y);
+    const prev = list.filter((s) => s <= y).pop();
+    if (next === undefined || prev === undefined || next === prev) return;
+    if (next - prev > window.innerHeight * 1.1) return; // inside a tall screen: stay where the reader is
+    glide(y - prev < next - y ? prev : next);
+  });
+
+  const place = () => root.classList.toggle("ed-pager", on());
+  place();
+  [desktop, calm].forEach((mq) => {
+    if (mq.addEventListener) mq.addEventListener("change", place);
+    else if (mq.addListener) mq.addListener(place);
+  });
+  pageScrollTo = (y) => (on() ? glide(y) : window.scrollTo({ top: y, behavior: "smooth" }));
+}
+
+// A Note to You (Aniket, 19 Dec 2026): on desktop the letter card stays on screen and each scroll step turns one
+// page of the letter, so the whole note is read without the card ever growing past the screen.
+function initializeNoteStory() {
+  const section = document.getElementById("the-note");
+  if (!section) return;
+  const pages = Array.from(section.querySelectorAll(".letter-page"));
+  if (pages.length < 2) return;
+  const progress = section.querySelector(".letter-progress");
+  const count = section.querySelector(".letter-progress-count b");
+  const next = section.querySelector(".letter-next");
+  const root = document.documentElement;
+  const desktop = window.matchMedia("(min-width: 1025px) and (min-height: 640px)");
+  let current = -1;
+
+  const top = () => section.getBoundingClientRect().top + window.scrollY;
+  const step = () => (section.offsetHeight - window.innerHeight) / (pages.length - 1);
+
+  const show = (index) => {
+    if (index === current) return;
+    current = index;
+    pages.forEach((page, i) => {
+      page.classList.toggle("is-current", i === index);
+      page.classList.toggle("is-past", i < index);
+    });
+    if (count) count.textContent = String(index + 1);
+    section.style.setProperty("--letter-progress", String(index + 1));
+    const last = index === pages.length - 1;
+    if (progress) progress.classList.toggle("is-last", last);
+    if (next && next.firstChild) {
+      next.firstChild.textContent = !root.classList.contains("note-story")
+        ? "Read the full note "
+        : last ? "Keep scrolling " : "Keep reading ";
+    }
+  };
+
+  const update = () => {
+    if (!root.classList.contains("note-story")) return show(0);
+    const s = step();
+    const index = s > 0 ? Math.round((window.scrollY - top()) / s) : 0;
+    show(Math.max(0, Math.min(pages.length - 1, index)));
+  };
+
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      update();
+    });
+  };
+
+  const place = () => {
+    root.classList.toggle("note-story", desktop.matches);
+    current = -1;
+    update();
+  };
+
+  if (next) {
+    next.addEventListener("click", () => {
+      // Phones and tablets show the first page and this button; it opens the rest of the letter in place
+      if (!root.classList.contains("note-story")) {
+        section.classList.add("is-letter-open");
+        return;
+      }
+      const target = current < pages.length - 1 ? top() + step() * (current + 1) : top() + section.offsetHeight;
+      if (pageScrollTo) pageScrollTo(Math.round(target));
+      else window.scrollTo({ top: Math.round(target), behavior: "smooth" });
+    });
+  }
+
+  place();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  if (desktop.addEventListener) desktop.addEventListener("change", place);
+  else if (desktop.addListener) desktop.addListener(place);
+}
+
+// Scroll animations (Aniket, 19 Dec 2026): each screen's content rises in as it comes into view, children one after
+// another. When an item has finished, its reveal classes come off so its own hover transitions work again.
+function initializeReveal() {
+  if (!("IntersectionObserver" in window)) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const groups = [
+    [".hero-left > *", "", 90],
+    [".hero-portrait-stage", "reveal--zoom", 0],
+    [".hero-quote-card", "reveal--right", 0],
+    [".proof-cell", "", 90],
+    [".founder-letter-card", "", 0],
+    [".clarity-panel-head", "reveal--left", 0],
+    [".dilemma-list", "reveal--right", 0],
+    [".ed-section-head", "", 0],
+    [".placed-companies-marquee", "", 0],
+    [".carousel-wrapper", "", 0],
+    [".spine-grid > *", "", 90],
+    [".curriculum-top-bar .view-all-days-btn", "", 0],
+    [".journey-rail", "reveal--left", 0],
+    [".journey-stage", "reveal--right", 0],
+    [".toolkit-filters", "", 0],
+    [".tool-card", "", 50],
+    [".fit-card", "", 120],
+    [".get-certified .ed-container > *:not(.ed-section-head)", "", 100],
+    [".mentor-editorial-card", "reveal--zoom", 0],
+    [".faq-item", "", 60],
+    [".final-cta-section .ed-container > *", "", 100],
+  ];
+
+  const items = [];
+  groups.forEach(([selector, variant, step]) => {
+    document.querySelectorAll(selector).forEach((el, i) => {
+      if (el.classList.contains("reveal")) return;
+      el.classList.add("reveal");
+      if (variant) el.classList.add(variant);
+      if (step) el.style.setProperty("--reveal-delay", `${Math.min(i, 8) * step}ms`);
+      items.push(el);
+    });
+  });
+  if (!items.length) return;
+
+  const settle = (el) => {
+    const delay = parseInt(el.style.getPropertyValue("--reveal-delay"), 10) || 0;
+    setTimeout(() => {
+      el.classList.remove("reveal", "reveal--left", "reveal--right", "reveal--zoom");
+      el.style.removeProperty("--reveal-delay");
+    }, delay + 800);
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-in");
+      observer.unobserve(entry.target);
+      settle(entry.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+
+  document.documentElement.classList.add("js-reveal");
+  items.forEach((el) => observer.observe(el));
+}
+
 function safe(fn, label) {
   try {
     fn();
@@ -501,4 +885,9 @@ document.addEventListener("DOMContentLoaded", () => {
   safe(initializeJourneyExplorer, "journeyExplorer");
   safe(initializeToolkitFilters, "toolkitFilters");
   safe(initializeFaq, "faq");
+  safe(initializeHeaderCta, "headerCta");
+  safe(initializeDockNav, "dockNav");
+  safe(initializePager, "pager");
+  safe(initializeNoteStory, "noteStory");
+  safe(initializeReveal, "reveal");
 });
