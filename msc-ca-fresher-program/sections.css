@@ -1406,6 +1406,10 @@ section[id] {
 
   /* The list itself moves between days, so Previous / Next go */
   .day-panel-nav { display: none; }
+
+  /* With JS each day's content already sits right after its header in the page, so the flex order is not needed */
+  .journey-explorer.is-list .journey-rail > .journey-tab:nth-child(n),
+  .journey-explorer.is-list .journey-rail > .journey-day-panel:nth-child(n) { order: 0; }
 }
 
 @media (min-width: 681px) and (max-width: 1024px) {

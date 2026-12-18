@@ -350,8 +350,7 @@ const initializeJourneyExplorer = () => {
       const selected = i === bounded;
       tab.classList.toggle("is-active", selected);
       tab.classList.toggle("is-done", i < bounded);
-      tab.setAttribute("aria-selected", String(selected));
-      tab.setAttribute("aria-expanded", String(selected));
+      tab.setAttribute(compact.matches ? "aria-expanded" : "aria-selected", String(selected));
     });
     panels.forEach((panel, i) => panel.classList.toggle("is-active", i === bounded));
 
@@ -372,20 +371,67 @@ const initializeJourneyExplorer = () => {
     activeIndex = -1;
     tabs.forEach((tab) => {
       tab.classList.remove("is-active", "is-done");
-      tab.setAttribute("aria-selected", "false");
       tab.setAttribute("aria-expanded", "false");
     });
     panels.forEach((panel) => panel.classList.remove("is-active"));
+  };
+
+  const showFocusLabel = () => {
+    if (!toggleAllBtn) return;
+    toggleAllBtn.setAttribute("aria-pressed", "false");
+    toggleAllBtn.innerHTML = '<i class="fas fa-layer-group"></i><span>View all 10 days</span>';
+  };
+
+  // Phones and tablets: each day's content sits right after its own header in the page, so a screen reader hears
+  // them in order, and the days are plain expand/collapse buttons. Wider screens: a tab list with one panel area.
+  const rail = explorer.querySelector(".journey-rail");
+  const stage = explorer.querySelector(".journey-stage");
+  tabs.forEach((tab, i) => {
+    const panel = panels[i];
+    if (!panel) return;
+    if (!tab.id) tab.id = `journeyTab${i}`;
+    if (!panel.id) panel.id = `journeyDay${i}`;
+    tab.setAttribute("aria-controls", panel.id);
+    panel.setAttribute("aria-labelledby", tab.id);
+  });
+  const arrange = () => {
+    const list = compact.matches;
+    explorer.classList.toggle("is-list", list);
+    if (list) {
+      // "View all 10 days" is hidden in the list, so never leave the list stuck in that view (a tablet turned to portrait)
+      explorer.classList.remove("is-all-open");
+      showFocusLabel();
+      if (rail) rail.removeAttribute("role");
+      tabs.forEach((tab, i) => {
+        tab.removeAttribute("role");
+        tab.removeAttribute("aria-selected");
+        tab.setAttribute("aria-expanded", String(i === activeIndex));
+        if (panels[i]) {
+          panels[i].setAttribute("role", "region");
+          tab.after(panels[i]);
+        }
+      });
+    } else {
+      if (rail) rail.setAttribute("role", "tablist");
+      tabs.forEach((tab, i) => {
+        tab.setAttribute("role", "tab");
+        tab.removeAttribute("aria-expanded");
+        tab.setAttribute("aria-selected", String(i === activeIndex));
+      });
+      panels.forEach((panel) => {
+        panel.setAttribute("role", "tabpanel");
+        if (stage) stage.appendChild(panel);
+      });
+      // The wide layout always shows one day, even if every day was closed in the list
+      if (activeIndex < 0) selectDay(0, false);
+    }
   };
 
   tabs.forEach((tab, i) => {
     tab.addEventListener("click", () => {
       if (explorer.classList.contains("is-all-open")) {
         explorer.classList.remove("is-all-open");
-        if (toggleAllBtn) {
-          toggleAllBtn.setAttribute("aria-pressed", "false");
-          toggleAllBtn.innerHTML = '<i class="fas fa-layer-group"></i><span>View all 10 days</span>';
-        }
+        showFocusLabel();
       }
       // In the list, a second tap on the open day closes it, like any dropdown
       if (compact.matches && i === activeIndex) {
@@ -400,10 +446,6 @@ const initializeJourneyExplorer = () => {
     btn.addEventListener("click", () => selectDay(Math.max(0, activeIndex) + (Number(btn.getAttribute("data-day-step")) || 0), true));
   });
 
-  // The wide layout always shows one day: if every day was closed in the list, reopen the first
-  const onLayoutChange = () => { if (!compact.matches && activeIndex < 0) selectDay(0, false); };
-  if (compact.addEventListener) compact.addEventListener("change", onLayoutChange);
-  else if (compact.addListener) compact.addListener(onLayoutChange);
 
   if (toggleAllBtn) {
     toggleAllBtn.addEventListener("click", () => {
@@ -415,6 +457,9 @@ const initializeJourneyExplorer = () => {
     });
   }
 
+  arrange();
+  if (compact.addEventListener) compact.addEventListener("change", arrange);
+  else if (compact.addListener) compact.addListener(arrange);
   selectDay(0, false);
 };
 
