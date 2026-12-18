@@ -27,11 +27,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Site styles (synced from master) -->
-  <link rel="stylesheet" href="sections.css?v=20261207.editorial.2">
+  <link rel="stylesheet" href="sections.css?v=20261219.mobile1">
   <link rel="stylesheet" href="footer.css?v=20261006.16">
   <!-- Mobile WebView layer: Airy Flow header/drawer, responsive + dark-mode overrides -->
   <link rel="stylesheet" href="header.css?v=20261016.1">
-  <link rel="stylesheet" href="dark.css?v=20261207.editorial.2">
+  <link rel="stylesheet" href="dark.css?v=20261219.mobile1">
   <link rel="stylesheet" href="/scripts/program-mobile.css?v=20261016.2">
 
   <!-- Supabase & Firebase -->
@@ -171,12 +171,12 @@
       <div class="ed-container">
         <div class="hero-grid">
           <div class="hero-left">
-            <div class="hero-promo-banner hero-batch-top">
-              <span class="hero-batch-dot" aria-hidden="true"></span>
-              <span class="hero-promo-text">Exclusive Pre Result Batch for Nov’26 CAs</span>
-            </div>
-
-            <div class="hero-status-row">
+            <!-- Batch and programme status on one line, wrapping on narrow phones (Aniket, 19 Dec 2026) -->
+            <div class="hero-status-row hero-badges-row">
+              <div class="hero-promo-banner hero-batch-top">
+                <span class="hero-batch-dot" aria-hidden="true"></span>
+                <span class="hero-promo-text">Exclusive Pre Result Batch for Nov’26 CAs</span>
+              </div>
               <div class="eyebrow-pill">
                 <span class="eyebrow-status-dot" aria-hidden="true"></span>
                 <span>MSC CA Fresher Program • Registration Closed</span>
@@ -205,16 +205,6 @@
                 <span>Read My Note</span>
                 <i class="fas fa-arrow-down" aria-hidden="true"></i>
               </a>
-            </div>
-
-            <div class="hero-author-byline">
-              <div class="hero-author-avatar">
-                <img src="/assets/mentor-portrait.webp" alt="CA Padam Bhansali" width="42" height="42">
-              </div>
-              <div class="hero-author-text">
-                <span class="hero-author-name">Written &amp; led personally by CA Padam Bhansali</span>
-                <span class="hero-author-role">Founder, My Student Club · Ex-Flipkart Business Finance</span>
-              </div>
             </div>
           </div>
 
@@ -275,42 +265,54 @@
               Nobody teaches you what happens the morning after CA Final.
             </h2>
 
-            <div class="letter-body">
-              <p>
-                Whether you're waiting for your Nov’26 CA Final results or you just cleared — I know the exact noise running in your head right now.
-              </p>
-              <p>
-                One senior says start in Big 4 Statutory Audit. Another says jump straight into FP&amp;A or IB. A third says wait for ICAI Campus. Meanwhile, you scroll LinkedIn at midnight and it feels like everyone else already knows what they're doing.
-              </p>
+            <!-- The letter in three pages (Aniket, 19 Dec 2026). On phones and tablets page 1 shows,
+                 and "Read the full note" opens the rest in place; wider screens show it all. -->
+            <div class="letter-body" id="letterBody">
+              <div class="letter-page" data-letter-page="0">
+                <p>
+                  Whether you're waiting for your Nov’26 CA Final results or you just cleared — I know the exact noise running in your head right now.
+                </p>
+                <p>
+                  One senior says start in Big 4 Statutory Audit. Another says jump straight into FP&amp;A or IB. A third says wait for ICAI Campus. Meanwhile, you scroll LinkedIn at midnight and it feels like everyone else already knows what they're doing.
+                </p>
+              </div>
+              <div class="letter-page" data-letter-page="1">
+                <blockquote class="letter-pullquote">
+                  “You want to go from Mumbai to Goa, so you take the best highway in India — towards Delhi. Great highway. Wrong direction.”
+                </blockquote>
+                <p>
+                  That's what happens to most CA freshers. Smart, hardworking people lose 3 to 6 months — not because they lack capability, but because they send one generic CV to 200 portals, wait in silence, and walk into interviews hoping nobody brings up their attempts or articleship.
+                </p>
+              </div>
+              <div class="letter-page" data-letter-page="2">
+                <p>
+                  I've walked that transition myself — from articleship in Ahmedabad, to cold-messaging CAs on LinkedIn to land Business Finance at Flipkart, to leaving a PSU role at IOCL to build My Student Club. And after sitting across thousands of student cases, I rebuilt the <strong>MSC CA Fresher Program</strong> from scratch into the exact workspace I wish existed back then.
+                </p>
+                <p>
+                  Not a rushed 7-day lecture dump. A complete 10-day system with my live &amp; recorded sessions, <strong>18-domain Job Simulations</strong>, Company-Wise Selected CVs, the AI CV Reviewer, Automail, Mock Interviews, real ICAI Campus data, and direct visibility through <strong>Hire MSC</strong>.
+                </p>
+              </div>
+            </div>
 
-              <blockquote class="letter-pullquote">
-                “You want to go from Mumbai to Goa, so you take the best highway in India — towards Delhi. Great highway. Wrong direction.”
-              </blockquote>
+            <div class="letter-progress">
+              <button type="button" class="letter-next" aria-expanded="false" aria-controls="letterBody">Read the full note <span aria-hidden="true">↓</span></button>
+            </div>
 
-              <p>
-                That's what happens to most CA freshers. Smart, hardworking people lose 3 to 6 months — not because they lack capability, but because they send one generic CV to 200 portals, wait in silence, and walk into interviews hoping nobody brings up their attempts or articleship.
-              </p>
-              <p>
-                I've walked that transition myself — from articleship in Ahmedabad, to cold-messaging CAs on LinkedIn to land Business Finance at Flipkart, to leaving a PSU role at IOCL to build My Student Club. And after sitting across thousands of student cases, I rebuilt the <strong>MSC CA Fresher Program</strong> from scratch into the exact workspace I wish existed back then.
-              </p>
-              <p>
-                Not a rushed 7-day lecture dump. A complete 10-day system with my live &amp; recorded sessions, <strong>18-domain Job Simulations</strong>, Company-Wise Selected CVs, AI + human CV reviews, Automail, Mock Interviews, real ICAI Campus data, and direct visibility through <strong>Hire MSC</strong>.
-              </p>
+            <aside class="letter-promise" aria-label="My promise to you">
               <p>
                 I'll be straight with you: no honest mentor can sell you a “guaranteed job”. We solve 99 of the 100 structural problems for you. You bring consistent daily effort — and we stay in your corner until you sign your offer letter.
               </p>
-            </div>
-
-            <div class="letter-signature-row">
-              <div>
-                <div class="letter-sig-name">CA Padam Bhansali</div>
-                <div class="letter-sig-title">Founder, My Student Club · Mentor</div>
+              <div class="letter-signature-row">
+                <div>
+                  <div class="letter-sig-name">CA Padam Bhansali</div>
+                  <div class="letter-sig-title">Founder, My Student Club · Mentor</div>
+                </div>
+                <div class="hojayega-stamp">
+                  <span>Tension mat lo —</span>
+                  <em>Hojayega</em><span class="heart-accent" aria-hidden="true">♥</span>
+                </div>
               </div>
-              <div class="hojayega-stamp">
-                <span>Tension mat lo —</span>
-                <em>Hojayega</em><span class="heart-accent" aria-hidden="true">♥</span>
-              </div>
-            </div>
+            </aside>
           </article>
 
           <aside class="clarity-panel" aria-labelledby="clarityHeading">
@@ -363,9 +365,9 @@
                 </button>
                 <div class="dilemma-reply">
                   <p class="dilemma-reply-text">
-                    Articleship is real work experience — most CAs just describe it like a textbook syllabus. You get Company-Wise Selected CVs, 62 ATS templates, JD Match, instant AI CV Review, and a human review from our team.
+                    Articleship is real work experience — most CAs just describe it like a textbook syllabus. You get Company-Wise Selected CVs, 62 ATS templates, JD Match and an instant AI CV Review.
                   </p>
-                  <span class="dilemma-solve-pill"><i class="fas fa-file-alt" aria-hidden="true"></i> Day 2 · CV Builder + Selected CVs + Personal Review</span>
+                  <span class="dilemma-solve-pill"><i class="fas fa-file-alt" aria-hidden="true"></i> Day 2 · CV Builder + Selected CVs + AI CV Review</span>
                 </div>
               </div>
 
@@ -537,7 +539,7 @@
             </div>
             <h3>Weekly Doubts, Hire MSC &amp; Live Roadmap</h3>
             <p>
-              Weekly live doubt-solving sessions, human CV reviews, direct recruiter visibility on <strong>Hire MSC</strong> with exclusive vacancies, special situation tracks, and our live Roadmap session until you land your role.
+              Weekly live doubt-solving sessions, direct recruiter visibility on <strong>Hire MSC</strong> with exclusive vacancies, special situation tracks, and our live Roadmap session until you land your role.
             </p>
           </div>
         </div>
@@ -606,15 +608,15 @@
             </div>
 
             <div class="journey-day-panel" role="tabpanel">
-              <div class="day-panel-head"><div><div class="day-panel-eyebrow">Day 2 · Your Positioning</div><h3 class="day-panel-title">Build a Recruiter-Ready CV &amp; Proof of Work</h3></div><span class="day-panel-format">AI Review + Human Review</span></div>
+              <div class="day-panel-head"><div><div class="day-panel-eyebrow">Day 2 · Your Positioning</div><h3 class="day-panel-title">Build a Recruiter-Ready CV &amp; Proof of Work</h3></div><span class="day-panel-format">AI Reviewer + 24-Point Checklist</span></div>
               <p class="day-panel-summary">Turn three years of articleship into a sharp, one-page story that clears ATS bots and stands out in 15 seconds on a hiring manager's screen.</p>
               <ul class="day-points">
                 <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Company-Wise Selected CVs:</strong> inspect real anonymised fresher CVs that actually got shortlisted at top MNCs &amp; Big 4s.</span></li>
                 <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Section-by-Section Playbooks:</strong> how to describe your CA firm, frame attempts honestly, write domain-specific bullets, and showcase simulations.</span></li>
                 <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>CV Builder (62 templates), 24-Point Checklist &amp; JD Match:</strong> tailor your CV to any job description in minutes.</span></li>
-                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Instant AI CV Reviewer + Personal Human CV Review</strong> from the MSC team, plus 10 ready-to-use Cover Letters.</span></li>
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span><strong>Instant AI CV Reviewer</strong> to score and sharpen your CV, plus 10 ready-to-use Cover Letters.</span></li>
               </ul>
-              <div class="day-tools-strip"><span class="day-tool-chip">CV Builder</span><span class="day-tool-chip">Company-Wise Selected CVs</span><span class="day-tool-chip">24-Point Checklist</span><span class="day-tool-chip">JD Match</span><span class="day-tool-chip">Personal CV Review</span></div>
+              <div class="day-tools-strip"><span class="day-tool-chip">CV Builder</span><span class="day-tool-chip">Company-Wise Selected CVs</span><span class="day-tool-chip">24-Point Checklist</span><span class="day-tool-chip">JD Match</span><span class="day-tool-chip">AI CV Reviewer</span></div>
               <div class="day-outcome-box"><strong>You finish Day 2 with:</strong> a clean, checklist-verified 1-page CV tailored to your domain, plus cover letters ready to send.</div>
               <div class="day-panel-nav"><button type="button" class="day-nav-btn" data-day-step="-1"><i class="fas fa-arrow-left" aria-hidden="true"></i> Day 1</button><button type="button" class="day-nav-btn" data-day-step="1">Next: Day 3 <i class="fas fa-arrow-right" aria-hidden="true"></i></button></div>
             </div>
@@ -744,7 +746,7 @@
           <div class="tool-card" data-category="domain"><div class="tool-card-top"><div class="tool-icon"><i class="fas fa-laptop-code" aria-hidden="true"></i></div><span class="tool-day-tag">Day 1</span></div><h3>18-Domain Job Simulations</h3><p>Experience real fresher deliverables across Stat Audit, FP&amp;A, Direct Tax, FDD, IB, Valuation &amp; 12 more domains — with verifiable work records for your CV.</p></div>
           <div class="tool-card" data-category="domain"><div class="tool-card-top"><div class="tool-icon gold"><i class="fas fa-compass" aria-hidden="true"></i></div><span class="tool-day-tag">Day 1</span></div><h3>Role Fit Quiz &amp; Domain Explorer</h3><p>Match your articleship, interests, and priorities to 1 primary domain + backup, with clear salary ranges, cities, and transition paths.</p></div>
           <div class="tool-card" data-category="cv"><div class="tool-card-top"><div class="tool-icon emerald"><i class="fas fa-file-signature" aria-hidden="true"></i></div><span class="tool-day-tag">Day 2</span></div><h3>Company-Wise Selected CVs &amp; Builder</h3><p>Browse real anonymised CVs shortlisted at top MNCs &amp; Big 4s, craft yours across 62 ATS templates, and pass our 24-Point CV Checklist.</p></div>
-          <div class="tool-card" data-category="cv"><div class="tool-card-top"><div class="tool-icon"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i></div><span class="tool-day-tag">Day 2</span></div><h3>AI CV Reviewer + Human Review + JD Match</h3><p>Get instant AI scoring first, paste any JD to fix missing keywords and skill gaps, and receive a personal human review from the MSC team.</p></div>
+          <div class="tool-card" data-category="cv"><div class="tool-card-top"><div class="tool-icon"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i></div><span class="tool-day-tag">Day 2</span></div><h3>AI CV Reviewer + JD Match</h3><p>Get instant AI scoring, then paste any JD to fix missing keywords and skill gaps.</p></div>
           <div class="tool-card" data-category="cv"><div class="tool-card-top"><div class="tool-icon gold"><i class="fas fa-paper-plane" aria-hidden="true"></i></div><span class="tool-day-tag">Day 3</span></div><h3>Cold Mail Generator &amp; MSC Automail</h3><p>Generate personalised outreach, follow-up, and thank-you mails, search 644 hiring companies, and automate clean outreach from your Gmail.</p></div>
           <div class="tool-card" data-category="cv"><div class="tool-card-top"><div class="tool-icon emerald"><i class="fab fa-linkedin-in" aria-hidden="true"></i></div><span class="tool-day-tag">Day 4</span></div><h3>LinkedIn Optimiser &amp; AI Note Writer</h3><p>Sharpen your profile sections, map exact hiring managers and CA alumni, and draft short referral notes people actually reply to.</p></div>
           <div class="tool-card" data-category="interview"><div class="tool-card-top"><div class="tool-icon"><i class="fas fa-microphone-lines" aria-hidden="true"></i></div><span class="tool-day-tag">Day 5</span></div><h3>Spoken English, Psychometric &amp; Mock GD</h3><p>Practise Versant-style spoken prompts, timed aptitude &amp; psychometric papers, domain MCQs, and structured peer Mock GD rounds.</p></div>
@@ -893,7 +895,7 @@
           </div>
           <div class="faq-item">
             <button type="button" class="faq-trigger" aria-expanded="false"><span>Does MSC guarantee a job or Big 4 placement?</span><span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span></button>
-            <div class="faq-answer">No — and please be wary of anyone who promises a guaranteed job. You are the one applying daily and sitting in the interview room. What we give you is the complete system: every class, 30+ built-in tools, human CV feedback, Hire MSC recruiter visibility, exclusive fresher drives, and weekly live mentorship until you sign your offer.</div>
+            <div class="faq-answer">No — and please be wary of anyone who promises a guaranteed job. You are the one applying daily and sitting in the interview room. What we give you is the complete system: every class, 30+ built-in tools, Hire MSC recruiter visibility, exclusive fresher drives, and weekly live mentorship until you sign your offer.</div>
           </div>
           <div class="faq-item">
             <button type="button" class="faq-trigger" aria-expanded="false"><span>Registrations are closed right now — how do I know when the next batch opens?</span><span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span></button>
@@ -1008,7 +1010,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="script.js?v=20261207.editorial" type="module"></script>
+  <script src="script.js?v=20261219.mobile1" type="module"></script>
   <script src="/scripts/program-chrome.js?v=20261016.1"></script>
   <script src="/scripts/notify-waitlist.js?v=20261031.1"></script>
   <script>

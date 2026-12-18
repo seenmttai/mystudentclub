@@ -623,8 +623,10 @@
                 });
                 const body = await res.json().catch(() => ({}));
                 if (res.ok && body && body.ok && body.answer) { answer = body.answer; kind = body.refused ? 'refused' : ''; }
-                else if (res.status === 429) answer = t.talk_limit;
                 else if (res.status === 401) answer = t.talk_login;
+                // A refusal (daily limit, busy, not allowed) carries the Worker's own plain sentence.
+                else if (body && typeof body.message === 'string' && body.message.trim()) answer = body.message.trim();
+                else if (res.status === 429) answer = t.talk_limit;
             }
         } catch (_) { /* network: the fail line */ }
         state.asking = false;

@@ -1,7 +1,7 @@
 import { getDaysAgo } from './date-utils.js';
 import { assessmentGate, stoppedByCriteria } from './apply-assessment.js';
 import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
-import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
+import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 
 async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) {
     if (!currentSession) {
@@ -40,7 +40,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
 
     } catch (error) {
         console.error("AI Apply Failed:", error);
-        showToast("Server busy, reverting to simple apply", "error");
+        showToast(aiApplyFailMessage(error), "error");
 
         const rawLink = job['Application ID'];
         const emailMatch = rawLink.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
@@ -1194,9 +1194,7 @@ async function handleApplyClick(job, buttonElement, isAiApply = false) {
         buttonElement.disabled = true;
 
         try {
-            const profileData = JSON.parse(localStorage.getItem('userProfileData') || '{}');
-            const cvImages = JSON.parse(localStorage.getItem('userCVImages') || '[]');
-            const emailBody = await generateEmailBody(profileData, cvImages, job);
+            const emailBody = await generateEmailBody(job, job.source_table || state.portalType, supabaseClient, currentSession?.user);
             openMailtoLink(constructMailto(job, emailBody));
         } catch (e) {
             const fallbackBody = generateFallbackEmail(job);

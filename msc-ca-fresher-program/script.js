@@ -339,6 +339,8 @@ const initializeJourneyExplorer = () => {
   const tabs = Array.from(explorer.querySelectorAll(".journey-tab"));
   const panels = Array.from(explorer.querySelectorAll(".journey-day-panel"));
   const toggleAllBtn = document.getElementById("toggleAllDaysBtn");
+  // Phones and tablets show the ten days as one list that opens a day at a time (Aniket, 19 Dec 2026)
+  const compact = window.matchMedia("(max-width: 1024px)");
   let activeIndex = 0;
 
   const selectDay = (index, scrollTab = false) => {
@@ -347,12 +349,33 @@ const initializeJourneyExplorer = () => {
     tabs.forEach((tab, i) => {
       const selected = i === bounded;
       tab.classList.toggle("is-active", selected);
+      tab.classList.toggle("is-done", i < bounded);
       tab.setAttribute("aria-selected", String(selected));
-      if (selected && scrollTab && window.innerWidth <= 1024) {
-        tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-      }
+      tab.setAttribute("aria-expanded", String(selected));
     });
     panels.forEach((panel, i) => panel.classList.toggle("is-active", i === bounded));
+
+    // Bring the opened day's header up under the app header if it is off screen or low on it
+    if (scrollTab && compact.matches && tabs[bounded]) {
+      requestAnimationFrame(() => {
+        const header = document.querySelector(".app-header");
+        const headerBottom = header ? header.getBoundingClientRect().bottom : 72;
+        const top = tabs[bounded].getBoundingClientRect().top;
+        if (top < headerBottom + 4 || top > window.innerHeight * 0.6) {
+          tabs[bounded].scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+  };
+
+  const closeAll = () => {
+    activeIndex = -1;
+    tabs.forEach((tab) => {
+      tab.classList.remove("is-active", "is-done");
+      tab.setAttribute("aria-selected", "false");
+      tab.setAttribute("aria-expanded", "false");
+    });
+    panels.forEach((panel) => panel.classList.remove("is-active"));
   };
 
   tabs.forEach((tab, i) => {
@@ -364,13 +387,23 @@ const initializeJourneyExplorer = () => {
           toggleAllBtn.innerHTML = '<i class="fas fa-layer-group"></i><span>View all 10 days</span>';
         }
       }
+      // In the list, a second tap on the open day closes it, like any dropdown
+      if (compact.matches && i === activeIndex) {
+        closeAll();
+        return;
+      }
       selectDay(i, true);
     });
   });
 
   explorer.querySelectorAll("[data-day-step]").forEach((btn) => {
-    btn.addEventListener("click", () => selectDay(activeIndex + (Number(btn.getAttribute("data-day-step")) || 0), true));
+    btn.addEventListener("click", () => selectDay(Math.max(0, activeIndex) + (Number(btn.getAttribute("data-day-step")) || 0), true));
   });
+
+  // The wide layout always shows one day: if every day was closed in the list, reopen the first
+  const onLayoutChange = () => { if (!compact.matches && activeIndex < 0) selectDay(0, false); };
+  if (compact.addEventListener) compact.addEventListener("change", onLayoutChange);
+  else if (compact.addListener) compact.addListener(onLayoutChange);
 
   if (toggleAllBtn) {
     toggleAllBtn.addEventListener("click", () => {
@@ -383,6 +416,23 @@ const initializeJourneyExplorer = () => {
   }
 
   selectDay(0, false);
+};
+
+// The letter on phones and tablets: page 1 shows, "Read the full note" opens the rest in place (Aniket, 19 Dec 2026)
+const initializeLetter = () => {
+  const section = document.getElementById("the-note");
+  const btn = section && section.querySelector(".letter-next");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    section.classList.add("is-letter-open");
+    btn.setAttribute("aria-expanded", "true");
+    // The button hides once the note is open, so move focus to the newly shown page
+    const next = section.querySelector('[data-letter-page="1"]');
+    if (next) {
+      next.setAttribute("tabindex", "-1");
+      next.focus({ preventScroll: true });
+    }
+  });
 };
 
 const initializeToolkitFilters = () => {
@@ -438,6 +488,7 @@ document.addEventListener("DOMContentLoaded", () => {
   safe(initializeDilemmas, "dilemmas");
   safe(initializeCarousel, "carousel");
   safe(initializeJourneyExplorer, "journeyExplorer");
+  safe(initializeLetter, "letter");
   safe(initializeToolkitFilters, "toolkitFilters");
   safe(initializeFaq, "faq");
 });

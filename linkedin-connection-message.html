@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI LinkedIn Note Generator - My Student Club</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/scripts/supabase-init.js"></script>
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
@@ -415,11 +416,19 @@
     </main>
   </div>
 
-  <script src="/scripts/fresher-note-writer.js?v=20261126-fn1"></script>
+  <script src="/scripts/fresher-note-writer.js?v=20261213-fn3"></script>
   <script>
-    const supabaseUrl = 'https://auth.mystudentclub.com';
-    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0';
-    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+    // The page's one shared client (scripts/supabase-init.js).
+    const supabase = window.supabaseClient || window.getSupabaseClient();
+
+    async function accessToken() {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        return session?.access_token || '';
+      } catch (_) {
+        return '';
+      }
+    }
 
     const dom = {
       form: document.getElementById('note-generator-form'),
@@ -445,6 +454,14 @@
       dom.statusBox.classList.remove('hidden');
     }
 
+    // For text that comes from the Worker: shown as text, never as HTML.
+    function showStatusText(message, isError = false) {
+      dom.statusBox.textContent = message;
+      dom.statusBox.className = `status-box ${isError ? 'status-box-error' : ''}`;
+      dom.statusBox.classList.remove('hidden');
+      if (dom.statusBox.scrollIntoView) dom.statusBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
     async function initialize() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session || !session.user) {
@@ -459,7 +476,7 @@
         const fresher = await window.MSCFresherNoteWriter.isFresherUser(supabase, session.user.id, window.location.search);
         if (fresher) {
           try {
-            await window.MSCFresherNoteWriter.start({ doc: document, storage: window.localStorage });
+            await window.MSCFresherNoteWriter.start({ doc: document, storage: window.localStorage, getToken: accessToken });
             return;
           } catch (error) {
             console.warn('Fresher note writer unavailable, showing the general form:', error);
@@ -499,11 +516,15 @@
         details: dom.targetDetails.value,
       };
 
+      dom.statusBox.classList.add('hidden');
       try {
-
+        // The Worker needs the student's login token.
+        const token = await accessToken();
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = `Bearer ${token}`;
         const response = await fetch('https://emailgenerator.bhansalimanan55.workers.dev/generate-linkedin-note', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             profile_data: userData,
             target_profile_details: targetProfileDetails,
@@ -511,8 +532,9 @@
         });
 
         if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || 'Failed to generate note.');
+          // Refusals are { ok: false, error, message }: show message (a sentence), not error (a code).
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.message || errorData.error || 'Failed to generate note.');
         }
 
         const result = await response.json();
@@ -520,8 +542,9 @@
         updateCharCount(result.linkedin_note);
       } catch (error) {
         console.error('Error generating note:', error);
-        dom.outputArea.textContent = `Sorry, an error occurred: ${error.message}. Please check your profile data and try again.`;
+        dom.outputArea.textContent = '';
         updateCharCount('');
+        showStatusText(`Sorry, the note could not be written: ${error.message}`, true);
       } finally {
         dom.generateBtn.disabled = false;
         dom.generateBtnText.textContent = 'Generate Note';

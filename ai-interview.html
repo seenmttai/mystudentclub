@@ -2850,6 +2850,12 @@
                 }
             } catch (e) {
                 console.error("VAD Initialization failed:", e);
+                if (!interviewScreen.classList.contains('hidden')) {
+                    const blocked = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+                    updateSpeechStatus(blocked
+                        ? "Microphone is blocked. Click the lock icon in the address bar, allow Microphone, then reload this page."
+                        : "Couldn't start your microphone. Check it is connected and not used by another app, then reload this page.", true);
+                }
             }
         }
 
@@ -2916,9 +2922,31 @@
                     setListeningUI(true);
                 };
 
+                // Laptop Chrome: a blocked/missing mic or a speech-service error used to make onend restart
+                // recognition in a tight loop, so the student sat on Q1 with no hint. Stop and say why.
+                let srStopped = false, srRestarts = [];
+                speechRecognition.onerror = (event) => {
+                    const err = event && event.error;
+                    console.warn('SpeechRecognition error:', err);
+                    if (err === 'not-allowed' || err === 'service-not-allowed') {
+                        srStopped = true;
+                        updateSpeechStatus("Microphone is blocked. Click the lock icon in the address bar, allow Microphone, then reload this page.", true);
+                    } else if (err === 'audio-capture') {
+                        srStopped = true;
+                        updateSpeechStatus("No microphone found. Connect or switch on your mic, then reload this page.", true);
+                    } else if (err === 'network' || err === 'language-not-supported') {
+                        srStopped = true; // live captions off; answers are still recorded through the mic
+                    }
+                };
+
                 speechRecognition.onend = () => {
                     setListeningUI(false);
+                    if (srStopped) return;
                     if (!interviewScreen.classList.contains('hidden') && avatar && !avatar.isSpeaking && !isWaitingForAIResponse && !interviewTerminalState) {
+                        const now = Date.now();
+                        srRestarts = srRestarts.filter(t => now - t < 10000);
+                        if (srRestarts.length >= 5) { srStopped = true; return; }
+                        srRestarts.push(now);
                         try { speechRecognition.start(); } catch (e) { }
                     }
                 };

@@ -4272,6 +4272,7 @@ button.fixed-cta-btn {
 .hero-next-batch i {
   color: #2563EB;
   font-size: 13px;
+  flex-shrink: 0;
 }
 
 .hero-next-batch strong {
@@ -4280,9 +4281,13 @@ button.fixed-cta-btn {
   white-space: nowrap;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 @media (max-width: 880px) {
   .hero-next-batch {
-    text-align: center;
+    text-align: left;
     margin-left: auto;
     margin-right: auto;
   }

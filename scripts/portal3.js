@@ -4,7 +4,8 @@ import {
   generateEmailBody,
   showResumeRedirectModal,
   showToast,
-} from "./ai-helper.js";
+  aiApplyFailMessage,
+} from "./ai-helper.js?v=20261213_2";
 import { unlockJobDetails, getCachedUnlockedJob } from "./browser-guard.js";
 import { openApplyLinks, openQueuedApplyLink } from "./apply-links.js";
 import {
@@ -1670,7 +1671,7 @@ function showJobDetail(job) {
           openMailtoLink(targetApplyLink);
         } else {
           // Several comma-separated links: each opens in its own tab.
-          openApplyLinks(unlocked.applicationId, targetApplyLink, document.getElementById("jdExternalApplyBtn"));
+          openApplyLinks(details.applicationId, targetApplyLink, document.getElementById("jdExternalApplyBtn"));
         }
       }
     } catch (error) {
@@ -2012,8 +2013,8 @@ async function handleAiApplyClick(
       `Application for ${job.Category} (Ref: My Student Club)`;
     const aiMailto = `mailto:${email}?subject=${subject}&body=${encodeURIComponent(emailBody)}`;
     if (await recordApplication(job, btnElement)) openMailtoLink(aiMailto);
-  } catch (_) {
-    showToast("Server busy, reverting to simple apply", "error");
+  } catch (error) {
+    showToast(aiApplyFailMessage(error), "error");
     if (await recordApplication(job, btnElement)) setTimeout(() => openMailtoLink(simpleMailtoLink), 3000);
   } finally {
     if (btnText) btnText.textContent = origText;

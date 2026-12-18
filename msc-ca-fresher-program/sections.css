@@ -1210,16 +1210,12 @@ section[id] {
 .notify-status--error { background: #991B1B; }
 
 @media (max-width: 1024px) {
-  .hero-grid, .note-layout, .spine-grid, .journey-explorer, .fit-grid, .certificate-grid-inner, .mentor-editorial-card {
+  .hero-grid, .note-layout, .spine-grid, .fit-grid, .certificate-grid-inner, .mentor-editorial-card {
     grid-template-columns: 1fr;
   }
   .hero-proof-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .proof-cell:nth-child(2) { border-right: none; }
   .proof-cell:nth-child(1), .proof-cell:nth-child(2) { border-bottom: 1px solid var(--ed-border); }
-  .journey-rail { flex-direction: row; overflow-x: auto; padding: 8px; gap: 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .journey-rail::-webkit-scrollbar { display: none; }
-  .journey-tab { flex: 0 0 auto; width: auto; }
-  .journey-explorer.is-all-open .journey-stage { grid-template-columns: 1fr; }
   .toolkit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mentor-photo-frame { max-width: 280px; }
 }
@@ -1244,4 +1240,181 @@ section[id] {
 
 @media (prefers-reduced-motion: reduce) {
   .placed-companies-track { animation: none; }
+}
+
+/* ═══ 19 Dec 2026 (Aniket): hero badges, the letter in pages with a promise card, the 10 days as a list on phones and tablets ═══ */
+
+/* Hero: the batch badge and the programme status share one line, wrapping on narrow phones */
+.hero-badges-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.hero-badges-row .hero-batch-top { margin-bottom: 0; }
+
+/* The letter: three pages, then the promise on a dark card */
+.letter-page { display: flex; flex-direction: column; gap: 15px; }
+.letter-page:focus { outline: none; }
+.letter-progress { display: none; }
+
+.letter-promise {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: #0F172A;
+  color: #E2E8F0;
+  border-radius: 22px;
+  padding: 24px 22px 20px;
+}
+
+.letter-promise > p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  line-height: 1.42;
+  color: #FFFFFF;
+}
+
+.letter-promise .letter-signature-row {
+  margin-top: 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.letter-promise .letter-sig-name { color: #FFFFFF; }
+.letter-promise .letter-sig-title { color: #94A3B8; }
+
+@keyframes noteOpen {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 1024px) {
+  /* Letter: page 1 shows; "Read the full note" opens the other two in place, so the clarity panel isn't buried under a long scroll */
+  .note-section:not(.is-letter-open) .letter-page:not(:first-child) { display: none; }
+  .letter-progress { display: flex; margin-top: 18px; }
+  .is-letter-open .letter-progress { display: none; }
+  .is-letter-open .letter-page:not(:first-child) { animation: noteOpen 0.35s ease-out both; }
+
+  .letter-next {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 1px solid var(--ed-cobalt-border);
+    border-radius: 999px;
+    background: none;
+    font: 700 14px var(--font-sans);
+    color: var(--ed-cobalt);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .letter-next:active { background: var(--ed-cobalt-soft); }
+
+  /* Tablets: keep the letter at a comfortable reading width */
+  .founder-letter-card { max-width: 720px; width: 100%; margin-inline: auto; }
+  .clarity-panel { max-width: 720px; width: 100%; margin-inline: auto; }
+
+  /* Clarity: the answer eases in when a question opens */
+  .dilemma-item.is-active .dilemma-reply { animation: noteOpen 0.3s ease-out both; }
+
+  /* 10-Day Journey: one list of the ten days; tapping a day opens it under its own header, one at a time.
+     The day rail and the panels are interleaved with flex order, so no markup is duplicated. */
+  .view-all-days-btn { display: none; }
+  .curriculum-top-bar { margin-bottom: 20px; }
+
+  .journey-explorer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+  .journey-rail,
+  .journey-stage { display: contents; }
+
+  .journey-rail .journey-tab:nth-child(1) { order: 0; }
+  .journey-rail .journey-tab:nth-child(2) { order: 2; }
+  .journey-rail .journey-tab:nth-child(3) { order: 4; }
+  .journey-rail .journey-tab:nth-child(4) { order: 6; }
+  .journey-rail .journey-tab:nth-child(5) { order: 8; }
+  .journey-rail .journey-tab:nth-child(6) { order: 10; }
+  .journey-rail .journey-tab:nth-child(7) { order: 12; }
+  .journey-rail .journey-tab:nth-child(8) { order: 14; }
+  .journey-rail .journey-tab:nth-child(9) { order: 16; }
+  .journey-rail .journey-tab:nth-child(10) { order: 18; }
+
+  .journey-stage .journey-day-panel:nth-child(1) { order: 1; }
+  .journey-stage .journey-day-panel:nth-child(2) { order: 3; }
+  .journey-stage .journey-day-panel:nth-child(3) { order: 5; }
+  .journey-stage .journey-day-panel:nth-child(4) { order: 7; }
+  .journey-stage .journey-day-panel:nth-child(5) { order: 9; }
+  .journey-stage .journey-day-panel:nth-child(6) { order: 11; }
+  .journey-stage .journey-day-panel:nth-child(7) { order: 13; }
+  .journey-stage .journey-day-panel:nth-child(8) { order: 15; }
+  .journey-stage .journey-day-panel:nth-child(9) { order: 17; }
+  .journey-stage .journey-day-panel:nth-child(10) { order: 19; }
+
+  .journey-tab {
+    flex: none;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    background: var(--ed-surface);
+    border: 1px solid var(--ed-border);
+    border-radius: 16px;
+  }
+
+  .journey-tab::after {
+    content: "\f078";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 12px;
+    margin-left: auto;
+    color: var(--ed-subtle);
+    transition: transform 0.22s ease, color 0.2s ease;
+  }
+
+  .journey-tab-label { font-size: 14.5px; }
+
+  .journey-tab.is-active {
+    background: var(--ed-paper);
+    border-color: var(--ed-paper-edge);
+    border-bottom-color: transparent;
+    border-radius: 16px 16px 0 0;
+    box-shadow: none;
+  }
+
+  .journey-tab.is-active::after { transform: rotate(180deg); color: var(--ed-cobalt); }
+
+  .journey-day-panel {
+    margin-top: -8px;
+    padding: 4px 18px 20px;
+    border-top: 0;
+    border-radius: 0 0 20px 20px;
+    box-shadow: none;
+  }
+
+  .journey-day-panel.is-active { animation: noteOpen 0.3s ease-out both; }
+
+  .day-panel-head { margin-bottom: 10px; }
+  .day-panel-title { font-size: 1.3rem; }
+  .day-panel-summary { margin-bottom: 16px; }
+  .day-points { margin-bottom: 16px; }
+  .day-tools-strip { margin-bottom: 16px; }
+
+  /* The list itself moves between days, so Previous / Next go */
+  .day-panel-nav { display: none; }
+}
+
+@media (min-width: 681px) and (max-width: 1024px) {
+  .journey-day-panel { padding: 6px 26px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-letter-open .letter-page:not(:first-child),
+  .dilemma-item.is-active .dilemma-reply,
+  .journey-day-panel.is-active { animation: none; }
+  .journey-tab::after { transition: none; }
 }

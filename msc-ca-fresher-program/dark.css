@@ -117,3 +117,9 @@
   background: rgba(74, 139, 255, 0.16);
   color: #93C5FD;
 }
+
+/* The promise card under the letter stays dark; in dark mode lift it off the page a little (19 Dec 2026) */
+:root[data-theme="dark"] .letter-promise {
+  background: #17223B;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
