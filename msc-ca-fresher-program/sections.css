@@ -975,6 +975,10 @@ section[id] {
   gap: 16px;
 }
 
+.letter-page:focus {
+  outline: none;
+}
+
 .letter-progress,
 .note-snap {
   display: none;
@@ -4225,5 +4229,85 @@ html.cta-in-header.ed-pager {
 
   .is-letter-open .letter-page:not(:first-child) {
     animation: fadeSlideIn 0.35s ease-out;
+  }
+}
+
+/* ─── Review fixes (19 Dec 2026) ─── */
+
+/* Short laptop screens (under 700px tall, or narrow and under 760px): the pinned letter card must fit between the header
+   and the dock, so its type scales with the screen height (the sizes above stay the ceiling) */
+@media (min-width: 1025px) and (min-height: 640px) and (max-height: 700px),
+  (min-width: 1025px) and (max-width: 1280px) and (min-height: 640px) and (max-height: 760px) {
+  .note-story .founder-letter-card {
+    padding-top: clamp(16px, 2.6vh, 28px);
+    padding-bottom: clamp(16px, 2.6vh, 26px);
+    column-gap: clamp(32px, 3.4vw, 56px);
+  }
+
+  .note-story .letter-top-meta {
+    padding-bottom: 8px;
+    margin-bottom: clamp(8px, 1.4vh, 14px);
+  }
+
+  .note-story .letter-salutation {
+    font-size: clamp(1.7rem, 4.6vh, 2.5rem);
+    margin-bottom: clamp(8px, 1.6vh, 14px);
+  }
+
+  .note-story .letter-body {
+    font-size: clamp(14.5px, 2.25vh, 16.5px);
+    line-height: 1.55;
+  }
+
+  .note-story .letter-page {
+    gap: clamp(8px, 1.5vh, 12px);
+  }
+
+  .note-story .letter-pullquote {
+    padding: 10px 18px;
+    font-size: clamp(1.15rem, 2.8vh, 1.4rem);
+  }
+
+  .note-story .letter-promise {
+    gap: 14px;
+    padding: clamp(18px, 3vh, 26px) clamp(18px, 2vw, 26px);
+  }
+
+  .note-story .letter-promise > p {
+    font-size: clamp(1.15rem, 2.9vh, 1.45rem);
+  }
+
+  .note-story .letter-promise .letter-sig-name {
+    font-size: clamp(1.35rem, 3.4vh, 1.75rem);
+  }
+}
+
+/* Wide but very short windows (a laptop at 150% scaling): no pinned letter, so let it use the full width */
+@media (min-width: 1025px) and (max-height: 639.98px) {
+  #the-note .note-layout {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 900px;
+    margin-inline: auto;
+  }
+}
+
+/* The side menu locks the page with overflow: hidden on <body>, which would unpin the letter card behind it.
+   Keep the body unclipped vertically; the pager holds the page still while the menu is open. */
+html.note-story body {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+/* With JS the day list puts each day's content right after its header in the page, so the flex order is not needed */
+@media (max-width: 1024px) {
+  .journey-explorer.is-list .journey-rail > .journey-tab:nth-child(n),
+  .journey-explorer.is-list .journey-rail > .journey-day-panel:nth-child(n) {
+    order: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-letter-open .letter-page:not(:first-child) {
+    animation: none;
   }
 }

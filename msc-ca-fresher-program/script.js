@@ -365,6 +365,17 @@ const initializeDilemmas = () => {
       }
     });
   });
+
+  // Closing every question on a tablet and then turning it to landscape would leave the desktop answer card empty
+  const wide = window.matchMedia("(min-width: 1025px) and (min-height: 640px)");
+  const keepOneOpen = () => {
+    if (!wide.matches || items.some((el) => el.classList.contains("is-active"))) return;
+    items[0].classList.add("is-active");
+    const btn = items[0].querySelector(".dilemma-trigger");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+  };
+  if (wide.addEventListener) wide.addEventListener("change", keepOneOpen);
+  else if (wide.addListener) wide.addListener(keepOneOpen);
 };
 
 /* ─── INTERACTIVE 10-DAY JOURNEY EXPLORER ─── */
@@ -375,6 +386,7 @@ const initializeJourneyExplorer = () => {
   const tabs = Array.from(explorer.querySelectorAll(".journey-tab"));
   const panels = Array.from(explorer.querySelectorAll(".journey-day-panel"));
   const toggleAllBtn = document.getElementById("toggleAllDaysBtn");
+  const compact = window.matchMedia("(max-width: 1024px)");
 
   let activeIndex = 0;
 
@@ -386,8 +398,7 @@ const initializeJourneyExplorer = () => {
       const selected = i === bounded;
       tab.classList.toggle("is-active", selected);
       tab.classList.toggle("is-done", i < bounded);
-      tab.setAttribute("aria-selected", String(selected));
-      tab.setAttribute("aria-expanded", String(selected));
+      tab.setAttribute(compact.matches ? "aria-expanded" : "aria-selected", String(selected));
     });
 
     panels.forEach((panel, i) => {
@@ -406,15 +417,56 @@ const initializeJourneyExplorer = () => {
     }
   };
 
-  const compact = window.matchMedia("(max-width: 1024px)");
   const closeAll = () => {
     activeIndex = -1;
     tabs.forEach((tab) => {
       tab.classList.remove("is-active", "is-done");
-      tab.setAttribute("aria-selected", "false");
       tab.setAttribute("aria-expanded", "false");
     });
     panels.forEach((panel) => panel.classList.remove("is-active"));
+  };
+
+  // Phones and tablets: each day's content sits right after its own header in the page, so a screen reader hears
+  // them in order, and the days are plain expand/collapse buttons. Wider screens: a tab list with one panel area.
+  const rail = explorer.querySelector(".journey-rail");
+  const stage = explorer.querySelector(".journey-stage");
+  tabs.forEach((tab, i) => {
+    const panel = panels[i];
+    if (!panel) return;
+    if (!tab.id) tab.id = `journeyTab${i}`;
+    if (!panel.id) panel.id = `journeyDay${i}`;
+    tab.setAttribute("aria-controls", panel.id);
+    panel.setAttribute("aria-labelledby", tab.id);
+  });
+  const arrange = () => {
+    const list = compact.matches;
+    explorer.classList.toggle("is-list", list);
+    if (list) {
+      explorer.classList.remove("is-all-open");
+      if (rail) rail.removeAttribute("role");
+      tabs.forEach((tab, i) => {
+        tab.removeAttribute("role");
+        tab.removeAttribute("aria-selected");
+        tab.setAttribute("aria-expanded", String(i === activeIndex));
+        if (panels[i]) {
+          panels[i].setAttribute("role", "region");
+          tab.after(panels[i]);
+        }
+      });
+    } else {
+      if (rail) rail.setAttribute("role", "tablist");
+      tabs.forEach((tab, i) => {
+        tab.setAttribute("role", "tab");
+        tab.removeAttribute("aria-expanded");
+        tab.setAttribute("aria-selected", String(i === activeIndex));
+      });
+      panels.forEach((panel) => {
+        panel.setAttribute("role", "tabpanel");
+        if (stage) stage.appendChild(panel);
+      });
+      // The wide layout always shows one day, even if every day was closed in the list
+      if (activeIndex < 0) selectDay(0, false);
+    }
   };
 
   tabs.forEach((tab, i) => {
@@ -438,7 +490,7 @@ const initializeJourneyExplorer = () => {
   explorer.querySelectorAll("[data-day-step]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const delta = Number(btn.getAttribute("data-day-step")) || 0;
-      selectDay(activeIndex + delta, true);
+      selectDay(Math.max(0, activeIndex) + delta, true);
     });
   });
 
@@ -452,6 +504,9 @@ const initializeJourneyExplorer = () => {
     });
   }
 
+  arrange();
+  if (compact.addEventListener) compact.addEventListener("change", arrange);
+  else if (compact.addListener) compact.addListener(arrange);
   selectDay(0, false);
 };
 
@@ -646,7 +701,8 @@ function initializePager() {
     raf = requestAnimationFrame(step);
   };
 
-  // One screen up or down. A screen taller than the window is read in steps of most of a window.
+  // One screen up or down. A screen taller than the window is read in steps of most of a window, the last step
+  // ending flush with its bottom, so nothing is skipped however little it overflows.
   const go = (dir) => {
     const y = window.scrollY;
     const list = stops();
@@ -654,13 +710,20 @@ function initializePager() {
     if (dir > 0) {
       const next = list.find((s) => s > y + 4);
       if (next === undefined) return;
-      glide(next - y > vh * 1.1 ? y + vh * 0.85 : next);
+      glide(next - y > vh + 4 ? Math.min(y + vh * 0.85, next - vh) : next);
     } else {
       const prev = list.filter((s) => s < y - 4).pop();
       if (prev === undefined) return;
-      glide(y - prev > vh * 1.1 ? y - vh * 0.85 : prev);
+      glide(y - prev > vh + 4 ? Math.max(y - vh * 0.85, prev) : prev);
     }
   };
+
+  const menuOpen = () => {
+    const menu = document.getElementById("expandedMenu");
+    return !!(menu && menu.classList.contains("active"));
+  };
+  // A reader who has pinch-zoomed in pans freely
+  const zoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.01);
 
   // Something that scrolls on its own (the side menu, a long list) keeps its normal wheel.
   const scrollsItself = (el, dy) => {
@@ -674,9 +737,10 @@ function initializePager() {
   };
 
   window.addEventListener("wheel", (e) => {
-    if (!on() || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    if (!on() || e.ctrlKey || zoomed() || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
     if ((e.target.closest && e.target.closest(".expanded-menu")) || scrollsItself(e.target, e.deltaY)) return;
     e.preventDefault();
+    if (menuOpen()) return; // the page stays put behind the open menu
     const now = performance.now();
     const newGesture = now - lastWheel > 220; // a trackpad's flick keeps sending events; one flick is one screen
     lastWheel = now;
@@ -685,9 +749,11 @@ function initializePager() {
   }, { passive: false });
 
   window.addEventListener("keydown", (e) => {
-    if (!on() || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!on() || e.altKey || e.ctrlKey || e.metaKey || zoomed() || menuOpen()) return;
     const t = e.target;
-    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    // Space presses a focused button or link; the arrow and page keys still move the page after a click
+    if (e.key === " " && t && t.closest && t.closest("button, a, [role='button']")) return;
     const down = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey);
     const up = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
     if (!down && !up) return;
@@ -716,7 +782,7 @@ function initializePager() {
     const next = list.find((s) => s >= y);
     const prev = list.filter((s) => s <= y).pop();
     if (next === undefined || prev === undefined || next === prev) return;
-    if (next - prev > window.innerHeight * 1.1) return; // inside a tall screen: stay where the reader is
+    if (next - prev > window.innerHeight + 4) return; // inside a tall screen: stay where the reader is
     glide(y - prev < next - y ? prev : next);
   });
 
@@ -784,6 +850,11 @@ function initializeNoteStory() {
   const place = () => {
     root.classList.toggle("note-story", desktop.matches);
     current = -1;
+    // In the pinned story the button scrolls; elsewhere it opens the rest of the note
+    if (next) {
+      if (desktop.matches) next.removeAttribute("aria-expanded");
+      else next.setAttribute("aria-expanded", String(section.classList.contains("is-letter-open")));
+    }
     update();
   };
 
@@ -792,6 +863,12 @@ function initializeNoteStory() {
       // Phones and tablets show the first page and this button; it opens the rest of the letter in place
       if (!root.classList.contains("note-story")) {
         section.classList.add("is-letter-open");
+        next.setAttribute("aria-expanded", "true");
+        // The button hides once the note is open, so focus moves to the page that just appeared
+        if (pages[1]) {
+          pages[1].setAttribute("tabindex", "-1");
+          pages[1].focus({ preventScroll: true });
+        }
         return;
       }
       const target = current < pages.length - 1 ? top() + step() * (current + 1) : top() + section.offsetHeight;

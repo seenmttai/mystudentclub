@@ -24,7 +24,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="../scripts/portal-style.css?v=20261008.1">
-  <link rel="stylesheet" href="sections.css?v=20261219.mobile1">
+  <link rel="stylesheet" href="sections.css?v=20261219.review2">
   <link rel="stylesheet" href="footer.css?v=20261006.16">
 
   <!-- Scripts for Auth, Waitlist & Firebase -->
@@ -209,7 +209,7 @@
                 Nobody teaches you what happens the morning after CA Final.
               </h2>
 
-              <div class="letter-body">
+              <div class="letter-body" id="letterBody">
                 <div class="letter-page is-current" data-letter-page="0">
                   <p>
                     Whether you're waiting for your Nov’26 CA Final results or you just cleared — I know the exact noise running in your head right now.
@@ -239,7 +239,7 @@
               <div class="letter-progress">
                 <span class="letter-progress-count" aria-live="polite"><b>1</b> / 3</span>
                 <span class="letter-progress-bar" aria-hidden="true"><i></i></span>
-                <button type="button" class="letter-next">Keep reading <span aria-hidden="true">↓</span></button>
+                <button type="button" class="letter-next" aria-controls="letterBody">Keep reading <span aria-hidden="true">↓</span></button>
               </div>
             </div>
 
@@ -1392,7 +1392,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="script.js?v=20261219.mobile1" type="module"></script>
+  <script src="script.js?v=20261219.review2" type="module"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       // Drawer Menu
