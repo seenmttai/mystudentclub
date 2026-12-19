@@ -27,11 +27,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Site styles (synced from master) -->
-  <link rel="stylesheet" href="sections.css?v=20261219.review1">
+  <link rel="stylesheet" href="sections.css?v=20261219.lms1">
   <link rel="stylesheet" href="footer.css?v=20261006.16">
   <!-- Mobile WebView layer: Airy Flow header/drawer, responsive + dark-mode overrides -->
   <link rel="stylesheet" href="header.css?v=20261016.1">
-  <link rel="stylesheet" href="dark.css?v=20261219.review1">
+  <link rel="stylesheet" href="dark.css?v=20261219.lms1">
   <link rel="stylesheet" href="/scripts/program-mobile.css?v=20261016.2">
 
   <!-- Supabase & Firebase -->
@@ -734,27 +734,78 @@
           </p>
         </div>
 
-        <div class="toolkit-filters" role="group" aria-label="Filter LMS Tools by Category">
-          <button type="button" class="toolkit-filter-btn is-active" data-filter="all" aria-pressed="true">All Highlights</button>
-          <button type="button" class="toolkit-filter-btn" data-filter="domain" aria-pressed="false">Domain &amp; Simulations</button>
-          <button type="button" class="toolkit-filter-btn" data-filter="cv" aria-pressed="false">CV &amp; Outreach</button>
-          <button type="button" class="toolkit-filter-btn" data-filter="interview" aria-pressed="false">Interviews &amp; Tests</button>
-          <button type="button" class="toolkit-filter-btn" data-filter="campus" aria-pressed="false">Campus &amp; Offers</button>
-        </div>
-
-        <div class="toolkit-grid">
-          <div class="tool-card" data-category="domain"><div class="tool-card-top"><div class="tool-icon"><i class="fas fa-laptop-code" aria-hidden="true"></i></div><span class="tool-day-tag">Day 1</span></div><h3>18-Domain Job Simulations</h3><p>Experience real fresher deliverables across Stat Audit, FP&amp;A, Direct Tax, FDD, IB, Valuation &amp; 12 more domains — with verifiable work records for your CV.</p></div>
-          <div class="tool-card" data-category="domain"><div class="tool-card-top"><div class="tool-icon gold"><i class="fas fa-compass" aria-hidden="true"></i></div><span class="tool-day-tag">Day 1</span></div><h3>Role Fit Quiz &amp; Domain Explorer</h3><p>Match your articleship, interests, and priorities to 1 primary domain + backup, with clear salary ranges, cities, and transition paths.</p></div>
-          <div class="tool-card" data-category="cv"><div class="tool-card-top"><div class="tool-icon emerald"><i class="fas fa-file-signature" aria-hidden="true"></i></div><span class="tool-day-tag">Day 2</span></div><h3>Company-Wise Selected CVs &amp; Builder</h3><p>Browse real anonymised CVs shortlisted at top MNCs &amp; Big 4s, craft yours across 62 ATS templates, and pass our 24-Point CV Checklist.</p></div>
-          <div class="tool-card" data-category="cv"><div class="tool-card-top"><div class="tool-icon"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i></div><span class="tool-day-tag">Day 2</span></div><h3>AI CV Reviewer + JD Match</h3><p>Get instant AI scoring, then paste any JD to fix missing keywords and skill gaps.</p></div>
-          <div class="tool-card" data-category="cv"><div class="tool-card-top"><div class="tool-icon gold"><i class="fas fa-paper-plane" aria-hidden="true"></i></div><span class="tool-day-tag">Day 3</span></div><h3>Cold Mail Generator &amp; MSC Automail</h3><p>Generate personalised outreach, follow-up, and thank-you mails, search 644 hiring companies, and automate clean outreach from your Gmail.</p></div>
-          <div class="tool-card" data-category="cv"><div class="tool-card-top"><div class="tool-icon emerald"><i class="fab fa-linkedin-in" aria-hidden="true"></i></div><span class="tool-day-tag">Day 4</span></div><h3>LinkedIn Optimiser &amp; AI Note Writer</h3><p>Sharpen your profile sections, map exact hiring managers and CA alumni, and draft short referral notes people actually reply to.</p></div>
-          <div class="tool-card" data-category="interview"><div class="tool-card-top"><div class="tool-icon"><i class="fas fa-microphone-lines" aria-hidden="true"></i></div><span class="tool-day-tag">Day 5</span></div><h3>Spoken English, Psychometric &amp; Mock GD</h3><p>Practise Versant-style spoken prompts, timed aptitude &amp; psychometric papers, domain MCQs, and structured peer Mock GD rounds.</p></div>
-          <div class="tool-card" data-category="interview"><div class="tool-card-top"><div class="tool-icon gold"><i class="fas fa-robot" aria-hidden="true"></i></div><span class="tool-day-tag">Day 6</span></div><h3>AI Interview Bot &amp; Technical Case Simulator</h3><p>Speak your answers aloud across HR, behavioural, guesstimate, financial modelling, and domain case rounds with structured feedback.</p></div>
-          <div class="tool-card" data-category="interview"><div class="tool-card-top"><div class="tool-icon emerald"><i class="fas fa-building-columns" aria-hidden="true"></i></div><span class="tool-day-tag">Day 6</span></div><h3>Company Interview Intelligence</h3><p>Know how specific recruiters structure rounds, who interviews, and what technicals they probe — paired with 10 updated domain booklets.</p></div>
-          <div class="tool-card" data-category="campus"><div class="tool-card-top"><div class="tool-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div><span class="tool-day-tag">Day 7</span></div><h3>ICAI Campus Predictor &amp; Consent Planner</h3><p>Built on 513 real MSC candidate profiles so you choose your bigger/smaller centre and plan your 4 consents on evidence, not rumours.</p></div>
-          <div class="tool-card" data-category="campus"><div class="tool-card-top"><div class="tool-icon gold"><i class="fas fa-scale-balanced" aria-hidden="true"></i></div><span class="tool-day-tag">Day 8</span></div><h3>CTC-to-In-Hand &amp; Offer Comparer</h3><p>Calculate real monthly in-hand after PF &amp; TDS, spot clawback traps, and compare multiple offers side by side before saying yes.</p></div>
-          <div class="tool-card" data-category="campus"><div class="tool-card-top"><div class="tool-icon emerald"><i class="fas fa-bell" aria-hidden="true"></i></div><span class="tool-day-tag">Day 0–9</span></div><h3>Hire MSC Visibility &amp; Domain Vacancy Alerts</h3><p>Activate your profile for partner HRs on Hire MSC, get domain + city daily fresher alerts, and track every application in one place.</p></div>
+        <!-- Inside the LMS as an app window (Aniket, 19 Dec 2026): categories on the left, the tools in the middle and the
+             chosen tool on the right. On phones and tablets the categories scroll sideways and each tool opens in place. -->
+        <div class="lms-window">
+          <div class="lms-bar" aria-hidden="true">
+            <span class="lms-dots"><i></i><i></i><i></i></span>
+            <span class="lms-url"><i class="fas fa-lock"></i> lms.mystudentclub.com<span class="lms-url-extra"> · CA Fresher Program</span></span>
+          </div>
+          <div class="lms-body">
+            <div class="lms-side">
+              <span class="lms-side-label" id="lmsCatsLabel">Your toolkit</span>
+              <div class="lms-cats" role="group" aria-labelledby="lmsCatsLabel">
+                <button type="button" class="lms-cat is-active" data-filter="all" aria-pressed="true"><i class="fas fa-grip" aria-hidden="true"></i><span>All tools</span><b>12</b></button>
+                <button type="button" class="lms-cat" data-filter="domain" aria-pressed="false"><i class="fas fa-compass" aria-hidden="true"></i><span>Domain &amp; Simulations</span><b>2</b></button>
+                <button type="button" class="lms-cat" data-filter="cv" aria-pressed="false"><i class="fas fa-file-signature" aria-hidden="true"></i><span>CV &amp; Outreach</span><b>4</b></button>
+                <button type="button" class="lms-cat" data-filter="interview" aria-pressed="false"><i class="fas fa-microphone-lines" aria-hidden="true"></i><span>Interviews &amp; Tests</span><b>3</b></button>
+                <button type="button" class="lms-cat" data-filter="campus" aria-pressed="false"><i class="fas fa-building-columns" aria-hidden="true"></i><span>Campus &amp; Offers</span><b>3</b></button>
+              </div>
+              <p class="lms-side-note">12 highlights here. 36 tools in all, opening day by day.</p>
+            </div>
+            <div class="lms-tools">
+              <div class="lms-tool is-selected" data-category="domain" data-day="1">
+                <button type="button" class="lms-tool-btn" aria-expanded="true" aria-controls="lmsTool1"><span class="lms-tool-icon"><i class="fas fa-laptop-code" aria-hidden="true"></i></span><span class="lms-tool-day">Day 1</span><span class="lms-tool-name">18-Domain Job Simulations</span></button>
+                <p class="lms-tool-desc" id="lmsTool1">Experience real fresher deliverables across Stat Audit, FP&amp;A, Direct Tax, FDD, IB, Valuation &amp; 12 more domains — with verifiable work records for your CV.</p>
+              </div>
+              <div class="lms-tool" data-category="domain" data-day="1">
+                <button type="button" class="lms-tool-btn" aria-expanded="false" aria-controls="lmsTool2"><span class="lms-tool-icon gold"><i class="fas fa-compass" aria-hidden="true"></i></span><span class="lms-tool-day">Day 1</span><span class="lms-tool-name">Role Fit Quiz &amp; Domain Explorer</span></button>
+                <p class="lms-tool-desc" id="lmsTool2">Match your articleship, interests, and priorities to 1 primary domain + backup, with clear salary ranges, cities, and transition paths.</p>
+              </div>
+              <div class="lms-tool" data-category="cv" data-day="2">
+                <button type="button" class="lms-tool-btn" aria-expanded="false" aria-controls="lmsTool3"><span class="lms-tool-icon emerald"><i class="fas fa-file-signature" aria-hidden="true"></i></span><span class="lms-tool-day">Day 2</span><span class="lms-tool-name">Company-Wise Selected CVs &amp; Builder</span></button>
+                <p class="lms-tool-desc" id="lmsTool3">Browse real anonymised CVs shortlisted at top MNCs &amp; Big 4s, craft yours across 62 ATS templates, and pass our 24-Point CV Checklist.</p>
+              </div>
+              <div class="lms-tool" data-category="cv" data-day="2">
+                <button type="button" class="lms-tool-btn" aria-expanded="false" aria-controls="lmsTool4"><span class="lms-tool-icon"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i></span><span class="lms-tool-day">Day 2</span><span class="lms-tool-name">AI CV Reviewer + JD Match</span></button>
+                <p class="lms-tool-desc" id="lmsTool4">Get instant AI scoring, then paste any JD to fix missing keywords and skill gaps.</p>
+              </div>
+              <div class="lms-tool" data-category="cv" data-day="3">
+                <button type="button" class="lms-tool-btn" aria-expanded="false" aria-controls="lmsTool5"><span class="lms-tool-icon gold"><i class="fas fa-paper-plane" aria-hidden="true"></i></span><span class="lms-tool-day">Day 3</span><span class="lms-tool-name">Cold Mail Generator &amp; MSC Automail</span></button>
+                <p class="lms-tool-desc" id="lmsTool5">Generate personalised outreach, follow-up, and thank-you mails, search 644 hiring companies, and automate clean outreach from your Gmail.</p>
+              </div>
+              <div class="lms-tool" data-category="cv" data-day="4">
+                <button type="button" class="lms-tool-btn" aria-expanded="false" aria-controls="lmsTool6"><span class="lms-tool-icon emerald"><i class="fab fa-linkedin-in" aria-hidden="true"></i></span><span class="lms-tool-day">Day 4</span><span class="lms-tool-name">LinkedIn Optimiser &amp; AI Note Writer</span></button>
+                <p class="lms-tool-desc" id="lmsTool6">Sharpen your profile sections, map exact hiring managers and CA alumni, and draft short referral notes people actually reply to.</p>
+              </div>
+              <div class="lms-tool" data-category="interview" data-day="5">
+                <button type="button" class="lms-tool-btn" aria-expanded="false" aria-controls="lmsTool7"><span class="lms-tool-icon"><i class="fas fa-microphone-lines" aria-hidden="true"></i></span><span class="lms-tool-day">Day 5</span><span class="lms-tool-name">Spoken English, Psychometric &amp; Mock GD</span></button>
+                <p class="lms-tool-desc" id="lmsTool7">Practise Versant-style spoken prompts, timed aptitude &amp; psychometric papers, domain MCQs, and structured peer Mock GD rounds.</p>
+              </div>
+              <div class="lms-tool" data-category="interview" data-day="6">
+                <button type="button" class="lms-tool-btn" aria-expanded="false" aria-controls="lmsTool8"><span class="lms-tool-icon gold"><i class="fas fa-robot" aria-hidden="true"></i></span><span class="lms-tool-day">Day 6</span><span class="lms-tool-name">AI Interview Bot &amp; Technical Case Simulator</span></button>
+                <p class="lms-tool-desc" id="lmsTool8">Speak your answers aloud across HR, behavioural, guesstimate, financial modelling, and domain case rounds with structured feedback.</p>
+              </div>
+              <div class="lms-tool" data-category="interview" data-day="6">
+                <button type="button" class="lms-tool-btn" aria-expanded="false" aria-controls="lmsTool9"><span class="lms-tool-icon emerald"><i class="fas fa-building-columns" aria-hidden="true"></i></span><span class="lms-tool-day">Day 6</span><span class="lms-tool-name">Company Interview Intelligence</span></button>
+                <p class="lms-tool-desc" id="lmsTool9">Know how specific recruiters structure rounds, who interviews, and what technicals they probe — paired with 10 updated domain booklets.</p>
+              </div>
+              <div class="lms-tool" data-category="campus" data-day="7">
+                <button type="button" class="lms-tool-btn" aria-expanded="false" aria-controls="lmsTool10"><span class="lms-tool-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></span><span class="lms-tool-day">Day 7</span><span class="lms-tool-name">ICAI Campus Predictor &amp; Consent Planner</span></button>
+                <p class="lms-tool-desc" id="lmsTool10">Built on 513 real MSC candidate profiles so you choose your bigger/smaller centre and plan your 4 consents on evidence, not rumours.</p>
+              </div>
+              <div class="lms-tool" data-category="campus" data-day="8">
+                <button type="button" class="lms-tool-btn" aria-expanded="false" aria-controls="lmsTool11"><span class="lms-tool-icon gold"><i class="fas fa-scale-balanced" aria-hidden="true"></i></span><span class="lms-tool-day">Day 8</span><span class="lms-tool-name">CTC-to-In-Hand &amp; Offer Comparer</span></button>
+                <p class="lms-tool-desc" id="lmsTool11">Calculate real monthly in-hand after PF &amp; TDS, spot clawback traps, and compare multiple offers side by side before saying yes.</p>
+              </div>
+              <div class="lms-tool" data-category="campus" data-day="all">
+                <button type="button" class="lms-tool-btn" aria-expanded="false" aria-controls="lmsTool12"><span class="lms-tool-icon emerald"><i class="fas fa-bell" aria-hidden="true"></i></span><span class="lms-tool-day">Day 0–9</span><span class="lms-tool-name">Hire MSC Visibility &amp; Domain Vacancy Alerts</span></button>
+                <p class="lms-tool-desc" id="lmsTool12">Activate your profile for partner HRs on Hire MSC, get domain + city daily fresher alerts, and track every application in one place.</p>
+              </div>
+            </div>
+            <!-- Wider screens: the chosen tool, filled in by script.js from the tool list -->
+            <aside class="lms-detail" aria-live="polite" aria-label="Chosen tool"></aside>
+          </div>
         </div>
       </div>
     </section>
@@ -1010,7 +1061,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="script.js?v=20261219.review1" type="module"></script>
+  <script src="script.js?v=20261219.lms1" type="module"></script>
   <script src="/scripts/program-chrome.js?v=20261016.1"></script>
   <script src="/scripts/notify-waitlist.js?v=20261031.1"></script>
   <script>

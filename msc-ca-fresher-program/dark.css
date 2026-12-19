@@ -106,7 +106,6 @@
 
 :root[data-theme="dark"] .linkedin-pill-btn,
 :root[data-theme="dark"] .view-all-days-btn[aria-pressed="true"],
-:root[data-theme="dark"] .toolkit-filter-btn.is-active,
 :root[data-theme="dark"] .fixed-cta .notify-me-footer-btn {
   background: #4A8BFF;
   border-color: #4A8BFF;
@@ -122,4 +121,17 @@
 :root[data-theme="dark"] .letter-promise {
   background: #17223B;
   border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+/* Inside the LMS window (19 Dec 2026): the counts on the chosen category read dark on the light cobalt, as the other active pills do */
+:root[data-theme="dark"] .lms-cat.is-active b {
+  color: #061024;
+}
+
+:root[data-theme="dark"] .lms-dots i {
+  opacity: 0.85;
+}
+
+:root[data-theme="dark"] .lms-tool.is-selected {
+  box-shadow: 0 10px 24px -14px rgba(74, 139, 255, 0.55);
 }
