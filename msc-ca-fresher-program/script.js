@@ -510,27 +510,129 @@ const initializeJourneyExplorer = () => {
   selectDay(0, false);
 };
 
-/* ─── INTERACTIVE LMS TOOLKIT FILTERS ─── */
-const initializeToolkitFilters = () => {
-  const buttons = Array.from(document.querySelectorAll(".toolkit-filter-btn"));
-  const cards = Array.from(document.querySelectorAll(".tool-card"));
-  if (!buttons.length || !cards.length) return;
+/* ─── INSIDE THE LMS: APP WINDOW ───
+   Wide screens: one tool is always chosen and shown in the right pane.
+   Phones and tablets: each tool opens in place; a second tap closes it. */
+const initializeLmsWindow = () => {
+  const win = document.querySelector(".lms-window");
+  if (!win) return;
+  const cats = Array.from(win.querySelectorAll(".lms-cat"));
+  const tools = Array.from(win.querySelectorAll(".lms-tool"));
+  const detail = win.querySelector(".lms-detail");
+  if (!tools.length) return;
 
-  buttons.forEach((btn) => {
+  const wide = window.matchMedia("(min-width: 1025px)");
+  if (detail && !detail.id) detail.id = "lmsDetail";
+
+  const make = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  };
+
+  const renderDetail = (tool) => {
+    if (!detail) return;
+    detail.textContent = "";
+    if (!tool) return;
+    const icon = tool.querySelector(".lms-tool-icon");
+    const name = tool.querySelector(".lms-tool-name");
+    const desc = tool.querySelector(".lms-tool-desc");
+    const dayLabel = tool.querySelector(".lms-tool-day");
+    const day = tool.getAttribute("data-day") || "";
+    const allDays = day === "all";
+    const dayNum = parseInt(day, 10);
+
+    if (icon) {
+      const iconCopy = icon.cloneNode(true);
+      iconCopy.setAttribute("aria-hidden", "true");
+      detail.appendChild(iconCopy);
+    }
+    detail.appendChild(make("span", "lms-detail-day", dayLabel ? dayLabel.textContent : ""));
+    detail.appendChild(make("h3", "lms-detail-name", name ? name.textContent : ""));
+    detail.appendChild(make("p", "lms-detail-desc", desc ? desc.textContent : ""));
+
+    const track = make("div", "lms-track");
+    track.appendChild(make("span", "", allDays
+      ? "Open on every day of the 10-day roadmap"
+      : "Opens on Day " + dayNum + " of the 10-day roadmap"));
+    const bars = make("div", "lms-track-bars");
+    bars.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 10; i += 1) {
+      bars.appendChild(make("span", allDays || i === dayNum ? "is-on" : ""));
+    }
+    track.appendChild(bars);
+    detail.appendChild(track);
+  };
+
+  const sync = () => {
+    const isWide = wide.matches;
+    tools.forEach((tool) => {
+      const btn = tool.querySelector(".lms-tool-btn");
+      const desc = tool.querySelector(".lms-tool-desc");
+      if (!btn) return;
+      const on = tool.classList.contains("is-selected");
+      if (isWide) {
+        btn.removeAttribute("aria-expanded");
+        btn.setAttribute("aria-pressed", String(on));
+        if (detail) btn.setAttribute("aria-controls", detail.id);
+      } else {
+        btn.removeAttribute("aria-pressed");
+        btn.setAttribute("aria-expanded", String(on));
+        if (desc && desc.id) btn.setAttribute("aria-controls", desc.id);
+      }
+    });
+    renderDetail(isWide ? tools.find((t) => t.classList.contains("is-selected")) : null);
+  };
+
+  const select = (tool) => {
+    tools.forEach((t) => t.classList.toggle("is-selected", t === tool));
+    sync();
+  };
+
+  const firstVisible = () => tools.find((t) => !t.classList.contains("is-hidden")) || null;
+
+  // Wide screens always show a chosen tool
+  const ensureSelection = () => {
+    const current = tools.find((t) => t.classList.contains("is-selected"));
+    if (wide.matches && (!current || current.classList.contains("is-hidden"))) {
+      select(firstVisible());
+    } else if (current && current.classList.contains("is-hidden")) {
+      select(null);
+    } else {
+      sync();
+    }
+  };
+
+  tools.forEach((tool) => {
+    const btn = tool.querySelector(".lms-tool-btn");
+    if (!btn) return;
     btn.addEventListener("click", () => {
-      const filter = btn.getAttribute("data-filter") || "all";
-      buttons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-pressed", String(active));
-      });
-      cards.forEach((card) => {
-        const cat = card.getAttribute("data-category") || "";
-        const match = filter === "all" || cat === filter;
-        card.classList.toggle("is-hidden", !match);
-      });
+      const on = tool.classList.contains("is-selected");
+      if (on && !wide.matches) select(null);
+      else if (!on) select(tool);
     });
   });
+
+  cats.forEach((cat) => {
+    cat.addEventListener("click", () => {
+      const filter = cat.getAttribute("data-filter") || "all";
+      cats.forEach((c) => {
+        const active = c === cat;
+        c.classList.toggle("is-active", active);
+        c.setAttribute("aria-pressed", String(active));
+      });
+      tools.forEach((tool) => {
+        const match = filter === "all" || tool.getAttribute("data-category") === filter;
+        tool.classList.toggle("is-hidden", !match);
+      });
+      ensureSelection();
+    });
+  });
+
+  if (wide.addEventListener) wide.addEventListener("change", ensureSelection);
+  else if (wide.addListener) wide.addListener(ensureSelection);
+  ensureSelection();
 };
 
 /* ─── FAQ ACCORDION ─── */
@@ -905,8 +1007,7 @@ function initializeReveal() {
     [".curriculum-top-bar .view-all-days-btn", "", 0],
     [".journey-rail", "reveal--left", 0],
     [".journey-stage", "reveal--right", 0],
-    [".toolkit-filters", "", 0],
-    [".tool-card", "", 50],
+    [".lms-window", "", 0],
     [".fit-card", "", 120],
     [".get-certified .ed-container > *:not(.ed-section-head)", "", 100],
     [".mentor-editorial-card", "reveal--zoom", 0],
@@ -960,7 +1061,7 @@ document.addEventListener("DOMContentLoaded", () => {
   safe(initializeDilemmas, "dilemmas");
   safe(initializeCarousel, "carousel");
   safe(initializeJourneyExplorer, "journeyExplorer");
-  safe(initializeToolkitFilters, "toolkitFilters");
+  safe(initializeLmsWindow, "lmsWindow");
   safe(initializeFaq, "faq");
   safe(initializeHeaderCta, "headerCta");
   safe(initializeDockNav, "dockNav");
