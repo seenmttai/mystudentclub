@@ -27,11 +27,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Site styles (synced from master) -->
-  <link rel="stylesheet" href="sections.css?v=20261219.lms1">
+  <link rel="stylesheet" href="sections.css?v=20261219.fit1">
   <link rel="stylesheet" href="footer.css?v=20261006.16">
   <!-- Mobile WebView layer: Airy Flow header/drawer, responsive + dark-mode overrides -->
   <link rel="stylesheet" href="header.css?v=20261016.1">
-  <link rel="stylesheet" href="dark.css?v=20261219.lms1">
+  <link rel="stylesheet" href="dark.css?v=20261219.fit1">
   <link rel="stylesheet" href="/scripts/program-mobile.css?v=20261016.2">
 
   <!-- Supabase & Firebase -->
@@ -819,26 +819,35 @@
           <p class="ed-section-lead">I'd rather tell you upfront whether this fits your stage than take your fee for the wrong reason.</p>
         </div>
 
-        <div class="fit-grid">
-          <div class="fit-card fit-card--yes">
-            <div class="fit-card-label"><i class="fas fa-check-circle" aria-hidden="true"></i> Built for you if</div>
-            <h3>You want clarity and are ready to execute.</h3>
-            <ul class="fit-list">
-              <li><i class="fas fa-check" aria-hidden="true"></i><span>You're waiting for your <strong>Nov’26 CA Final results</strong> and want your CV, LinkedIn, and domain ready before result-day rush hits.</span></li>
-              <li><i class="fas fa-check" aria-hidden="true"></i><span>You recently cleared CA Final and want <strong>ICAI Campus + Off-Campus</strong> run as one disciplined plan.</span></li>
-              <li><i class="fas fa-check" aria-hidden="true"></i><span>You carry multiple attempts, a mid-size or small-firm articleship, or a transfer — and want honest, practical positioning.</span></li>
-              <li><i class="fas fa-check" aria-hidden="true"></i><span>You're a semi-qualified CA, CMA, ACCA, or qualified CA with under 2 years' experience targeting fresher corporate or Big 4 roles.</span></li>
-            </ul>
+        <div class="fit-panel">
+          <div class="fit-col fit-col--yes">
+            <div class="fit-col-top">
+              <span class="fit-badge" aria-hidden="true"><i class="fas fa-check"></i></span>
+              <div><p class="fit-col-label">Built for you if</p><h3>You want clarity and are ready to execute.</h3></div>
+            </div>
+            <ol class="fit-list">
+              <li><span class="fit-num" aria-hidden="true">01</span><span>You're waiting for your <strong>Nov’26 CA Final results</strong> and want your CV, LinkedIn, and domain ready before result-day rush hits.</span></li>
+              <li><span class="fit-num" aria-hidden="true">02</span><span>You recently cleared CA Final and want <strong>ICAI Campus + Off-Campus</strong> run as one disciplined plan.</span></li>
+              <li><span class="fit-num" aria-hidden="true">03</span><span>You carry multiple attempts, a mid-size or small-firm articleship, or a transfer — and want honest, practical positioning.</span></li>
+              <li><span class="fit-num" aria-hidden="true">04</span><span>You're a semi-qualified CA, CMA, ACCA, or qualified CA with under 2 years' experience targeting fresher corporate or Big 4 roles.</span></li>
+            </ol>
           </div>
 
-          <div class="fit-card fit-card--no">
-            <div class="fit-card-label"><i class="fas fa-minus-circle" aria-hidden="true"></i> Probably not for you if</div>
-            <h3>You're looking for a shortcut or another stage.</h3>
-            <ul class="fit-list">
-              <li><i class="fas fa-times" aria-hidden="true"></i><span>You want a “guaranteed placement” pitch where paying a fee replaces daily applications, mocks, and follow-ups.</span></li>
-              <li><i class="fas fa-times" aria-hidden="true"></i><span>You're currently in CA Inter or articleship — join our dedicated <a href="/articleship-program/" style="text-decoration: underline;">Articleship</a> or <a href="/ca-industrial-training-program/" style="text-decoration: underline;">Industrial Training</a> programs instead.</span></li>
-              <li><i class="fas fa-times" aria-hidden="true"></i><span>You already have 3+ years of post-qualification experience or are focused purely on UPSC / MBA admissions.</span></li>
-            </ul>
+          <div class="fit-col fit-col--no">
+            <div class="fit-col-top">
+              <span class="fit-badge" aria-hidden="true"><i class="fas fa-minus"></i></span>
+              <div><p class="fit-col-label">Probably not for you if</p><h3>You're looking for a shortcut or another stage.</h3></div>
+            </div>
+            <ol class="fit-list">
+              <li><span class="fit-num" aria-hidden="true">01</span><span>You want a “guaranteed placement” pitch where paying a fee replaces daily applications, mocks, and follow-ups.</span></li>
+              <li><span class="fit-num" aria-hidden="true">02</span><span>You're currently in CA Inter or articleship.</span></li>
+              <li><span class="fit-num" aria-hidden="true">03</span><span>You already have 3+ years of post-qualification experience or are focused purely on UPSC / MBA admissions.</span></li>
+            </ol>
+            <div class="fit-links">
+              <p>Still in CA Inter or articleship? These are built for you:</p>
+              <a href="/articleship-program/">Articleship Program <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+              <a href="/ca-industrial-training-program/">Industrial Training Program <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
           </div>
         </div>
       </div>
@@ -1061,7 +1070,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="script.js?v=20261219.lms1" type="module"></script>
+  <script src="script.js?v=20261219.fit1" type="module"></script>
   <script src="/scripts/program-chrome.js?v=20261016.1"></script>
   <script src="/scripts/notify-waitlist.js?v=20261031.1"></script>
   <script>
