@@ -605,15 +605,96 @@ const initializeLmsWindow = () => {
   ensureSelection();
 };
 
+/* ─── FAQ (Aniket, 19 Dec 2026) ───
+   Wide screens: the questions are a list and the chosen answer shows in a card beside it, one always chosen.
+   Phones and tablets: the same items open and close in place, as an accordion. */
 const initializeFaq = () => {
-  document.querySelectorAll(".faq-item").forEach((item) => {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  if (!items.length) return;
+  const layout = document.querySelector(".faq-layout");
+  const reader = document.getElementById("faqReader");
+  const body = reader ? reader.querySelector(".faq-reader-body") : null;
+  const wide = window.matchMedia("(min-width: 1025px)");
+  const pad = (n) => String(n).padStart(2, "0");
+  let current = Math.max(0, items.findIndex((item) => item.classList.contains("is-open")));
+
+  const readerOn = () => Boolean(layout && body && wide.matches);
+
+  const render = (animate) => {
+    const item = items[current];
+    const question = item.querySelector(".faq-q");
+    const answer = item.querySelector(".faq-answer");
+    const num = document.createElement("p");
+    num.className = "faq-reader-num";
+    num.textContent = `Question ${pad(current + 1)} of ${pad(items.length)}`;
+    const heading = document.createElement("h3");
+    heading.className = "faq-reader-q";
+    heading.textContent = question ? question.textContent.trim() : "";
+    const text = document.createElement("div");
+    text.className = "faq-reader-answer";
+    if (answer) Array.from(answer.childNodes).forEach((node) => text.appendChild(node.cloneNode(true)));
+    body.replaceChildren(num, heading, text);
+    body.scrollTop = 0;
+    if (animate) {
+      body.classList.remove("is-changing");
+      void body.offsetWidth;
+      body.classList.add("is-changing");
+    }
+  };
+
+  const sync = () => {
+    const on = readerOn();
+    if (layout) layout.classList.toggle("has-reader", on);
+    items.forEach((item, i) => {
+      const btn = item.querySelector(".faq-trigger");
+      const answer = item.querySelector(".faq-answer");
+      if (!btn) return;
+      item.classList.toggle("is-current", on && i === current);
+      if (on) {
+        btn.removeAttribute("aria-expanded");
+        btn.setAttribute("aria-pressed", String(i === current));
+        btn.setAttribute("aria-controls", "faqReader");
+      } else {
+        btn.removeAttribute("aria-pressed");
+        btn.setAttribute("aria-expanded", String(item.classList.contains("is-open")));
+        if (answer && answer.id) btn.setAttribute("aria-controls", answer.id);
+      }
+    });
+  };
+
+  const select = (index) => {
+    current = (index + items.length) % items.length;
+    render(true);
+    sync();
+  };
+
+  items.forEach((item, i) => {
     const btn = item.querySelector(".faq-trigger");
     if (!btn) return;
     btn.addEventListener("click", () => {
+      if (readerOn()) {
+        if (i !== current) select(i);
+        return;
+      }
       const isOpen = item.classList.toggle("is-open");
       btn.setAttribute("aria-expanded", String(isOpen));
     });
   });
+
+  if (reader) {
+    reader.querySelectorAll(".faq-step").forEach((btn) => {
+      btn.addEventListener("click", () => select(current + Number(btn.dataset.step || 1)));
+    });
+  }
+
+  const onChange = () => {
+    if (readerOn()) render(false);
+    sync();
+  };
+  if (wide.addEventListener) wide.addEventListener("change", onChange);
+  else if (wide.addListener) wide.addListener(onChange);
+  if (body) render(false);
+  sync();
 };
 
 const initializeReadingChrome = () => {

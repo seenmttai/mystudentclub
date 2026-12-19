@@ -27,11 +27,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Site styles (synced from master) -->
-  <link rel="stylesheet" href="sections.css?v=20261219.fit1">
+  <link rel="stylesheet" href="sections.css?v=20261219.faq1">
   <link rel="stylesheet" href="footer.css?v=20261006.16">
   <!-- Mobile WebView layer: Airy Flow header/drawer, responsive + dark-mode overrides -->
   <link rel="stylesheet" href="header.css?v=20261016.1">
-  <link rel="stylesheet" href="dark.css?v=20261219.fit1">
+  <link rel="stylesheet" href="dark.css?v=20261219.faq1">
   <link rel="stylesheet" href="/scripts/program-mobile.css?v=20261016.2">
 
   <!-- Supabase & Firebase -->
@@ -931,36 +931,97 @@
     <!-- ═══ SECTION 10: CALM, HONEST FAQ ═══ -->
     <section class="faq-section" id="faq">
       <div class="ed-container">
-        <div class="ed-section-head">
-          <div class="ed-kicker">STRAIGHT ANSWERS</div>
-          <h2 class="ed-section-title">Questions you're probably <em>asking yourself.</em></h2>
-        </div>
+        <!-- Desktop (Aniket, 19 Dec 2026): questions on the left, the chosen answer in a card on the right.
+             Phones and tablets keep the accordion. -->
+        <div class="faq-layout">
+          <div class="faq-side">
+            <div class="ed-section-head">
+              <div class="ed-kicker">STRAIGHT ANSWERS</div>
+              <h2 class="ed-section-title">Questions you're probably <em>asking yourself.</em></h2>
+            </div>
 
-        <div class="faq-list">
-          <div class="faq-item is-open">
-            <button type="button" class="faq-trigger" aria-expanded="true"><span>I'm waiting for my Nov’26 CA Final results. Should I join before results or wait?</span><span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span></button>
-            <div class="faq-answer">Starting before results is the single biggest calm advantage you can give yourself. Students who wait until result afternoon end up editing borrowed CVs in panic while ICAI Campus deadlines and the first 20-day off-campus hiring spike fly past. With the Pre-Result track, your CV, LinkedIn, Naukri, and 150+ warm connections are already ready — on result morning, you simply update your marks and start firing tailored applications within hours.</div>
+            <div class="faq-list">
+              <div class="faq-item is-open">
+                <button type="button" class="faq-trigger" aria-expanded="true" aria-controls="faqAnswer1">
+                  <span class="faq-num" aria-hidden="true">01</span>
+                  <span class="faq-q">I'm waiting for my Nov’26 CA Final results. Should I join before results or wait?</span>
+                  <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+                </button>
+                <div class="faq-answer" id="faqAnswer1">
+                  Starting before results is the single biggest calm advantage you can give yourself. Students who wait until result afternoon end up editing borrowed CVs in panic while ICAI Campus deadlines and the first 20-day off-campus hiring spike fly past. With the Pre-Result track, your CV, LinkedIn, Naukri, and 150+ warm connections are already ready — on result morning, you simply update your marks and start firing tailored applications within hours.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faqAnswer2">
+                  <span class="faq-num" aria-hidden="true">02</span>
+                  <span class="faq-q">What if I don't clear CA Final in this attempt?</span>
+                  <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+                </button>
+                <div class="faq-answer" id="faqAnswer2">
+                  None of your work goes to waste. Your upgraded CV, LinkedIn profile, Job Simulations, and interview frameworks stay with you permanently, your batchmates who join Big 4 and corporates become your warmest referrals for the next cycle, and you can immediately pivot to clean semi-qualified CA roles through our board if you want work experience in the bridge period.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faqAnswer3">
+                  <span class="faq-num" aria-hidden="true">03</span>
+                  <span class="faq-q">Are the classes live or recorded? What if I'm working or travelling?</span>
+                  <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+                </button>
+                <div class="faq-answer" id="faqAnswer3">
+                  Both — intentionally designed so you neither fall behind nor feel alone. We kick off with a Live Welcome session, the core 10-day masterclasses (21+ hours) are crisply chapter-marked recordings you complete at your own pace inside the LMS alongside all 30+ interactive tools, and we meet every week for live doubt-solving plus a Live Roadmap session.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faqAnswer4">
+                  <span class="faq-num" aria-hidden="true">04</span>
+                  <span class="faq-q">I have multiple attempts or a small-firm articleship. Will this genuinely work for me?</span>
+                  <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+                </button>
+                <div class="faq-answer" id="faqAnswer4">
+                  Yes — in fact, this program was designed with you front and centre. Day 0 includes our dedicated “If This Is You” playbook, Day 1 gives you hands-on Job Simulations to add real proof of work to your CV, Day 3 maps attempt-tolerant employer buckets (GDCs, mid-size firms, IT finance leaders, banks, corporates), and Day 9 includes a dedicated special track solely on framing attempts, gaps, and transfers with confidence.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faqAnswer5">
+                  <span class="faq-num" aria-hidden="true">05</span>
+                  <span class="faq-q">Does MSC guarantee a job or Big 4 placement?</span>
+                  <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+                </button>
+                <div class="faq-answer" id="faqAnswer5">
+                  No — and please be wary of anyone who promises a guaranteed job. You are the one applying daily and sitting in the interview room. What we give you is the complete system: every class, 30+ built-in tools, Hire MSC recruiter visibility, exclusive fresher drives, and weekly live mentorship until you sign your offer.
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faqAnswer6">
+                  <span class="faq-num" aria-hidden="true">06</span>
+                  <span class="faq-q">Registrations are closed right now — how do I know when the next batch opens?</span>
+                  <span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+                </button>
+                <div class="faq-answer" id="faqAnswer6">
+                  Tap any “Notify Me” button on this page to join the priority waitlist. The moment seats open for the next batch, you'll receive an instant notification before we announce publicly.
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false"><span>What if I don't clear CA Final in this attempt?</span><span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span></button>
-            <div class="faq-answer">None of your work goes to waste. Your upgraded CV, LinkedIn profile, Job Simulations, and interview frameworks stay with you permanently, your batchmates who join Big 4 and corporates become your warmest referrals for the next cycle, and you can immediately pivot to clean semi-qualified CA roles through our board if you want work experience in the bridge period.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false"><span>Are the classes live or recorded? What if I'm working or travelling?</span><span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span></button>
-            <div class="faq-answer">Both — intentionally designed so you neither fall behind nor feel alone. We kick off with a Live Welcome session, the core 10-day masterclasses (21+ hours) are crisply chapter-marked recordings you complete at your own pace inside the LMS alongside all 30+ interactive tools, and we meet every week for live doubt-solving plus a Live Roadmap session.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false"><span>I have multiple attempts or a small-firm articleship. Will this genuinely work for me?</span><span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span></button>
-            <div class="faq-answer">Yes — in fact, this program was designed with you front and centre. Day 0 includes our dedicated “If This Is You” playbook, Day 1 gives you hands-on Job Simulations to add real proof of work to your CV, Day 3 maps attempt-tolerant employer buckets (GDCs, mid-size firms, IT finance leaders, banks, corporates), and Day 9 includes a dedicated special track solely on framing attempts, gaps, and transfers with confidence.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false"><span>Does MSC guarantee a job or Big 4 placement?</span><span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span></button>
-            <div class="faq-answer">No — and please be wary of anyone who promises a guaranteed job. You are the one applying daily and sitting in the interview room. What we give you is the complete system: every class, 30+ built-in tools, Hire MSC recruiter visibility, exclusive fresher drives, and weekly live mentorship until you sign your offer.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false"><span>Registrations are closed right now — how do I know when the next batch opens?</span><span class="faq-icon"><i class="fas fa-plus" aria-hidden="true"></i></span></button>
-            <div class="faq-answer">Tap any “Notify Me” button on this page to join the priority waitlist. The moment seats open for the next batch, you'll receive an instant notification before we announce publicly.</div>
-          </div>
+
+          <aside class="faq-reader" id="faqReader" aria-label="Answer" aria-live="polite">
+            <div class="faq-reader-body"></div>
+            <div class="faq-reader-foot">
+              <div class="faq-sign">
+                <img src="/assets/mentor-portrait.webp" alt="" width="34" height="34" loading="lazy" decoding="async">
+                <span><b>CA Padam Bhansali</b>Mentor, MSC CA Fresher Program</span>
+              </div>
+              <div class="faq-reader-nav">
+                <button type="button" class="faq-step" data-step="-1" aria-label="Previous question"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+                <button type="button" class="faq-step" data-step="1" aria-label="Next question"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -1070,7 +1131,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="script.js?v=20261219.fit1" type="module"></script>
+  <script src="script.js?v=20261219.faq1" type="module"></script>
   <script src="/scripts/program-chrome.js?v=20261016.1"></script>
   <script src="/scripts/notify-waitlist.js?v=20261031.1"></script>
   <script>

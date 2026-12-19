@@ -1257,6 +1257,297 @@ section[id] {
 .faq-answer { display: none; padding: 0 20px 20px; font-size: 14.5px; line-height: 1.7; color: var(--ed-muted); }
 .faq-item.is-open .faq-answer { display: block; }
 
+/* Wide screens (Aniket, 19 Dec 2026): the questions become a numbered list and the chosen answer shows in a card
+   beside them. script.js adds .has-reader at 1025px and up; without it the accordion above is what shows. */
+.faq-num,
+.faq-reader {
+  display: none;
+}
+
+.faq-q {
+  flex: 1;
+  min-width: 0;
+}
+
+.faq-layout.has-reader {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 48px;
+  align-items: stretch;
+}
+
+.faq-layout.has-reader .faq-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.faq-layout.has-reader .ed-section-head {
+  max-width: none;
+  margin: 0;
+  text-align: left;
+}
+
+.faq-layout.has-reader .ed-kicker {
+  justify-content: flex-start;
+}
+
+.faq-layout.has-reader .faq-list {
+  max-width: none;
+  margin: clamp(16px, 3vh, 28px) 0 0;
+  gap: 0;
+  border-top: 1px solid var(--ed-border);
+}
+
+.faq-layout.has-reader .faq-item {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ed-border);
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.faq-layout.has-reader .faq-trigger {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 16px;
+  gap: 10px;
+  min-height: 0;
+  padding: 11px 4px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ed-muted);
+  transition: color 0.2s ease;
+}
+
+.faq-layout.has-reader .faq-trigger:hover,
+.faq-layout.has-reader .faq-item.is-current .faq-trigger {
+  color: var(--ed-ink);
+}
+
+.faq-layout.has-reader .faq-trigger:focus-visible {
+  outline: 2px solid var(--ed-cobalt);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.faq-layout.has-reader .faq-num {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ed-subtle);
+}
+
+.faq-layout.has-reader .faq-item.is-current .faq-num {
+  color: var(--ed-cobalt);
+}
+
+.faq-layout.has-reader .faq-icon,
+.faq-layout.has-reader .faq-item.is-open .faq-icon {
+  width: auto;
+  height: auto;
+  border: 0;
+  background: none;
+  color: var(--ed-cobalt);
+  font-size: 11px;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.faq-layout.has-reader .faq-icon i::before {
+  content: "\f061";
+}
+
+.faq-layout.has-reader .faq-item.is-current .faq-icon {
+  opacity: 1;
+  transform: none;
+}
+
+.faq-layout.has-reader .faq-item .faq-answer,
+.faq-layout.has-reader .faq-item.is-open .faq-answer {
+  display: none;
+}
+
+.faq-layout.has-reader .faq-reader {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 34px 38px 24px;
+  border: 1px solid var(--ed-border);
+  border-radius: 28px;
+  background: var(--ed-surface);
+  box-shadow: var(--ed-shadow-md);
+  overflow: hidden;
+}
+
+.faq-reader::before {
+  content: "\201C";
+  position: absolute;
+  top: 4px;
+  right: 28px;
+  font-family: var(--font-serif);
+  font-size: 7rem;
+  line-height: 1;
+  color: var(--ed-cobalt);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.faq-reader-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.faq-reader-body.is-changing {
+  animation: faqReaderIn 0.35s ease both;
+}
+
+.faq-reader-num {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ed-gold);
+}
+
+.faq-reader-q {
+  margin: 10px 0 14px;
+  padding-right: 48px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ed-ink);
+}
+
+.faq-reader-answer {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--ed-ink-soft);
+}
+
+.faq-reader-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ed-border);
+}
+
+.faq-sign {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ed-muted);
+}
+
+.faq-sign img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.faq-sign b {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ed-ink);
+}
+
+.faq-reader-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.faq-step {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ed-border);
+  border-radius: 50%;
+  background: var(--ed-surface);
+  color: var(--ed-ink);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.faq-step:hover {
+  border-color: var(--ed-cobalt);
+  color: var(--ed-cobalt);
+}
+
+.faq-step:focus-visible {
+  outline: 2px solid var(--ed-cobalt);
+  outline-offset: 2px;
+}
+
+@keyframes faqReaderIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Narrow laptops: a little less gap so the questions keep one or two lines */
+@media (max-width: 1279.98px) {
+  .faq-layout.has-reader {
+    gap: 32px;
+  }
+
+  .faq-layout.has-reader .faq-reader {
+    padding: 28px 30px 20px;
+  }
+}
+
+/* Short laptop screens: tighter rows so the section clears the dock */
+@media (max-height: 760px) {
+  .faq-layout.has-reader .faq-trigger {
+    padding: 8px 4px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .faq-layout.has-reader .faq-reader {
+    padding: 26px 30px 18px;
+  }
+
+  .faq-reader-q {
+    margin: 8px 0 10px;
+    font-size: 1.2rem;
+  }
+
+  .faq-reader-answer {
+    font-size: 14.75px;
+    line-height: 1.65;
+  }
+
+  .faq-reader-foot {
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-reader-body.is-changing {
+    animation: none;
+  }
+
+  .faq-layout.has-reader .faq-trigger,
+  .faq-layout.has-reader .faq-icon,
+  .faq-step {
+    transition: none;
+  }
+}
+
+
 /* ─── FINAL CLOSING CARD ─── */
 .final-cta-section { padding: 12px 0 72px; }
 .closing-letter-card {
