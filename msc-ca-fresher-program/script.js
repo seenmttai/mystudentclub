@@ -1008,7 +1008,7 @@ function initializeReveal() {
     [".journey-rail", "reveal--left", 0],
     [".journey-stage", "reveal--right", 0],
     [".lms-window", "", 0],
-    [".fit-card", "", 120],
+    [".fit-col", "", 120],
     [".get-certified .ed-container > *:not(.ed-section-head)", "", 100],
     [".mentor-editorial-card", "reveal--zoom", 0],
     [".faq-item", "", 60],
