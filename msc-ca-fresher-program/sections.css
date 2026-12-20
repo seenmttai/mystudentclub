@@ -603,7 +603,9 @@ main { display: block; }
 
 /* ───────── Bottom bar (phones and tablets) and toast ───────── */
 .fixed-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 990; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--st-bar); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--st-line); }
+.fixed-cta .timer-container { min-width: 0; }
 .fixed-cta .status-closed-text { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #d97706; padding: 4px 9px; border-radius: 8px; background: rgba(251, 191, 36, .14); border: 1px solid rgba(251, 191, 36, .3); line-height: 1.25; }
+body.program-page[data-program="fresher"] .fixed-cta .status-closed-text { box-sizing: border-box; max-width: 100%; text-align: center; }
 .fixed-cta .price-container { display: flex; align-items: baseline; gap: 8px; }
 .fixed-cta .original { font-size: 13px; color: var(--st-mute); text-decoration: line-through; }
 .fixed-cta .discounted { font-size: 18px; font-weight: 600; color: var(--st-ink); }
