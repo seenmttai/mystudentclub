@@ -9,7 +9,7 @@
   color-scheme: dark;
   --st-bg: #000; --st-bg-2: #0b0b0d; --st-card: #111214; --st-card-2: #15161a;
   --st-line: #202227; --st-line-strong: #3a3d45;
-  --st-ink: #fff; --st-soft: #c5c8d0; --st-mute: #8b8f98;
+  --st-ink: #fff; --st-soft: #e8eaf0; --st-mute: #b8bdc8;
   --st-accent: #6eb0ff; --st-accent-soft: rgba(90, 168, 255, .12); --st-accent-line: rgba(90, 168, 255, .35);
   --st-btn: #fff; --st-btn-ink: #000; --st-btn-hover: #e3e6ee;
   --st-glow: rgba(64, 96, 255, .38);
@@ -288,11 +288,15 @@ main { display: block; }
   .pk--days .pk-btn { grid-column: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 92px; padding: 14px 16px; border: 1px solid var(--st-line); border-radius: 12px; background: var(--st-card-2); font-size: 15.5px; }
   .pk--days .pk-chev { display: none; }
   .pk--days .pk-item.is-active .pk-btn { border: 1.5px solid transparent; background: linear-gradient(var(--st-card), var(--st-card)) padding-box, var(--st-grad) border-box; }
-  .pk--days .pk-panel { grid-column: 3; grid-row: 1 / span var(--n); margin-left: 24px; padding: 28px 32px; }
+  .pk--days .pk-panel { grid-column: 3; grid-row: 1 / span var(--n); align-self: center; margin-left: 24px; padding: 28px 32px; }
+  /* Keep the animating card inside the scrollable grid. */
+  .pk--days .is-active .pk-panel { animation: stFade .18s ease-out; }
   .pk--days .pk-panel > * + * { margin-top: 14px !important; }
-  .pk--days .pk-panel > .st-day-nav { margin-top: auto !important; padding-top: 14px; }
+  .pk--days .pk-panel > .st-day-nav { margin-top: 16px !important; }
+  .pk--days .st-mini { font-size: 15px; }
 }
 @keyframes stIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes stFade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ───────── 4. Placements ───────── */
 .st-placed .st-head { margin-bottom: 36px; }
@@ -350,6 +354,9 @@ main { display: block; }
 .st-points--lg { margin-top: 24px !important; gap: 14px; }
 .st-points--lg li { font-size: 16.5px; }
 .st-outcome { padding: 12px 16px; border-radius: 12px; background: var(--st-accent-soft); font-size: 14.5px; color: var(--st-soft); }
+.pk--days .st-day-top h3 { font-size: clamp(23px, min(2.4vw, 3.15vh), 28px); }
+.pk--days .st-day-sum { font-size: clamp(17px, 2.2vh, 19px); }
+.pk--days .st-points li, .pk--days .st-outcome { font-size: clamp(15.5px, 2.05vh, 18px); }
 .st-day-nav { display: flex; justify-content: space-between; gap: 10px; }
 @media (max-width: 1024.98px) {
   .pk--days .st-day-nav { display: none; }
@@ -471,8 +478,7 @@ main { display: block; }
 /* ───────── 11. FAQ foot ───────── */
 .st-faq-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px solid var(--st-line); padding-top: 18px; }
 @media (max-width: 1024.98px) {
-  .st-faq-foot { padding-top: 14px; }
-  .st-faq-foot .st-day-nav { display: none; }
+  .st-faq-foot { display: none; }
 }
 
 /* ───────── 12. Waitlist ───────── */
