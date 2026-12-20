@@ -1,137 +1,14 @@
-/* Intentional Obsidian Editorial Dark Mode for MSC CA Freshers Program (mobile.mystudentclub.com) */
+/* Dark colours for the MSC CA Freshers Program story page (mobile.mystudentclub.com).
+   The app's own switch sets data-theme="dark" (key 'msc-theme'). Every rule lives in sections.css; only the colours change here. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-
-  --ed-canvas: #0A0F1C;
-  --ed-canvas-alt: #101829;
-  --ed-surface: #121B2E;
-  --ed-paper: #141E33;
-  --ed-paper-edge: rgba(148, 163, 184, 0.2);
-
-  --ed-ink: #F8FAFC;
-  --ed-ink-soft: #CBD5E1;
-  --ed-muted: #94A3B8;
-  --ed-subtle: #64748B;
-
-  --ed-cobalt: #4A8BFF;
-  --ed-cobalt-hover: #6DA2FF;
-  --ed-cobalt-soft: rgba(74, 139, 255, 0.14);
-  --ed-cobalt-border: rgba(74, 139, 255, 0.34);
-
-  --ed-emerald: #34D399;
-  --ed-emerald-hover: #6EE7B7;
-  --ed-emerald-soft: rgba(52, 211, 153, 0.12);
-  --ed-emerald-border: rgba(52, 211, 153, 0.28);
-
-  --ed-gold: #E2B263;
-  --ed-gold-soft: rgba(226, 178, 99, 0.14);
-  --ed-gold-border: rgba(226, 178, 99, 0.32);
-
-  --ed-border: rgba(148, 163, 184, 0.16);
-  --ed-border-strong: rgba(148, 163, 184, 0.28);
-
-  --ed-shadow-xs: 0 2px 10px rgba(0, 0, 0, 0.28);
-  --ed-shadow-sm: 0 10px 28px -8px rgba(0, 0, 0, 0.44);
-  --ed-shadow-md: 0 22px 50px -16px rgba(0, 0, 0, 0.56);
-  --ed-shadow-lg: 0 32px 72px -20px rgba(0, 0, 0, 0.66);
-
-  /* Airy Flow header dark overrides */
-  --af-bg: #0A0F1C;
-  --af-text: #F8FAFC;
-  --af-sub: #94A3B8;
-  --af-chip: #17223B;
-  --surface-bg: #121B2E;
-  --text-primary: #F8FAFC;
-  --text-secondary: #CBD5E1;
-  --border-light: rgba(148, 163, 184, 0.16);
-}
-
-:root[data-theme="dark"] html,
-:root[data-theme="dark"] body,
-:root[data-theme="dark"] main {
-  background: #0A0F1C;
-  color: #F8FAFC;
-}
-
-:root[data-theme="dark"] .hero-section {
-  background:
-    radial-gradient(900px 540px at 85% 6%, rgba(74, 139, 255, 0.14), transparent 62%),
-    radial-gradient(760px 480px at 8% 18%, rgba(226, 178, 99, 0.1), transparent 60%),
-    #0A0F1C;
-}
-
-:root[data-theme="dark"] .hero-promo-text,
-:root[data-theme="dark"] .day-panel-format {
-  color: #F2CC86;
-}
-
-:root[data-theme="dark"] .hero-portrait-stage,
-:root[data-theme="dark"] .mentor-photo-frame {
-  background:
-    radial-gradient(circle at 50% 24%, rgba(74, 139, 255, 0.22), transparent 66%),
-    linear-gradient(180deg, #16223A 0%, #0E172A 100%);
-}
-
-:root[data-theme="dark"] .hero-portrait-chip {
-  background: rgba(18, 27, 46, 0.92);
-  border-color: rgba(148, 163, 184, 0.24);
-  color: #F8FAFC;
-}
-
-:root[data-theme="dark"] .btn-editorial-primary {
-  background: #4A8BFF;
-  color: #061024;
-  box-shadow: 0 12px 28px -10px rgba(74, 139, 255, 0.42);
-}
-
-:root[data-theme="dark"] .btn-editorial-primary.btn-on-dark {
-  background: #FFFFFF;
-  color: #091122;
-}
-
-:root[data-theme="dark"] .company-logo-card {
-  background: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.16);
-}
-
-:root[data-theme="dark"] .student-company-logo {
-  background: #FFFFFF;
-  padding: 4px 10px;
-  border-radius: 8px;
-}
-
-:root[data-theme="dark"] .certificate-frame {
-  background: linear-gradient(145deg, #1A2540 0%, #10192D 100%);
-}
-
-:root[data-theme="dark"] .linkedin-pill-btn,
-:root[data-theme="dark"] .view-all-days-btn[aria-pressed="true"],
-:root[data-theme="dark"] .fixed-cta .notify-me-footer-btn {
-  background: #4A8BFF;
-  border-color: #4A8BFF;
-  color: #061024;
-}
-
-:root[data-theme="dark"] .auth-icon-btn {
-  background: rgba(74, 139, 255, 0.16);
-  color: #93C5FD;
-}
-
-/* The promise card under the letter stays dark; in dark mode lift it off the page a little (19 Dec 2026) */
-:root[data-theme="dark"] .letter-promise {
-  background: #17223B;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-}
-
-/* Inside the LMS window (19 Dec 2026): the counts on the chosen category read dark on the light cobalt, as the other active pills do */
-:root[data-theme="dark"] .lms-cat.is-active b {
-  color: #061024;
-}
-
-:root[data-theme="dark"] .lms-dots i {
-  opacity: 0.85;
-}
-
-:root[data-theme="dark"] .lms-tool.is-selected {
-  box-shadow: 0 10px 24px -14px rgba(74, 139, 255, 0.55);
+  --st-bg: #000; --st-bg-2: #0b0b0d; --st-card: #111214; --st-card-2: #15161a;
+  --st-line: #202227; --st-line-strong: #3a3d45;
+  --st-ink: #fff; --st-soft: #c5c8d0; --st-mute: #8b8f98;
+  --st-accent: #6eb0ff; --st-accent-soft: rgba(90, 168, 255, .12); --st-accent-line: rgba(90, 168, 255, .35);
+  --st-btn: #fff; --st-btn-ink: #000; --st-btn-hover: #e3e6ee;
+  --st-glow: rgba(64, 96, 255, .38);
+  --st-shadow: 0 8px 30px rgba(0, 0, 0, .5); --st-shadow-lg: 0 30px 80px rgba(0, 0, 0, .6);
+  --st-bar: rgba(8, 8, 10, .92);
+  --st-spark-core: #fff;
 }

@@ -312,414 +312,448 @@ const initializeCarousel = () => {
   if (!prefersReducedMotion) animationId = requestAnimationFrame(animate);
 };
 
-const initializeDilemmas = () => {
-  const items = Array.from(document.querySelectorAll(".dilemma-item"));
-  if (!items.length) return;
-  items.forEach((item) => {
-    const trigger = item.querySelector(".dilemma-trigger");
-    if (!trigger) return;
-    trigger.addEventListener("click", () => {
-      const wasActive = item.classList.contains("is-active");
-      items.forEach((el) => {
-        el.classList.remove("is-active");
-        const btn = el.querySelector(".dilemma-trigger");
-        if (btn) btn.setAttribute("aria-expanded", "false");
+/* ─── STORY PAGE (20 Dec 2026): pickers, the LMS filter, reveals, the top bar and the light/dark switch ─── */
+const WIDE_QUERY = "(min-width: 1025px)";
+
+/* A picker is a list with one card. Wide screens: the list sits beside the chosen card, and one is always chosen.
+   Phones and tablets: an open-and-close list, where a second tap closes the open card. */
+const initializePickers = () => {
+  const wide = window.matchMedia(WIDE_QUERY);
+  document.querySelectorAll("[data-picker]").forEach((root) => {
+    const items = [...root.children].filter((el) => el.classList.contains("pk-item"));
+    if (!items.length) return;
+    const shown = () => items.filter((item) => !item.hidden);
+    const current = () => items.find((item) => item.classList.contains("is-active") && !item.hidden);
+
+    const setActive = (target) => {
+      items.forEach((item) => {
+        const on = item === target;
+        item.classList.toggle("is-active", on);
+        item.querySelector(".pk-btn")?.setAttribute("aria-expanded", String(on));
       });
-      if (!wasActive) {
-        item.classList.add("is-active");
-        trigger.setAttribute("aria-expanded", "true");
+    };
+    const refresh = () => {
+      const active = current();
+      if (wide.matches) {
+        if (!active) setActive(shown()[0] || null);
+      } else if (!active) {
+        setActive(null);
       }
-    });
-  });
-};
+    };
 
-const initializeJourneyExplorer = () => {
-  const explorer = document.getElementById("journeyExplorer");
-  if (!explorer) return;
-  const tabs = Array.from(explorer.querySelectorAll(".journey-tab"));
-  const panels = Array.from(explorer.querySelectorAll(".journey-day-panel"));
-  const toggleAllBtn = document.getElementById("toggleAllDaysBtn");
-  // Phones and tablets show the ten days as one list that opens a day at a time (Aniket, 19 Dec 2026)
-  const compact = window.matchMedia("(max-width: 1024px)");
-  let activeIndex = 0;
-
-  const selectDay = (index, scrollTab = false) => {
-    const bounded = Math.max(0, Math.min(index, panels.length - 1));
-    activeIndex = bounded;
-    tabs.forEach((tab, i) => {
-      const selected = i === bounded;
-      tab.classList.toggle("is-active", selected);
-      tab.classList.toggle("is-done", i < bounded);
-      tab.setAttribute(compact.matches ? "aria-expanded" : "aria-selected", String(selected));
-    });
-    panels.forEach((panel, i) => panel.classList.toggle("is-active", i === bounded));
-
-    // Bring the opened day's header up under the app header if it is off screen or low on it
-    if (scrollTab && compact.matches && tabs[bounded]) {
-      requestAnimationFrame(() => {
-        const header = document.querySelector(".app-header");
-        const headerBottom = header ? header.getBoundingClientRect().bottom : 72;
-        const top = tabs[bounded].getBoundingClientRect().top;
-        if (top < headerBottom + 4 || top > window.innerHeight * 0.6) {
-          tabs[bounded].scrollIntoView({ behavior: "smooth", block: "start" });
+    items.forEach((item) => {
+      const button = item.querySelector(".pk-btn");
+      button?.addEventListener("click", () => {
+        const isOn = item.classList.contains("is-active");
+        if (wide.matches) {
+          if (!isOn) setActive(item);
+          return;
         }
+        setActive(isOn ? null : item);
+        if (isOn) return;
+        // The card that just closed above may have pulled this one off the top of the screen.
+        requestAnimationFrame(() => {
+          const top = button.getBoundingClientRect().top;
+          if (top < 76) window.scrollBy({ top: top - 88, behavior: "auto" });
+        });
       });
-    }
-  };
-
-  const closeAll = () => {
-    activeIndex = -1;
-    tabs.forEach((tab) => {
-      tab.classList.remove("is-active", "is-done");
-      tab.setAttribute("aria-expanded", "false");
+      item.querySelectorAll("[data-step]").forEach((stepButton) => {
+        stepButton.addEventListener("click", () => {
+          const list = shown();
+          let next = list.indexOf(item) + Number(stepButton.dataset.step);
+          if (stepButton.hasAttribute("data-wrap")) next = (next + list.length) % list.length;
+          if (list[next]) setActive(list[next]);
+        });
+      });
     });
-    panels.forEach((panel) => panel.classList.remove("is-active"));
-  };
 
-  const showFocusLabel = () => {
-    if (!toggleAllBtn) return;
-    toggleAllBtn.setAttribute("aria-pressed", "false");
-    toggleAllBtn.innerHTML = '<i class="fas fa-layer-group"></i><span>View all 10 days</span>';
-  };
-
-  // Phones and tablets: each day's content sits right after its own header in the page, so a screen reader hears
-  // them in order, and the days are plain expand/collapse buttons. Wider screens: a tab list with one panel area.
-  const rail = explorer.querySelector(".journey-rail");
-  const stage = explorer.querySelector(".journey-stage");
-  tabs.forEach((tab, i) => {
-    const panel = panels[i];
-    if (!panel) return;
-    if (!tab.id) tab.id = `journeyTab${i}`;
-    if (!panel.id) panel.id = `journeyDay${i}`;
-    tab.setAttribute("aria-controls", panel.id);
-    panel.setAttribute("aria-labelledby", tab.id);
-  });
-  const arrange = () => {
-    const list = compact.matches;
-    explorer.classList.toggle("is-list", list);
-    if (list) {
-      // "View all 10 days" is hidden in the list, so never leave the list stuck in that view (a tablet turned to portrait)
-      explorer.classList.remove("is-all-open");
-      showFocusLabel();
-      if (rail) rail.removeAttribute("role");
-      tabs.forEach((tab, i) => {
-        tab.removeAttribute("role");
-        tab.removeAttribute("aria-selected");
-        tab.setAttribute("aria-expanded", String(i === activeIndex));
-        if (panels[i]) {
-          panels[i].setAttribute("role", "region");
-          tab.after(panels[i]);
-        }
-      });
-    } else {
-      if (rail) rail.setAttribute("role", "tablist");
-      tabs.forEach((tab, i) => {
-        tab.setAttribute("role", "tab");
-        tab.removeAttribute("aria-expanded");
-        tab.setAttribute("aria-selected", String(i === activeIndex));
-      });
-      panels.forEach((panel) => {
-        panel.setAttribute("role", "tabpanel");
-        if (stage) stage.appendChild(panel);
-      });
-      // The wide layout always shows one day, even if every day was closed in the list
-      if (activeIndex < 0) selectDay(0, false);
-    }
-  };
-
-  tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => {
-      if (explorer.classList.contains("is-all-open")) {
-        explorer.classList.remove("is-all-open");
-        showFocusLabel();
-      }
-      // In the list, a second tap on the open day closes it, like any dropdown
-      if (compact.matches && i === activeIndex) {
-        closeAll();
-        return;
-      }
-      selectDay(i, true);
-    });
-  });
-
-  explorer.querySelectorAll("[data-day-step]").forEach((btn) => {
-    btn.addEventListener("click", () => selectDay(Math.max(0, activeIndex) + (Number(btn.getAttribute("data-day-step")) || 0), true));
-  });
-
-
-  if (toggleAllBtn) {
-    toggleAllBtn.addEventListener("click", () => {
-      const nowOpen = explorer.classList.toggle("is-all-open");
-      toggleAllBtn.setAttribute("aria-pressed", String(nowOpen));
-      toggleAllBtn.innerHTML = nowOpen
-        ? '<i class="fas fa-columns"></i><span>Focus day by day</span>'
-        : '<i class="fas fa-layer-group"></i><span>View all 10 days</span>';
-    });
-  }
-
-  arrange();
-  if (compact.addEventListener) compact.addEventListener("change", arrange);
-  else if (compact.addListener) compact.addListener(arrange);
-  selectDay(0, false);
-};
-
-// The letter on phones and tablets: page 1 shows, "Read the full note" opens the rest in place (Aniket, 19 Dec 2026)
-const initializeLetter = () => {
-  const section = document.getElementById("the-note");
-  const btn = section && section.querySelector(".letter-next");
-  if (!btn) return;
-  btn.addEventListener("click", () => {
-    section.classList.add("is-letter-open");
-    btn.setAttribute("aria-expanded", "true");
-    // The button hides once the note is open, so move focus to the newly shown page
-    const next = section.querySelector('[data-letter-page="1"]');
-    if (next) {
-      next.setAttribute("tabindex", "-1");
-      next.focus({ preventScroll: true });
-    }
+    root.addEventListener("pk:refresh", refresh);
+    wide.addEventListener("change", refresh);
+    refresh();
   });
 };
 
-/* ─── INSIDE THE LMS: APP WINDOW ───
-   Wide screens: one tool is always chosen and shown in the right pane.
-   Phones and tablets: each tool opens in place; a second tap closes it. */
-const initializeLmsWindow = () => {
-  const win = document.querySelector(".lms-window");
-  if (!win) return;
-  const cats = Array.from(win.querySelectorAll(".lms-cat"));
-  const tools = Array.from(win.querySelectorAll(".lms-tool"));
-  const detail = win.querySelector(".lms-detail");
-  if (!tools.length) return;
-
-  const wide = window.matchMedia("(min-width: 1025px)");
-  if (detail && !detail.id) detail.id = "lmsDetail";
-
-  const make = (tag, className, text) => {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    if (text != null) el.textContent = text;
-    return el;
-  };
-
-  const renderDetail = (tool) => {
-    if (!detail) return;
-    detail.textContent = "";
-    if (!tool) return;
-    const icon = tool.querySelector(".lms-tool-icon");
-    const name = tool.querySelector(".lms-tool-name");
-    const desc = tool.querySelector(".lms-tool-desc");
-    const dayLabel = tool.querySelector(".lms-tool-day");
-    const day = tool.getAttribute("data-day") || "";
-    const allDays = day === "all";
-    const dayNum = parseInt(day, 10);
-
-    if (icon) {
-      const iconCopy = icon.cloneNode(true);
-      iconCopy.setAttribute("aria-hidden", "true");
-      detail.appendChild(iconCopy);
-    }
-    detail.appendChild(make("span", "lms-detail-day", dayLabel ? dayLabel.textContent : ""));
-    detail.appendChild(make("h3", "lms-detail-name", name ? name.textContent : ""));
-    detail.appendChild(make("p", "lms-detail-desc", desc ? desc.textContent : ""));
-
-    const track = make("div", "lms-track");
-    track.appendChild(make("span", "", allDays
-      ? "Open on every day of the 10-day roadmap"
-      : "Opens on Day " + dayNum + " of the 10-day roadmap"));
-    const bars = make("div", "lms-track-bars");
-    bars.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 10; i += 1) {
-      bars.appendChild(make("span", allDays || i === dayNum ? "is-on" : ""));
-    }
-    track.appendChild(bars);
-    detail.appendChild(track);
-  };
-
-  const sync = () => {
-    const isWide = wide.matches;
-    tools.forEach((tool) => {
-      const btn = tool.querySelector(".lms-tool-btn");
-      const desc = tool.querySelector(".lms-tool-desc");
-      if (!btn) return;
-      const on = tool.classList.contains("is-selected");
-      if (isWide) {
-        btn.removeAttribute("aria-expanded");
-        btn.setAttribute("aria-pressed", String(on));
-        if (detail) btn.setAttribute("aria-controls", detail.id);
-      } else {
-        btn.removeAttribute("aria-pressed");
-        btn.setAttribute("aria-expanded", String(on));
-        if (desc && desc.id) btn.setAttribute("aria-controls", desc.id);
-      }
-    });
-    renderDetail(isWide ? tools.find((t) => t.classList.contains("is-selected")) : null);
-  };
-
-  const select = (tool) => {
-    tools.forEach((t) => t.classList.toggle("is-selected", t === tool));
-    sync();
-  };
-
-  const firstVisible = () => tools.find((t) => !t.classList.contains("is-hidden")) || null;
-
-  // Wide screens always show a chosen tool
-  const ensureSelection = () => {
-    const current = tools.find((t) => t.classList.contains("is-selected"));
-    if (wide.matches && (!current || current.classList.contains("is-hidden"))) {
-      select(firstVisible());
-    } else if (current && current.classList.contains("is-hidden")) {
-      select(null);
-    } else {
-      sync();
-    }
-  };
-
-  tools.forEach((tool) => {
-    const btn = tool.querySelector(".lms-tool-btn");
-    if (!btn) return;
-    btn.addEventListener("click", () => {
-      const on = tool.classList.contains("is-selected");
-      if (on && !wide.matches) select(null);
-      else if (!on) select(tool);
-    });
-  });
-
+/* Inside the LMS: the categories on the left filter the tools. */
+const initializeLmsFilter = () => {
+  const tools = document.querySelector(".pk--tools");
+  const cats = [...document.querySelectorAll(".lms-cat")];
+  if (!tools || !cats.length) return;
   cats.forEach((cat) => {
     cat.addEventListener("click", () => {
-      const filter = cat.getAttribute("data-filter") || "all";
-      cats.forEach((c) => {
-        const active = c === cat;
-        c.classList.toggle("is-active", active);
-        c.setAttribute("aria-pressed", String(active));
+      const filter = cat.dataset.filter;
+      cats.forEach((other) => {
+        const on = other === cat;
+        other.classList.toggle("is-active", on);
+        other.setAttribute("aria-pressed", String(on));
       });
-      tools.forEach((tool) => {
-        const match = filter === "all" || tool.getAttribute("data-category") === filter;
-        tool.classList.toggle("is-hidden", !match);
+      tools.querySelectorAll(".pk-item").forEach((item) => {
+        item.hidden = filter !== "all" && item.dataset.category !== filter;
       });
-      ensureSelection();
+      tools.dispatchEvent(new CustomEvent("pk:refresh"));
     });
   });
-
-  if (wide.addEventListener) wide.addEventListener("change", ensureSelection);
-  else if (wide.addListener) wide.addListener(ensureSelection);
-  ensureSelection();
 };
 
-/* ─── FAQ (Aniket, 19 Dec 2026) ───
-   Wide screens: the questions are a list and the chosen answer shows in a card beside it, one always chosen.
-   Phones and tablets: the same items open and close in place, as an accordion. */
-const initializeFaq = () => {
-  const items = Array.from(document.querySelectorAll(".faq-item"));
+/* Sections rise in, and the hand-drawn marks draw themselves, as they come into view. */
+const initializeReveal = () => {
+  const items = [...document.querySelectorAll("[data-reveal]")];
   if (!items.length) return;
-  const layout = document.querySelector(".faq-layout");
-  const reader = document.getElementById("faqReader");
-  const body = reader ? reader.querySelector(".faq-reader-body") : null;
-  const wide = window.matchMedia("(min-width: 1025px)");
-  const pad = (n) => String(n).padStart(2, "0");
-  let current = Math.max(0, items.findIndex((item) => item.classList.contains("is-open")));
-
-  const readerOn = () => Boolean(layout && body && wide.matches);
-
-  const render = (animate) => {
-    const item = items[current];
-    const question = item.querySelector(".faq-q");
-    const answer = item.querySelector(".faq-answer");
-    const num = document.createElement("p");
-    num.className = "faq-reader-num";
-    num.textContent = `Question ${pad(current + 1)} of ${pad(items.length)}`;
-    const heading = document.createElement("h3");
-    heading.className = "faq-reader-q";
-    heading.textContent = question ? question.textContent.trim() : "";
-    const text = document.createElement("div");
-    text.className = "faq-reader-answer";
-    if (answer) Array.from(answer.childNodes).forEach((node) => text.appendChild(node.cloneNode(true)));
-    body.replaceChildren(num, heading, text);
-    body.scrollTop = 0;
-    if (animate) {
-      body.classList.remove("is-changing");
-      void body.offsetWidth;
-      body.classList.add("is-changing");
-    }
-  };
-
-  const sync = () => {
-    const on = readerOn();
-    if (layout) layout.classList.toggle("has-reader", on);
-    items.forEach((item, i) => {
-      const btn = item.querySelector(".faq-trigger");
-      const answer = item.querySelector(".faq-answer");
-      if (!btn) return;
-      item.classList.toggle("is-current", on && i === current);
-      if (on) {
-        btn.removeAttribute("aria-expanded");
-        btn.setAttribute("aria-pressed", String(i === current));
-        btn.setAttribute("aria-controls", "faqReader");
-      } else {
-        btn.removeAttribute("aria-pressed");
-        btn.setAttribute("aria-expanded", String(item.classList.contains("is-open")));
-        if (answer && answer.id) btn.setAttribute("aria-controls", answer.id);
-      }
-    });
-  };
-
-  const select = (index) => {
-    current = (index + items.length) % items.length;
-    render(true);
-    sync();
-  };
-
-  items.forEach((item, i) => {
-    const btn = item.querySelector(".faq-trigger");
-    if (!btn) return;
-    btn.addEventListener("click", () => {
-      if (readerOn()) {
-        if (i !== current) select(i);
-        return;
-      }
-      const isOpen = item.classList.toggle("is-open");
-      btn.setAttribute("aria-expanded", String(isOpen));
-    });
-  });
-
-  if (reader) {
-    reader.querySelectorAll(".faq-step").forEach((btn) => {
-      btn.addEventListener("click", () => select(current + Number(btn.dataset.step || 1)));
-    });
+  if (!("IntersectionObserver" in window)) {
+    items.forEach((el) => el.classList.add("is-in"));
+    return;
   }
-
-  const onChange = () => {
-    if (readerOn()) render(false);
-    sync();
-  };
-  if (wide.addEventListener) wide.addEventListener("change", onChange);
-  else if (wide.addListener) wide.addListener(onChange);
-  if (body) render(false);
-  sync();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-in");
+      observer.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  items.forEach((el) => observer.observe(el));
 };
 
-const initializeReadingChrome = () => {
-  const progressBar = document.getElementById("readingProgressBar");
-  const update = () => {
-    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    if (progressBar && docHeight > 0) {
-      progressBar.style.width = Math.max(0, Math.min(100, (scrollTop / docHeight) * 100)).toFixed(1) + "%";
-    }
+/* Top bar: a hairline once the page has scrolled, and the link of the section on screen is lit. */
+const initializeTopBar = () => {
+  const header = document.getElementById("siteHeader");
+  if (header) {
+    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+  const links = [...document.querySelectorAll(".header-nav-link[href^='#']")];
+  if (!links.length || !("IntersectionObserver" in window)) return;
+  const byId = new Map(links.map((link) => [link.getAttribute("href").slice(1), link]));
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const link = byId.get(entry.target.id);
+      links.forEach((other) => {
+        const on = other === link;
+        other.classList.toggle("is-current", on);
+        if (on) other.setAttribute("aria-current", "true"); else other.removeAttribute("aria-current");
+      });
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("main section[id]").forEach((section) => observer.observe(section));
+};
+
+/* www only: this page is dark unless the reader picks light. The choice is kept for this page alone. */
+const initializeThemeSwitch = () => {
+  const button = document.getElementById("storyThemeToggle");
+  if (!button) return;
+  const root = document.documentElement;
+  const paint = () => {
+    const light = root.getAttribute("data-theme") === "light";
+    button.innerHTML = `<i class="fas ${light ? "fa-moon" : "fa-sun"}" aria-hidden="true"></i>`;
+    button.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
   };
-  window.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
-  update();
+  button.addEventListener("click", () => {
+    const light = root.getAttribute("data-theme") !== "light";
+    if (light) root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme");
+    try { localStorage.setItem("msc-fresher-theme", light ? "light" : "dark"); } catch (e) {}
+    paint();
+  });
+  paint();
 };
 
 function safe(fn, label) {
-  try { fn(); } catch (err) { console.error(`[fresher-mobile] ${label} failed:`, err); }
+  try {
+    fn();
+  } catch (err) {
+    console.error(`[fresher-page] ${label} failed:`, err);
+  }
 }
 
+// The two lines in "the system" section: they come down from Padam, split, and end exactly on top of
+// each list's pill. Drawn in pixels from the real column positions, so they meet the pill at any width.
+const initializeSystemFlow = () => {
+  const panel = document.querySelector(".st-system-panel");
+  const svg = panel && panel.querySelector(".st-system-flow");
+  const cols = panel ? panel.querySelectorAll(".st-system-col") : [];
+  if (!svg || cols.length < 2) return;
+  const paths = svg.querySelectorAll("path");
+  const draw = () => {
+    const h = svg.getBoundingClientRect().height;
+    const w = panel.clientWidth;
+    if (!h || !w || getComputedStyle(svg).display === "none") return;
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    const mid = w / 2;
+    const r = 22;
+    const run = h - Math.min(48, h * 0.3); // the height where the lines turn sideways
+    cols.forEach((col, i) => {
+      const pill = col.querySelector(".st-system-pill");
+      if (!paths[i] || !pill) return;
+      // offsetLeft/offsetTop ignore the reveal animation's transform, so the end point is where the pill settles.
+      const x = col.offsetLeft + col.offsetWidth / 2;
+      const end = h + col.offsetTop + pill.offsetTop;
+      const sx = mid + (i ? 2 : -2);
+      const dir = x < sx ? -1 : 1;
+      paths[i].setAttribute("d", `M${sx} 0 V${run - r} Q${sx} ${run} ${sx + dir * r} ${run} H${x - dir * r} Q${x} ${run} ${x} ${run + r} V${end}`);
+    });
+  };
+  draw();
+  window.addEventListener("resize", draw, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+};
+
+/* Desktop, one section per screen: when a section's content is much shorter than the screen, scale it up
+   (CSS zoom) so it takes about half of the empty space above and below it. The width shrinks by the same
+   factor before zooming, so the section still spans the page and never gets wider than it. The height used
+   is the tallest the content can get, with every item of every picker in it tried, so picking a long item
+   can't push the content off the screen. The first two sections are drawn for the screen already. */
+const FIT_QUERY = "(min-width: 1025px) and (min-height: 600px)";
+const FIT_SHARE = 0.5;
+const FIT_MAX = 1.4;
+const initializeFitScale = () => {
+  const fitQuery = window.matchMedia(FIT_QUERY);
+  const sections = [...document.querySelectorAll("main section.st-sec")].filter((section) => !section.matches("#hero, #the-system, .st-final"));
+  if (!sections.length) return;
+
+  // Height of the section's content (all its blocks, with their margins) at the tallest it can get: every
+  // item of every picker in it is tried.
+  const contentHeight = (parts) => parts.reduce((sum, part) => {
+    const style = getComputedStyle(part);
+    return sum + part.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
+  }, 0);
+  const tallest = (parts) => {
+    let height = contentHeight(parts);
+    parts.forEach((part) => part.querySelectorAll("[data-picker]").forEach((root) => {
+      const items = [...root.children].filter((el) => el.classList.contains("pk-item") && !el.hidden);
+      const chosen = items.filter((el) => el.classList.contains("is-active"));
+      items.forEach((item) => {
+        items.forEach((el) => el.classList.toggle("is-active", el === item));
+        height = Math.max(height, contentHeight(parts));
+      });
+      items.forEach((el) => el.classList.toggle("is-active", chosen.includes(el)));
+    }));
+    return height;
+  };
+
+  const fit = (section) => {
+    const parts = [...section.children].filter((el) => el instanceof HTMLElement);
+    if (!parts.length) return;
+    parts.forEach((part) => {
+      part.style.zoom = "";
+      part.style.width = "";
+      part.style.maxHeight = "";
+    });
+    if (!fitQuery.matches) return;
+    const style = getComputedStyle(section);
+    const room = section.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 8;
+    const widths = parts.map((part) => part.offsetWidth);
+    parts.forEach((part) => { part.style.maxHeight = "none"; });
+    const setWidths = (zoom) => parts.forEach((part, n) => { part.style.width = `${widths[n] / zoom}px`; });
+    const reset = () => parts.forEach((part) => {
+      part.style.width = "";
+      part.style.maxHeight = "";
+    });
+    const height = tallest(parts);
+    if (!room || !height || height >= room) {
+      reset();
+      return;
+    }
+    const target = height + (room - height) * FIT_SHARE;
+    // A narrower layout wraps more text and grows taller, in steps, so search for the largest zoom whose
+    // scaled height still lands within the target.
+    const fits = (zoom) => {
+      setWidths(zoom);
+      return tallest(parts) * zoom <= target;
+    };
+    let low = 1;
+    let high = Math.min(FIT_MAX, target / height);
+    if (fits(high)) {
+      low = high;
+    } else {
+      for (let step = 0; step < 6; step++) {
+        const mid = (low + high) / 2;
+        if (fits(mid)) low = mid;
+        else high = mid;
+      }
+    }
+    if (low <= 1.01) {
+      reset();
+      return;
+    }
+    setWidths(low);
+    parts.forEach((part) => { part.style.zoom = String(Math.round(low * 1000) / 1000); });
+  };
+
+  const fitAll = () => sections.forEach(fit);
+  let queued = 0;
+  const queue = () => {
+    cancelAnimationFrame(queued);
+    queued = requestAnimationFrame(fitAll);
+  };
+  fitAll();
+  window.addEventListener("resize", queue, { passive: true });
+  window.addEventListener("load", queue);
+  // Pictures load lazily as the page scrolls, and a section's height is only right once its pictures have arrived.
+  sections.forEach((section) => section.querySelectorAll("img").forEach((img) => {
+    if (!img.complete) img.addEventListener("load", queue, { once: true });
+  }));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
+};
+
+/* Energy along the threads: a glow runs from each worry into Padam on the first screen, then from Padam down the
+   two lines into the lists on the second. While the page scrolls between the two screens the glow follows the
+   scroll; when it rests, the glow keeps looping on whichever lines are on screen. Desktop only, where the lines are
+   drawn, and off for anyone who has asked for less motion. */
+const initializeEnergy = () => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const hero = document.getElementById("hero");
+  const system = document.getElementById("the-system");
+  const heroSvg = hero && hero.querySelector(".st-flow");
+  const systemSvg = system && system.querySelector(".st-system-flow");
+  if (!heroSvg || !systemSvg) return;
+
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const COLORS = ["#ff8a3d", "#ff4fa3", "#5aa8ff"];
+  const TRAIL = [1, 0.8, 0.64, 0.5, 0.38, 0.28, 0.19, 0.12, 0.06];
+  const makeLayer = (svg, className) => {
+    const layer = document.createElement("div");
+    layer.className = `st-energy ${className}`;
+    layer.setAttribute("aria-hidden", "true");
+    svg.after(layer);
+    return layer;
+  };
+  const makeSpark = (layer, path, color, strength) => {
+    const dots = TRAIL.map((fade, k) => {
+      const dot = document.createElement("span");
+      dot.className = k === 0 ? "st-spark" : "st-spark st-spark--trail";
+      dot.style.setProperty("--c", color);
+      dot.style.setProperty("--s", String(1 - k * 0.08));
+      layer.appendChild(dot);
+      return { dot, fade };
+    });
+    return { path, dots, strength, samples: null, key: "" };
+  };
+
+  const heroLayer = makeLayer(heroSvg, "st-energy--hero");
+  const systemLayer = makeLayer(systemSvg, "st-energy--system");
+  const heroSparks = [...heroSvg.querySelectorAll("path")].map((path) => {
+    const startX = path.getPointAtLength(0).x;
+    const color = startX < 38 ? COLORS[0] : startX < 62 ? COLORS[1] : COLORS[2];
+    return makeSpark(heroLayer, path, color, Number(path.getAttribute("opacity") || 1) > 0.3 ? 1 : 0.55);
+  });
+  const systemSparks = [...systemSvg.querySelectorAll("path")].map((path, i) => makeSpark(systemLayer, path, i ? COLORS[2] : COLORS[0], 1));
+
+  // A path is sampled once into points along its length; the system lines are redrawn on resize, so their
+  // samples are rebuilt whenever the path changes.
+  const pointAt = (spark, t) => {
+    const d = spark.path.getAttribute("d");
+    if (spark.key !== d) {
+      const length = spark.path.getTotalLength();
+      spark.samples = Array.from({ length: 161 }, (_, n) => spark.path.getPointAtLength((length * n) / 160));
+      spark.key = d;
+    }
+    const at = Math.min(160, Math.max(0, t * 160));
+    const n = Math.floor(at);
+    const a = spark.samples[n];
+    const b = spark.samples[Math.min(160, n + 1)];
+    const f = at - n;
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+  };
+  // The system lines start well above their section and are cut off at its top edge; this is how far along each
+  // line that edge sits, so the glow can run over the part people can see.
+  const visibleFrom = (spark) => {
+    const length = spark.path.getTotalLength() || 1;
+    const above = system.getBoundingClientRect().top - systemSvg.getBoundingClientRect().top;
+    return clamp(above / length);
+  };
+  const place = (sparks, layer, svg, timeOf) => {
+    const box = svg.viewBox.baseVal;
+    const sx = layer.clientWidth / (box && box.width ? box.width : 100);
+    const sy = layer.clientHeight / (box && box.height ? box.height : 100);
+    sparks.forEach((spark, i) => {
+      const shown = getComputedStyle(spark.path).display !== "none";
+      const t = shown ? timeOf(i, spark) : -1;
+      spark.dots.forEach(({ dot, fade }, k) => {
+        const tk = t - k * 0.009;
+        if (t < 0 || tk <= 0 || tk >= 1) {
+          dot.style.opacity = "0";
+          return;
+        }
+        const p = pointAt(spark, tk);
+        const ends = Math.min(1, tk / 0.06, (1 - tk) / 0.1);
+        dot.style.opacity = String(fade * ends * spark.strength);
+        dot.style.transform = `translate(${p.x * sx}px, ${p.y * sy}px)`;
+      });
+    });
+  };
+  const hide = (sparks) => sparks.forEach((spark) => spark.dots.forEach(({ dot }) => { dot.style.opacity = "0"; }));
+
+  const inView = new Set();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => (entry.isIntersecting ? inView.add(entry.target) : inView.delete(entry.target)));
+    wake();
+  });
+  observer.observe(hero);
+  observer.observe(system);
+
+  let lastScroll = -Infinity;
+  let restStart = performance.now();
+  let frame = 0;
+  const HERO_LOOP = 2600;
+  const SYSTEM_LOOP = 1900;
+  const tick = (now) => {
+    frame = 0;
+    const drawn = getComputedStyle(heroSvg).display !== "none" && getComputedStyle(systemSvg).display !== "none";
+    if (!drawn || document.hidden || !inView.size) {
+      hide(heroSparks);
+      hide(systemSparks);
+      return;
+    }
+    if (now - lastScroll < 650) {
+      // Scrolling: the glow follows the page from the worries into Padam, then down to the lists.
+      const top = hero.getBoundingClientRect().top;
+      const height = hero.offsetHeight || 1;
+      const travelled = -top / height;
+      const heroT = clamp(travelled / 0.55);
+      const systemT = clamp((travelled - 0.45) / 0.55);
+      place(heroSparks, heroLayer, heroSvg, (i) => (heroT > 0 && heroT < 1 ? clamp(heroT * 1.12 - (i % 5) * 0.025) : -1));
+      place(systemSparks, systemLayer, systemSvg, (i, spark) => {
+        if (systemT <= 0 || systemT >= 1) return -1;
+        const from = visibleFrom(spark);
+        return from + (1 - from) * systemT;
+      });
+      restStart = now;
+    } else {
+      // Resting: loop on the lines that are on screen, each worry a little after the last.
+      const rest = now - restStart;
+      if (inView.has(hero)) {
+        place(heroSparks, heroLayer, heroSvg, (i) => {
+          const cycle = rest / HERO_LOOP - (i * 0.23) % 1;
+          return cycle < 0 ? -1 : cycle % 1;
+        });
+      } else hide(heroSparks);
+      if (inView.has(system)) {
+        place(systemSparks, systemLayer, systemSvg, (i, spark) => {
+          const cycle = rest / SYSTEM_LOOP - 0.15;
+          if (cycle < 0) return -1;
+          const from = visibleFrom(spark);
+          return from + (1 - from) * (cycle % 1);
+        });
+      } else hide(systemSparks);
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  const wake = () => {
+    if (!frame) frame = requestAnimationFrame(tick);
+  };
+  window.addEventListener("scroll", () => { lastScroll = performance.now(); wake(); }, { passive: true });
+  document.addEventListener("visibilitychange", wake);
+  window.addEventListener("resize", wake, { passive: true });
+  wake();
+};
+
 document.addEventListener("DOMContentLoaded", () => {
-  safe(initializeReadingChrome, "readingChrome");
-  safe(initializeDilemmas, "dilemmas");
   safe(initializeCarousel, "carousel");
-  safe(initializeJourneyExplorer, "journeyExplorer");
-  safe(initializeLetter, "letter");
-  safe(initializeLmsWindow, "lmsWindow");
-  safe(initializeFaq, "faq");
+  safe(initializePickers, "pickers");
+  safe(initializeLmsFilter, "lmsFilter");
+  safe(initializeTopBar, "topBar");
+  safe(initializeThemeSwitch, "themeSwitch");
+  safe(initializeReveal, "reveal");
+  safe(initializeSystemFlow, "systemFlow");
+  safe(initializeEnergy, "energy");
+  safe(initializeFitScale, "fitScale");
 });
