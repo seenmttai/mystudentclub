@@ -27,7 +27,7 @@ test('CA Fresher page: every Register button goes to the ₹2999 PayU page and n
 });
 
 // Padam, 27 Nov 2026: "stop fresher program registrations". Notify Me waitlist is back; nothing on the page takes payment.
-test('CA Fresher page while closed: no PayU link, Notify Me buttons, registration closed, and no price', { skip: registrationOpen }, () => {
+test('CA Fresher page while closed: no PayU link, Notify Me buttons, Registration Closed, ₹2999 price', { skip: registrationOpen }, () => {
   const doc = new JSDOM(html).window.document;
   assert.doesNotMatch(html, /payu\.in|js-register-btn|fresher-register\.js/);
   for (const id of ['heroNotifyBtn', 'notifyMeBtn', 'notifyMeFooterBtn']) {
@@ -38,7 +38,8 @@ test('CA Fresher page while closed: no PayU link, Notify Me buttons, registratio
   }
   assert.match(html, /fresher-program-notify/);
   assert.match(doc.querySelector('.fixed-cta .status-closed-text').textContent, /REGISTRATION CLOSED/);
-  assert.doesNotMatch(doc.body.textContent, /₹\s*\d/);
+  assert.match(doc.querySelector('.fixed-cta .discounted').textContent, /₹2999/);
+  assert.doesNotMatch(doc.body.textContent, /₹2799/);
   assert.match(doc.querySelector('.hero-left .eyebrow-pill').textContent, /Registration Closed/);
 });
 
