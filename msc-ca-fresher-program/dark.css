@@ -4,7 +4,7 @@
   color-scheme: dark;
   --st-bg: #000; --st-bg-2: #0b0b0d; --st-card: #111214; --st-card-2: #15161a;
   --st-line: #202227; --st-line-strong: #3a3d45;
-  --st-ink: #fff; --st-soft: #c5c8d0; --st-mute: #8b8f98;
+  --st-ink: #fff; --st-soft: #e8eaf0; --st-mute: #b8bdc8;
   --st-accent: #6eb0ff; --st-accent-soft: rgba(90, 168, 255, .12); --st-accent-line: rgba(90, 168, 255, .35);
   --st-btn: #fff; --st-btn-ink: #000; --st-btn-hover: #e3e6ee;
   --st-glow: rgba(64, 96, 255, .38);
