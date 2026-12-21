@@ -40,6 +40,10 @@
     }
   }
 
+  function isAborted(signal) {
+    return Boolean(signal && signal.aborted);
+  }
+
   function isMissingFunction(error) {
     return error && (error.code === 'PGRST202' || error.status === 404 || /could not find the function/i.test(error.message || ''));
   }
@@ -53,13 +57,14 @@
 
   // Three-state lookup: 'confirmed' | 'absent' | 'unknown' (network/RLS/missing RPC never masquerades as 'absent').
   async function lookupState(db, topic, keyOverride, signal) {
-    if (!db || typeof db.rpc !== 'function') return 'unknown';
+    if (!db || typeof db.rpc !== 'function' || isAborted(signal)) return 'unknown';
     try {
       const lookupKey = keyOverride !== undefined ? keyOverride : readDeviceKey();
       const { data, error } = await attachSignal(
         db.rpc('is_on_waitlist', { p_topic: topic, p_key: lookupKey }),
         signal
       );
+      if (isAborted(signal)) return 'unknown';
       if (error) return 'unknown';
       if (data === true) return 'confirmed';
       if (data === false) return 'absent';
@@ -97,6 +102,7 @@
   async function joinEmail(db, topic, rawEmail, keyOverride, signal) {
     const email = String(rawEmail || '').trim().toLowerCase();
     if (!db || !email) return { ok: false, status: 'invalid', email: null };
+    if (isAborted(signal)) return { ok: false, status: 'cancelled', email };
     const key = keyOverride || createWaitlistKey();
     if (!key) return { ok: false, status: 'no-crypto', email };
     try {
@@ -104,18 +110,21 @@
         db.from('notifiable').insert({ key, email, topic }),
         signal
       );
+      if (isAborted(signal)) return { ok: false, status: 'cancelled', email };
       if (!error) return { ok: true, status: 'saved', email, key };
       if (error.code === '23505') {
         if (!keyOverride) {
           return { ok: true, status: 'already-saved', email, key: null };
         }
         const verified = await lookupState(db, topic, keyOverride, signal);
+        if (isAborted(signal)) return { ok: false, status: 'cancelled', email };
         if (verified === 'confirmed') return { ok: true, status: 'already-saved', email, key: keyOverride };
         return { ok: false, status: 'unverified-duplicate', email };
       }
       console.error('Waitlist email join:', error);
       return { ok: false, status: 'error', email };
     } catch (err) {
+      if (isAborted(signal)) return { ok: false, status: 'cancelled', email };
       console.error('Waitlist email join:', err);
       return { ok: false, status: 'error', email };
     }
@@ -125,6 +134,7 @@
   async function joinSignedIn(db, topic, rawEmail, keyOverride, signal) {
     const email = rawEmail ? String(rawEmail).trim().toLowerCase() : null;
     if (!db || !email) return { ok: false, status: 'no-client', email };
+    if (isAborted(signal)) return { ok: false, status: 'cancelled', email };
     const key = keyOverride || createWaitlistKey();
     if (!key) return { ok: false, status: 'no-crypto', email };
     try {
@@ -132,6 +142,7 @@
         db.rpc('join_waitlist', { p_topic: topic, p_key: key }),
         signal
       );
+      if (isAborted(signal)) return { ok: false, status: 'cancelled', email };
       if (!error) return { ok: true, status: 'saved', email, key };
       if (isMissingFunction(error)) {
         return await joinEmail(db, topic, email, keyOverride, signal);
@@ -139,6 +150,7 @@
       console.error('Waitlist signed-in join:', error);
       return { ok: false, status: 'error', email };
     } catch (err) {
+      if (isAborted(signal)) return { ok: false, status: 'cancelled', email };
       console.error('Waitlist signed-in join:', err);
       return { ok: false, status: 'error', email };
     }

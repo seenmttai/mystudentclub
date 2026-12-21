@@ -40,7 +40,11 @@ body.program-page .notify-me-footer-btn.subscribed {
   color: #ffffff !important;
 }
 
-/* Keep the bottom waitlist CTA crisp across all mobile widths */
+/* Keep the bottom waitlist CTA and Registration Closed pill crisp across all mobile widths */
+body.program-page .fixed-cta .status-closed-text {
+  max-width: none !important;
+  white-space: nowrap !important;
+}
 body.program-page .fixed-cta .notify-me-footer-btn {
   max-width: none;
 }
