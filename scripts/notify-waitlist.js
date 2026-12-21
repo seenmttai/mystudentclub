@@ -1,10 +1,13 @@
 /**
  * Shared Notify Me waitlist helper for the program pages.
  *
- * Uses the join_waitlist() and is_on_waitlist() Supabase functions (SQL: notifiable_waitlist_functions): join_waitlist() adds the
- * student without duplicates (email taken from the login token on the server) and is_on_waitlist()
- * answers yes/no, because the notifiable table itself cannot be read from the browser.
- * Until those functions are installed, join() falls back to the old direct insert.
+ * Uses the live join_waitlist() and is_on_waitlist() Supabase RPC functions:
+ * - join_waitlist() records the student without duplicates (taking the authenticated email from the JWT on the server).
+ * - is_on_waitlist() returns yes/no because public.notifiable is not directly readable from the browser.
+ * - A fallback direct insert is retained for backwards compatibility and tests when the RPC is absent.
+ *
+ * Privacy contract: new signups via joinEmail() / joinSignedIn() require cryptographically random 128-bit
+ * waitlist keys from crypto.getRandomValues() (no deterministic email hashes and no Math.random() fallback).
  */
 (function (global) {
   function readDeviceKey() {
@@ -20,34 +23,130 @@
     return key;
   }
 
+  // Strictly requires Web Crypto CSPRNG (128-bit random key); returns null if secure randomness is unavailable.
+  function createWaitlistKey() {
+    try {
+      const cryptoApi = global && global.crypto;
+      if (!cryptoApi || typeof cryptoApi.getRandomValues !== 'function') return null;
+      const bytes = new Uint8Array(16);
+      cryptoApi.getRandomValues(bytes);
+      let hex = '';
+      for (let i = 0; i < bytes.length; i++) {
+        hex += bytes[i].toString(16).padStart(2, '0');
+      }
+      return 'wk_' + hex;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function isMissingFunction(error) {
     return error && (error.code === 'PGRST202' || error.status === 404 || /could not find the function/i.test(error.message || ''));
   }
 
-  // db: a Supabase client. topic: the notifiable topic, e.g. 'ca-fresher'. email: only used by the fallback insert.
-  async function join(db, topic, email) {
-    if (!db) return;
-    const key = deviceKey();
-    const { error } = await db.rpc('join_waitlist', { p_topic: topic, p_key: key });
-    if (!error) return;
-    if (!isMissingFunction(error)) {
-      console.error('Waitlist join:', error);
-      return;
+  function attachSignal(query, signal) {
+    if (signal && query && typeof query.abortSignal === 'function') {
+      return query.abortSignal(signal);
     }
-    const { error: insertError } = await db.from('notifiable').insert({ key, email: email || null, topic });
-    if (insertError && insertError.code !== '23505') console.error('Waitlist join:', insertError);
+    return query;
   }
 
-  // True when this device key or the signed-in email is already on the topic's waitlist.
-  async function isOn(db, topic) {
+  // Three-state lookup: 'confirmed' | 'absent' | 'unknown' (network/RLS/missing RPC never masquerades as 'absent').
+  async function lookupState(db, topic, keyOverride, signal) {
+    if (!db || typeof db.rpc !== 'function') return 'unknown';
+    try {
+      const lookupKey = keyOverride !== undefined ? keyOverride : readDeviceKey();
+      const { data, error } = await attachSignal(
+        db.rpc('is_on_waitlist', { p_topic: topic, p_key: lookupKey }),
+        signal
+      );
+      if (error) return 'unknown';
+      if (data === true) return 'confirmed';
+      if (data === false) return 'absent';
+      return 'unknown';
+    } catch (_) {
+      return 'unknown';
+    }
+  }
+
+  // Backwards-compatible shared helper for articleship / IT pages.
+  async function join(db, topic, email) {
     if (!db) return false;
     try {
-      const { data, error } = await db.rpc('is_on_waitlist', { p_topic: topic, p_key: readDeviceKey() });
-      return !error && data === true;
-    } catch (_) {
+      const key = deviceKey();
+      const { error } = await db.rpc('join_waitlist', { p_topic: topic, p_key: key });
+      if (!error) return true;
+      if (!isMissingFunction(error)) {
+        console.error('Waitlist join:', error);
+        return false;
+      }
+      const { error: insertError } = await db.from('notifiable').insert({ key, email: email || null, topic });
+      if (!insertError) return true;
+      if (insertError.code === '23505') return false;
+      console.error('Waitlist join:', insertError);
+      return false;
+    } catch (err) {
+      console.error('Waitlist join:', err);
       return false;
     }
   }
 
-  global.MSCWaitlist = { join, isOn };
+  // Email signup with a cryptographically random key.
+  // - Without keyOverride: a fresh 128-bit key cannot collide, so 23505 indicates the email is already saved.
+  // - With keyOverride (reused cached key): requires explicit lookupState() verification for that key.
+  async function joinEmail(db, topic, rawEmail, keyOverride, signal) {
+    const email = String(rawEmail || '').trim().toLowerCase();
+    if (!db || !email) return { ok: false, status: 'invalid', email: null };
+    const key = keyOverride || createWaitlistKey();
+    if (!key) return { ok: false, status: 'no-crypto', email };
+    try {
+      const { error } = await attachSignal(
+        db.from('notifiable').insert({ key, email, topic }),
+        signal
+      );
+      if (!error) return { ok: true, status: 'saved', email, key };
+      if (error.code === '23505') {
+        if (!keyOverride) {
+          return { ok: true, status: 'already-saved', email, key: null };
+        }
+        const verified = await lookupState(db, topic, keyOverride, signal);
+        if (verified === 'confirmed') return { ok: true, status: 'already-saved', email, key: keyOverride };
+        return { ok: false, status: 'unverified-duplicate', email };
+      }
+      console.error('Waitlist email join:', error);
+      return { ok: false, status: 'error', email };
+    } catch (err) {
+      console.error('Waitlist email join:', err);
+      return { ok: false, status: 'error', email };
+    }
+  }
+
+  // Signed-in waitlist join using a private cryptographically random key (never the shared browser device key).
+  async function joinSignedIn(db, topic, rawEmail, keyOverride, signal) {
+    const email = rawEmail ? String(rawEmail).trim().toLowerCase() : null;
+    if (!db || !email) return { ok: false, status: 'no-client', email };
+    const key = keyOverride || createWaitlistKey();
+    if (!key) return { ok: false, status: 'no-crypto', email };
+    try {
+      const { error } = await attachSignal(
+        db.rpc('join_waitlist', { p_topic: topic, p_key: key }),
+        signal
+      );
+      if (!error) return { ok: true, status: 'saved', email, key };
+      if (isMissingFunction(error)) {
+        return await joinEmail(db, topic, email, keyOverride, signal);
+      }
+      console.error('Waitlist signed-in join:', error);
+      return { ok: false, status: 'error', email };
+    } catch (err) {
+      console.error('Waitlist signed-in join:', err);
+      return { ok: false, status: 'error', email };
+    }
+  }
+
+  async function isOn(db, topic) {
+    return (await lookupState(db, topic)) === 'confirmed';
+  }
+
+  global.MSCWaitlist = { join, joinEmail, joinSignedIn, isOn, lookupState, createWaitlistKey, readDeviceKey };
 })(window);
