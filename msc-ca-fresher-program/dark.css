@@ -1,14 +1,59 @@
-/* Dark colours for the MSC CA Freshers Program story page (mobile.mystudentclub.com).
-   The app's own switch sets data-theme="dark" (key 'msc-theme'). Every rule lives in sections.css; only the colours change here. */
+/* Mobile WebView harmonization for MSC CA Fresher Program V10 (mobile.mystudentclub.com).
+   Loaded after sections.css + header.css. Keeps Airy Flow header/drawer & Flutter waitlist controls active in light and dark modes. */
+
+:root {
+  --af-bg: var(--bg);
+  --af-text: var(--ink);
+  --af-sub: var(--ink-mute);
+  --af-chip: var(--surface-2);
+  --af-brand: var(--brand);
+}
+
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --st-bg: #000; --st-bg-2: #0b0b0d; --st-card: #111214; --st-card-2: #15161a;
-  --st-line: #202227; --st-line-strong: #3a3d45;
-  --st-ink: #fff; --st-soft: #e8eaf0; --st-mute: #b8bdc8;
-  --st-accent: #6eb0ff; --st-accent-soft: rgba(90, 168, 255, .12); --st-accent-line: rgba(90, 168, 255, .35);
-  --st-btn: #fff; --st-btn-ink: #000; --st-btn-hover: #e3e6ee;
-  --st-glow: rgba(64, 96, 255, .38);
-  --st-shadow: 0 8px 30px rgba(0, 0, 0, .5); --st-shadow-lg: 0 30px 80px rgba(0, 0, 0, .6);
-  --st-bar: rgba(8, 8, 10, .92);
-  --st-spark-core: #fff;
+  --af-bg: var(--bg);
+  --af-text: var(--ink);
+  --af-sub: var(--ink-mute);
+  --af-chip: var(--surface-2);
+  --af-brand: var(--brand);
+}
+
+/* Mobile uses program-chrome.js + inline Flutter/WebView FCM waitlist rather than desktop waitlist-controller.js */
+:root:not(.wl-pending):not([data-email-ready="1"]) .js-notify-btn:not(#notifyMeBtn) {
+  display: inline-flex !important;
+}
+:root:not(.wl-pending):not([data-waitlist-init="1"]) #menuButton {
+  display: inline-flex !important;
+}
+
+body.program-page .app-header {
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+body.program-page .msg-btn.subscribed,
+body.program-page .notify-me-footer-btn.subscribed {
+  background: #047857 !important;
+  border-color: #047857 !important;
+  color: #ffffff !important;
+}
+
+/* Keep the bottom waitlist CTA crisp across all mobile widths */
+body.program-page .fixed-cta .notify-me-footer-btn {
+  max-width: none;
+}
+
+/* Mobile drawer inherits warm V10 surface tokens */
+body.program-page .expanded-menu {
+  background: var(--surface);
+  color: var(--ink);
+}
+body.program-page .expanded-menu .menu-item {
+  color: var(--ink-soft);
+}
+body.program-page .expanded-menu .menu-item.active {
+  background: var(--brand-soft);
+  color: var(--brand);
 }

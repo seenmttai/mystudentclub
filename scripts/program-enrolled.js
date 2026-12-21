@@ -36,7 +36,7 @@
         },
         fresher: {
             slug: 'msc-ca-freshers-program',
-            name: 'MSC CA Freshers Program',
+            name: 'MSC CA Fresher Program',
             aliases: ['ca-freshers', 'freshers', 'ca-freshers-program', 'msc-ca-freshers']
         },
         articleship: {
@@ -234,6 +234,38 @@
         return panel;
     }
 
+    function cleanupEnrolledFaq(doc) {
+        const nextBatchFaq = doc.getElementById('faqItemNextBatch');
+        if (nextBatchFaq) {
+            const wasActive = nextBatchFaq.classList.contains('is-active');
+            nextBatchFaq.hidden = true;
+            nextBatchFaq.classList.remove('is-active');
+            const btn = nextBatchFaq.querySelector('.pk-btn');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            if (wasActive) {
+                const firstVisible = [...doc.querySelectorAll('#faq .pk-item')].find(el => !el.hidden);
+                if (firstVisible) {
+                    firstVisible.classList.add('is-active');
+                    const firstBtn = firstVisible.querySelector('.pk-btn');
+                    if (firstBtn) firstBtn.setAttribute('aria-expanded', 'true');
+                }
+            }
+        }
+        const visibleFaqs = [...doc.querySelectorAll('#faq .pk-item')].filter(el => !el.hidden);
+        if (visibleFaqs.length) {
+            const totalStr = String(visibleFaqs.length).padStart(2, '0');
+            visibleFaqs.forEach((item, idx) => {
+                const numStr = String(idx + 1).padStart(2, '0');
+                const numEl = item.querySelector('.pk-num');
+                const eyeEl = item.querySelector('.day-eyebrow');
+                if (numEl) numEl.textContent = numStr;
+                if (eyeEl) eyeEl.textContent = 'Question ' + numStr + ' of ' + totalStr;
+            });
+            const faqRoot = doc.querySelector('#faq .pk');
+            if (faqRoot) faqRoot.style.setProperty('--n', String(visibleFaqs.length));
+        }
+    }
+
     /**
      * Turns a program page into its "already enrolled" version. Safe to call twice. For a program that is still
      * launching, the version is "registered, on the waitlist" and nothing links to the course.
@@ -242,6 +274,13 @@
         if (!PROGRAMS[key] || doc.documentElement.classList.contains('msc-enrolled')) return false;
         const url = courseUrl(key);
         const soon = Boolean(PROGRAMS[key].launchSoon);
+
+        // Capture focused element BEFORE destructive DOM replacement so keyboard focus is preserved
+        const prevFocused = doc.activeElement;
+        const prevFocusedId = prevFocused && prevFocused.id ? prevFocused.id : null;
+        const wasTriggerFocused = Boolean(prevFocused && prevFocused.matches && prevFocused.matches(CTA_SELECTOR));
+        const wasInNotifySection = Boolean(prevFocused && prevFocused.closest && prevFocused.closest('section.notify-section'));
+
         injectStyle(doc);
         doc.documentElement.classList.add('msc-enrolled');
 
@@ -257,6 +296,15 @@
         });
         doc.querySelectorAll(LABEL_SELECTOR).forEach(label => { label.textContent = soon ? REGISTERED_LABEL : ENROLLED_LABEL; });
         doc.querySelectorAll(HIDE_SELECTOR).forEach(note => { note.hidden = true; note.style.display = 'none'; });
+        cleanupEnrolledFaq(doc);
+
+        if (wasTriggerFocused && prevFocusedId) {
+            const replacement = doc.getElementById(prevFocusedId);
+            if (replacement && typeof replacement.focus === 'function') replacement.focus({ preventScroll: true });
+        } else if (wasInNotifySection) {
+            const panelAction = doc.querySelector('section.notify-section .msc-open-course-btn');
+            if (panelAction && typeof panelAction.focus === 'function') panelAction.focus({ preventScroll: true });
+        }
         return true;
     }
 
@@ -322,7 +370,11 @@
     }
 
     function autoStart() {
-        const start = () => { run(root.document); };
+        const start = () => {
+            // Skip duplicate startup only when a page controller has actually initialized and claimed enrollment ownership.
+            if (root.document.documentElement && root.document.documentElement.dataset.enrolledOwner === 'controller') return;
+            run(root.document);
+        };
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', start);
         else start();
     }
