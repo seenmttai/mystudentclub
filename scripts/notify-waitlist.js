@@ -145,7 +145,9 @@
       if (isAborted(signal)) return { ok: false, status: 'cancelled', email };
       if (!error) return { ok: true, status: 'saved', email, key };
       if (isMissingFunction(error)) {
-        return await joinEmail(db, topic, email, keyOverride, signal);
+        const fallbackResult = await joinEmail(db, topic, email, keyOverride, signal);
+        if (isAborted(signal)) return { ok: false, status: 'cancelled', email };
+        return fallbackResult;
       }
       console.error('Waitlist signed-in join:', error);
       return { ok: false, status: 'error', email };

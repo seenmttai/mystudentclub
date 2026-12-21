@@ -328,22 +328,28 @@
         doc.querySelectorAll(HIDE_SELECTOR).forEach(note => { note.hidden = true; note.style.display = 'none'; });
         cleanupEnrolledFaq(doc);
 
+        const resolveMainFallback = () => {
+            const el = doc.getElementById('mainContent') || doc.querySelector('main');
+            if (el && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+            return el;
+        };
+
         let target = null;
         if (wasInNotifySection) {
-            target = doc.querySelector('section.notify-section .msc-open-course-btn') || doc.getElementById('mainContent');
+            target = doc.querySelector('section.notify-section .msc-open-course-btn') || resolveMainFallback();
         } else if (wasHeroFallback) {
-            target = doc.getElementById('heroNotifyBtn') || doc.querySelector('section.notify-section .msc-open-course-btn') || doc.getElementById('mainContent');
+            target = doc.getElementById('heroNotifyBtn') || doc.querySelector('section.notify-section .msc-open-course-btn') || resolveMainFallback();
         } else if (wasFooterFallback) {
-            target = doc.getElementById('notifyMeFooterBtn') || doc.querySelector('section.notify-section .msc-open-course-btn') || doc.getElementById('mainContent');
+            target = doc.getElementById('notifyMeFooterBtn') || doc.querySelector('section.notify-section .msc-open-course-btn') || resolveMainFallback();
         } else if (replacedFocusTarget && replacedFocusTarget.isConnected) {
             target = replacedFocusTarget;
         } else if (wasInNextBatchFaq) {
             target = (nearestRemainingFaqBtn && nearestRemainingFaqBtn.isConnected && !nearestRemainingFaqBtn.closest('[hidden]') ? nearestRemainingFaqBtn : null)
                 || doc.querySelector('#faq .pk-item.is-active:not([hidden]) .pk-btn')
                 || doc.querySelector('#faq .pk-item:not([hidden]) .pk-btn')
-                || doc.getElementById('mainContent');
+                || resolveMainFallback();
         } else if (prevFocused && prevFocused !== doc.body && (!prevFocused.isConnected || (prevFocused.closest && prevFocused.closest('[hidden]')))) {
-            target = doc.querySelector('section.notify-section .msc-open-course-btn') || doc.getElementById('mainContent');
+            target = doc.querySelector('section.notify-section .msc-open-course-btn') || resolveMainFallback();
         }
         if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
         return true;
