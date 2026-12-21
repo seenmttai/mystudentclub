@@ -55,7 +55,7 @@
   const MANAGE_TOPIC_URL = 'https://us-central1-msc-notif.cloudfunctions.net/manageTopicSubscription';
   const FB_APP_URL = 'https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js';
   const FB_MSG_URL = 'https://www.gstatic.com/firebasejs/9.15.0/firebase-messaging-compat.js';
-  const ENROLLED_SCRIPT_URL = '/scripts/program-enrolled.js?v=20261221-owner4';
+  const ENROLLED_SCRIPT_URL = '/scripts/program-enrolled.js?v=20261221-owner5';
   const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
   const AUTH_TIMEOUT_MS = 4000;
   const ENROLLED_API_TIMEOUT_MS = 4000;
@@ -108,9 +108,13 @@
 
   function createScriptLoader(doc, setTimer, clearTimer) {
     const inFlight = new Map();
-    return function loadScript(src) {
-      if (inFlight.has(src)) return inFlight.get(src);
-      const existing = doc.querySelector(`script[src="${src}"]`);
+    return function loadScript(src, { forceReload = false } = {}) {
+      if (!forceReload && inFlight.has(src)) return inFlight.get(src);
+      let existing = doc.querySelector(`script[src="${src}"]`);
+      if (existing && (forceReload || existing.dataset.failed === '1')) {
+        if (existing.parentNode) existing.remove();
+        existing = null;
+      }
       if (existing && existing.dataset.loaded === '1') return Promise.resolve();
 
       const p = new Promise((resolve, reject) => {
@@ -119,14 +123,15 @@
         const timer = setTimer(() => {
           if (done) return;
           done = true;
-          inFlight.delete(src);
-          if (!existing && s.parentNode) s.remove();
+          s.dataset.failed = '1';
+          if (inFlight.get(src) === p) inFlight.delete(src);
+          if (s.parentNode) s.remove();
           reject(new Error('Script timed out: ' + src));
         }, SCRIPT_TIMEOUT_MS);
 
         const cleanup = () => {
           clearTimer(timer);
-          inFlight.delete(src);
+          if (inFlight.get(src) === p) inFlight.delete(src);
         };
 
         s.addEventListener('load', () => {
@@ -140,8 +145,9 @@
         s.addEventListener('error', () => {
           if (done) return;
           done = true;
+          s.dataset.failed = '1';
           cleanup();
-          if (!existing && s.parentNode) s.remove();
+          if (s.parentNode) s.remove();
           reject(new Error('Failed to load ' + src));
         }, { once: true });
 
@@ -246,23 +252,33 @@
       }
     };
 
-    menuButton?.addEventListener('click', onMenuBtn);
-    menuCloseBtn?.addEventListener('click', onCloseBtn);
-    menuBackdrop?.addEventListener('click', onBackdrop);
-    dropdownBtn?.addEventListener('click', onDropdownBtn);
-    doc.addEventListener('keydown', onKeyDown);
+    const cleanups = [];
+    const on = (el, type, fn) => {
+      if (!el) return;
+      el.addEventListener(type, fn);
+      cleanups.push(() => el.removeEventListener(type, fn));
+    };
+    const cleanupDrawer = () => {
+      closeMenu(false);
+      while (cleanups.length) {
+        try { cleanups.pop()(); } catch (_) { /* ignore */ }
+      }
+    };
+    try {
+      on(menuButton, 'click', onMenuBtn);
+      on(menuCloseBtn, 'click', onCloseBtn);
+      on(menuBackdrop, 'click', onBackdrop);
+      on(dropdownBtn, 'click', onDropdownBtn);
+      on(doc, 'keydown', onKeyDown);
+    } catch (err) {
+      cleanupDrawer();
+      throw err;
+    }
 
     return {
       openMenu,
       closeMenu,
-      destroy() {
-        closeMenu(false);
-        menuButton?.removeEventListener('click', onMenuBtn);
-        menuCloseBtn?.removeEventListener('click', onCloseBtn);
-        menuBackdrop?.removeEventListener('click', onBackdrop);
-        dropdownBtn?.removeEventListener('click', onDropdownBtn);
-        doc.removeEventListener('keydown', onKeyDown);
-      }
+      destroy: cleanupDrawer
     };
   }
 
@@ -419,10 +435,12 @@
     let pushState = 'unknown'; // 'unknown' | 'confirmed' | 'absent'
     let enrolledScriptFailed = false;
     let pendingEnrollmentEvaluation = null;
+    let cancelActiveEnrollment = null;
+    let rollbackFocusEl = null;
     const enrolledApiWaiters = new Set();
 
     // Separate status channels so email & push outcomes never overwrite or contradict each other
-    let emailStatus = { msg: '', state: 'info', userInitiated: false };
+    let emailStatus = { msg: '', state: 'info', userInitiated: false, kind: 'none' }; // kind: 'none' | 'user' | 'recovery' | 'restored'
     let pushStatus = { kind: 'none', userInitiated: false }; // 'none' | 'pending' | 'confirmed' | 'denied' | 'dismissed' | 'failed'
 
     // Separate AbortController buckets for targeted per-channel cancellation
@@ -462,9 +480,30 @@
     const prefersReducedMotion = () => Boolean(win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const getClient = () => ('supabaseClient' in deps ? deps.supabaseClient : (win.supabaseClient || (typeof win.getSupabaseClient === 'function' ? win.getSupabaseClient() : null)));
     const getWaitlistHelper = () => ('waitlistHelper' in deps ? deps.waitlistHelper : (win.MSCWaitlist || null));
+    const hasAuthSessionApi = (client) => Boolean(client && client.auth && typeof client.auth.getSession === 'function');
+    const hasEnrolledApi = () => Boolean(win.MSCProgramEnrolled && typeof win.MSCProgramEnrolled.isEnrolled === 'function');
     const isEmailBusy = () => activeEmailOpId !== 0;
     const isPushBusy = () => activePushOpId !== 0;
-    const emailDepsAvailable = Boolean(getClient() && getWaitlistHelper());
+    const emailDepsAvailable = Boolean(hasAuthSessionApi(getClient()) && getWaitlistHelper());
+
+    function extractAuthoritativeSession(res) {
+      if (!res || typeof res !== 'object' || res.error) return { ok: false };
+      if (!res.data || typeof res.data !== 'object' || !('session' in res.data)) return { ok: false };
+      const sess = res.data.session;
+      if (sess === null) return { ok: true, session: null };
+      if (typeof sess === 'object' && sess.user && typeof sess.user.id === 'string' && sess.user.id.length > 0) {
+        return { ok: true, session: sess };
+      }
+      return { ok: false };
+    }
+
+    function cancelActiveEnrollmentCheck() {
+      if (typeof cancelActiveEnrollment === 'function') {
+        const fn = cancelActiveEnrollment;
+        cancelActiveEnrollment = null;
+        fn();
+      }
+    }
 
     function createAbortController(bucket) {
       const AC = win.AbortController || (typeof AbortController !== 'undefined' ? AbortController : null);
@@ -619,16 +658,28 @@
           : 'Browser alerts enabled. Leave your email too if you’d like an email reminder.';
       }
       if (kind === 'denied') {
-        if (!emailDepsAvailable) return 'Browser alerts are blocked in your settings. Use the email link below to join the waitlist.';
+        if (!emailDepsAvailable) {
+          return confirmedEmail
+            ? 'Browser alerts are blocked in your settings. Your email is still saved. Use the email link below if you need help.'
+            : 'Browser alerts are blocked in your settings. Use the email link below to join the waitlist.';
+        }
         if (confirmedEmail) return 'Browser alerts are blocked in your settings. Your email is still saved.';
         return 'Browser alerts are blocked in your settings. Enter your email to join the waitlist instead.';
       }
       if (kind === 'dismissed') {
-        if (!emailDepsAvailable) return 'Browser alerts weren’t turned on. Use the email link below to join the waitlist.';
+        if (!emailDepsAvailable) {
+          return confirmedEmail
+            ? 'Browser alerts weren’t turned on. Your email is still saved. Use the email link below if you need help.'
+            : 'Browser alerts weren’t turned on. Use the email link below to join the waitlist.';
+        }
         if (confirmedEmail) return 'Browser alerts weren’t turned on. Your email is still saved.';
         return 'Browser alerts weren’t turned on. Enter your email to join the waitlist instead.';
       }
-      if (!emailDepsAvailable) return 'Browser alerts could not start here. Use the email link below to join the waitlist.';
+      if (!emailDepsAvailable) {
+        return confirmedEmail
+          ? 'Browser alerts could not start here. Your email is still saved. Use the email link below if you need help.'
+          : 'Browser alerts could not start here. Use the email link below to join the waitlist.';
+      }
       if (confirmedEmail) return 'Browser alerts could not start here. Your email is still saved.';
       return 'Browser alerts could not start here. Enter your email to join the waitlist instead.';
     }
@@ -649,8 +700,8 @@
       }
     }
 
-    function setEmailStatus(msg, state = 'info', userInitiated = false) {
-      emailStatus = { msg, state, userInitiated };
+    function setEmailStatus(msg, state = 'info', userInitiated = false, kind = 'user') {
+      emailStatus = { msg, state, userInitiated, kind: msg ? kind : 'none' };
       renderStatus();
     }
 
@@ -660,7 +711,7 @@
     }
 
     function clearAllStatuses() {
-      emailStatus = { msg: '', state: 'info', userInitiated: false };
+      emailStatus = { msg: '', state: 'info', userInitiated: false, kind: 'none' };
       pushStatus = { kind: 'none', userInitiated: false };
       renderStatus();
     }
@@ -918,7 +969,7 @@
       const msg = reason === 'enrollment'
         ? 'We couldn’t confirm your enrolment yet. Select “Try checking sign-in again”, or email padam@mystudentclub.com.'
         : 'We couldn’t confirm your sign-in. Select “Try checking sign-in again”, refresh the page, or email padam@mystudentclub.com to join.';
-      setEmailStatus(msg, state, false);
+      setEmailStatus(msg, state, false, 'recovery');
     }
 
     function buildBlockedWriteMessage() {
@@ -928,6 +979,7 @@
     }
 
     function applyEnrollmentSuccess(userId, email) {
+      cancelActiveEnrollmentCheck();
       activeScope = userId;
       sessionEmail = email || sessionEmail;
       pendingAuthScope = null;
@@ -956,8 +1008,12 @@
       restoreFailed = false;
       recoveryReason = 'none';
       if (emailDepsAvailable) setFallbackNoteVisible(false);
+      if (emailStatus.kind === 'recovery') {
+        setEmailStatus('', 'info', false, 'none');
+      }
       // Commit identity & unlock controls BEFORE releasing the write gate so waiting CTAs see real sessionEmail!
       settleBootDecision(rev, session?.user?.id ? 'not-enrolled' : 'anon');
+      paintWaitlistState();
       await hydrateEmailForScope(session, isInitialBoot);
     }
 
@@ -971,9 +1027,16 @@
       const pending = pendingEnrollmentEvaluation;
       if (!pending || pending.inFlightWait) return;
       pendingEnrollmentEvaluation = null;
-      if (destroyed || suspended || pending.rev !== authRevision || isEnrolled()) return;
+      if (destroyed || suspended || pending.rev !== authRevision || isEnrolled() || pending.isInvalidated?.()) {
+        pending.cleanup?.();
+        return;
+      }
       const curUser = pendingAuthScope ?? activeScope;
-      if (curUser !== pending.userId) return;
+      if (curUser !== pending.userId) {
+        pending.cleanup?.();
+        return;
+      }
+      pending.cleanup?.();
       if (resolvedApi.isEnrolled(pending.rows, programKey)) {
         settleBootDecision(pending.rev, 'enrolled');
         applyEnrollmentSuccess(pending.userId, pending.email);
@@ -982,8 +1045,8 @@
       }
     }
 
-    function waitForEnrolledApi(myRev) {
-      if (win.MSCProgramEnrolled) return Promise.resolve(win.MSCProgramEnrolled);
+    function waitForEnrolledApi(myRev, onRegisterCancel) {
+      if (hasEnrolledApi()) return Promise.resolve(win.MSCProgramEnrolled);
       if (enrolledScriptFailed || destroyed || suspended || myRev !== authRevision) return Promise.resolve(null);
       return new Promise((resolve) => {
         let done = false;
@@ -992,10 +1055,13 @@
           done = true;
           cancelTimeout(timer);
           enrolledApiWaiters.delete(finish);
-          resolve(api || win.MSCProgramEnrolled || null);
+          resolve(api || (hasEnrolledApi() ? win.MSCProgramEnrolled : null));
         };
         const timer = trackTimeout(() => finish(null), enrolledApiTimeoutMs);
         enrolledApiWaiters.add(finish);
+        if (typeof onRegisterCancel === 'function') {
+          onRegisterCancel(() => finish(null));
+        }
       });
     }
 
@@ -1054,7 +1120,10 @@
         try {
           perm = await win.Notification.requestPermission();
         } catch (_) {
-          perm = 'denied';
+          return {
+            ok: false,
+            reason: win.Notification.permission === 'denied' ? 'denied' : 'failed'
+          };
         }
       }
       if (!isStillValid()) return { ok: false, reason: 'stale' };
@@ -1081,17 +1150,28 @@
       return await subscribeTopicToken(token, isStillValid);
     }
 
-    async function waitForWritePermission(myScopeGen, myEmailGen) {
-      const gate = bootDecision;
+    function isWriteGateValid(entryGate, myScopeGen, myEmailGen) {
+      return Boolean(
+        entryGate &&
+        entryGate === bootDecision &&
+        entryGate.rev === authRevision &&
+        myScopeGen === scopeGen &&
+        myEmailGen === emailOpGen &&
+        canExecuteWriteNow()
+      );
+    }
+
+    async function waitForWritePermission(myScopeGen, myEmailGen, entryGate) {
+      const gate = entryGate || bootDecision;
       const gateRev = gate.rev;
       if (gate.state === 'pending') {
         await gate.promise;
-        if (destroyed || suspended || myScopeGen !== scopeGen || myEmailGen !== emailOpGen || isEnrolled()) {
-          return 'stale';
-        }
-        if (gate !== bootDecision || bootDecision.rev !== gateRev || gate.state === 'stale') {
-          return 'stale';
-        }
+      }
+      if (destroyed || suspended || myScopeGen !== scopeGen || myEmailGen !== emailOpGen || isEnrolled()) {
+        return 'stale';
+      }
+      if (gate !== bootDecision || bootDecision.rev !== gateRev || gate.rev !== authRevision || gate.state === 'stale') {
+        return 'stale';
       }
       if (enrollmentChecking || restoreLock) return 'blocked';
       if (bootDecision.state === 'enrolled' || isEnrolled()) return 'enrolled';
@@ -1117,23 +1197,27 @@
 
       clearEmailValidationError();
       userActedEmail = true;
-      // Capture initiating scope & settled-auth state BEFORE awaiting bootstrap so pre-boot anon submits never promote to account cache
+      // Capture initiating gate, scope & settled-auth state BEFORE any await so sign-out/account-switch can never leak writes
+      const entryGate = bootDecision;
       const initiatingScope = activeScope;
       const wasSettledAuth = bootSessionResolved && activeScope !== 'anon';
       const myScopeGen = scopeGen;
       const myEmailGen = ++emailOpGen;
       const opId = beginEmailOp(emailSubmitBtn, 'Saving…');
-      setEmailStatus('Saving your email…', 'info', true);
+      setEmailStatus('Saving your email…', 'info', true, 'user');
 
       try {
-        const perm = await waitForWritePermission(myScopeGen, myEmailGen);
+        const perm = await waitForWritePermission(myScopeGen, myEmailGen, entryGate);
         if (perm === 'stale' || perm === 'enrolled') return;
-        if (perm !== 'allowed' || !canExecuteWriteNow()) {
+        if (entryGate !== bootDecision || entryGate.rev !== authRevision || myScopeGen !== scopeGen || myEmailGen !== emailOpGen) {
+          return;
+        }
+        if (perm !== 'allowed' || !isWriteGateValid(entryGate, myScopeGen, myEmailGen)) {
           const msg = buildBlockedWriteMessage();
           restoreFailed = true;
           setFallbackNoteVisible(true);
           paintWaitlistState();
-          setEmailStatus(msg, 'info', true);
+          setEmailStatus(msg, 'info', true, 'recovery');
           return;
         }
 
@@ -1144,16 +1228,22 @@
         const isAuthMatch = Boolean(wasSettledAuth && sessionEmail && sessionEmail.toLowerCase() === email);
         const existingCache = wasSettledAuth ? readUserEmailCache(initiatingScope) : null;
         const reuseKey = (existingCache && existingCache.email === email && existingCache.waitlistKey) ? existingCache.waitlistKey : undefined;
+        if (!isWriteGateValid(entryGate, myScopeGen, myEmailGen)) return;
         const result = await runWithCancellableTimeout(
           emailControllers,
-          (signal) => (isAuthMatch
-            ? helper.joinSignedIn(client, dbTopic, email, reuseKey, signal)
-            : helper.joinEmail(client, dbTopic, email, reuseKey, signal)),
+          (signal) => {
+            if (signal?.aborted || !isWriteGateValid(entryGate, myScopeGen, myEmailGen)) {
+              return { ok: false, status: 'cancelled', email };
+            }
+            return isAuthMatch
+              ? helper.joinSignedIn(client, dbTopic, email, reuseKey, signal)
+              : helper.joinEmail(client, dbTopic, email, reuseKey, signal);
+          },
           FETCH_TIMEOUT_MS,
           'Waitlist signup'
         );
 
-        if (destroyed || suspended || myScopeGen !== scopeGen || myEmailGen !== emailOpGen || enrollmentChecking || restoreLock || isEnrolled()) return;
+        if (destroyed || suspended || entryGate !== bootDecision || entryGate.rev !== authRevision || myScopeGen !== scopeGen || myEmailGen !== emailOpGen || enrollmentChecking || restoreLock || isEnrolled()) return;
         if (result && result.status === 'cancelled') return;
 
         if (result && result.ok === true) {
@@ -1174,17 +1264,17 @@
             });
           }
           const msg = buildEmailConfirmedMessage(result.status === 'already-saved');
-          setEmailStatus(msg, 'success', true);
+          setEmailStatus(msg, 'success', true, 'user');
           showToast(msg, 'success');
         } else {
           const errMsg = 'Couldn’t save your email. Select “Save email” to try again, or email padam@mystudentclub.com.';
-          setEmailStatus(errMsg, 'error', true);
+          setEmailStatus(errMsg, 'error', true, 'user');
           showToast('Couldn’t save your email. Select “Save email” to try again.', 'error');
         }
       } catch (err) {
         if (destroyed || suspended || myScopeGen !== scopeGen || myEmailGen !== emailOpGen || enrollmentChecking || restoreLock || isEnrolled()) return;
         console.error('Waitlist email error:', err);
-        setEmailStatus('Couldn’t save your email. Select “Save email” to try again, or email padam@mystudentclub.com.', 'error', true);
+        setEmailStatus('Couldn’t save your email. Select “Save email” to try again, or email padam@mystudentclub.com.', 'error', true, 'user');
         showToast('Couldn’t save your email. Select “Save email” to try again.', 'error');
       } finally {
         releaseEmailOp(opId);
@@ -1219,7 +1309,7 @@
           if (!emailDepsAvailable) {
             focusEmailTarget();
           } else if (confirmedEmail) {
-            showToast('Browser alerts could not start. Your email is still saved.', 'info');
+            showToast(derivePushStatusMessage(failKind), 'info');
           } else {
             focusEmailTarget();
           }
@@ -1230,6 +1320,8 @@
         setPushStatus('failed', true);
         if (!emailDepsAvailable || !confirmedEmail) {
           focusEmailTarget();
+        } else {
+          showToast(derivePushStatusMessage('failed'), 'info');
         }
       } finally {
         releasePushOp(opId);
@@ -1247,19 +1339,23 @@
       if (restoreLock) return;
       if (confirmedEmail && !editingAnotherEmail) return;
 
+      const entryGate = bootDecision;
       const myScopeGen = scopeGen;
       const myEmailGen = ++emailOpGen;
       const opId = beginEmailOp(triggerBtn, 'Checking…');
 
       try {
-        const perm = await waitForWritePermission(myScopeGen, myEmailGen);
+        const perm = await waitForWritePermission(myScopeGen, myEmailGen, entryGate);
         if (perm === 'stale' || perm === 'enrolled') return;
-        if (perm !== 'allowed' || !canExecuteWriteNow()) {
+        if (entryGate !== bootDecision || entryGate.rev !== authRevision || myScopeGen !== scopeGen || myEmailGen !== emailOpGen) {
+          return;
+        }
+        if (perm !== 'allowed' || !isWriteGateValid(entryGate, myScopeGen, myEmailGen)) {
           const msg = buildBlockedWriteMessage();
           restoreFailed = true;
           setFallbackNoteVisible(true);
           releaseEmailOp(opId);
-          setEmailStatus(msg, 'info', true);
+          setEmailStatus(msg, 'info', true, 'recovery');
           showToast(msg, 'info');
           focusRecoveryControl();
           return;
@@ -1272,20 +1368,26 @@
           userActedEmail = true;
           const initiatingScope = activeScope;
           setTriggerBusyLabel(triggerBtn, 'Saving…');
-          setEmailStatus('Adding you to the waitlist…', 'info', true);
+          setEmailStatus('Adding you to the waitlist…', 'info', true, 'user');
 
           const client = getClient();
           const helper = getWaitlistHelper();
           if (!client || !helper) throw new Error('Waitlist client unavailable');
           const existingCache = readUserEmailCache(initiatingScope);
           const reuseKey = (existingCache && existingCache.email === sessionEmail && existingCache.waitlistKey) ? existingCache.waitlistKey : undefined;
+          if (!isWriteGateValid(entryGate, myScopeGen, myEmailGen)) return;
           const res = await runWithCancellableTimeout(
             emailControllers,
-            (signal) => helper.joinSignedIn(client, dbTopic, sessionEmail, reuseKey, signal),
+            (signal) => {
+              if (signal?.aborted || !isWriteGateValid(entryGate, myScopeGen, myEmailGen)) {
+                return { ok: false, status: 'cancelled', email: sessionEmail };
+              }
+              return helper.joinSignedIn(client, dbTopic, sessionEmail, reuseKey, signal);
+            },
             FETCH_TIMEOUT_MS,
             'Waitlist signup'
           );
-          if (destroyed || suspended || myScopeGen !== scopeGen || myEmailGen !== emailOpGen || enrollmentChecking || restoreLock || isEnrolled()) return;
+          if (destroyed || suspended || entryGate !== bootDecision || entryGate.rev !== authRevision || myScopeGen !== scopeGen || myEmailGen !== emailOpGen || enrollmentChecking || restoreLock || isEnrolled()) return;
           if (res && res.status === 'cancelled') return;
 
           if (res && res.ok === true) {
@@ -1402,11 +1504,12 @@
       }
     }
 
-    // Slow-network & defer-download resilient enrollment lookup with soft UI timeout + hard AbortController deadline & hardExpired guard
+    // Slow-network & defer-download resilient enrollment lookup with soft UI timeout + hard AbortController deadline & explicit cancellation
     async function checkUserEnrolled(client, session, myRev, isInitialBoot) {
+      cancelActiveEnrollmentCheck();
       const userId = session?.user?.id;
       const expectedEmail = session?.user?.email ? String(session.user.email).trim().toLowerCase() : null;
-      if (!client || !userId) return 'not-enrolled';
+      if (!client || typeof client.from !== 'function' || !userId) return 'unknown';
       const controller = createAbortController(enrollControllers);
       let query;
       try {
@@ -1418,8 +1521,14 @@
         return 'unknown';
       }
 
+      let cancelled = false;
       let hardExpired = false;
+      let softTimer = null;
+      let hardTimer = null;
+      let activeWaiterCancel = null;
+
       const isInvalidated = () => (
+        cancelled ||
         hardExpired ||
         Boolean(controller?.signal?.aborted) ||
         destroyed ||
@@ -1428,13 +1537,38 @@
         isEnrolled()
       );
 
-      const hardTimer = trackTimeout(() => {
-        hardExpired = true;
-        try { controller?.abort(); } catch (_) { /* ignore */ }
+      const cleanup = () => {
+        cancelTimeout(softTimer);
+        softTimer = null;
+        cancelTimeout(hardTimer);
+        hardTimer = null;
+        if (activeWaiterCancel) {
+          const cw = activeWaiterCancel;
+          activeWaiterCancel = null;
+          cw();
+        }
         releaseAbortController(enrollControllers, controller);
+        if (cancelActiveEnrollment === cancelOp) cancelActiveEnrollment = null;
+      };
+
+      const cancelOp = () => {
+        if (cancelled) return;
+        cancelled = true;
+        try { controller?.abort(); } catch (_) { /* ignore */ }
         if (pendingEnrollmentEvaluation && pendingEnrollmentEvaluation.rev === myRev) {
           pendingEnrollmentEvaluation = null;
         }
+        cleanup();
+      };
+      cancelActiveEnrollment = cancelOp;
+
+      hardTimer = trackTimeout(() => {
+        hardExpired = true;
+        try { controller?.abort(); } catch (_) { /* ignore */ }
+        if (pendingEnrollmentEvaluation && pendingEnrollmentEvaluation.rev === myRev) {
+          pendingEnrollmentEvaluation = null;
+        }
+        cleanup();
         if (!destroyed && !suspended && myRev === authRevision && !isEnrolled() && bootDecision.state !== 'not-enrolled') {
           settleBootDecision(myRev, 'unknown');
           enterRecovery('enrollment', 'info', false);
@@ -1442,9 +1576,12 @@
       }, enrollHardTimeoutMs);
 
       const evaluateWithApi = async (res) => {
-        if (isInvalidated() || !res || res.error) return 'unknown';
-        let enrolledApi = win.MSCProgramEnrolled;
-        if (!enrolledApi || typeof enrolledApi.isEnrolled !== 'function') {
+        if (isInvalidated() || !res || res.error || !Array.isArray(res.data)) {
+          cleanup();
+          return 'unknown';
+        }
+        let enrolledApi = hasEnrolledApi() ? win.MSCProgramEnrolled : null;
+        if (!enrolledApi) {
           pendingEnrollmentEvaluation = {
             rev: myRev,
             userId,
@@ -1452,33 +1589,50 @@
             session,
             isInitialBoot,
             rows: res.data,
-            inFlightWait: true
+            inFlightWait: true,
+            isInvalidated,
+            cleanup
           };
-          enrolledApi = await waitForEnrolledApi(myRev);
+          enrolledApi = await waitForEnrolledApi(myRev, (cancelFn) => {
+            activeWaiterCancel = cancelFn;
+          });
+          activeWaiterCancel = null;
           if (pendingEnrollmentEvaluation && pendingEnrollmentEvaluation.rev === myRev) {
             pendingEnrollmentEvaluation.inFlightWait = false;
           }
-          if (isInvalidated()) return 'unknown';
+          if (isInvalidated()) {
+            cleanup();
+            return 'unknown';
+          }
         }
-        if (!enrolledApi || typeof enrolledApi.isEnrolled !== 'function') return 'unknown';
+        if (!enrolledApi || typeof enrolledApi.isEnrolled !== 'function') {
+          // If script already failed permanently, clear hard timer now; otherwise keep hardTimer alive until hard deadline or late API ready
+          if (enrolledScriptFailed) cleanup();
+          return 'unknown';
+        }
         if (pendingEnrollmentEvaluation && pendingEnrollmentEvaluation.rev === myRev && pendingEnrollmentEvaluation.userId === userId) {
           pendingEnrollmentEvaluation = null;
         }
+        cleanup();
         return enrolledApi.isEnrolled(res.data, programKey) ? 'enrolled' : 'not-enrolled';
       };
 
       let settled = false;
-      let softTimer = null;
       const timeoutP = new Promise((resolve) => {
         softTimer = trackTimeout(() => resolve({ __timedOut: true }), authTimeoutMs);
       });
 
       query.then(async (res) => {
-        cancelTimeout(hardTimer);
         releaseAbortController(enrollControllers, controller);
-        if (!settled || isInvalidated()) return;
+        if (!settled || isInvalidated()) {
+          if (isInvalidated()) cleanup();
+          return;
+        }
         const curUser = pendingAuthScope ?? activeScope;
-        if (curUser !== userId) return;
+        if (curUser !== userId) {
+          cleanup();
+          return;
+        }
         const outcome = await evaluateWithApi(res);
         if (isInvalidated()) return;
         if ((pendingAuthScope ?? activeScope) !== userId) return;
@@ -1489,24 +1643,24 @@
           await applyNonEnrolledResolution(myRev, session, isInitialBoot);
         }
       }).catch(() => {
-        cancelTimeout(hardTimer);
-        releaseAbortController(enrollControllers, controller);
+        cleanup();
       });
 
       try {
         const winner = await Promise.race([query, timeoutP]);
         settled = true;
         cancelTimeout(softTimer);
+        softTimer = null;
         if (winner && winner.__timedOut) return 'unknown';
-        cancelTimeout(hardTimer);
         releaseAbortController(enrollControllers, controller);
-        if (isInvalidated()) return 'unknown';
+        if (isInvalidated()) {
+          cleanup();
+          return 'unknown';
+        }
         return await evaluateWithApi(winner);
       } catch (_) {
         settled = true;
-        cancelTimeout(softTimer);
-        cancelTimeout(hardTimer);
-        releaseAbortController(enrollControllers, controller);
+        cleanup();
         return 'unknown';
       }
     }
@@ -1522,6 +1676,7 @@
         sessionEmail = nextEmail;
         pendingAuthScope = null;
         pendingAuthEmail = null;
+        paintWaitlistState();
         return;
       }
 
@@ -1650,6 +1805,7 @@
     }
 
     function runBootstrap({ isRestore = false } = {}) {
+      cancelActiveEnrollmentCheck();
       const myBootRev = ++authRevision;
       bootRevision = myBootRev;
       bootSessionResolved = false;
@@ -1658,10 +1814,16 @@
 
       const client = getClient();
       return (async () => {
-        if (!client || !client.auth || typeof client.auth.getSession !== 'function') {
+        if (!hasAuthSessionApi(client)) {
           if (destroyed || suspended || myBootRev !== authRevision) return;
           bootSessionResolved = true;
-          await applyNonEnrolledResolution(myBootRev, null, !isRestore);
+          settleBootDecision(myBootRev, 'unknown');
+          if (emailDepsAvailable) {
+            enterRecovery('auth', 'error', isRestore);
+          } else {
+            restoreLock = false;
+            paintWaitlistState();
+          }
           return;
         }
 
@@ -1677,13 +1839,14 @@
           rawResult = res;
           if (!timedOut) return;
           if (destroyed || suspended || myBootRev !== authRevision || bootSessionResolved) return;
-          if (res && res.error) {
+          const parsed = extractAuthoritativeSession(res);
+          if (!parsed.ok) {
             settleBootDecision(myBootRev, 'unknown');
             enterRecovery('auth', 'error', isRestore);
             return;
           }
           bootSessionResolved = true;
-          settleSessionBoot(res?.data?.session || null, myBootRev, !isRestore);
+          settleSessionBoot(parsed.session, myBootRev, !isRestore);
         }).catch((err) => {
           rawSettled = true;
           rawErr = err;
@@ -1696,21 +1859,28 @@
         try {
           const res = await withTimeout(rawSessionP, authTimeoutMs, 'Auth session');
           if (destroyed || suspended || myBootRev !== authRevision || bootSessionResolved) return;
-          if (res && res.error) {
-            const err = res.error instanceof Error ? res.error : new Error(String(res.error.message || res.error));
+          const parsed = extractAuthoritativeSession(res);
+          if (!parsed.ok) {
+            const rawErrObj = res && res.error;
+            const err = rawErrObj instanceof Error
+              ? rawErrObj
+              : new Error(String((rawErrObj && rawErrObj.message) || rawErrObj || 'Invalid auth session response'));
             err.isSessionError = true;
             throw err;
           }
           bootSessionResolved = true;
-          await settleSessionBoot(res?.data?.session || null, myBootRev, !isRestore);
+          await settleSessionBoot(parsed.session, myBootRev, !isRestore);
         } catch (err) {
           const isTimeoutErr = Boolean(err && (err.isTimeout || /timed out/i.test(String(err.message || ''))));
           if (isTimeoutErr) timedOut = true;
           if (destroyed || suspended || myBootRev !== authRevision || bootSessionResolved) return;
-          if (isTimeoutErr && rawSettled && !rawErr && !(rawResult && rawResult.error)) {
-            bootSessionResolved = true;
-            await settleSessionBoot(rawResult?.data?.session || null, myBootRev, !isRestore);
-            return;
+          if (isTimeoutErr && rawSettled && !rawErr) {
+            const parsedLate = extractAuthoritativeSession(rawResult);
+            if (parsedLate.ok) {
+              bootSessionResolved = true;
+              await settleSessionBoot(parsedLate.session, myBootRev, !isRestore);
+              return;
+            }
           }
           // Fail closed on EVERY auth timeout/error (both initial boot and bfcache restore): never falsely authorize 'anon'
           settleBootDecision(myBootRev, 'unknown');
@@ -1747,6 +1917,7 @@
       editingAnotherEmail = false;
       emailDirty = false;
       userActedEmail = false;
+      cancelActiveEnrollmentCheck();
       clearAllManagedTimers();
       settleBootDecision(bootDecision.rev, 'stale');
       for (const fn of [...enrolledApiWaiters]) {
@@ -1763,7 +1934,7 @@
       abortAllFetches();
       clearToast();
       clearEmailValidationError();
-      emailStatus = { msg: '', state: 'info', userInitiated: false };
+      emailStatus = { msg: '', state: 'info', userInitiated: false, kind: 'none' };
       pushStatus = { kind: 'none', userInitiated: false };
       // Directly scrub status & validation DOM on teardown so no personal email remains visible
       if (statusEl) {
@@ -1835,6 +2006,9 @@
       const hadHeroFallbackFocus = Boolean(preInitFocused && preInitFocused === heroFallbackLink);
       const hadFooterFallbackFocus = Boolean(preInitFocused && preInitFocused === footerFallbackLink);
       const hadNoteFallbackFocus = Boolean(preInitFocused && fallbackNote?.contains(preInitFocused));
+      if (hadHeroFallbackFocus) rollbackFocusEl = heroFallbackLink;
+      else if (hadFooterFallbackFocus) rollbackFocusEl = footerFallbackLink;
+      else if (hadNoteFallbackFocus) rollbackFocusEl = preInitFocused;
 
       if (emailDepsAvailable) {
         doc.documentElement.dataset.emailReady = '1';
@@ -1883,6 +2057,7 @@
       enrolledScriptTag = doc.querySelector('script[src*="program-enrolled.js"]');
       onEnrolledScriptError = () => {
         enrolledScriptFailed = true;
+        if (enrolledScriptTag) enrolledScriptTag.dataset.failed = '1';
         for (const fn of [...enrolledApiWaiters]) {
           enrolledApiWaiters.delete(fn);
           fn(null);
@@ -1932,19 +2107,29 @@
       onRetrySession = async (e) => {
         e.preventDefault();
         if (destroyed || suspended || isEnrolled()) return;
+        const retryRev = authRevision;
+        cancelActiveEnrollmentCheck();
         restoreFailed = false;
         recoveryReason = 'none';
         restoreLock = true;
-        setEmailStatus('Checking your sign-in status…', 'info', false);
+        setEmailStatus('Checking your sign-in status…', 'info', false, 'recovery');
         paintWaitlistState();
-        if (enrolledScriptFailed && !win.MSCProgramEnrolled) {
+        if (!hasEnrolledApi()) {
           enrolledScriptFailed = false;
+          if (enrolledScriptTag) {
+            if (onEnrolledScriptError) enrolledScriptTag.removeEventListener('error', onEnrolledScriptError);
+            if (enrolledScriptTag.parentNode) enrolledScriptTag.remove();
+            enrolledScriptTag = null;
+          }
           try {
-            await loadScript(ENROLLED_SCRIPT_URL);
+            await loadScript(ENROLLED_SCRIPT_URL, { forceReload: true });
+            if (!hasEnrolledApi()) {
+              enrolledScriptFailed = true;
+            }
           } catch (_) {
             enrolledScriptFailed = true;
           }
-          if (destroyed || suspended || isEnrolled()) return;
+          if (destroyed || suspended || isEnrolled() || retryRev !== authRevision) return;
         }
         runBootstrap({ isRestore: true });
       };
@@ -1953,6 +2138,7 @@
       const MO = win.MutationObserver || (typeof MutationObserver !== 'undefined' ? MutationObserver : null);
       const syncEnrolledDom = () => {
         if (destroyed || !isEnrolled()) return;
+        cancelActiveEnrollmentCheck();
         scopeGen++;
         emailOpGen++;
         activeEmailOpId = 0;
@@ -2004,6 +2190,7 @@
           if (event === 'SIGNED_OUT' && bootSessionResolved && !restoreFailed && effectiveScope === 'anon' && !pendingAuthScope) return;
 
           // Genuine identity change or sign-out: abort ALL outgoing email, enrollment & push requests immediately & scrub PII
+          cancelActiveEnrollmentCheck();
           const myRev = ++authRevision;
           beginBootDecision(myRev);
           bootSessionResolved = true;
@@ -2078,6 +2265,7 @@
         pendingAuthScope = null;
         pendingAuthEmail = null;
         pendingEnrollmentEvaluation = null;
+        cancelActiveEnrollmentCheck();
         settleBootDecision(bootDecision.rev, 'stale');
         clearAllManagedTimers();
         cancelPushOperations(false);
@@ -2159,6 +2347,9 @@
     } catch (err) {
       destroy();
       doc.documentElement.classList.add('wl-failed');
+      if (rollbackFocusEl && rollbackFocusEl.isConnected && !rollbackFocusEl.hidden && typeof rollbackFocusEl.focus === 'function') {
+        rollbackFocusEl.focus({ preventScroll: true });
+      }
       throw err;
     }
   }

@@ -166,13 +166,13 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet"></noscript>
 
   <!-- Single unified stylesheet -->
-  <link rel="stylesheet" href="sections.css?v=20261221.msg12">
+  <link rel="stylesheet" href="sections.css?v=20261221.msg13">
   <noscript><style>.js [data-reveal]{opacity:1!important;transform:none!important;}</style></noscript>
 
   <!-- Non-blocking Scripts (CTC calculator lazy-loads when Take-Home Pay tab opens) -->
   <script src="/scripts/supabase.js" defer></script>
   <script src="/scripts/supabase-init.js" defer></script>
-  <script src="/scripts/notify-waitlist.js?v=20261221.8" defer></script>
+  <script src="/scripts/notify-waitlist.js?v=20261221.9" defer></script>
   <script src="/scripts/error-reporter.js" defer></script>
   <script src="/scripts/logo-dark.js?v=20261129" defer></script>
 </head>
@@ -1313,9 +1313,9 @@
   <div id="notifyStatusToast" class="notify-status" aria-hidden="true"></div>
 
   <!-- Modular Scripts (waitlist-controller.js MUST precede program-enrolled.js so enrollment ownership is claimed synchronously before interactive defer autoStart) -->
-  <script src="script.js?v=20261221.msg12" type="module" onerror="document.documentElement.classList.remove('ui-pending');document.documentElement.classList.add('ui-failed');"></script>
-  <script src="waitlist-controller.js?v=20261221.msg12" defer onerror="document.documentElement.classList.remove('wl-pending');document.documentElement.classList.add('wl-failed');"></script>
-  <script src="/scripts/program-enrolled.js?v=20261221-owner4" defer></script>
+  <script src="script.js?v=20261221.msg13" type="module" onerror="document.documentElement.classList.remove('ui-pending');document.documentElement.classList.add('ui-failed');"></script>
+  <script src="waitlist-controller.js?v=20261221.msg13" defer onerror="document.documentElement.classList.remove('wl-pending');document.documentElement.classList.add('wl-failed');"></script>
+  <script src="/scripts/program-enrolled.js?v=20261221-owner5" defer></script>
 </body>
 
 </html>
