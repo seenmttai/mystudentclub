@@ -1,4 +1,4 @@
-/* MSC CA Fresher Program V10 — Warm Editorial Paper & Mentor Message System */
+/* MSC CA Fresher Program V12 — Warm Editorial Paper & Mentor Message System */
 
 [hidden] { display: none !important; }
 
@@ -1047,6 +1047,9 @@ main:focus {
     grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
     gap: 48px;
     align-items: center;
+  }
+  :root:not(.ui-pending):not([data-li-ready="1"]) .hero-grid {
+    align-items: start;
   }
 }
 
@@ -2932,7 +2935,9 @@ main:focus {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .li-card { transition: none; }
+  :root.ui-pending .li-card,
+  :root[data-li-ready="1"] .li-card,
+  .li-card { transition: none !important; }
   .logos-track { animation-play-state: paused; }
   .logos-marquee.is-motion-opted-in:not(.is-paused) .logos-track {
     animation-play-state: running;

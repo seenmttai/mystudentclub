@@ -161,10 +161,10 @@ const initializeLinkedInSpotlight = () => {
   const nextBtn = document.getElementById("liNextBtn");
   const pauseBtn = document.getElementById("liPauseBtn");
   const stage = viewport?.closest(".li-stage");
-  if (!viewport) return;
+  if (!viewport) return false;
 
   const cards = [...viewport.querySelectorAll(".li-card")];
-  if (!cards.length) return;
+  if (!cards.length) return false;
 
   let idx = 0;
   let hoverPaused = false;
@@ -292,6 +292,7 @@ const initializeLinkedInSpotlight = () => {
       showSlide(idx + 1, false);
     }
   }, 6000);
+  return true;
 };
 
 /* ─── Placed Students Carousel: Bounded Tail Buffer, Exact Card Snap, Viewport-Intersected Tabbability ─── */
@@ -302,7 +303,7 @@ const initializeCarousel = () => {
   const marquee = document.getElementById("logosMarquee");
   const motionPauseBtn = document.getElementById("marqueePauseBtn");
   const studentAnnounce = document.getElementById("studentLiveAnnounce");
-  if (!carousel) return;
+  if (!carousel || !carouselContainer) return false;
 
   carousel.innerHTML = "";
 
@@ -341,25 +342,40 @@ const initializeCarousel = () => {
   });
 
   const totalCards = cards.length;
+  if (!totalCards) return false;
   let cardWidth = 212;
   let stride = 228;
   let containerWidth = 0;
   let position = 0; // Always normalized in (-stride, 0]
+  const tabbableItems = new Set();
 
-  // O(visible) cached-geometry tabindex sync based on each LinkedIn link's actual visible bounds
+  // O(visible) cached-geometry tabindex sync with full stale-tabbable cleanup (safe on large reverse drags)
   const syncVisibleTabOrder = () => {
     if (!containerWidth || !stride) return;
     const scanMax = Math.min(totalCards, Math.ceil((containerWidth + stride) / stride) + 2);
+    const nextTabbable = new Set();
     for (let i = 0; i < scanMax; i++) {
       const item = cards[i];
       if (!item.link) continue;
       const cardLeft = position + i * stride;
       const linkLeft = cardLeft + item.linkOffset;
       const linkRight = linkLeft + (item.linkWidth || cardWidth);
-      const inView = linkLeft >= -2 && linkRight <= containerWidth + 2;
-      if (item.tabbable !== inView) {
-        item.link.tabIndex = inView ? 0 : -1;
-        item.tabbable = inView;
+      if (linkLeft >= -2 && linkRight <= containerWidth + 2) {
+        nextTabbable.add(item);
+      }
+    }
+    for (const item of tabbableItems) {
+      if (!nextTabbable.has(item)) {
+        item.link.tabIndex = -1;
+        item.tabbable = false;
+        tabbableItems.delete(item);
+      }
+    }
+    for (const item of nextTabbable) {
+      if (!tabbableItems.has(item)) {
+        item.link.tabIndex = 0;
+        item.tabbable = true;
+        tabbableItems.add(item);
       }
     }
   };
@@ -372,6 +388,7 @@ const initializeCarousel = () => {
         if (first.link && first.tabbable) {
           first.link.tabIndex = -1;
           first.tabbable = false;
+          tabbableItems.delete(first);
         }
         carousel.appendChild(first.card);
         cards.push(first);
@@ -398,7 +415,8 @@ const initializeCarousel = () => {
       const measuredStride = cards[1].card.offsetLeft - cards[0].card.offsetLeft;
       if (measuredStride > 0) stride = measuredStride;
     }
-    // Cache each link's horizontal bounds relative to its own card (invariant to DOM recycling & narrow 375px viewports)
+    // Reset tracked tabbable Set alongside DOM tabindex so remeasurement/resize restores exact visible links
+    tabbableItems.clear();
     for (let i = 0; i < totalCards; i++) {
       const item = cards[i];
       if (item.link) {
@@ -500,6 +518,7 @@ const initializeCarousel = () => {
       if (first.link && first.tabbable) {
         first.link.tabIndex = -1;
         first.tabbable = false;
+        tabbableItems.delete(first);
       }
       carousel.appendChild(first.card);
       cards.push(first);
@@ -611,11 +630,14 @@ const initializeCarousel = () => {
   if (!userPaused) {
     animationId = requestAnimationFrame(animate);
   }
+  return true;
 };
 
 /* ─── Live Portal Preview: WAI-ARIA Tabs + Native Radio FP&A Quiz + Lazy-Loaded CTC Engine ─── */
 const initializePortalTry = () => {
   const tabs = [...document.querySelectorAll(".try-tab")];
+  const ctcResult = document.getElementById("ctcResult");
+  if (!tabs.length || !ctcResult) return false;
   let ctcHydrated = false;
   let ctcHydrating = null;
 
@@ -653,13 +675,12 @@ const initializePortalTry = () => {
       inhand: "₹1,04,026 / mo",
       monthly: 104026,
       taxYear: "2026-27",
-      note: "This sample offer uses 88% fixed pay (₹15.84L) plus an additional ₹1L joining bonus outside the ₹18L headline CTC (excluded from regular monthly pay, with a 12-month clawback) and discretionary year-end bonus."
+      note: "This sample offer uses 88% fixed pay (₹15.84L) plus an additional ₹1L joining bonus outside the ₹18L headline CTC (excluded from regular monthly pay, with a 12-month clawback) and a discretionary year-end bonus."
     }
   };
   ctcData["big4-india"].label = "Big 4 India";
   ctcData["corporate-fpa"].label = "Corporate FP&A";
 
-  const ctcResult = document.getElementById("ctcResult");
   const ctcLive = document.getElementById("ctcLiveAnnounce");
   const ctcPills = [...document.querySelectorAll(".ctc-pill")];
   let activePresetKey = "big4-india";
@@ -748,7 +769,7 @@ const initializePortalTry = () => {
         ? `outside the ₹${Number(preset.ctc).toFixed(0)}L headline CTC`
         : `inside headline Year-1 CTC`;
       const claw = preset.clawbackMonths ? `, with a ${preset.clawbackMonths}-month clawback` : "";
-      return `This sample offer uses ${preset.fixedPct}% fixed pay (₹${fixedLakhs}L) plus an additional ₹${jbLakhs}L joining bonus ${outsideNote} (excluded from regular monthly pay${claw}) and discretionary year-end bonus.`;
+      return `This sample offer uses ${preset.fixedPct}% fixed pay (₹${fixedLakhs}L) plus an additional ₹${jbLakhs}L joining bonus ${outsideNote} (excluded from regular monthly pay${claw}) and a discretionary year-end bonus.`;
     }
     return `This sample offer uses ${preset.fixedPct}% fixed pay (₹${fixedLakhs}L).`;
   };
@@ -895,6 +916,7 @@ const initializePortalTry = () => {
   });
 
   paintCtc(activePresetKey, false);
+  return true;
 };
 
 /* ─── Pickers (10 Days + FAQs) with Clean Focus Management ─── */
@@ -902,9 +924,11 @@ const WIDE_QUERY = "(min-width: 1025px)";
 
 const initializePickers = () => {
   const wide = window.matchMedia(WIDE_QUERY);
+  let initialized = 0;
   document.querySelectorAll("[data-picker]").forEach((root) => {
     const items = [...root.children].filter((el) => el.classList.contains("pk-item"));
     if (!items.length) return;
+    initialized++;
     const shown = () => items.filter((item) => !item.hidden);
     const current = () => items.find((item) => item.classList.contains("is-active") && !item.hidden);
 
@@ -965,16 +989,20 @@ const initializePickers = () => {
     wide.addEventListener("change", refresh);
     refresh();
   });
+  return initialized > 0;
 };
 
 /* ─── Scroll Reveal ─── */
 const initializeReveal = () => {
-  document.documentElement.classList.add("reveal-ready");
   const items = [...document.querySelectorAll("[data-reveal]")];
-  if (!items.length) return;
+  if (!items.length) {
+    document.documentElement.classList.add("reveal-ready");
+    return true;
+  }
   if (!("IntersectionObserver" in window)) {
     items.forEach((el) => el.classList.add("is-in"));
-    return;
+    document.documentElement.classList.add("reveal-ready");
+    return true;
   }
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
@@ -984,6 +1012,8 @@ const initializeReveal = () => {
     });
   }, { rootMargin: "0px 0px 80px 0px", threshold: 0.01 });
   items.forEach((el) => observer.observe(el));
+  document.documentElement.classList.add("reveal-ready");
+  return true;
 };
 
 /* ─── Sticky Header & Accurate Active Nav Link (clears on Hero / Letter / Waitlist) ─── */
@@ -995,7 +1025,7 @@ const initializeTopBar = () => {
     onScroll();
   }
   const links = [...document.querySelectorAll(".header-nav-link[href^='#']")];
-  if (!links.length || !("IntersectionObserver" in window)) return;
+  if (!links.length || !("IntersectionObserver" in window)) return Boolean(header);
   const byId = new Map(links.map((link) => [link.getAttribute("href").slice(1), link]));
   const sections = [...document.querySelectorAll("main section[id]")];
   const visible = new Set();
@@ -1025,6 +1055,7 @@ const initializeTopBar = () => {
   }, { rootMargin: "-30% 0px -55% 0px" });
 
   sections.forEach((section) => observer.observe(section));
+  return Boolean(header);
 };
 
 /* ─── Theme Toggle (Warm Light default, optional Obsidian Dark) ─── */
@@ -1052,15 +1083,20 @@ const initializeThemeSwitch = () => {
     paint();
   });
   paint();
+  return Boolean(button);
 };
 
 function safe(fn, label, readyKey) {
   try {
-    fn();
-    if (readyKey) document.documentElement.dataset[readyKey] = "1";
-    return true;
+    const ok = fn();
+    if (ok === true && readyKey) document.documentElement.dataset[readyKey] = "1";
+    return ok === true;
   } catch (err) {
     console.error(`[fresher-page] ${label} failed:`, err);
+    if (label === "reveal") {
+      document.documentElement.classList.remove("js");
+      document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-in"));
+    }
     return false;
   }
 }

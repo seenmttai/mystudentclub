@@ -23,7 +23,15 @@
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MSCProgramEnrolled = api;
-    if (typeof window !== 'undefined' && window === root && root.document) api.autoStart();
+    if (typeof window !== 'undefined' && window === root && root.document) {
+        try {
+            if (typeof root.__mscOnProgramEnrolledReady === 'function') root.__mscOnProgramEnrolledReady(api);
+            if (typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function') {
+                root.dispatchEvent(new root.CustomEvent('msc:program-enrolled-ready'));
+            }
+        } catch (_) { /* ignore */ }
+        api.autoStart();
+    }
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
     'use strict';
 
@@ -140,7 +148,9 @@
         link.href = url;
         link.className = (original.className || '').replace(/\bjs-notify-btn\b/g, '').replace(/\s+/g, ' ').trim() + ' msc-open-course';
         if (original.id) link.id = original.id;
-        link.innerHTML = '<span>Open your course</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>';
+        link.innerHTML = original.querySelector && original.querySelector('.notify-footer-text')
+            ? '<span class="notify-footer-text">Open course</span>'
+            : '<span>Open your course</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>';
         return link;
     }
 
@@ -275,11 +285,29 @@
         const url = courseUrl(key);
         const soon = Boolean(PROGRAMS[key].launchSoon);
 
-        // Capture focused element BEFORE destructive DOM replacement so keyboard focus is preserved
+        // Capture focused element BEFORE destructive DOM replacement so keyboard focus is preserved across all CTAs, fallbacks & sections
         const prevFocused = doc.activeElement;
         const prevFocusedId = prevFocused && prevFocused.id ? prevFocused.id : null;
-        const wasTriggerFocused = Boolean(prevFocused && prevFocused.matches && prevFocused.matches(CTA_SELECTOR));
-        const wasInNotifySection = Boolean(prevFocused && prevFocused.closest && prevFocused.closest('section.notify-section'));
+        const wasInNotifySection = Boolean(
+            prevFocused && prevFocused.closest && (
+                prevFocused.closest('section.notify-section') ||
+                prevFocused.closest('#waitlistFallbackNote')
+            )
+        );
+        const wasHeroFallback = prevFocusedId === 'heroFallbackWaitlistLink';
+        const wasFooterFallback = prevFocusedId === 'footerFallbackWaitlistLink';
+        const wasInNextBatchFaq = Boolean(prevFocused && prevFocused.closest && prevFocused.closest('#faqItemNextBatch'));
+        let nearestRemainingFaqBtn = null;
+        if (wasInNextBatchFaq) {
+            const nextBatchItem = doc.getElementById('faqItemNextBatch');
+            const allFaqItems = [...doc.querySelectorAll('#faq .pk-item')];
+            const idx = nextBatchItem ? allFaqItems.indexOf(nextBatchItem) : -1;
+            const neighbor = (idx >= 0 && allFaqItems.slice(idx + 1).find(el => !el.hidden))
+                || (idx > 0 && allFaqItems.slice(0, idx).reverse().find(el => !el.hidden))
+                || allFaqItems.find(el => el !== nextBatchItem && !el.hidden);
+            nearestRemainingFaqBtn = neighbor ? neighbor.querySelector('.pk-btn') : null;
+        }
+        let replacedFocusTarget = null;
 
         injectStyle(doc);
         doc.documentElement.classList.add('msc-enrolled');
@@ -292,19 +320,32 @@
 
         doc.querySelectorAll(CTA_SELECTOR).forEach(button => {
             if (!button.isConnected || button.closest('.msc-enrolled-panel')) return;
-            button.replaceWith(soon ? launchSoonButton(doc, button) : openCourseLink(doc, button, url));
+            const nextEl = soon ? launchSoonButton(doc, button) : openCourseLink(doc, button, url);
+            if (button === prevFocused) replacedFocusTarget = nextEl;
+            button.replaceWith(nextEl);
         });
         doc.querySelectorAll(LABEL_SELECTOR).forEach(label => { label.textContent = soon ? REGISTERED_LABEL : ENROLLED_LABEL; });
         doc.querySelectorAll(HIDE_SELECTOR).forEach(note => { note.hidden = true; note.style.display = 'none'; });
         cleanupEnrolledFaq(doc);
 
-        if (wasTriggerFocused && prevFocusedId) {
-            const replacement = doc.getElementById(prevFocusedId);
-            if (replacement && typeof replacement.focus === 'function') replacement.focus({ preventScroll: true });
-        } else if (wasInNotifySection) {
-            const panelAction = doc.querySelector('section.notify-section .msc-open-course-btn');
-            if (panelAction && typeof panelAction.focus === 'function') panelAction.focus({ preventScroll: true });
+        let target = null;
+        if (wasInNotifySection) {
+            target = doc.querySelector('section.notify-section .msc-open-course-btn') || doc.getElementById('mainContent');
+        } else if (wasHeroFallback) {
+            target = doc.getElementById('heroNotifyBtn') || doc.querySelector('section.notify-section .msc-open-course-btn') || doc.getElementById('mainContent');
+        } else if (wasFooterFallback) {
+            target = doc.getElementById('notifyMeFooterBtn') || doc.querySelector('section.notify-section .msc-open-course-btn') || doc.getElementById('mainContent');
+        } else if (replacedFocusTarget && replacedFocusTarget.isConnected) {
+            target = replacedFocusTarget;
+        } else if (wasInNextBatchFaq) {
+            target = (nearestRemainingFaqBtn && nearestRemainingFaqBtn.isConnected && !nearestRemainingFaqBtn.closest('[hidden]') ? nearestRemainingFaqBtn : null)
+                || doc.querySelector('#faq .pk-item.is-active:not([hidden]) .pk-btn')
+                || doc.querySelector('#faq .pk-item:not([hidden]) .pk-btn')
+                || doc.getElementById('mainContent');
+        } else if (prevFocused && prevFocused !== doc.body && (!prevFocused.isConnected || (prevFocused.closest && prevFocused.closest('[hidden]')))) {
+            target = doc.querySelector('section.notify-section .msc-open-course-btn') || doc.getElementById('mainContent');
         }
+        if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
         return true;
     }
 
@@ -371,7 +412,7 @@
 
     function autoStart() {
         const start = () => {
-            // Skip duplicate startup only when a page controller has actually initialized and claimed enrollment ownership.
+            // Skip duplicate startup when a page controller has claimed enrollment ownership.
             if (root.document.documentElement && root.document.documentElement.dataset.enrolledOwner === 'controller') return;
             run(root.document);
         };

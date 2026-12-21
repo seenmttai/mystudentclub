@@ -30,7 +30,7 @@
     })();
   </script>
   <meta name="description"
-    content="A 10-day placement program for CA Final candidates and freshers by CA Padam Bhansali. Build your CV, apply with 35 tools, and practise interviews.">
+    content="A 10-day placement program for CA Final candidates and freshers by CA Padam Bhansali. Use 35 placement tools to build your CV, find jobs, and practise interviews.">
   <link rel="canonical" href="https://www.mystudentclub.com/msc-ca-fresher-program/">
 
   <link rel="icon" type="image/png" href="https://www.mystudentclub.com/favicon.png">
@@ -38,14 +38,14 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.mystudentclub.com/msc-ca-fresher-program/">
   <meta property="og:title" content="CA Fresher Placement Program by CA Padam Bhansali | MSC">
-  <meta property="og:description" content="A 10-day placement program for CA Final candidates and freshers by CA Padam Bhansali. Build your CV, apply with 35 tools, and practise interviews.">
+  <meta property="og:description" content="A 10-day placement program for CA Final candidates and freshers by CA Padam Bhansali. Use 35 placement tools to build your CV, find jobs, and practise interviews.">
   <meta property="og:image" content="https://www.mystudentclub.com/msc-ca-fresher-program/assets/og-fresher-program.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="MSC CA Fresher Program by CA Padam Bhansali: 10-day placement roadmap, 52 CV templates, 18 domain job simulations, and weekly live Q&A.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CA Fresher Placement Program by CA Padam Bhansali | MSC">
-  <meta name="twitter:description" content="A 10-day placement program for CA Final candidates and freshers by CA Padam Bhansali. Build your CV, apply with 35 tools, and practise interviews.">
+  <meta name="twitter:description" content="A 10-day placement program for CA Final candidates and freshers by CA Padam Bhansali. Use 35 placement tools to build your CV, find jobs, and practise interviews.">
   <meta name="twitter:image" content="https://www.mystudentclub.com/msc-ca-fresher-program/assets/og-fresher-program.jpg">
   <meta name="twitter:image:alt" content="MSC CA Fresher Program by CA Padam Bhansali: 10-day placement roadmap, 52 CV templates, 18 domain job simulations, and weekly live Q&A.">
 
@@ -166,13 +166,13 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet"></noscript>
 
   <!-- Single unified stylesheet -->
-  <link rel="stylesheet" href="sections.css?v=20261221.msg10">
+  <link rel="stylesheet" href="sections.css?v=20261221.msg12">
   <noscript><style>.js [data-reveal]{opacity:1!important;transform:none!important;}</style></noscript>
 
   <!-- Non-blocking Scripts (CTC calculator lazy-loads when Take-Home Pay tab opens) -->
   <script src="/scripts/supabase.js" defer></script>
   <script src="/scripts/supabase-init.js" defer></script>
-  <script src="/scripts/notify-waitlist.js?v=20261221.6" defer></script>
+  <script src="/scripts/notify-waitlist.js?v=20261221.8" defer></script>
   <script src="/scripts/error-reporter.js" defer></script>
   <script src="/scripts/logo-dark.js?v=20261129" defer></script>
 </head>
@@ -884,7 +884,7 @@
               </div>
               <p class="day-sum">Work through timed screening formats before test day and practise speaking concisely in group discussions.</p>
               <p class="day-meta">Inside today: Spoken English Drills · Aptitude &amp; Psychometric Practice · Excel Tasks · Peer Mock GDs</p>
-              <p class="day-outcome"><strong>You’ll have:</strong> practised screening tests and prepared for a mock GD with your batchmates.</p>
+              <p class="day-outcome"><strong>You’ll have:</strong> completed practice tests and prepared for a mock group discussion with your batchmates.</p>
               <div class="day-nav">
                 <button type="button" class="nav-pill" data-step="-1"><svg class="ui-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg> Day 4</button>
                 <button type="button" class="nav-pill" data-step="1">Next: Day 6 <svg class="ui-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
@@ -1205,6 +1205,7 @@
           <p id="notifyStatus" class="notify-status-msg" aria-live="polite" tabindex="-1"></p>
 
           <div class="waitlist-alt-actions">
+            <button type="button" id="retrySessionCheckBtn" class="text-action-btn" hidden>Try checking sign-in again</button>
             <button type="button" id="enableBrowserAlertsBtn" class="text-action-btn" hidden>Or get a browser alert instead</button>
             <button type="button" id="changeWaitlistEmailBtn" class="text-action-btn" hidden>Add another email</button>
           </div>
@@ -1312,9 +1313,9 @@
   <div id="notifyStatusToast" class="notify-status" aria-hidden="true"></div>
 
   <!-- Modular Scripts (waitlist-controller.js MUST precede program-enrolled.js so enrollment ownership is claimed synchronously before interactive defer autoStart) -->
-  <script src="script.js?v=20261221.msg10" type="module" onerror="document.documentElement.classList.remove('ui-pending');document.documentElement.classList.add('ui-failed');"></script>
-  <script src="waitlist-controller.js?v=20261221.msg10" defer onerror="document.documentElement.classList.remove('wl-pending');document.documentElement.classList.add('wl-failed');"></script>
-  <script src="/scripts/program-enrolled.js?v=20261221-owner2" defer></script>
+  <script src="script.js?v=20261221.msg12" type="module" onerror="document.documentElement.classList.remove('ui-pending');document.documentElement.classList.add('ui-failed');"></script>
+  <script src="waitlist-controller.js?v=20261221.msg12" defer onerror="document.documentElement.classList.remove('wl-pending');document.documentElement.classList.add('wl-failed');"></script>
+  <script src="/scripts/program-enrolled.js?v=20261221-owner4" defer></script>
 </body>
 
 </html>
