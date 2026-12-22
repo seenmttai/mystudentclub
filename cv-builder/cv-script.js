@@ -599,6 +599,17 @@
                             const panel = document.getElementById('education-format-panel-wrap');
                             if (panel && panel.classList.contains('open')) renderEducationFormatControls();
                         }
+                    } else if (e.data && e.data.type === 'section-title-group-capability') {
+                        const mainFrame = document.getElementById('cv-frame');
+                        if (!mainFrame || e.source !== mainFrame.contentWindow) return;
+                        const g = e.data.group;
+                        const next = (g && typeof g.id === 'string' && Array.isArray(g.members))
+                            ? { id: g.id, members: g.members.filter(m => typeof m === 'string'), defaultTitle: String(g.defaultTitle || '') }
+                            : null;
+                        if (JSON.stringify(next) !== JSON.stringify(window.__staticTitleGroup || null)) {
+                            window.__staticTitleGroup = next;
+                            syncStaticGroupTitleInputs();
+                        }
                     } else if (e.data && e.data.type === 'section-grouping-capability') {
                         const supported = !!e.data.supported;
                         if (supported !== window.__sectionGroupingSupported) {
@@ -2496,6 +2507,7 @@
                 const el = document.getElementById(`inp-title-${id}`);
                 if (el) el.value = (cvData.sectionTitles && cvData.sectionTitles[id]) || '';
             });
+            syncStaticGroupTitleInputs();
 
             renderEduInputs();
             renderExpInputs();
@@ -3411,9 +3423,39 @@
             return sectionId;
         }
 
+        // In a template with one fixed banner over several sections (Ledger Layout, Hybrid Grid, Structured Grid) those
+        // sections have no heading of their own: their Section Title box edits the shared banner instead.
+        function staticGroupTitleKey(sectionId) {
+            const g = window.__staticTitleGroup;
+            return (g && g.members.includes(sectionId)) ? g.id : sectionId;
+        }
+
+        function syncStaticGroupTitleInputs() {
+            const g = window.__staticTitleGroup;
+            ['summary', 'education', 'experience', 'projects', 'certifications', 'achievements', 'leadership', 'interests', 'skills'].forEach(id => {
+                const input = document.getElementById(`inp-title-${id}`);
+                if (!input) return;
+                const label = document.querySelector(`label[for="inp-title-${id}"]`);
+                if (input.dataset.defaultPlaceholder === undefined) input.dataset.defaultPlaceholder = input.getAttribute('placeholder') || '';
+                if (label && label.dataset.defaultText === undefined) label.dataset.defaultText = label.textContent;
+                if (g && g.members.includes(id)) {
+                    const value = (cvData.sectionTitles && cvData.sectionTitles[g.id]) || '';
+                    if (input !== document.activeElement && input.value !== value) input.value = value;
+                    input.setAttribute('placeholder', `Default: ${g.defaultTitle}`);
+                    if (label) label.textContent = 'Group Heading (optional) \u2013 shared by this template\u2019s grouped sections';
+                } else {
+                    input.setAttribute('placeholder', input.dataset.defaultPlaceholder);
+                    if (label) label.textContent = label.dataset.defaultText;
+                    const own = (cvData.sectionTitles && cvData.sectionTitles[id]) || '';
+                    if (input !== document.activeElement && input.value !== own) input.value = own;
+                }
+            });
+        }
+
         function updateSectionTitle(sectionId, value) {
             if (!cvData.sectionTitles || typeof cvData.sectionTitles !== 'object') cvData.sectionTitles = {};
-            cvData.sectionTitles[sectionId] = String(value || '');
+            cvData.sectionTitles[staticGroupTitleKey(sectionId)] = String(value || '');
+            syncStaticGroupTitleInputs();
             saveLocal();
             renderSectionOrderEditor();
             postToFrame();
