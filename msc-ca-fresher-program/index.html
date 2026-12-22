@@ -1338,7 +1338,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="script.js?v=20261221.msg13" type="module" onerror="document.documentElement.classList.remove('ui-pending');document.documentElement.classList.add('ui-failed');"></script>
+  <script src="script.js?v=20261222.msg14" type="module" onerror="document.documentElement.classList.remove('ui-pending');document.documentElement.classList.add('ui-failed');"></script>
   <script src="/scripts/program-chrome.js?v=20261016.1"></script>
   <script src="/scripts/notify-waitlist.js?v=20261221.9"></script>
   <script>
@@ -1371,8 +1371,11 @@
 
     if (sb) {
       try {
-        const { data } = await sb.auth.getSession();
-        session = data?.session || null;
+        const { data, error } = await sb.auth.getSession();
+        const rawSess = !error ? data?.session : null;
+        session = (rawSess && typeof rawSess === "object" && rawSess.user && typeof rawSess.user.id === "string" && rawSess.user.id.length > 0)
+          ? rawSess
+          : null;
       } catch (_) {}
       const authContainer = document.querySelector(".auth-buttons-container");
       const lmsLink = document.getElementById("lms-nav-link");
