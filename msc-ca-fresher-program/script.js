@@ -303,6 +303,8 @@ const initializeCarousel = () => {
   const marquee = document.getElementById("logosMarquee");
   const motionPauseBtn = document.getElementById("marqueePauseBtn");
   const studentAnnounce = document.getElementById("studentLiveAnnounce");
+  const prevBtn = document.getElementById("studentCarouselPrev");
+  const nextBtn = document.getElementById("studentCarouselNext");
   if (!carousel || !carouselContainer) return false;
 
   carousel.innerHTML = "";
@@ -376,6 +378,28 @@ const initializeCarousel = () => {
         item.link.tabIndex = 0;
         item.tabbable = true;
         tabbableItems.add(item);
+      }
+    }
+    // WCAG 2.4.7: if resize/remeasurement narrowed an already-focused student link off-screen, move focus cleanly onto the nearest visible control
+    const activeEl = document.activeElement;
+    if (activeEl && carousel.contains(activeEl)) {
+      const focusedIdx = cards.findIndex((item) => item.link === activeEl || item.card.contains(activeEl));
+      if (focusedIdx >= 0 && !tabbableItems.has(cards[focusedIdx])) {
+        let nearest = null;
+        let bestDist = Infinity;
+        for (let i = 0; i < totalCards; i++) {
+          if (tabbableItems.has(cards[i])) {
+            const dist = Math.abs(i - focusedIdx);
+            if (dist < bestDist) {
+              bestDist = dist;
+              nearest = cards[i];
+            }
+          }
+        }
+        const fallbackTarget = nearest?.link || prevBtn || nextBtn || motionPauseBtn;
+        if (fallbackTarget && typeof fallbackTarget.focus === "function") {
+          fallbackTarget.focus({ preventScroll: true });
+        }
       }
     }
   };
@@ -489,9 +513,6 @@ const initializeCarousel = () => {
     const lead = cards[0];
     studentAnnounce.textContent = `Showing ${lead.name} at ${lead.company}, ${lead.num} of ${totalCards}`;
   };
-
-  const prevBtn = document.getElementById("studentCarouselPrev");
-  const nextBtn = document.getElementById("studentCarouselNext");
 
   // Snap cleanly to exact live card edges in both directions (zero inert clones)
   prevBtn?.addEventListener("click", (e) => {

@@ -258,6 +258,7 @@ test('1. Parsed defer script attributes/order, delayed enrollment-script race, c
   assert.equal(scriptEl.getAttribute('type'), 'module');
   assert.equal(waitlistEl.hasAttribute('defer'), true);
   assert.equal(enrolledEl.hasAttribute('defer'), true);
+  assert.equal(enrolledEl.getAttribute('src'), waitlistController.ENROLLED_SCRIPT_URL, 'index.html program-enrolled.js URL matches waitlist-controller ENROLLED_SCRIPT_URL');
   assert.ok(scripts.indexOf(waitlistEl) < scripts.indexOf(enrolledEl));
   assert.match(scriptEl.getAttribute('onerror') || '', /ui-failed/);
   assert.match(waitlistEl.getAttribute('onerror') || '', /wl-failed/);
@@ -485,10 +486,11 @@ test('3. Missing Supabase/waitlist deps (including helper-only failure + cached 
 
   await h.ctrl.handlePushClick();
   assert.match(h.document.getElementById('notifyStatus').textContent, /email link/i);
+  assert.match(h.document.getElementById('waitlistFallbackNote').textContent, /Want to join the waitlist\?/i, 'unconfirmed fallback keeps join wording');
   assert.equal(h.document.activeElement, h.document.querySelector('#waitlistFallbackNote a[href^="mailto:"]'));
   h.ctrl.destroy();
 
-  // Waitlist helper missing while Supabase loaded AND cached confirmation exists -> BOTH denial AND Firebase exception focus mailto link!
+  // Waitlist helper missing while Supabase loaded AND cached confirmation exists -> BOTH denial AND Firebase exception focus mailto link AND switch #waitlistFallbackNote to help-oriented wording (R13-06)!
   const origErr = console.error;
   console.error = () => {};
   try {
@@ -508,11 +510,15 @@ test('3. Missing Supabase/waitlist deps (including helper-only failure + cached 
       await hPartial.ctrl.authReady;
       await hPartial.ctrl.handlePushClick();
       const partialStatus = hPartial.document.getElementById('notifyStatus').textContent;
+      const fallbackNoteText = hPartial.document.getElementById('waitlistFallbackNote').textContent;
       assert.match(partialStatus, /Your email is still saved\. Use the email link below if you need help\./, `non-contradictory mailto help copy on ${mode}`);
       assert.doesNotMatch(partialStatus, /to join the waitlist/i, `no contradictory join prompt when cached email confirmed on ${mode}`);
       assert.doesNotMatch(partialStatus, /Requesting browser alert/i);
+      assert.equal(fallbackNoteText, 'Need help with your waitlist entry? Email padam@mystudentclub.com.', `R13-06: visible fallback switches to help-oriented wording when confirmation exists (${mode})`);
+      assert.doesNotMatch(fallbackNoteText, /Want to join the waitlist|we’ll add you/i, `R13-06: no join prompt in fallback note when confirmed (${mode})`);
       assert.equal(hPartial.document.activeElement, hPartial.document.querySelector('#waitlistFallbackNote a[href^="mailto:"]'), `mailto focused on ${mode}`);
       hPartial.ctrl.destroy();
+      assert.match(hPartial.document.getElementById('waitlistFallbackNote').textContent, /Want to join the waitlist\?/i, 'destroy restores original fallback note wording');
     }
   } finally {
     console.error = origErr;
@@ -569,6 +575,69 @@ test('3. Missing Supabase/waitlist deps (including helper-only failure + cached 
     await hBadEnr.ctrl.handleEmailSubmit();
     assert.equal(writes, 0);
     hBadEnr.ctrl.destroy();
+  }
+
+  // Malformed getSession() response shapes (no res.error, missing session key or missing/empty user.id) MUST fail CLOSED!
+  for (const [label, badRes] of [
+    ['missing-session-key', { data: {} }],
+    ['session-without-user-id', { data: { session: { user: {} } } }],
+    ['session-empty-user-id', { data: { session: { user: { id: '', email: 'x@example.com' } } } }]
+  ]) {
+    let writes = 0;
+    const hBadSess = createHarness({
+      getSessionImpl: async () => badRes,
+      insertImpl: async () => { writes++; return { error: null }; }
+    });
+    await hBadSess.ctrl.authReady;
+    assert.equal(hBadSess.ctrl.getState().bootDecisionState, 'unknown', `malformed getSession (${label}) fails closed`);
+    assert.equal(hBadSess.document.getElementById('retrySessionCheckBtn').hidden, false, `malformed getSession (${label}) exposes retry`);
+    hBadSess.document.getElementById('waitlistEmailInput').value = 'blocked-malformed@example.com';
+    await hBadSess.ctrl.handleEmailSubmit();
+    assert.equal(writes, 0, `malformed getSession (${label}) blocks DB writes`);
+    hBadSess.ctrl.destroy();
+  }
+
+  // R13-03: Malformed startup onAuthStateChange events (missing/empty user.id) MUST NOT commit bootSessionResolved or authorize anon writes!
+  {
+    const sessD = deferred();
+    let writes = 0;
+    const hBadAuthEv = createHarness({
+      getSessionImpl: () => sessD.promise,
+      enrollmentForUser: async () => [{ course: 'msc-ca-freshers-program' }],
+      insertImpl: async () => { writes++; return { error: null }; }
+    });
+    await flush();
+    hBadAuthEv.emitAuth('INITIAL_SESSION', { user: {} });
+    hBadAuthEv.emitAuth('SIGNED_IN', { user: { id: '' } });
+    hBadAuthEv.emitAuth('TOKEN_REFRESHED', {});
+    await flush();
+    assert.equal(hBadAuthEv.ctrl.getState().bootSessionResolved, false, 'R13-03: malformed startup auth events do not commit bootSessionResolved');
+    assert.equal(hBadAuthEv.ctrl.getState().bootDecisionState, 'pending', 'R13-03: malformed startup auth events leave gate pending');
+    // Subsequent authoritative getSession() response MUST govern (enrolled student gets enrolled, zero anon writes)
+    sessD.resolve({ data: { session: { user: { id: 'uRealAuth', email: 'real@example.com' } } }, error: null });
+    await hBadAuthEv.ctrl.authReady;
+    assert.equal(hBadAuthEv.document.documentElement.classList.contains('msc-enrolled'), true, 'authoritative getSession succeeded after malformed startup events');
+    assert.equal(writes, 0);
+    hBadAuthEv.ctrl.destroy();
+
+    // Also verify malformed INITIAL_SESSION followed by getSession error stays fail-closed (never anon)
+    const sessErrD = deferred();
+    let writes2 = 0;
+    const hBadAuthErr = createHarness({
+      getSessionImpl: () => sessErrD.promise,
+      insertImpl: async () => { writes2++; return { error: null }; }
+    });
+    await flush();
+    hBadAuthErr.emitAuth('INITIAL_SESSION', { user: {} });
+    await flush();
+    assert.equal(hBadAuthErr.ctrl.getState().bootSessionResolved, false);
+    sessErrD.resolve({ data: { session: null }, error: { message: 'auth outage' } });
+    await hBadAuthErr.ctrl.authReady;
+    assert.equal(hBadAuthErr.ctrl.getState().bootDecisionState, 'unknown');
+    hBadAuthErr.document.getElementById('waitlistEmailInput').value = 'no-anon-leak@example.com';
+    await hBadAuthErr.ctrl.handleEmailSubmit();
+    assert.equal(writes2, 0);
+    hBadAuthErr.ctrl.destroy();
   }
 });
 
@@ -661,8 +730,8 @@ test('4. Both enrollment-script orderings (enrolled & late non-enrolled unlockin
     // Click Retry -> REAL createScriptLoader removes failed static tag and appends a FRESH <script> tag to <head>!
     hErr.document.getElementById('retrySessionCheckBtn').click();
     await flush();
-    assert.equal(origTag.isConnected, false, 'failed static script tag removed before retry');
-    const freshTag = hErr.document.head.querySelector('script[src="/scripts/program-enrolled.js?v=20261221-owner5"]');
+    assert.equal(origTag.isConnected, false, 'createScriptLoader removed failed static script tag before retry');
+    const freshTag = hErr.document.head.querySelector(`script[src="${waitlistController.ENROLLED_SCRIPT_URL}"]`);
     assert.ok(freshTag && freshTag !== origTag, 'fresh program-enrolled.js script element appended to <head>');
     // Simulate browser executing fresh script and firing its load event
     hErr.injectEnrolledScript();
@@ -671,9 +740,111 @@ test('4. Both enrollment-script orderings (enrolled & late non-enrolled unlockin
     assert.equal(hErr.ctrl.getState().bootDecisionState, 'not-enrolled');
     assert.equal(hErr.document.getElementById('retrySessionCheckBtn').hidden, true, 'retry button cleared after recovery');
     assert.equal(hErr.document.getElementById('notifyStatus').textContent, '', 'stale recovery status cleared after recovery');
+    assert.equal(hErr.document.getElementById('notifyStatusToast').classList.contains('show'), false, 'R13-05: recovery toast cleared after recovery');
+    assert.equal(hErr.document.getElementById('notifyStatusToast').textContent, '', 'R13-05: recovery toast text cleared after recovery');
     await hErr.ctrl.handleTriggerClick(hErr.document.getElementById('heroNotifyBtn'));
     assert.equal(joined, 1);
     hErr.ctrl.destroy();
+    assert.equal(clock.pendingCount(), 0);
+  }
+
+  // R13-01: Expired pre-failure enrollment rows MUST NOT survive terminal script error & retry (fresh enrollment query governs!)
+  {
+    const clock = createFakeClock();
+    let enrollQueries = 0;
+    let currentRows = [{ course: 'msc-ca-freshers-program' }];
+    const hR1301 = createHarness({
+      clock,
+      session: { user: { id: 'uR1301', email: 'r1301@example.com' } },
+      deferEnrolledScript: true,
+      enrollmentForUser: async () => {
+        enrollQueries++;
+        return currentRows;
+      }
+    });
+    await flush();
+    assert.equal(enrollQueries, 1, 'initial enrollment query returned enrolled rows before script arrived');
+    const origTag = hR1301.document.querySelector('script[src*="program-enrolled.js"]');
+    origTag.dispatchEvent(new hR1301.window.Event('error'));
+    await hR1301.ctrl.authReady;
+    assert.equal(hR1301.ctrl.getState().bootDecisionState, 'unknown');
+    assert.equal(hR1301.document.documentElement.classList.contains('msc-enrolled'), false);
+
+    // Server enrollment status is now non-enrolled before the student retries (e.g. >15s later)
+    currentRows = [];
+    hR1301.document.getElementById('retrySessionCheckBtn').click();
+    await flush();
+    const freshTag = hR1301.document.head.querySelector(`script[src="${waitlistController.ENROLLED_SCRIPT_URL}"]`);
+    assert.ok(freshTag && freshTag !== origTag);
+    // Fresh script executes readiness hook BEFORE its load event fires -> MUST NOT evaluate stale pre-failure enrolled rows!
+    hR1301.injectEnrolledScript();
+    await flush();
+    assert.equal(hR1301.document.documentElement.classList.contains('msc-enrolled'), false, 'R13-01: stale pre-failure enrolled rows were invalidated and NOT applied on script readiness');
+    freshTag.dispatchEvent(new hR1301.window.Event('load'));
+    await flush();
+    assert.equal(enrollQueries, 2, 'R13-01: retry performed a fresh enrollment query after reload');
+    assert.equal(hR1301.document.documentElement.classList.contains('msc-enrolled'), false);
+    assert.equal(hR1301.ctrl.getState().bootDecisionState, 'not-enrolled');
+    hR1301.ctrl.destroy();
+    assert.equal(clock.pendingCount(), 0);
+  }
+
+  // Claude P3 #3: Failed retry (loader error branch, loader timeout branch, and load-without-API branch) returns cleanly to recovery and later retry succeeds!
+  {
+    const clock = createFakeClock();
+    const hRetryFail = createHarness({
+      clock,
+      session: { user: { id: 'uRetryFail', email: 'retryfail@example.com' } },
+      deferEnrolledScript: true,
+      enrollmentForUser: async () => []
+    });
+    await flush();
+    hRetryFail.document.querySelector('script[src*="program-enrolled.js"]').dispatchEvent(new hRetryFail.window.Event('error'));
+    await hRetryFail.ctrl.authReady;
+    assert.equal(hRetryFail.document.getElementById('retrySessionCheckBtn').hidden, false);
+
+    // Failure 1: fresh retry script dispatches 'error' -> removed from head & returns to recovery
+    hRetryFail.document.getElementById('retrySessionCheckBtn').click();
+    await flush();
+    const tagErr = hRetryFail.document.head.querySelector(`script[src="${waitlistController.ENROLLED_SCRIPT_URL}"]`);
+    assert.ok(tagErr);
+    tagErr.dispatchEvent(new hRetryFail.window.Event('error'));
+    await flush();
+    assert.equal(tagErr.isConnected, false, 'loader error branch removes failed retry script element');
+    assert.equal(hRetryFail.ctrl.getState().bootDecisionState, 'unknown');
+    assert.equal(hRetryFail.document.getElementById('retrySessionCheckBtn').hidden, false);
+
+    // Failure 2: fresh retry script times out after SCRIPT_TIMEOUT_MS (10000ms) -> removed from head & returns to recovery
+    hRetryFail.document.getElementById('retrySessionCheckBtn').click();
+    await flush();
+    const tagTimeout = hRetryFail.document.head.querySelector(`script[src="${waitlistController.ENROLLED_SCRIPT_URL}"]`);
+    assert.ok(tagTimeout);
+    await clock.advance(10000);
+    assert.equal(tagTimeout.isConnected, false, 'loader timeout branch removes stalled retry script element');
+    assert.equal(hRetryFail.ctrl.getState().bootDecisionState, 'unknown');
+    assert.equal(hRetryFail.document.getElementById('retrySessionCheckBtn').hidden, false);
+
+    // Failure 3: fresh retry script fires 'load' WITHOUT defining MSCProgramEnrolled -> returns to recovery
+    hRetryFail.document.getElementById('retrySessionCheckBtn').click();
+    await flush();
+    const tagEmpty = hRetryFail.document.head.querySelector(`script[src="${waitlistController.ENROLLED_SCRIPT_URL}"]`);
+    assert.ok(tagEmpty);
+    tagEmpty.dispatchEvent(new hRetryFail.window.Event('load'));
+    await flush();
+    assert.equal(hRetryFail.ctrl.getState().bootDecisionState, 'unknown');
+    assert.equal(hRetryFail.document.getElementById('retrySessionCheckBtn').hidden, false);
+
+    // Finally: 4th retry loads MSCProgramEnrolled cleanly -> recovers to 'not-enrolled'!
+    hRetryFail.document.getElementById('retrySessionCheckBtn').click();
+    await flush();
+    const tagGood = hRetryFail.document.head.querySelector(`script[src="${waitlistController.ENROLLED_SCRIPT_URL}"]`);
+    assert.ok(tagGood && tagGood !== tagEmpty);
+    hRetryFail.injectEnrolledScript();
+    tagGood.dispatchEvent(new hRetryFail.window.Event('load'));
+    await flush();
+    assert.equal(hRetryFail.ctrl.getState().bootDecisionState, 'not-enrolled');
+    assert.equal(hRetryFail.document.getElementById('retrySessionCheckBtn').hidden, true);
+    hRetryFail.ctrl.destroy();
     assert.equal(clock.pendingCount(), 0);
   }
 
@@ -702,7 +873,7 @@ test('4. Both enrollment-script orderings (enrolled & late non-enrolled unlockin
     hApiHard.ctrl.destroy();
     assert.equal(clock.pendingCount(), 0);
 
-    // Account switch during stalled enrollment query (that ignores AbortSignal) cancels BOTH soft & hard timers immediately!
+    // Account switch during stalled enrollment query (that ignores AbortSignal) cancels BOTH soft & hard timers AND explicitly settles authReady (R13-02)!
     const clockSw = createFakeClock();
     const neverResolving = deferred();
     const hSwitch = createHarness({
@@ -714,13 +885,17 @@ test('4. Both enrollment-script orderings (enrolled & late non-enrolled unlockin
     });
     await flush();
     assert.ok(clockSw.pendingCount() >= 2, 'soft and hard enrollment timers active before switch');
+    let authReadySettled = false;
+    hSwitch.ctrl.authReady.then(() => { authReadySettled = true; });
     hSwitch.emitAuth('SIGNED_OUT', null);
+    await hSwitch.ctrl.authReady;
+    assert.equal(authReadySettled, true, 'R13-02: original authReady completed promptly on enrollment cancellation despite query ignoring AbortSignal');
     await flush();
     assert.equal(clockSw.pendingCount(), 0, 'account switch immediately cancelled enrollment soft & hard timers');
     hSwitch.ctrl.destroy();
   }
 
-  // Deterministic hard enrollment deadline: aborts query AND ignores delayed enrolled response delivered AFTER hard expiry!
+  // Deterministic hard enrollment deadline: aborts query, does NOT redundantly rewrite status when already in enrollment recovery, AND ignores delayed enrolled response delivered AFTER hard expiry!
   {
     const clock = createFakeClock();
     const stalledEnroll = deferred();
@@ -740,9 +915,17 @@ test('4. Both enrollment-script orderings (enrolled & late non-enrolled unlockin
     await hHard.ctrl.authReady;
     assert.equal(enrollSig.aborted, false, 'soft timeout keeps query alive for late recovery');
 
+    // Track mutations to #notifyStatus across hard deadline (already in enrollment recovery -> must NOT rewrite status line)
+    let statusMutations = 0;
+    const statusEl = hHard.document.getElementById('notifyStatus');
+    const statusObs = new hHard.window.MutationObserver(() => { statusMutations++; });
+    statusObs.observe(statusEl, { childList: true, characterData: true, subtree: true });
+
     await clock.advance(11000);
+    statusObs.disconnect();
     assert.equal(enrollSig.aborted, true, 'hard deadline aborts stalled enrollment query');
     assert.equal(hHard.document.getElementById('retrySessionCheckBtn').hidden, false);
+    assert.equal(statusMutations, 0, 'hard deadline skips redundant enterRecovery() status rewrite when already in enrollment recovery');
 
     // Query ignores AbortSignal and resolves AFTER hard expiry -> hardExpired guard MUST reject it!
     stalledEnroll.resolve();
@@ -919,13 +1102,17 @@ test('5. Fail-closed bootstrap write gate (timeout, storage-denied, null INITIAL
     await hUnk.ctrl.handleEmailSubmit();
     assert.equal(writes, 0);
     assert.equal(inp.value, 'keep-my-draft@example.com');
+    // Remote CTA while blocked displays recovery toast
+    await hUnk.ctrl.handleTriggerClick(hUnk.document.getElementById('heroNotifyBtn'));
+    assert.equal(hUnk.document.getElementById('notifyStatusToast').classList.contains('show'), true);
 
-    // Now late enrollment check returns [] -> clears stale retry UI, preserves draft, unlocks write gate, and submit succeeds!
+    // Now late enrollment check returns [] -> clears stale retry UI & recovery toast (R13-05), preserves draft, unlocks write gate, and submit succeeds!
     slowNotEnr.resolve();
     await flush();
     assert.equal(hUnk.ctrl.getState().bootDecisionState, 'not-enrolled');
     assert.equal(hUnk.document.getElementById('retrySessionCheckBtn').hidden, true, 'retry button hidden after late non-enrolled recovery');
     assert.equal(hUnk.document.getElementById('notifyStatus').textContent, '', 'stale recovery message cleared after late non-enrolled recovery');
+    assert.equal(hUnk.document.getElementById('notifyStatusToast').classList.contains('show'), false, 'R13-05: recovery toast cleared after late non-enrolled recovery');
     assert.equal(inp.value, 'keep-my-draft@example.com', 'student draft preserved');
     await hUnk.ctrl.handleEmailSubmit();
     assert.equal(writes, 1, 'late non-enrolled resolution unlocked writes');
@@ -951,7 +1138,7 @@ test('5. Fail-closed bootstrap write gate (timeout, storage-denied, null INITIAL
     hEnrId.ctrl.destroy();
   }
 
-  // Part H: Already-settled gate replacement (R12-02) — Account A settled 'not-enrolled', submits email, SIGNED_OUT replaces gate with 'anon' during await -> ZERO writes reach DB!
+  // Part H: Already-settled gate replacement (R12-02) — BOTH SIGNED_OUT AND isolated gate swap WITHOUT bumping scopeGen/emailOpGen (pageshow) block stale writes!
   {
     let writes = 0;
     const hSettledRace = createHarness({
@@ -978,6 +1165,89 @@ test('5. Fail-closed bootstrap write gate (timeout, storage-denied, null INITIAL
     await trigP;
     assert.equal(writes, 0, 'stale trigger click did NOT write after SIGNED_OUT replaced settled gate');
     hSettledRace.ctrl.destroy();
+
+    // Claude P3 #1: Isolated gate swap WITHOUT bumping scopeGen or emailOpGen (pageshow replaces bootDecision while handleEmailSubmit awaits)!
+    // 1) Swap before waitForWritePermission resumes -> hits gate !== bootDecision ('stale') rather than entering recovery (restoreFailed stays false)
+    const pendingRestore = deferred();
+    let isoWrites = 0;
+    let inRestoreSwap = false;
+    const hIso = createHarness({
+      session: { user: { id: 'uIsoA', email: 'iso-a@example.com' } },
+      getSessionImpl: () => (inRestoreSwap ? pendingRestore.promise : Promise.resolve({ data: { session: { user: { id: 'uIsoA', email: 'iso-a@example.com' } } } })),
+      enrollmentForUser: async () => [],
+      insertImpl: async () => { isoWrites++; return { error: null }; }
+    });
+    await hIso.ctrl.authReady;
+    hIso.document.getElementById('waitlistEmailInput').value = 'iso-stale@example.com';
+    inRestoreSwap = true;
+    const isoSubP = hIso.ctrl.handleEmailSubmit();
+    // Dispatch persisted pageshow directly (calls runBootstrap -> replaces bootDecision & bumps authRevision WITHOUT bumping scopeGen/emailOpGen!)
+    const psEv = new hIso.window.Event('pageshow');
+    Object.defineProperty(psEv, 'persisted', { value: true });
+    hIso.window.dispatchEvent(psEv);
+    await isoSubP;
+    assert.equal(isoWrites, 0, 'isolated gate swap without counter bump blocked stale write');
+    assert.equal(hIso.ctrl.getState().restoreFailed, false, 'gate !== bootDecision returned stale (did NOT fall through into blocked/recovery)');
+    assert.equal(hIso.document.getElementById('retrySessionCheckBtn').hidden, true);
+    pendingRestore.resolve({ data: { session: { user: { id: 'uIsoA', email: 'iso-a@example.com' } } }, error: null });
+    await flush();
+
+    // 2) Swap AFTER waitForWritePermission returns 'allowed' (inside microtask before runWithCancellableTimeout callback) -> caught by isWriteGateValid() inside callback!
+    const pendingRestore2 = deferred();
+    const domIso2 = new JSDOM(html, { url: 'https://www.mystudentclub.com/msc-ca-fresher-program/', runScripts: 'outside-only' });
+    const wIso2 = domIso2.window;
+    const nodeCryptoIso = require('node:crypto');
+    Object.defineProperty(wIso2, 'crypto', {
+      configurable: true,
+      value: { getRandomValues: (arr) => nodeCryptoIso.randomFillSync(arr) }
+    });
+    wIso2.HTMLElement.prototype.scrollIntoView = () => {};
+    vm.runInContext(waitlistHelperSrc, domIso2.getInternalVMContext());
+    vm.runInContext(enrolledSrc, domIso2.getInternalVMContext());
+    let armedMicrotaskSwap = false;
+    const storageSpy = {
+      getItem(k) {
+        if (armedMicrotaskSwap && String(k).includes('uIsoA')) {
+          armedMicrotaskSwap = false;
+          Promise.resolve().then(() => {
+            const ev2 = new wIso2.Event('pageshow');
+            Object.defineProperty(ev2, 'persisted', { value: true });
+            wIso2.dispatchEvent(ev2);
+          });
+        }
+        return wIso2.localStorage.getItem(k);
+      },
+      setItem: (k, v) => wIso2.localStorage.setItem(k, v),
+      removeItem: (k) => wIso2.localStorage.removeItem(k)
+    };
+    let iso2Writes = 0;
+    let restorePhase2 = false;
+    const iso2Client = {
+      auth: {
+        getSession: () => (restorePhase2 ? pendingRestore2.promise : Promise.resolve({ data: { session: { user: { id: 'uIsoA', email: 'iso-a@example.com' } } } })),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      rpc: async () => ({ data: false, error: null }),
+      from: (table) => table === 'enrollment'
+        ? { select: () => ({ eq: async () => ({ data: [], error: null }) }) }
+        : { insert: async () => { iso2Writes++; return { error: null }; } }
+    };
+    const ctrlIso2 = waitlistController.init(wIso2.document, {
+      win: wIso2,
+      supabaseClient: iso2Client,
+      waitlistHelper: wIso2.MSCWaitlist,
+      storage: storageSpy
+    });
+    await ctrlIso2.authReady;
+    wIso2.document.getElementById('waitlistEmailInput').value = 'iso2-stale@example.com';
+    restorePhase2 = true;
+    armedMicrotaskSwap = true;
+    await ctrlIso2.handleEmailSubmit();
+    assert.equal(iso2Writes, 0, 'isWriteGateValid() inside runWithCancellableTimeout blocked write after isolated mid-flight gate swap');
+    pendingRestore2.resolve({ data: { session: null }, error: null });
+    await flush();
+    ctrlIso2.destroy();
+    hIso.ctrl.destroy();
   }
 
   // Part I: Same-tick rawSessionP resolution right at authTimeoutMs boundary recovers cleanly to 'not-enrolled'
@@ -997,6 +1267,53 @@ test('5. Fail-closed bootstrap write gate (timeout, storage-denied, null INITIAL
     assert.equal(hSameTick.ctrl.getState().bootDecisionState, 'not-enrolled');
     assert.equal(hSameTick.ctrl.getState().activeScope, 'uSameTick');
     hSameTick.ctrl.destroy();
+    assert.equal(clock.pendingCount(), 0);
+  }
+
+  // Part J (R13-04): Same-account recovery via repeated SIGNED_IN or TOKEN_REFRESHED while restoreFailed===true preserves the student's draft!
+  for (const evType of ['SIGNED_IN', 'TOKEN_REFRESHED']) {
+    const clock = createFakeClock();
+    const slowFirst = deferred();
+    let callNum = 0;
+    const insertedEmails = [];
+    const hDraft = createHarness({
+      clock,
+      session: { user: { id: 'uDraft', email: 'account-owner@example.com' } },
+      authTimeoutMs: 4000,
+      enrollmentForUser: async () => {
+        callNum++;
+        if (callNum === 1) {
+          await slowFirst.promise;
+          return [];
+        }
+        return [];
+      },
+      insertImpl: async (row) => {
+        insertedEmails.push(row.email);
+        return { error: null };
+      }
+    });
+    await flush();
+    await clock.advance(4000);
+    await hDraft.ctrl.authReady;
+    assert.equal(hDraft.ctrl.getState().restoreFailed, true);
+
+    const inp = hDraft.document.getElementById('waitlistEmailInput');
+    inp.value = 'my-custom-draft@example.com';
+    inp.dispatchEvent(new hDraft.window.Event('input', { bubbles: true }));
+
+    // Repeated same-account auth event arrives while restoreFailed===true
+    hDraft.emitAuth(evType, { user: { id: 'uDraft', email: 'account-owner@example.com' } });
+    await flush();
+    assert.equal(hDraft.ctrl.getState().bootDecisionState, 'not-enrolled', `R13-04: same-account ${evType} recovered cleanly`);
+    assert.equal(hDraft.ctrl.getState().restoreFailed, false);
+    assert.equal(inp.value, 'my-custom-draft@example.com', `R13-04: same-account ${evType} recovery preserved student draft`);
+    assert.equal(hDraft.document.getElementById('waitlistEmailForm').hidden, false);
+
+    await hDraft.ctrl.handleEmailSubmit();
+    assert.deepStrictEqual(insertedEmails, ['my-custom-draft@example.com'], `R13-04: student submitted preserved draft after ${evType} recovery`);
+    slowFirst.resolve();
+    hDraft.ctrl.destroy();
     assert.equal(clock.pendingCount(), 0);
   }
 });
@@ -1107,10 +1424,12 @@ test('6. Dynamic email/push status derivation (zero contradictory prompts, dismi
     console.error = () => {};
     try {
       let call = 0;
+      const attemptedEmails = [];
       const hKeep = createHarness({
         session: { user: { id: 'uKeepDup', email: 'acct@example.com' } },
-        insertImpl: async () => {
+        insertImpl: async (row) => {
           call++;
+          attemptedEmails.push(row.email);
           if (call === 1) return { error: null };
           if (call === 2) return { error: { message: 'db temporary error' } };
           return { error: { code: '23505', message: 'duplicate' } };
@@ -1119,6 +1438,7 @@ test('6. Dynamic email/push status derivation (zero contradictory prompts, dismi
       await hKeep.ctrl.authReady;
       hKeep.document.getElementById('waitlistEmailInput').value = 'first-verified@example.com';
       await hKeep.ctrl.handleEmailSubmit();
+      assert.equal(call, 1, 'first custom email insert executed');
       const firstCache = JSON.parse(hKeep.window.localStorage.getItem('msc_waitlist_v4_fresher-program-notify_uKeepDup'));
       assert.match(firstCache.waitlistKey, /^wk_[0-9a-f]{32}$/);
 
@@ -1126,12 +1446,15 @@ test('6. Dynamic email/push status derivation (zero contradictory prompts, dismi
       hKeep.document.getElementById('changeWaitlistEmailBtn').click();
       hKeep.document.getElementById('waitlistEmailInput').value = 'failed-second@example.com';
       await hKeep.ctrl.handleEmailSubmit();
+      assert.equal(call, 2, 'second (failed) custom email insert actually executed');
       const afterFailCache = JSON.parse(hKeep.window.localStorage.getItem('msc_waitlist_v4_fresher-program-notify_uKeepDup'));
       assert.deepStrictEqual(afterFailCache, firstCache, 'failed replacement keeps entire earlier cache object intact');
 
       // Keyless duplicate custom-email replacement ALSO preserves entire cache object
       hKeep.document.getElementById('waitlistEmailInput').value = 'already-on-list@example.com';
       await hKeep.ctrl.handleEmailSubmit();
+      assert.equal(call, 3, 'third (duplicate) custom email insert actually executed');
+      assert.deepStrictEqual(attemptedEmails, ['first-verified@example.com', 'failed-second@example.com', 'already-on-list@example.com']);
       const afterDupCache = JSON.parse(hKeep.window.localStorage.getItem('msc_waitlist_v4_fresher-program-notify_uKeepDup'));
       assert.deepStrictEqual(afterDupCache, firstCache, 'keyless duplicate keeps entire earlier cache object intact');
       hKeep.ctrl.destroy();
@@ -1395,6 +1718,34 @@ test('8. Exact signal cancellation across incomplete email RPC, stalled push res
       const resSigned = await signedAbortedP;
       assert.equal(resSigned.ok, false);
       assert.equal(resSigned.status, 'cancelled');
+
+      // Isolated outer abort guard check (scripts/notify-waitlist.js:149):
+      // Use a same-realm window.Promise so joinEmail's await resumes BEFORE the second .then() aborts,
+      // ensuring inner joinEmail() observes aborted===false and returns { ok: true }, and ONLY line 149 catches the abort!
+      const acOuterOnly = new AbortController();
+      let resolveOuterInsert;
+      const outerInsertPromise = new h.window.Promise((res) => { resolveOuterInsert = res; });
+      const outerAbortedP = h.window.MSCWaitlist.joinSignedIn(
+        {
+          rpc: () => ({ abortSignal: () => h.window.Promise.resolve({ error: { code: 'PGRST202', message: 'missing fn' } }) }),
+          from: () => ({
+            insert: () => ({
+              abortSignal: () => outerInsertPromise
+            })
+          })
+        },
+        'ca-fresher',
+        'outer-abort-guard@example.com',
+        undefined,
+        acOuterOnly.signal
+      );
+      await flush();
+      // Attach abort AFTER joinEmail's own await continuation on outerInsertPromise so joinEmail returns { ok: true } first!
+      outerInsertPromise.then(() => { acOuterOnly.abort(); });
+      resolveOuterInsert({ error: null });
+      const resOuter = await outerAbortedP;
+      assert.equal(resOuter.ok, false, 'outer abort guard at notify-waitlist.js:149 rejects post-fallback abort');
+      assert.equal(resOuter.status, 'cancelled', 'outer abort guard returns cancelled even when inner joinEmail already returned ok:true');
       assert.equal(errorLogs.length, 0);
     }
 
@@ -1526,6 +1877,56 @@ test('9. Deterministic bfcache lifecycle: timeout + late non-enrolled resolution
     await hErr.ctrl.handleEmailSubmit();
     assert.equal(writes, 1);
     hErr.ctrl.destroy();
+  }
+
+  // Part D (Claude P3 #5): pagehide clears inFlight script-loader entries & removes stalled Firebase <script> so push clicks recover cleanly after bfcache pageshow!
+  {
+    const clock = createFakeClock();
+    const hBfScript = createHarness({
+      clock,
+      notificationPermission: 'granted',
+      requestPermission: async () => 'granted',
+      loadScript: null // REAL createScriptLoader!
+    });
+    await hBfScript.ctrl.authReady;
+
+    // Start push click -> real loader appends firebase-app-compat.js and waits
+    const firstPushP = hBfScript.ctrl.handlePushClick();
+    await flush();
+    const fbAppUrl = 'https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js';
+    const fbMsgUrl = 'https://www.gstatic.com/firebasejs/9.15.0/firebase-messaging-compat.js';
+    const firstScriptTag = hBfScript.document.head.querySelector(`script[src="${fbAppUrl}"]`);
+    assert.ok(firstScriptTag, 'first push click appended firebase-app-compat.js via real loader');
+
+    // Suspend page into bfcache before script ever loads or errors
+    const hideEv = new hBfScript.window.Event('pagehide');
+    Object.defineProperty(hideEv, 'persisted', { value: true });
+    hBfScript.window.dispatchEvent(hideEv);
+    await firstPushP; // MUST settle cleanly (not hang!)
+    assert.equal(firstScriptTag.isConnected, false, 'pagehide removed stalled in-flight Firebase script tag');
+    assert.equal(clock.pendingCount(), 0, 'pagehide left zero pending timers');
+
+    // Return from bfcache -> auth recovers -> click push again -> fresh script element appended & push succeeds!
+    const showEv = new hBfScript.window.Event('pageshow');
+    Object.defineProperty(showEv, 'persisted', { value: true });
+    hBfScript.window.dispatchEvent(showEv);
+    await flush();
+
+    const secondPushP = hBfScript.ctrl.handlePushClick();
+    await flush();
+    const secondAppTag = hBfScript.document.head.querySelector(`script[src="${fbAppUrl}"]`);
+    assert.ok(secondAppTag && secondAppTag !== firstScriptTag, 'post-pageshow push click created a fresh Firebase app script (did not hang on stale inFlight cache)');
+    hBfScript.window.firebase = { apps: [], initializeApp() { this.apps.push({}); } };
+    secondAppTag.dispatchEvent(new hBfScript.window.Event('load'));
+    await flush();
+    const secondMsgTag = hBfScript.document.head.querySelector(`script[src="${fbMsgUrl}"]`);
+    assert.ok(secondMsgTag, 'post-pageshow push click appended Firebase messaging script');
+    hBfScript.window.firebase.messaging = () => ({ getToken: async () => 'tok_bfcache_ok' });
+    secondMsgTag.dispatchEvent(new hBfScript.window.Event('load'));
+    await secondPushP;
+    assert.equal(hBfScript.ctrl.getState().pushState, 'confirmed', 'post-bfcache push succeeded cleanly');
+    hBfScript.ctrl.destroy();
+    assert.equal(clock.pendingCount(), 0);
   }
 });
 
@@ -1780,29 +2181,59 @@ test('14. Strict 7-step CSS scale, component readiness/failure behavior, AND car
     assert.equal(wOk.document.documentElement.dataset.portalReady, '1');
     assert.equal(wOk.document.documentElement.dataset.pickersReady, '1');
     assert.equal(wOk.document.documentElement.dataset.themeReady, '1');
+    const expectedInitialHrefs = [
+      'https://www.linkedin.com/in/vedangsawant/',
+      'https://www.linkedin.com/in/gauravjaat/',
+      'https://www.linkedin.com/in/kanchankulhria/',
+      'https://www.linkedin.com/in/khushi-gandhi-40a37a242/'
+    ];
+    const expectedNarrowHrefs = [
+      'https://www.linkedin.com/in/vedangsawant/',
+      'https://www.linkedin.com/in/gauravjaat/'
+    ];
+    const expectedDraggedHrefs = [
+      'https://www.linkedin.com/in/sanjanasivakali/',
+      'https://www.linkedin.com/in/shiv-pratap-singh-52b721222/',
+      'https://www.linkedin.com/in/aditi-tagalpallewar/',
+      'https://www.linkedin.com/in/vedangsawant/'
+    ];
+
     const initialHrefs = getTabbableHrefs();
-    assert.equal(initialHrefs.length, 4, '4 visible student links tabbable initially under reduced motion');
+    assert.deepStrictEqual(initialHrefs, expectedInitialHrefs, 'exact 4 expected initial students tabbable at 920px');
     assert.equal(getOffscreenCount(), totalStudentLinks - 4, 'every off-screen student link has tabindex=-1');
 
     // Trigger the 150ms delayed measureGeometry() — MUST NOT wipe tabindex to 0! (Guards R11-12!)
     await clock.advance(150);
-    assert.deepStrictEqual(getTabbableHrefs(), initialHrefs, 'exact same 4 visible student identities stay tabbable after 150ms delayed remeasurement');
+    assert.deepStrictEqual(getTabbableHrefs(), expectedInitialHrefs, 'exact same 4 visible student identities stay tabbable after 150ms delayed remeasurement');
     assert.equal(getOffscreenCount(), totalStudentLinks - 4);
 
-    // Resize container width 920 -> 500 -> exact 2 visible links tabbable & 59 off-screen links at -1!
+    // R13-07: Focus the 4th visible student link (Khushi), then narrow container 920 -> 500 -> focus MUST NOT strand off-screen!
+    const fourthLink = wOk.document.querySelector(`.student-card a.linkedin-pill-btn[href="${expectedInitialHrefs[3]}"]`);
+    fourthLink.focus();
+    assert.equal(wOk.document.activeElement, fourthLink);
+
+    // Resize container width 920 -> 500 -> exact 2 visible links tabbable & 59 off-screen links at -1, and focus moves cleanly to visible Gaurav!
     containerWidth = 500;
     wOk.dispatchEvent(new wOk.Event('resize'));
     const narrowHrefs = getTabbableHrefs();
-    assert.equal(narrowHrefs.length, 2, 'narrowed container reduces visible tabbable links to 2');
-    assert.deepStrictEqual(narrowHrefs, initialHrefs.slice(0, 2), 'narrowed container keeps exact first 2 visible student identities');
+    assert.deepStrictEqual(narrowHrefs, expectedNarrowHrefs, 'narrowed container keeps exact 2 expected visible student identities');
     assert.equal(getOffscreenCount(), totalStudentLinks - 2, 'every off-screen link after narrow resize has tabindex=-1');
+    assert.equal(fourthLink.tabIndex, -1, 'off-screen 4th student link marked tabindex=-1');
+    assert.equal(wOk.document.activeElement.getAttribute('href'), expectedNarrowHrefs[1], 'R13-07: focus moved cleanly from off-screen 4th card to nearest visible student link (Gaurav)');
+    assert.equal(wOk.document.activeElement.tabIndex, 0, 'R13-07: newly focused student link is visible and tabbable');
+
+    // Extreme narrow resize (100px, 0 visible student links) -> focus moves cleanly to visible carousel control (prevBtn), never stranded off-screen!
+    containerWidth = 100;
+    wOk.dispatchEvent(new wOk.Event('resize'));
+    assert.equal(getTabbableHrefs().length, 0);
+    assert.equal(wOk.document.activeElement, wOk.document.getElementById('studentCarouselPrev'), 'R13-07: 0-card narrow resize moves focus cleanly to carousel prev control');
 
     // Restore container width to 920
     containerWidth = 920;
     wOk.dispatchEvent(new wOk.Event('resize'));
-    assert.deepStrictEqual(getTabbableHrefs(), initialHrefs, 'restored width restores exact 4 visible student identities');
+    assert.deepStrictEqual(getTabbableHrefs(), expectedInitialHrefs, 'restored width restores exact 4 expected visible student identities');
 
-    // Large reverse pointer drag across 3 cards -> visible student identities MUST ACTUALLY SHIFT (not a no-op!) with 4 tabbable & 57 off-screen at -1!
+    // Large reverse pointer drag across 3 cards -> exact 4 expected student identities (Sanjana, Shiv, Aditi, Vedang) become tabbable!
     const carousel = wOk.document.getElementById('studentCarousel');
     const mkPtr = (type, x) => {
       const ev = new wOk.Event(type, { bubbles: true, cancelable: true });
@@ -1817,8 +2248,7 @@ test('14. Strict 7-step CSS scale, component readiness/failure behavior, AND car
     carousel.dispatchEvent(mkPtr('pointermove', 800));
     carousel.dispatchEvent(mkPtr('pointerup', 800));
     const draggedHrefs = getTabbableHrefs();
-    assert.equal(draggedHrefs.length, 4, 'large reverse drag leaves exact 4 visible links tabbable');
-    assert.notDeepStrictEqual(draggedHrefs, initialHrefs, 'reverse drag actually shifted visible student identities (not a no-op)');
+    assert.deepStrictEqual(draggedHrefs, expectedDraggedHrefs, 'reverse drag shifts to exact expected visible student identities (Sanjana, Shiv, Aditi, Vedang)');
     assert.equal(getOffscreenCount(), totalStudentLinks - 4, 'every off-screen link after reverse drag has tabindex=-1');
   }
 

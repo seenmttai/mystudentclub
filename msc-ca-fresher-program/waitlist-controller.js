@@ -1,12 +1,14 @@
 /**
- * MSC CA Fresher Program — Drawer, Auth & Honest Waitlist Controller (V12).
+ * MSC CA Fresher Program — Drawer, Auth & Honest Waitlist Controller (V14).
  * - Transactional init() with complete rollback on exception (DOM, listeners, ownership, fallback restoration)
  * - Fail-closed revision-bound bootstrap decision gate (only confirmed 'anon' or 'not-enrolled' unlocks DB writes;
- *   null INITIAL_SESSION is provisional; outgoing pending gates settle 'stale'; 'unknown' recovers cleanly on late resolution)
- * - Event-driven enrollment API readiness + centralized non-enrolled/enrolled reconciliation + hard abort deadline with hardExpired guard
- * - Complete per-channel AbortController cancellation including fetch response body (.json()) on auth switch, enrollment, pagehide, and destroy
- * - Dynamic push status derivation (pending/confirmed/denied/dismissed/failed) so combined email+push copy is never contradictory
- * - Unconditional WCAG 2.4.3/2.4.7 focus preservation across form, push, change-email, retry, and late-init/bfcache fallback links
+ *   null/malformed INITIAL_SESSION & startup auth events are rejected; outgoing pending gates settle 'stale';
+ *   'unknown' recovers cleanly on late resolution and clears stale recovery toasts/messages)
+ * - Event-driven enrollment API readiness + terminal-failure pending-row invalidation + pre-reload revision fence
+ *   + explicit cancellation settlement of soft-timeout race promise + hard abort deadline with non-redundant recovery
+ * - Complete per-channel AbortController cancellation including fetch response body (.json()) + bfcache script-loader inFlight cleanup
+ * - Dynamic push status derivation & confirmation-aware fallback note copy so email+push+fallback copy is never contradictory
+ * - Same-account recovery preserves student drafts; WCAG 2.4.3/2.4.7 focus preserved across all controls & fallbacks
  * - Preserved prior verified cache key on "Add another email" (even on duplicate or failure) + direct DOM PII scrub on destroy()
  */
 (function (root, factory) {
@@ -108,8 +110,13 @@
 
   function createScriptLoader(doc, setTimer, clearTimer) {
     const inFlight = new Map();
-    return function loadScript(src, { forceReload = false } = {}) {
-      if (!forceReload && inFlight.has(src)) return inFlight.get(src);
+    function loadScript(src, { forceReload = false } = {}) {
+      if (!forceReload && inFlight.has(src)) return inFlight.get(src).promise;
+      if (forceReload && inFlight.has(src)) {
+        const prevEntry = inFlight.get(src);
+        inFlight.delete(src);
+        prevEntry.abort?.('Script force-reloaded: ' + src);
+      }
       let existing = doc.querySelector(`script[src="${src}"]`);
       if (existing && (forceReload || existing.dataset.failed === '1')) {
         if (existing.parentNode) existing.remove();
@@ -117,21 +124,31 @@
       }
       if (existing && existing.dataset.loaded === '1') return Promise.resolve();
 
+      const entry = { promise: null, abort: null };
       const p = new Promise((resolve, reject) => {
         const s = existing || doc.createElement('script');
         let done = false;
-        const timer = setTimer(() => {
-          if (done) return;
-          done = true;
-          s.dataset.failed = '1';
-          if (inFlight.get(src) === p) inFlight.delete(src);
-          if (s.parentNode) s.remove();
-          reject(new Error('Script timed out: ' + src));
-        }, SCRIPT_TIMEOUT_MS);
 
         const cleanup = () => {
           clearTimer(timer);
-          if (inFlight.get(src) === p) inFlight.delete(src);
+          if (inFlight.get(src) === entry) inFlight.delete(src);
+        };
+
+        const fail = (msg) => {
+          if (done) return;
+          done = true;
+          s.dataset.failed = '1';
+          cleanup();
+          if (s.parentNode) s.remove();
+          reject(new Error(msg));
+        };
+
+        const timer = setTimer(() => {
+          fail('Script timed out: ' + src);
+        }, SCRIPT_TIMEOUT_MS);
+
+        entry.abort = (reason) => {
+          fail(reason || ('Script load aborted: ' + src));
         };
 
         s.addEventListener('load', () => {
@@ -143,12 +160,7 @@
         }, { once: true });
 
         s.addEventListener('error', () => {
-          if (done) return;
-          done = true;
-          s.dataset.failed = '1';
-          cleanup();
-          if (s.parentNode) s.remove();
-          reject(new Error('Failed to load ' + src));
+          fail('Failed to load ' + src);
         }, { once: true });
 
         if (!existing) {
@@ -158,9 +170,20 @@
         }
       });
 
-      inFlight.set(src, p);
+      entry.promise = p;
+      inFlight.set(src, entry);
       return p;
+    }
+
+    loadScript.clearInFlight = () => {
+      const entries = [...inFlight.values()];
+      inFlight.clear();
+      for (const entry of entries) {
+        entry.abort?.('Script load suspended');
+      }
     };
+
+    return loadScript;
   }
 
   function createDrawer(doc) {
@@ -395,6 +418,9 @@
     let authSub = null;
     let enrollObs = null;
     let toastTimer = null;
+    let toastKind = 'none'; // 'none' | 'user' | 'recovery'
+    const fallbackNoteOrigHtml = fallbackNote ? fallbackNote.innerHTML : '';
+    let fallbackNoteMode = 'join'; // 'join' | 'help'
     let prevOnReadyHook;
     let onEnrolledHook = null;
     let onEnrolledEvent = null;
@@ -486,12 +512,16 @@
     const isPushBusy = () => activePushOpId !== 0;
     const emailDepsAvailable = Boolean(hasAuthSessionApi(getClient()) && getWaitlistHelper());
 
+    function isValidSessionObject(sess) {
+      return Boolean(sess && typeof sess === 'object' && sess.user && typeof sess.user.id === 'string' && sess.user.id.length > 0);
+    }
+
     function extractAuthoritativeSession(res) {
       if (!res || typeof res !== 'object' || res.error) return { ok: false };
       if (!res.data || typeof res.data !== 'object' || !('session' in res.data)) return { ok: false };
       const sess = res.data.session;
       if (sess === null) return { ok: true, session: null };
-      if (typeof sess === 'object' && sess.user && typeof sess.user.id === 'string' && sess.user.id.length > 0) {
+      if (isValidSessionObject(sess)) {
         return { ok: true, session: sess };
       }
       return { ok: false };
@@ -738,14 +768,16 @@
     function clearToast() {
       cancelTimeout(toastTimer);
       toastTimer = null;
+      toastKind = 'none';
       if (toastEl) {
         toastEl.className = 'notify-status';
         toastEl.textContent = '';
       }
     }
 
-    function showToast(msg, type = 'info') {
+    function showToast(msg, type = 'info', kind = 'user') {
       if (destroyed || suspended || isEnrolled() || !toastEl) return;
+      toastKind = kind;
       toastEl.textContent = msg;
       toastEl.className = `notify-status notify-status--${type} show`;
       cancelTimeout(toastTimer);
@@ -778,8 +810,36 @@
       }
     }
 
+    function syncFallbackNoteCopy() {
+      if (destroyed || !fallbackNote || isEnrolled()) return;
+      const wantMode = confirmedEmail ? 'help' : 'join';
+      if (fallbackNoteMode === wantMode) return;
+      fallbackNoteMode = wantMode;
+      const link = fallbackNote.querySelector('a[href^="mailto:"]');
+      if (!link) return;
+      const hadLinkFocus = doc.activeElement === link;
+      // Preserve the exact <a> element instance so active keyboard focus is never dropped
+      while (fallbackNote.firstChild && fallbackNote.firstChild !== link) {
+        fallbackNote.removeChild(fallbackNote.firstChild);
+      }
+      while (link.nextSibling) {
+        fallbackNote.removeChild(link.nextSibling);
+      }
+      if (wantMode === 'help') {
+        fallbackNote.insertBefore(doc.createTextNode('Need help with your waitlist entry? Email '), link);
+        fallbackNote.appendChild(doc.createTextNode('.'));
+      } else {
+        fallbackNote.insertBefore(doc.createTextNode('Want to join the waitlist? Email '), link);
+        fallbackNote.appendChild(doc.createTextNode(' and we’ll add you.'));
+      }
+      if (hadLinkFocus && doc.activeElement !== link) {
+        link.focus({ preventScroll: true });
+      }
+    }
+
     function setFallbackNoteVisible(show) {
       if (!fallbackNote) return;
+      syncFallbackNoteCopy();
       const wasVisible = !fallbackNote.hidden;
       const hadFocus = Boolean(doc.activeElement && fallbackNote.contains(doc.activeElement));
       fallbackNote.hidden = !show;
@@ -790,6 +850,7 @@
 
     function paintWaitlistState() {
       if (destroyed || isEnrolled()) return;
+      syncFallbackNoteCopy();
       const focusedEl = doc.activeElement;
       const wasFormVisible = Boolean(emailForm && !emailForm.hidden);
       const hadFormFocus = Boolean(focusedEl && emailForm?.contains(focusedEl));
@@ -992,6 +1053,7 @@
       pendingEnrollmentEvaluation = null;
       abortBucket(emailControllers);
       cancelPushOperations(false);
+      clearToast();
       win.MSCProgramEnrolled?.showEnrolled?.(doc, programKey);
     }
 
@@ -1010,6 +1072,9 @@
       if (emailDepsAvailable) setFallbackNoteVisible(false);
       if (emailStatus.kind === 'recovery') {
         setEmailStatus('', 'info', false, 'none');
+      }
+      if (toastKind === 'recovery') {
+        clearToast();
       }
       // Commit identity & unlock controls BEFORE releasing the write gate so waiting CTAs see real sessionEmail!
       settleBootDecision(rev, session?.user?.id ? 'not-enrolled' : 'anon');
@@ -1332,7 +1397,7 @@
       if (destroyed || suspended || !emailDepsAvailable || isEmailBusy() || enrollmentChecking || isEnrolled()) return;
       if (restoreFailed) {
         const msg = buildBlockedWriteMessage();
-        showToast(msg, 'info');
+        showToast(msg, 'info', 'recovery');
         focusRecoveryControl();
         return;
       }
@@ -1356,7 +1421,7 @@
           setFallbackNoteVisible(true);
           releaseEmailOp(opId);
           setEmailStatus(msg, 'info', true, 'recovery');
-          showToast(msg, 'info');
+          showToast(msg, 'info', 'recovery');
           focusRecoveryControl();
           return;
         }
@@ -1510,6 +1575,7 @@
       const userId = session?.user?.id;
       const expectedEmail = session?.user?.email ? String(session.user.email).trim().toLowerCase() : null;
       if (!client || typeof client.from !== 'function' || !userId) return 'unknown';
+      if (!hasEnrolledApi() && enrolledScriptFailed) return 'unknown';
       const controller = createAbortController(enrollControllers);
       let query;
       try {
@@ -1526,6 +1592,7 @@
       let softTimer = null;
       let hardTimer = null;
       let activeWaiterCancel = null;
+      let resolveSoftRace = null;
 
       const isInvalidated = () => (
         cancelled ||
@@ -1536,6 +1603,14 @@
         myRev !== authRevision ||
         isEnrolled()
       );
+
+      const settleRaceCancelled = () => {
+        if (resolveSoftRace) {
+          const r = resolveSoftRace;
+          resolveSoftRace = null;
+          r({ __cancelled: true });
+        }
+      };
 
       const cleanup = () => {
         cancelTimeout(softTimer);
@@ -1559,6 +1634,7 @@
           pendingEnrollmentEvaluation = null;
         }
         cleanup();
+        settleRaceCancelled();
       };
       cancelActiveEnrollment = cancelOp;
 
@@ -1569,9 +1645,12 @@
           pendingEnrollmentEvaluation = null;
         }
         cleanup();
+        settleRaceCancelled();
         if (!destroyed && !suspended && myRev === authRevision && !isEnrolled() && bootDecision.state !== 'not-enrolled') {
           settleBootDecision(myRev, 'unknown');
-          enterRecovery('enrollment', 'info', false);
+          if (!(restoreFailed && recoveryReason === 'enrollment')) {
+            enterRecovery('enrollment', 'info', false);
+          }
         }
       }, enrollHardTimeoutMs);
 
@@ -1582,6 +1661,13 @@
         }
         let enrolledApi = hasEnrolledApi() ? win.MSCProgramEnrolled : null;
         if (!enrolledApi) {
+          if (enrolledScriptFailed) {
+            if (pendingEnrollmentEvaluation && pendingEnrollmentEvaluation.rev === myRev) {
+              pendingEnrollmentEvaluation = null;
+            }
+            cleanup();
+            return 'unknown';
+          }
           pendingEnrollmentEvaluation = {
             rev: myRev,
             userId,
@@ -1601,13 +1687,22 @@
             pendingEnrollmentEvaluation.inFlightWait = false;
           }
           if (isInvalidated()) {
+            if (pendingEnrollmentEvaluation && pendingEnrollmentEvaluation.rev === myRev) {
+              pendingEnrollmentEvaluation = null;
+            }
             cleanup();
             return 'unknown';
           }
         }
         if (!enrolledApi || typeof enrolledApi.isEnrolled !== 'function') {
-          // If script already failed permanently, clear hard timer now; otherwise keep hardTimer alive until hard deadline or late API ready
-          if (enrolledScriptFailed) cleanup();
+          // If script already failed permanently, invalidate pending rows and clear hard timer now;
+          // otherwise keep hardTimer alive until hard deadline or late API ready.
+          if (enrolledScriptFailed) {
+            if (pendingEnrollmentEvaluation && pendingEnrollmentEvaluation.rev === myRev) {
+              pendingEnrollmentEvaluation = null;
+            }
+            cleanup();
+          }
           return 'unknown';
         }
         if (pendingEnrollmentEvaluation && pendingEnrollmentEvaluation.rev === myRev && pendingEnrollmentEvaluation.userId === userId) {
@@ -1619,7 +1714,15 @@
 
       let settled = false;
       const timeoutP = new Promise((resolve) => {
-        softTimer = trackTimeout(() => resolve({ __timedOut: true }), authTimeoutMs);
+        if (cancelled) {
+          resolve({ __cancelled: true });
+          return;
+        }
+        resolveSoftRace = resolve;
+        softTimer = trackTimeout(() => {
+          resolveSoftRace = null;
+          resolve({ __timedOut: true });
+        }, authTimeoutMs);
       });
 
       query.then(async (res) => {
@@ -1649,8 +1752,13 @@
       try {
         const winner = await Promise.race([query, timeoutP]);
         settled = true;
+        resolveSoftRace = null;
         cancelTimeout(softTimer);
         softTimer = null;
+        if (winner && winner.__cancelled) {
+          cleanup();
+          return 'unknown';
+        }
         if (winner && winner.__timedOut) return 'unknown';
         releaseAbortController(enrollControllers, controller);
         if (isInvalidated()) {
@@ -1660,6 +1768,7 @@
         return await evaluateWithApi(winner);
       } catch (_) {
         settled = true;
+        resolveSoftRace = null;
         cleanup();
         return 'unknown';
       }
@@ -1918,6 +2027,7 @@
       emailDirty = false;
       userActedEmail = false;
       cancelActiveEnrollmentCheck();
+      loadScript.clearInFlight?.();
       clearAllManagedTimers();
       settleBootDecision(bootDecision.rev, 'stale');
       for (const fn of [...enrolledApiWaiters]) {
@@ -1984,7 +2094,13 @@
       }
       if (emailFieldset) emailFieldset.disabled = true;
       if (emailForm) emailForm.hidden = true;
-      if (fallbackNote) fallbackNote.hidden = false;
+      if (fallbackNote) {
+        if (fallbackNoteMode !== 'join' && fallbackNoteOrigHtml) {
+          fallbackNote.innerHTML = fallbackNoteOrigHtml;
+        }
+        fallbackNoteMode = 'join';
+        fallbackNote.hidden = false;
+      }
       if (heroFallbackLink) heroFallbackLink.hidden = false;
       if (footerFallbackLink) footerFallbackLink.hidden = false;
       delete doc.documentElement.dataset.waitlistInit;
@@ -2058,6 +2174,13 @@
       onEnrolledScriptError = () => {
         enrolledScriptFailed = true;
         if (enrolledScriptTag) enrolledScriptTag.dataset.failed = '1';
+        if (pendingEnrollmentEvaluation) {
+          const stalePending = pendingEnrollmentEvaluation;
+          pendingEnrollmentEvaluation = null;
+          if (!stalePending.inFlightWait) {
+            stalePending.cleanup?.();
+          }
+        }
         for (const fn of [...enrolledApiWaiters]) {
           enrolledApiWaiters.delete(fn);
           fn(null);
@@ -2107,26 +2230,33 @@
       onRetrySession = async (e) => {
         e.preventDefault();
         if (destroyed || suspended || isEnrolled()) return;
-        const retryRev = authRevision;
         cancelActiveEnrollmentCheck();
+        pendingEnrollmentEvaluation = null;
+        const retryRev = ++authRevision;
+        beginBootDecision(retryRev);
         restoreFailed = false;
         recoveryReason = 'none';
         restoreLock = true;
+        if (toastKind === 'recovery') clearToast();
         setEmailStatus('Checking your sign-in status…', 'info', false, 'recovery');
         paintWaitlistState();
         if (!hasEnrolledApi()) {
           enrolledScriptFailed = false;
           if (enrolledScriptTag) {
             if (onEnrolledScriptError) enrolledScriptTag.removeEventListener('error', onEnrolledScriptError);
-            if (enrolledScriptTag.parentNode) enrolledScriptTag.remove();
+            if (enrolledScriptTag.getAttribute('src') !== ENROLLED_SCRIPT_URL && enrolledScriptTag.parentNode) {
+              enrolledScriptTag.remove();
+            }
             enrolledScriptTag = null;
           }
           try {
             await loadScript(ENROLLED_SCRIPT_URL, { forceReload: true });
+            if (destroyed || suspended || isEnrolled() || retryRev !== authRevision) return;
             if (!hasEnrolledApi()) {
               enrolledScriptFailed = true;
             }
           } catch (_) {
+            if (destroyed || suspended || isEnrolled() || retryRev !== authRevision) return;
             enrolledScriptFailed = true;
           }
           if (destroyed || suspended || isEnrolled() || retryRev !== authRevision) return;
@@ -2169,27 +2299,42 @@
         const subRes = sb.auth.onAuthStateChange((event, nextSession) => {
           if (destroyed || suspended) return;
 
-          // Treat null INITIAL_SESSION as provisional so SDK error fallbacks never bypass authoritative getSession() error handling
-          if (event === 'INITIAL_SESSION' && !nextSession) return;
+          const hasValidSession = isValidSessionObject(nextSession);
 
-          // Pre-boot startup events with a real session settle once via initial boot
+          // Treat null or malformed INITIAL_SESSION / startup events as provisional so SDK error fallbacks
+          // or malformed session payloads lacking user.id never bypass authoritative getSession() validation.
+          if (event === 'INITIAL_SESSION' && !hasValidSession) return;
+
+          // Pre-boot startup events with a validated session settle once via initial boot
           if (!bootSessionResolved && authRevision === bootRevision && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')) {
-            if (!nextSession) return;
+            if (!hasValidSession) return;
             bootSessionResolved = true;
             settleSessionBoot(nextSession, bootRevision, true);
             return;
           }
           if (event === 'INITIAL_SESSION') return;
 
-          const nextId = nextSession?.user?.id || 'anon';
-          const nextMail = nextSession?.user?.email ? String(nextSession.user.email).trim().toLowerCase() : null;
+          // Reject malformed non-SIGNED_OUT payloads so they never downgrade state to 'anon' or authorize writes
+          if (event !== 'SIGNED_OUT' && !hasValidSession) return;
+
+          const normalizedSession = event === 'SIGNED_OUT' ? null : nextSession;
+          const nextId = normalizedSession?.user?.id || 'anon';
+          const nextMail = normalizedSession?.user?.email ? String(normalizedSession.user.email).trim().toLowerCase() : null;
           const effectiveScope = pendingAuthScope !== null ? pendingAuthScope : activeScope;
           const effectiveMail = pendingAuthScope !== null ? pendingAuthEmail : sessionEmail;
 
           if (event !== 'SIGNED_OUT' && !restoreFailed && nextId === effectiveScope && nextMail === effectiveMail) return;
           if (event === 'SIGNED_OUT' && bootSessionResolved && !restoreFailed && effectiveScope === 'anon' && !pendingAuthScope) return;
 
-          // Genuine identity change or sign-out: abort ALL outgoing email, enrollment & push requests immediately & scrub PII
+          const isSameAccountRecovery = Boolean(
+            event !== 'SIGNED_OUT' &&
+            restoreFailed &&
+            nextId !== 'anon' &&
+            nextId === effectiveScope
+          );
+
+          // Genuine identity change, sign-out, or same-account recovery: abort outgoing requests immediately;
+          // preserve the student's unsaved email draft during same-account recovery.
           cancelActiveEnrollmentCheck();
           const myRev = ++authRevision;
           beginBootDecision(myRev);
@@ -2202,8 +2347,10 @@
           emailOpGen++;
           activeEmailOpId = 0;
           userActedEmail = false;
-          emailDirty = false;
-          editingAnotherEmail = false;
+          if (!isSameAccountRecovery) {
+            emailDirty = false;
+            editingAnotherEmail = false;
+          }
           pendingAuthScope = null;
           pendingAuthEmail = null;
           pendingEnrollmentEvaluation = null;
@@ -2211,14 +2358,14 @@
           sessionEmail = nextMail;
           confirmedEmail = null;
           confirmedWaitlistKey = null;
-          win.__mscSession = nextSession || null;
+          win.__mscSession = normalizedSession;
           abortBucket(emailControllers);
           abortBucket(enrollControllers);
           cancelPushOperations(true);
           clearToast();
           clearEmailValidationError();
           setEmailStatus('', 'info', false);
-          if (emailInput) {
+          if (emailInput && (!isSameAccountRecovery || !emailDirty)) {
             emailInput.value = nextMail || '';
           }
 
@@ -2227,13 +2374,13 @@
             return;
           }
 
-          enrollmentChecking = Boolean(nextSession?.user?.id);
-          paintAuthUI(nextSession || null);
+          enrollmentChecking = Boolean(normalizedSession?.user?.id);
+          paintAuthUI(normalizedSession);
           paintWaitlistState();
 
           (async () => {
-            if (nextSession?.user?.id) {
-              const enrollState = await checkUserEnrolled(sb, nextSession, myRev, false);
+            if (normalizedSession?.user?.id) {
+              const enrollState = await checkUserEnrolled(sb, normalizedSession, myRev, false);
               if (destroyed || suspended || myRev !== authRevision || activeScope !== nextId) return;
               enrollmentChecking = false;
               if (enrollState === 'enrolled') {
@@ -2248,7 +2395,7 @@
               }
             }
             if (destroyed || suspended || myRev !== authRevision || activeScope !== nextId || isEnrolled()) return;
-            await applyNonEnrolledResolution(myRev, nextSession || null, false);
+            await applyNonEnrolledResolution(myRev, normalizedSession, false);
           })();
         });
         authSub = subRes?.data?.subscription || null;
@@ -2267,8 +2414,9 @@
         pendingEnrollmentEvaluation = null;
         cancelActiveEnrollmentCheck();
         settleBootDecision(bootDecision.rev, 'stale');
-        clearAllManagedTimers();
         cancelPushOperations(false);
+        loadScript.clearInFlight?.();
+        clearAllManagedTimers();
         abortAllFetches();
         clearToast();
 
@@ -2354,5 +2502,5 @@
     }
   }
 
-  return { init, validateEmail, hashToken, applyEnrolledFaqCleanup };
+  return { init, validateEmail, hashToken, applyEnrolledFaqCleanup, ENROLLED_SCRIPT_URL };
 });
