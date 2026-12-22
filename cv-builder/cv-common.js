@@ -538,6 +538,13 @@ function renderCV(data) {
 
     // 13. Configurable section titles (rename section headings, or fall back to template default)
     applySectionTitles(data.sectionTitles || {});
+    try {
+        const staticGroup = getStaticSectionGroup();
+        window.parent.postMessage({
+            type: 'section-title-group-capability',
+            group: staticGroup ? { id: staticGroup.id, members: staticGroup.members, defaultTitle: staticGroup.defaultTitle } : null
+        }, '*');
+    } catch (e) { /* cross-origin — ignore */ }
     renderArticleshipAcademicResults(data);
     renderArticleshipBranding(data);
 
@@ -1129,6 +1136,22 @@ function applySectionLabels(sectionLabels) {
     });
 }
 
+// Some templates (Ledger Layout, Hybrid Grid, Structured Grid) put Position of Responsibility, Skills, Certifications,
+// Extra-Curricular and Achievements under ONE fixed banner. None of those sections owns a heading of its own, so the
+// banner is its own title, kept under the group's id in sectionTitles.
+function getStaticSectionGroup() {
+    const block = document.querySelector('.grouped-support-block[data-section-id]');
+    const banner = block ? Array.from(block.children).find(el => el.classList && el.classList.contains('section-banner')) : null;
+    if (!banner) return null;
+    if (!banner.hasAttribute('data-default-title')) banner.setAttribute('data-default-title', banner.textContent.trim());
+    return {
+        banner,
+        id: block.getAttribute('data-section-id'),
+        members: Array.from(block.querySelectorAll('.sortable-section[data-section-id]')).map(el => el.getAttribute('data-section-id')),
+        defaultTitle: banner.getAttribute('data-default-title') || ''
+    };
+}
+
 function applySectionTitles(sectionTitles) {
     const titles = (sectionTitles && typeof sectionTitles === 'object') ? sectionTitles : {};
     const SECTION_IDS = ['summary', 'education', 'experience', 'projects', 'certifications', 'achievements', 'leadership', 'interests', 'skills'];
@@ -1186,6 +1209,12 @@ function applySectionTitles(sectionTitles) {
             titleEl.textContent = targetTitle;
         }
     });
+
+    const staticGroup = getStaticSectionGroup();
+    if (staticGroup) {
+        const groupTitle = String(titles[staticGroup.id] || '').trim() || staticGroup.defaultTitle;
+        if (staticGroup.banner.textContent.trim() !== groupTitle) staticGroup.banner.textContent = groupTitle;
+    }
 
     // Custom sections
     const customSections = window.__currentCVData?.customSections || [];
