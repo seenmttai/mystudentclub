@@ -194,3 +194,10 @@ test('mobile V14 program-enrolled.js preserves focus on Fresher & Articleship la
   assert.equal(d.activeElement, d.querySelector('section.notify-section .msc-open-course-btn'));
   assert.equal(d.getElementById('faqItemNextBatch').hidden, true);
 });
+
+test('mobile V14 waitlist unsubscribe & DB save fail closed (never claim removed or joined on error)', () => {
+  assert.match(html, /if\s*\(!res\.ok\s*\|\|\s*!data\.success\)\s*\{\s*throw new Error\(data\.error \|\| "Unsubscribe failed"\)/);
+  assert.match(html, /Could not remove from the waitlist\. Please try again\./);
+  assert.match(html, /const dbRes = await saveToNotifiable\(fcmToken\);\s*if\s*\(!dbRes\.ok\)\s*\{\s*throw new Error\(dbRes\.error \|\| "Waitlist database save failed"\)/);
+  assert.doesNotMatch(html, /try\s*\{\s*await saveToNotifiable\(fcmToken\);\s*\}\s*catch\s*\(_\)\s*\{\s*\}/);
+});

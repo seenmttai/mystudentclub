@@ -1454,8 +1454,16 @@
     }
 
     async function saveToNotifiable(fcmToken) {
-      if (!sb) return;
-      await window.MSCWaitlist?.join(sb, "ca-fresher", session?.user?.email);
+      if (!sb) return { ok: true };
+      if (!window.MSCWaitlist) return { ok: false, error: "Waitlist helper unavailable" };
+      const joined = await window.MSCWaitlist.join(sb, "ca-fresher", session?.user?.email);
+      if (joined) return { ok: true };
+      // If join() returned false because the user is already recorded (e.g. duplicate 23505), verify via isOn().
+      try {
+        const alreadyOn = await window.MSCWaitlist.isOn(sb, "ca-fresher");
+        if (alreadyOn) return { ok: true };
+      } catch (_) {}
+      return { ok: false, error: "Could not save waitlist record" };
     }
 
     async function initNotifyMe() {
@@ -1485,23 +1493,32 @@
         const runningInFlutterApp = isFlutterApp();
 
         if (localStorage.getItem(SUBSCRIBED_KEY) === "true") {
-          let token = localStorage.getItem(TOKEN_KEY);
-          if (!token && runningInFlutterApp) {
-            try { token = await getFlutterFcmToken(); } catch (_) {}
+          try {
+            let token = localStorage.getItem(TOKEN_KEY);
+            if (!token && runningInFlutterApp) {
+              try { token = await getFlutterFcmToken(); } catch (_) {}
+            }
+            if (!token) {
+              throw new Error("Missing push token for unsubscribe");
+            }
+            const res = await fetch(MANAGE_TOPIC_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token, topic: NOTIFY_TOPIC, action: "unsubscribe" }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+              throw new Error(data.error || "Unsubscribe failed");
+            }
+            localStorage.removeItem(SUBSCRIBED_KEY);
+            localStorage.removeItem(TOKEN_KEY);
+            syncButtonStates(false);
+            setNotifyStatus("Removed from the waitlist.", "info");
+          } catch (err) {
+            console.error("NotifyMe unsubscribe error:", err);
+            syncButtonStates(true);
+            setNotifyStatus("Could not remove from the waitlist. Please try again.", "error");
           }
-          if (token) {
-            try {
-              await fetch(MANAGE_TOPIC_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ token, topic: NOTIFY_TOPIC, action: "unsubscribe" }),
-              });
-            } catch (_) {}
-          }
-          localStorage.removeItem(SUBSCRIBED_KEY);
-          localStorage.removeItem(TOKEN_KEY);
-          syncButtonStates(false);
-          setNotifyStatus("Removed from the waitlist.", "info");
           allBtns.forEach((b) => b && (b.disabled = false));
           return;
         }
@@ -1541,10 +1558,13 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ token: fcmToken, topic: NOTIFY_TOPIC, action: "subscribe" }),
           });
-          const data = await res.json();
-          if (!data.success) throw new Error(data.error || "Subscription failed");
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) throw new Error(data.error || "Subscription failed");
 
-          try { await saveToNotifiable(fcmToken); } catch (_) {}
+          const dbRes = await saveToNotifiable(fcmToken);
+          if (!dbRes.ok) {
+            throw new Error(dbRes.error || "Waitlist database save failed");
+          }
 
           localStorage.setItem(SUBSCRIBED_KEY, "true");
           localStorage.setItem(TOKEN_KEY, fcmToken);
