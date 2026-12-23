@@ -195,9 +195,13 @@ test('mobile V14 program-enrolled.js preserves focus on Fresher & Articleship la
   assert.equal(d.getElementById('faqItemNextBatch').hidden, true);
 });
 
-test('mobile V14 waitlist unsubscribe & DB save fail closed (never claim removed or joined on error)', () => {
-  assert.match(html, /if\s*\(!res\.ok\s*\|\|\s*!data\.success\)\s*\{\s*throw new Error\(data\.error \|\| "Unsubscribe failed"\)/);
+test('mobile V14 waitlist unsubscribe, missing Supabase, push rollback on DB fail, and post-unsubscribe reload stay consistent', () => {
+  assert.match(html, /const UNSUBSCRIBED_KEY = "msc_fresher_notify_unsubscribed"/);
+  assert.match(html, /if \(!sb \|\| !window\.MSCWaitlist\)\s*\{\s*return \{ ok: false, error: "Waitlist service unavailable" \}/);
+  assert.match(html, /if \(!res\.ok \|\| !data\.success\)\s*\{\s*throw new Error\(data\.error \|\| "Unsubscribe failed"\)/);
   assert.match(html, /Could not remove from the waitlist\. Please try again\./);
-  assert.match(html, /const dbRes = await saveToNotifiable\(fcmToken\);\s*if\s*\(!dbRes\.ok\)\s*\{\s*throw new Error\(dbRes\.error \|\| "Waitlist database save failed"\)/);
+  assert.match(html, /action: "unsubscribe"[\s\S]*localStorage\.setItem\(UNSUBSCRIBED_KEY, "true"\)/);
+  assert.match(html, /const dbRes = await saveToNotifiable\(fcmToken\);\s*if \(!dbRes\.ok\)\s*\{[\s\S]*action: "unsubscribe"/);
+  assert.doesNotMatch(html, /if \(!sb\) return \{ ok: true \}/);
   assert.doesNotMatch(html, /try\s*\{\s*await saveToNotifiable\(fcmToken\);\s*\}\s*catch\s*\(_\)\s*\{\s*\}/);
 });

@@ -1453,9 +1453,12 @@
       else toast._t = setTimeout(() => toast.classList.remove("show"), 6000);
     }
 
+    const UNSUBSCRIBED_KEY = "msc_fresher_notify_unsubscribed";
+
     async function saveToNotifiable(fcmToken) {
-      if (!sb) return { ok: true };
-      if (!window.MSCWaitlist) return { ok: false, error: "Waitlist helper unavailable" };
+      if (!sb || !window.MSCWaitlist) {
+        return { ok: false, error: "Waitlist service unavailable" };
+      }
       const joined = await window.MSCWaitlist.join(sb, "ca-fresher", session?.user?.email);
       if (joined) return { ok: true };
       // If join() returned false because the user is already recorded (e.g. duplicate 23505), verify via isOn().
@@ -1478,13 +1481,16 @@
         });
       }
 
-      const isSubscribed = localStorage.getItem(SUBSCRIBED_KEY) === "true";
+      const explicitlyUnsubscribed = localStorage.getItem(UNSUBSCRIBED_KEY) === "true";
+      const isSubscribed = !explicitlyUnsubscribed && localStorage.getItem(SUBSCRIBED_KEY) === "true";
       syncButtonStates(isSubscribed);
-      window.MSCWaitlist?.isOn(sb, "ca-fresher")?.then((on) => {
-        if (!on) return;
-        localStorage.setItem(SUBSCRIBED_KEY, "true");
-        syncButtonStates(true);
-      });
+      if (!explicitlyUnsubscribed && sb && window.MSCWaitlist) {
+        window.MSCWaitlist.isOn(sb, "ca-fresher")?.then((on) => {
+          if (!on || localStorage.getItem(UNSUBSCRIBED_KEY) === "true") return;
+          localStorage.setItem(SUBSCRIBED_KEY, "true");
+          syncButtonStates(true);
+        });
+      }
 
       async function handleNotifyClick() {
         if (this.disabled) return;
@@ -1512,6 +1518,7 @@
             }
             localStorage.removeItem(SUBSCRIBED_KEY);
             localStorage.removeItem(TOKEN_KEY);
+            localStorage.setItem(UNSUBSCRIBED_KEY, "true");
             syncButtonStates(false);
             setNotifyStatus("Removed from the waitlist.", "info");
           } catch (err) {
@@ -1519,6 +1526,12 @@
             syncButtonStates(true);
             setNotifyStatus("Could not remove from the waitlist. Please try again.", "error");
           }
+          allBtns.forEach((b) => b && (b.disabled = false));
+          return;
+        }
+
+        if (!sb || !window.MSCWaitlist) {
+          setNotifyStatus("Waitlist service is temporarily unavailable. Please try again.", "error");
           allBtns.forEach((b) => b && (b.disabled = false));
           return;
         }
@@ -1563,9 +1576,28 @@
 
           const dbRes = await saveToNotifiable(fcmToken);
           if (!dbRes.ok) {
+            // Roll back FCM push subscription atomically so we never leave an active push without DB persistence or token.
+            let rolledBack = false;
+            try {
+              const undoRes = await fetch(MANAGE_TOPIC_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token: fcmToken, topic: NOTIFY_TOPIC, action: "unsubscribe" }),
+              });
+              const undoData = await undoRes.json().catch(() => ({}));
+              rolledBack = Boolean(undoRes.ok && undoData.success);
+            } catch (_) {}
+            if (!rolledBack) {
+              // Keep token & subscribed state if rollback failed so the user can retry cleanly without an orphaned subscription.
+              localStorage.setItem(TOKEN_KEY, fcmToken);
+              localStorage.setItem(SUBSCRIBED_KEY, "true");
+              localStorage.removeItem(UNSUBSCRIBED_KEY);
+              syncButtonStates(true);
+            }
             throw new Error(dbRes.error || "Waitlist database save failed");
           }
 
+          localStorage.removeItem(UNSUBSCRIBED_KEY);
           localStorage.setItem(SUBSCRIBED_KEY, "true");
           localStorage.setItem(TOKEN_KEY, fcmToken);
           syncButtonStates(true);
