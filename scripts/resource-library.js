@@ -29,7 +29,7 @@
             upsell: { category: 'More Resources', label: 'MSCIT Guidebook + domain roadmaps' } },
         { ...editable('CV Template 2', INDUSTRIAL_DIR, 'Industrial_Training_CV_Template_2', 2) },
         { ...editable('CV Template 3', INDUSTRIAL_DIR, 'Industrial_Training_CV_Template_1', 3), fileName: 'Industrial Training CV Template 3.docx',
-            upsell: { category: 'CV Templates', label: '{n} CV templates + 1:1 CV review', n: 62 } },
+            upsell: { category: 'CV Templates', label: '{n} CV templates + company-wise selected CVs', n: 62 } },
         { ...editable('Cover Letter', INDUSTRIAL_DIR, 'Coverletter', 4),
             upsell: { category: 'Cover Letter Templates', label: '{n} cover letter templates', n: 5 } },
         { ...editable('Application Mail Template', INDUSTRIAL_DIR, 'Application_Mail_Template', 5), category: 'application-tricks',
@@ -50,8 +50,21 @@
             upsell: { category: 'Application & Outreach', label: '1,500+ verified HR contacts' }
         }
     ];
+    const domainInterestTool = {
+        title: 'CA Domain Interest & Free Courses',
+        url: '/domain-interest-test/',
+        action: 'Take 2-min test',
+        description: '12 fixed questions to discover your CA domain interest and get verified free upskilling courses.'
+    };
+    const commonStageTools = [
+        domainInterestTool,
+        { title: 'AI CV Builder', url: '/cv-builder/', action: 'Build my CV', description: 'Build a one-page CV in minutes. 3 templates are free.' },
+        { title: 'AI CV Reviewer', url: '/cv-reviewer/', action: 'Review my CV', description: 'Upload your CV and get an instant score before you apply.' },
+        { title: 'Company Interview Questions', url: '/ca-resource', action: 'Browse questions', description: 'Company-specific interview questions shared by CA candidates.' }
+    ];
     // Free tools and sessions shown under the toolkit. Swap the session for the new 2-hour video once it is on YouTube.
     const industrialTools = [
+        domainInterestTool,
         { title: 'AI CV Builder', url: '/cv-builder/', action: 'Build my CV', description: 'Build a one-page CV in minutes. 3 templates are free.' },
         { title: 'AI CV Reviewer', url: '/cv-reviewer/', action: 'Review my CV', description: 'Upload your CV and get an instant score before you apply.' },
         { title: 'CA CV Checklist', url: '/cv-checklist', action: 'Open checklist', description: 'Check every line of your CV against what recruiters look for.' },
@@ -61,7 +74,7 @@
     ];
     // "Free toolkit vs the Program": what the paid program adds to each free item. `{n}` counts live as above.
     const industrialCompare = [
-        { topic: 'CV', free: '2 CV templates, AI CV Builder and Reviewer', program: '{n} CV templates, company-wise selected CVs and a 1:1 CV review by CA Padam Bhansali', category: 'CV Templates', n: 62 },
+        { topic: 'CV', free: '2 CV templates, AI CV Builder and Reviewer', program: '{n} CV templates and company-wise selected CVs', category: 'CV Templates', n: 62 },
         { topic: 'Applying', free: '1 application mail, hiring companies list', program: '7 application mails, follow-up and thank-you mails, MSCIT Automail tool and 1,500+ verified HR contacts', category: 'Application & Outreach' },
         { topic: 'Interviews', free: 'Interview syllabus, finance questions', program: 'FP&A, Investment Banking, Finance, Direct Tax, Indirect Tax and Internal Audit booklets, technical and behavioural questions, a personal mock interview', category: 'Interview Preparation' },
         { topic: 'Principal & ICAI', free: 'How to convince your principal', program: 'Principal scripts, Form 104 & 109 filing guide, stamp paper and consent letter formats', category: 'Registration & Forms' },
@@ -70,7 +83,7 @@
     ];
     const programs = {
         'industrial-training': { title: 'MSC Industrial Training Program', url: '/ca-industrial-training-program/', courses: ['industrial-training-mastery', 'industrial-training', 'msc-industrial-training-program', 'ca-industrial-training', 'industrial-training-program', 'msc-ca-industrial-training', 'ca-industrial'] },
-        'ca-fresher': { title: 'MSC CA Fresher Program', url: '/msc-ca-fresher-program/', courses: ['msc-ca-freshers-program', 'msc-ca-fresher-program', 'ca-freshers', 'freshers', 'ca-freshers-program', 'msc-ca-freshers'] },
+        'ca-fresher': { title: 'MSC CA Fresher Program', url: '/msc-ca-fresher-program/', courses: ['msc-ca-freshers-program', 'msc-ca-freshers-program-legacy', 'msc-ca-fresher-program', 'ca-freshers', 'freshers', 'ca-freshers-program', 'msc-ca-freshers'] },
         'articleship': { title: 'MSC Articleship Program', url: '/articleship-program/', courses: ['msc-articleship-program', 'articleship-program', 'articleship', 'articleship-mastery', 'msc-articleship-mastery'] },
         'semi-qualified': { title: 'MSC Industrial Training Program', url: '/ca-industrial-training-program/', courses: ['industrial-training-mastery', 'industrial-training', 'msc-industrial-training-program', 'ca-industrial-training', 'industrial-training-program', 'msc-ca-industrial-training', 'ca-industrial', 'msc-ca-freshers-program', 'msc-ca-fresher-program', 'ca-freshers'] }
     };
@@ -89,9 +102,9 @@
             freeTitle: 'Free Industrial Training Toolkit',
             freeIntro: 'Start with the roadmap, then make the templates yours. Everything here is free.'
         },
-        'ca-fresher': { resources: fresherResources, premiumProgram: 'ca-fresher' },
-        'articleship': { resources: fresherResources.filter(r => r.category === 'cv-prep').map(r => ({ ...r, title: r.title === 'Cover Letter CA Fresher' ? 'Cover Letter' : r.title })), premiumProgram: 'articleship' },
-        'semi-qualified': { resources: fresherResources.map(r => ({ ...r, title: r.title === 'Cover Letter CA Fresher' ? 'Cover Letter' : r.title })), premiumProgram: 'industrial-training' },
+        'ca-fresher': { resources: fresherResources, premiumProgram: 'ca-fresher', tools: commonStageTools },
+        'articleship': { resources: fresherResources.filter(r => r.category === 'cv-prep').map(r => ({ ...r, title: r.title === 'Cover Letter CA Fresher' ? 'Cover Letter' : r.title })), premiumProgram: 'articleship', tools: commonStageTools },
+        'semi-qualified': { resources: fresherResources.map(r => ({ ...r, title: r.title === 'Cover Letter CA Fresher' ? 'Cover Letter' : r.title })), premiumProgram: 'industrial-training', tools: commonStageTools },
         'domain-wise-companies': {
             resources: industrialResources.filter(r => r.key === 'hiring-companies').map(r => ({
                 ...r, title: 'Hiring Companies List',
@@ -437,7 +450,7 @@
         }
         return card;
     }
-    // "In the Program: 62 CV templates + 1:1 CV review →" under a free card. Opens that premium collection below.
+    // "In the Program: 62 CV templates + company-wise selected CVs →" under a free card. Opens that premium collection below.
     function renderUpsell(upsell) {
         const button = element('button', 'resource-upsell');
         button.type = 'button';

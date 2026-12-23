@@ -1,0 +1,20 @@
+/* MSC CA Fresher Program · Job Simulations: what the hub adds to the Work Simulation look (css/ws.css). */
+.dcard.lv-card { grid-template-columns: 52px 1fr auto; align-content: center; }
+.dcard.lv-card .lv-rows { grid-column: 2; display: grid; gap: 2px; }
+.lv-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; color: var(--pencil); font-size: 15px; font-weight: 600; }
+.lv-row .lv-n { color: var(--navy); font-weight: 800; }
+.lv-row .stars { display: inline-flex; }
+.lv-row .stars svg { width: 15px; height: 15px; }
+.lv-row .lv-st { color: var(--navy); font-size: 13px; font-weight: 800; letter-spacing: .03em; }
+.record { margin-top: 18px; }
+.record .section-title { margin-top: 0; }
+.record .name-row { display: grid; gap: 6px; margin: 10px 0 12px; }
+.record input { min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: var(--r-md); background: #fff; font: inherit; }
+.record input:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px rgba(0, 87, 255, .18); }
+.record .rec-url { margin: 8px 0 12px; overflow-wrap: anywhere; font-weight: 700; }
+.sheet .sh-rec { overflow-wrap: anywhere; }
+.verify .page { max-width: 720px; }
+.record-page { margin-top: 18px; padding-top: 30px; }
+.record-page .screen-title { margin: 0 0 12px; }
+.record-page dd { overflow-wrap: anywhere; }
+.record-page .rec-foot { margin: 14px 0 0; }

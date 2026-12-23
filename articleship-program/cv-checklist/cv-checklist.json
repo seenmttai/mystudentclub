@@ -364,15 +364,11 @@
   ],
   "done": {
     "title": "All 22 ticked? Your CV is ready",
-    "text": "Run the CV Reviewer on your PDF. Then send it for Personal CV review on WhatsApp (+91 72288 81182) with your target domain and the one question you want answered, and attach the PDF. Fix what comes back, then run this list once more.",
+    "text": "Run the CV Reviewer on your PDF and fix what it flags. Then run this list again whenever you change your CV.",
     "links": [
       {
         "label": "Run the CV Reviewer",
         "href": "/cv-reviewer/"
-      },
-      {
-        "label": "Personal CV review",
-        "href": "https://wa.me/917228881182?text=Hi%2C%20my%20CV%20checklist%20is%20done.%20Please%20review%20my%20articleship%20CV.%20Target%20domain%3A%20%5B%20%5D%20%C2%B7%20My%20question%3A%20%5B%20%5D"
       }
     ]
   }

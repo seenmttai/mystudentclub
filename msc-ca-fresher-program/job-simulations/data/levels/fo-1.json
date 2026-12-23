@@ -1,0 +1,993 @@
+{
+  "id": "fo-1",
+  "domain": "fo",
+  "number": 1,
+  "title": "Red flags in a payment ledger",
+  "minutes": 70,
+  "learn": [
+    "How to run red-flag tests on a payment ledger",
+    "How to match vendor and staff masters without false positives",
+    "How to report forensic findings strictly on verified evidence"
+  ],
+  "do": [
+    "Run red-flag and master-match tests on the payments extract",
+    "Quantify full-year exposure to staff-linked vendors",
+    "Draft a factual Board findings summary"
+  ],
+  "case": {
+    "role": "Forensic associate, Risk Advisory (a simulation)",
+    "client": "Tamhini Drivetech Private Limited, an auto-components maker at Chakan, Pune",
+    "team": "Indrajit Basu (Forensic Manager)",
+    "goal": "Run red-flag analytics after an unsigned complaint and report only what the data proves",
+    "period": "FY 2029–30 (review February–March 2030, ICAI FAIS in force today)",
+    "where": "Pune office and Chakan plant"
+  },
+  "brief": {
+    "from": "indrajit",
+    "time": "10:30 am",
+    "messages": [
+      "An unsigned letter reached the chairman. Our job is to list facts, never accuse. Start by matching the vendor master against the staff master.",
+      "Flag only the genuine red-flag rows in the payments slice; clear documented false positives like electricity auto-debits and fixed-rate trip bills."
+    ]
+  },
+  "documents": [
+    {
+      "id": "letter-wb",
+      "type": "letter",
+      "style": "memo",
+      "title": "Forensic mandate & whistle-blower brief",
+      "tab": "Mandate brief",
+      "letterhead": "Gokarn Varadarajan & Co LLP · Forensic Services",
+      "from": "indrajit",
+      "to": "dilip",
+      "date": "06-02-2030",
+      "ref": "GV/TDL/29-30/FOR-01",
+      "subject": "Fact-finding review of FY 2029–30 vendor payments",
+      "body": [
+        "This simulation is set in FY 2029–30 and worked on ICAI Forensic Accounting and Investigation Standards in force today.",
+        "## Background",
+        "On 4 February 2030, Chairman Dilip Joglekar received an unsigned letter alleging irregular vendor payments in the purchase department. The Board commissioned Gokarn Varadarajan & Co LLP for an independent data review of the 12,000 FY 2029–30 vendor payments (₹131.04 crore).",
+        "## Approval & documented false-positive context",
+        "- Payments up to ₹2,00,000 require Purchase Manager approval only; above ₹2,00,000 require CFO co-approval.",
+        "- Bank auto-debits for monthly electricity bills occasionally land on Sundays; Jadhavwadi Manpower Services receives contracted round-sum wage advances; Rasal Roadways bills a fixed ₹48,500 per trip on separate trip bills.",
+        "- Full-year analytics summary across all 12,000 rows: Sunday postings = 21 lines (18 to linked vendors, 3 electricity); round sums = 31 lines (23 linked); just-under-limit ₹1,90,000–₹1,99,999 = 41 lines (37 linked); duplicate pairs = 6 pairs (4 linked).",
+        "- Full-year payments to the three linked vendors: Nanekarwadi Tooling Supplies ₹1,03,90,031 (79 lines); Kharabwadi Industrial Traders ₹70,29,003 (60 lines); Bhamboli Engineering Stores ₹67,39,905 (48 lines)."
+      ],
+      "sign": {
+        "name": "Indrajit Basu",
+        "role": "Manager, Forensic"
+      }
+    },
+    {
+      "id": "pay-ledger",
+      "type": "table",
+      "style": "register",
+      "title": "Vendor payments ledger extract · FY 2029–30",
+      "tab": "Payments",
+      "company": {
+        "name": "Tamhini Drivetech Private Limited",
+        "address": "Plot B-47, Chakan Industrial Area Phase II, MIDC, Village Mahalunge, Taluka Khed, Pune 410501, Maharashtra"
+      },
+      "subtitle": "20-line forensic test slice from the 12,000-line FY 2029–30 payment file",
+      "check": false,
+      "columns": [
+        {
+          "key": "vch",
+          "label": "Voucher",
+          "mono": true
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "format": "date"
+        },
+        {
+          "key": "day",
+          "label": "Day"
+        },
+        {
+          "key": "party",
+          "label": "Vendor"
+        },
+        {
+          "key": "bill",
+          "label": "Bill No.",
+          "mono": true
+        },
+        {
+          "key": "amount",
+          "label": "Amount (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "narr",
+          "label": "Narration",
+          "wrap": true
+        }
+      ],
+      "rows": [
+        {
+          "_id": "r01",
+          "vch": "PV-2930-00001",
+          "date": "2029-04-02",
+          "day": "Mon",
+          "party": "Ghanekar Alloy Steels Private Limited",
+          "bill": "GA/2829/7080",
+          "amount": 166970,
+          "narr": "Payment against bill GA/2829/7080"
+        },
+        {
+          "_id": "r02",
+          "vch": "PV-2930-00206",
+          "date": "2029-04-07",
+          "day": "Sat",
+          "party": "Jadhavwadi Manpower Services",
+          "bill": "JM/ADV/2930/01",
+          "amount": 250000,
+          "narr": "Advance for contract labour wages, April"
+        },
+        {
+          "_id": "r03",
+          "vch": "PV-2930-00002",
+          "date": "2029-04-02",
+          "day": "Mon",
+          "party": "Ghanekar Alloy Steels Private Limited",
+          "bill": "GA/2829/7087",
+          "amount": 295000,
+          "narr": "Payment against bill GA/2829/7087"
+        },
+        {
+          "_id": "r04",
+          "vch": "PV-2930-02012",
+          "date": "2029-05-29",
+          "day": "Tue",
+          "party": "Nanekarwadi Tooling Supplies (prop. Rupali Tilekar)",
+          "bill": "NT/2930/0310",
+          "amount": 199612,
+          "narr": "Payment against bill NT/2930/0310"
+        },
+        {
+          "_id": "r05",
+          "vch": "PV-2930-02143",
+          "date": "2029-06-03",
+          "day": "Sun",
+          "party": "Nanekarwadi Tooling Supplies (prop. Rupali Tilekar)",
+          "bill": "NT/2930/0316",
+          "amount": 87626,
+          "narr": "Payment against bill NT/2930/0316"
+        },
+        {
+          "_id": "r06",
+          "vch": "PV-2930-02381",
+          "date": "2029-06-10",
+          "day": "Sun",
+          "party": "Electricity distribution company (consumer 170019004412)",
+          "bill": "EB/202906",
+          "amount": 3982724,
+          "narr": "Electricity bill 2029–06, bank auto-debit"
+        },
+        {
+          "_id": "r07",
+          "vch": "PV-2930-00003",
+          "date": "2029-04-02",
+          "day": "Mon",
+          "party": "Ghanekar Alloy Steels Private Limited",
+          "bill": "GA/2829/7097",
+          "amount": 188682,
+          "narr": "Payment against bill GA/2829/7097"
+        },
+        {
+          "_id": "r08",
+          "vch": "PV-2930-02812",
+          "date": "2029-06-22",
+          "day": "Fri",
+          "party": "Nanekarwadi Tooling Supplies (prop. Rupali Tilekar)",
+          "bill": "NT/2930/0324",
+          "amount": 106526,
+          "narr": "Payment against bill NT/2930/0324"
+        },
+        {
+          "_id": "r09",
+          "vch": "PV-2930-03359",
+          "date": "2029-07-09",
+          "day": "Mon",
+          "party": "Nanekarwadi Tooling Supplies (prop. Rupali Tilekar)",
+          "bill": "NT/2930/0324",
+          "amount": 106526,
+          "narr": "Payment against bill NT/2930/0324"
+        },
+        {
+          "_id": "r10",
+          "vch": "PV-2930-00004",
+          "date": "2029-04-02",
+          "day": "Mon",
+          "party": "Ghanekar Alloy Steels Private Limited",
+          "bill": "GA/2829/7099",
+          "amount": 207208,
+          "narr": "Payment against bill GA/2829/7099"
+        },
+        {
+          "_id": "r11",
+          "vch": "PV-2930-03479",
+          "date": "2029-07-13",
+          "day": "Fri",
+          "party": "Kharabwadi Industrial Traders (prop. Eknath Thube)",
+          "bill": "KI/2930/0859",
+          "amount": 150000,
+          "narr": "Payment against bill KI/2930/0859"
+        },
+        {
+          "_id": "r12",
+          "vch": "PV-2930-00049",
+          "date": "2029-04-02",
+          "day": "Mon",
+          "party": "Rasal Roadways",
+          "bill": "RR/2829/3623",
+          "amount": 48500,
+          "narr": "Payment against bill RR/2829/3623"
+        },
+        {
+          "_id": "r13",
+          "vch": "PV-2930-00146",
+          "date": "2029-04-05",
+          "day": "Thu",
+          "party": "Rasal Roadways",
+          "bill": "RR/2829/3632",
+          "amount": 48500,
+          "narr": "Payment against bill RR/2829/3632"
+        },
+        {
+          "_id": "r14",
+          "vch": "PV-2930-04397",
+          "date": "2029-08-11",
+          "day": "Sat",
+          "party": "Kharabwadi Industrial Traders (prop. Eknath Thube)",
+          "bill": "KI/2930/0875",
+          "amount": 100000,
+          "narr": "Payment against bill KI/2930/0875"
+        },
+        {
+          "_id": "r15",
+          "vch": "PV-2930-00005",
+          "date": "2029-04-02",
+          "day": "Mon",
+          "party": "Ghanekar Alloy Steels Private Limited",
+          "bill": "GA/2829/7102",
+          "amount": 185496,
+          "narr": "Payment against bill GA/2829/7102"
+        },
+        {
+          "_id": "r16",
+          "vch": "PV-2930-05227",
+          "date": "2029-09-06",
+          "day": "Thu",
+          "party": "Bhamboli Engineering Stores (prop. Rupali Tilekar)",
+          "bill": "BE/2930/0775",
+          "amount": 193533,
+          "narr": "Payment against bill BE/2930/0775"
+        },
+        {
+          "_id": "r17",
+          "vch": "PV-2930-05301",
+          "date": "2029-09-09",
+          "day": "Sun",
+          "party": "Bhamboli Engineering Stores (prop. Rupali Tilekar)",
+          "bill": "BE/2930/0778",
+          "amount": 80405,
+          "narr": "Payment against bill BE/2930/0778"
+        },
+        {
+          "_id": "r18",
+          "vch": "PV-2930-00006",
+          "date": "2029-04-02",
+          "day": "Mon",
+          "party": "Kharun Steels Private Limited",
+          "bill": "KS/2829/6045",
+          "amount": 311284,
+          "narr": "Payment against bill KS/2829/6045"
+        },
+        {
+          "_id": "r19",
+          "vch": "PV-2930-05885",
+          "date": "2029-09-25",
+          "day": "Tue",
+          "party": "Kudalwadi Heat Treaters",
+          "bill": "KH/2930/0337",
+          "amount": 192133,
+          "narr": "Payment against bill KH/2930/0337"
+        },
+        {
+          "_id": "r20",
+          "vch": "PV-2930-00007",
+          "date": "2029-04-02",
+          "day": "Mon",
+          "party": "Kharun Steels Private Limited",
+          "bill": "KS/2829/6048",
+          "amount": 275412,
+          "narr": "Payment against bill KS/2829/6048"
+        }
+      ]
+    },
+    {
+      "id": "tbl-vendors",
+      "type": "table",
+      "style": "plain",
+      "title": "Vendor master extract",
+      "tab": "Vendors",
+      "company": {
+        "name": "Tamhini Drivetech Private Limited"
+      },
+      "columns": [
+        {
+          "key": "name",
+          "label": "Vendor Name"
+        },
+        {
+          "key": "bank",
+          "label": "Bank Account",
+          "mono": true
+        },
+        {
+          "key": "pan",
+          "label": "PAN",
+          "mono": true
+        },
+        {
+          "key": "address",
+          "label": "Registered Address",
+          "wrap": true
+        },
+        {
+          "key": "addedBy",
+          "label": "Added By",
+          "mono": true
+        },
+        {
+          "key": "terms",
+          "label": "Terms"
+        }
+      ],
+      "rows": [
+        {
+          "name": "Ghanekar Alloy Steels Private Limited",
+          "bank": "50710041823307",
+          "pan": "UMVCG6849R",
+          "address": "Plot C-21, Additional MIDC Phase III, Jalna",
+          "addedBy": "legacy",
+          "terms": "60 days"
+        },
+        {
+          "name": "Kharun Steels Private Limited",
+          "bank": "31200078415502",
+          "pan": "UFLCK0414F",
+          "address": "Plot 84, Urla Industrial Area, Raipur",
+          "addedBy": "legacy",
+          "terms": "60 days"
+        },
+        {
+          "name": "Kudalwadi Heat Treaters",
+          "bank": "04180138841207",
+          "pan": "ZPIFK9501Q",
+          "address": "Survey 112, Kudalwadi, Chikhli, Pimpri-Chinchwad, Pune",
+          "addedBy": "legacy",
+          "terms": "30 days"
+        },
+        {
+          "name": "Jadhavwadi Manpower Services",
+          "bank": "50710091185064",
+          "pan": "YOIFJ5206L",
+          "address": "Office 11, Jadhavwadi, Chikhli, Pune",
+          "addedBy": "legacy",
+          "terms": "15 days"
+        },
+        {
+          "name": "Nanekarwadi Tooling Supplies (prop. Rupali Tilekar)",
+          "bank": "04170161021774",
+          "pan": "UCMPT5551S",
+          "address": "Flat 9, Sai Srushti Apartments, Nanekarwadi, Chakan, Pune 410501",
+          "addedBy": "E1101",
+          "terms": "7 days"
+        },
+        {
+          "name": "Kharabwadi Industrial Traders (prop. Eknath Thube)",
+          "bank": "03887275319190",
+          "pan": "XBSPT3587P",
+          "address": "Room 3, Thube Wasti, Kharabwadi, Chakan, Pune 410501",
+          "addedBy": "E1101",
+          "terms": "7 days"
+        },
+        {
+          "name": "Bhamboli Engineering Stores (prop. Rupali Tilekar)",
+          "bank": "11026995791488",
+          "pan": "UCMPT5551S",
+          "address": "Flat 9, Sai Srushti Apartments, Nanekarwadi, Chakan, Pune 410501",
+          "addedBy": "E1101",
+          "terms": "7 days"
+        }
+      ]
+    },
+    {
+      "id": "tbl-staff",
+      "type": "table",
+      "style": "plain",
+      "title": "Staff master extract",
+      "tab": "Staff",
+      "company": {
+        "name": "Tamhini Drivetech Private Limited"
+      },
+      "columns": [
+        {
+          "key": "code",
+          "label": "Emp ID",
+          "mono": true
+        },
+        {
+          "key": "name",
+          "label": "Employee Name"
+        },
+        {
+          "key": "role",
+          "label": "Designation"
+        },
+        {
+          "key": "bank",
+          "label": "Salary Account",
+          "mono": true
+        },
+        {
+          "key": "pan",
+          "label": "PAN",
+          "mono": true
+        },
+        {
+          "key": "address",
+          "label": "Home Address",
+          "wrap": true
+        }
+      ],
+      "rows": [
+        {
+          "code": "E1036",
+          "name": "Santosh Kale",
+          "role": "Store Keeper",
+          "bank": "04170163999255",
+          "pan": "VULPK3290T",
+          "address": "Flat 3, Mauli Niwas, Kuruli, Chakan, Pune 410501"
+        },
+        {
+          "code": "E1059",
+          "name": "Ajay Thube",
+          "role": "Store Keeper",
+          "bank": "04170166408022",
+          "pan": "XFUPT5195E",
+          "address": "Room 7, Thube Wasti, Kharabwadi, Chakan, Pune 410501"
+        },
+        {
+          "code": "E1073",
+          "name": "Omkar Tilekar",
+          "role": "Buyer",
+          "bank": "04170167874228",
+          "pan": "ZUTPT2802S",
+          "address": "Flat 14, Sai Srushti Apartments, Nanekarwadi, Chakan, Pune 410501"
+        },
+        {
+          "code": "E1101",
+          "name": "Hrishikesh Tilekar",
+          "role": "Buyer",
+          "bank": "04170161021774",
+          "pan": "YUHPT3735A",
+          "address": "Flat 9, Sai Srushti Apartments, Nanekarwadi, Chakan, Pune 410501"
+        },
+        {
+          "code": "E1104",
+          "name": "Eknath Thube",
+          "role": "Store Keeper",
+          "bank": "04170161190357",
+          "pan": "XBSPT3587P",
+          "address": "Room 3, Thube Wasti, Kharabwadi, Chakan, Pune 410501"
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "hunt",
+      "stage": "Fieldwork",
+      "title": "Flag the genuine red-flag payments in the ledger",
+      "prompt": "Use Match, Weekend, Round and Duplicates to isolate the seven genuine red-flag payments to staff-linked vendors. Leave documented false positives unflagged.",
+      "hints": [
+        "Run Match first to discover which three vendors share a bank account, PAN or exact home address with staff.",
+        "Do not flag the Sunday electricity auto-debit, contracted labour advance, Rasal Roadways trip bills or the independent heat-treatment bill."
+      ],
+      "dataset": "pay-ledger",
+      "rowKey": "_id",
+      "noun": [
+        "payment",
+        "payments"
+      ],
+      "docs": [
+        "letter-wb",
+        "pay-ledger",
+        "tbl-vendors",
+        "tbl-staff"
+      ],
+      "reasons": [
+        {
+          "id": "weekend",
+          "label": "Sunday posting (linked vendor)",
+          "short": "Sunday"
+        },
+        {
+          "id": "round",
+          "label": "Round-sum payment (linked vendor)",
+          "short": "round sum"
+        },
+        {
+          "id": "limit",
+          "label": "Just under ₹2,00,000 limit (linked vendor)",
+          "short": "under limit"
+        },
+        {
+          "id": "dup",
+          "label": "Duplicate payment (second entry)",
+          "short": "duplicate"
+        }
+      ],
+      "tools": [
+        "search",
+        "sort",
+        "weekend",
+        "round",
+        "duplicates",
+        "match"
+      ],
+      "keys": {
+        "date": "date",
+        "amount": "amount",
+        "party": "party",
+        "text": "narr",
+        "ref": "vch",
+        "bill": "bill"
+      },
+      "matchWith": {
+        "left": "tbl-vendors",
+        "right": "tbl-staff",
+        "label": "Match masters",
+        "title": "Vendors sharing bank account, PAN or address with staff",
+        "keys": [
+          {
+            "left": "bank",
+            "right": "bank",
+            "label": "bank account"
+          },
+          {
+            "left": "pan",
+            "right": "pan",
+            "label": "PAN"
+          },
+          {
+            "left": "address",
+            "right": "address",
+            "label": "home address"
+          }
+        ],
+        "leftName": "name",
+        "rightName": "name",
+        "link": {
+          "left": "name"
+        }
+      },
+      "answer": {
+        "r04": "limit",
+        "r05": "weekend",
+        "r09": "dup",
+        "r11": "round",
+        "r14": "round",
+        "r16": "limit",
+        "r17": "weekend"
+      },
+      "notes": {
+        "r04": "₹1,99,612 to Nanekarwadi Tooling Supplies (buyer Hrishikesh Tilekar’s salary bank account & home address) sits just below the ₹2,00,000 single-approver limit.",
+        "r05": "Posted on Sunday 3 June 2029 to linked vendor Nanekarwadi Tooling Supplies.",
+        "r09": "Duplicate second payment of ₹1,06,526 on bill NT/2930/0324 to linked vendor Nanekarwadi Tooling Supplies.",
+        "r11": "Round sum of ₹1,50,000 to Kharabwadi Industrial Traders (proprietor Eknath Thube is Tamhini’s store keeper).",
+        "r14": "Second round-sum payment to store keeper Eknath Thube’s proprietorship Kharabwadi Industrial Traders.",
+        "r16": "₹1,93,533 to Bhamboli Engineering Stores (same home address and proprietor Rupali Tilekar as Nanekarwadi) just below the ₹2,00,000 limit.",
+        "r17": "Sunday posting to linked vendor Bhamboli Engineering Stores.",
+        "r02": "Contracted labour wage advance under signed agreement with Jadhavwadi Manpower Services; not an exception.",
+        "r06": "Automated bank debit for monthly electricity bill whose due date fell on Sunday; not an exception.",
+        "r12": "Fixed per-trip freight rate of ₹48,500 to Rasal Roadways on a distinct trip bill; not a duplicate.",
+        "r13": "Separate trip bill to Rasal Roadways at its standard ₹48,500 per-trip rate; not a duplicate.",
+        "r19": "Ordinary heat-treatment invoice from long-standing independent vendor Kudalwadi Heat Treaters; fell below ₹2 lakh by chance."
+      },
+      "fineNote": "Independent vendor payment with valid business context; not a forensic red flag.",
+      "weight": 4
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Review",
+      "title": "Quantify full-year exposure to staff-linked vendors",
+      "prompt": "From the full-year analytics brief, compute total disbursements to the three linked vendors, total linked payment lines and their share of key red-flag tests.",
+      "hints": [
+        "Sum the three linked vendor totals from the mandate brief; compute linked share as linked lines divided by total flagged lines × 100."
+      ],
+      "docs": [
+        "letter-wb"
+      ],
+      "columns": [
+        {
+          "key": "metric",
+          "label": "Forensic exposure metric"
+        },
+        {
+          "key": "val",
+          "label": "Figure",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "id": "tot_amt",
+          "cells": {
+            "metric": "Total FY 2029–30 paid to the three linked vendors (₹)",
+            "val": {
+              "input": true,
+              "answer": 24158939,
+              "tolerance": 0,
+              "working": "1,03,90,031 + 70,29,003 + 67,39,905"
+            }
+          }
+        },
+        {
+          "id": "tot_lines",
+          "cells": {
+            "metric": "Total payment lines to the three linked vendors",
+            "val": {
+              "input": true,
+              "answer": 187,
+              "tolerance": 0,
+              "working": "79 + 60 + 48"
+            }
+          }
+        },
+        {
+          "id": "sun_pct",
+          "cells": {
+            "metric": "Share of Sunday postings belonging to linked vendors (%)",
+            "val": {
+              "input": true,
+              "answer": 85.71,
+              "tolerance": 0.1,
+              "format": "pct",
+              "working": "18 ÷ 21 × 100"
+            }
+          }
+        },
+        {
+          "id": "ul_pct",
+          "cells": {
+            "metric": "Share of just-under-limit payments belonging to linked vendors (%)",
+            "val": {
+              "input": true,
+              "answer": 90.24,
+              "tolerance": 0.1,
+              "format": "pct",
+              "working": "37 ÷ 41 × 100"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "tot_amt.val": "₹2,41,58,939 (₹2.42 crore) flowed to the three linked vendors across 187 payments.",
+        "ul_pct.val": "37 of 41 payments between ₹1,90,000 and ₹1,99,999 went to the three linked vendors (90.24%), avoiding CFO co-approval."
+      },
+      "weight": 7
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Separate verified links from false positives",
+      "prompt": "Answer three evidential questions Indrajit Basu checks before any Board briefing.",
+      "hints": [
+        "Forensic reports rely on exact master matches and never accuse beyond what the records prove."
+      ],
+      "docs": [
+        "letter-wb",
+        "tbl-vendors",
+        "tbl-staff"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why Omkar Tilekar is excluded as a near-match",
+          "text": "Employee Omkar Tilekar shares a surname and apartment block with buyer Hrishikesh Tilekar. Why is he not linked to Nanekarwadi Tooling Supplies?",
+          "options": [
+            {
+              "id": "a",
+              "text": "He lives in Flat 14; the vendor shares Flat 9 and Hrishikesh’s bank account",
+              "correct": true,
+              "why": "Forensic matching requires exact identifiers (Flat 9 and bank account 04170161021774), never surname assumptions."
+            },
+            {
+              "id": "b",
+              "text": "Store-department staff cannot influence procurement decisions or vendor master onboarding",
+              "why": "Store keepers can still be linked (Eknath Thube is); exact address and bank/PAN identifiers decide."
+            },
+            {
+              "id": "c",
+              "text": "He joined before 2028",
+              "why": "Tenure never rules out a link; objective master records do."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Why Rasal Roadways’ repeated ₹48,500 bills are not duplicates",
+          "text": "Why are repeated ₹48,500 payments to Rasal Roadways excluded from the duplicate-payment finding?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Amounts under ₹50,000 are immaterial in forensic reviews",
+              "why": "Forensic reviews never ignore small repeated payments on materiality alone."
+            },
+            {
+              "id": "b",
+              "text": "Each payment settles a distinct trip invoice at a fixed contracted per-trip freight rate",
+              "correct": true,
+              "why": "A true duplicate repeats the same vendor, invoice number and amount; distinct trip invoices are normal freight."
+            },
+            {
+              "id": "c",
+              "text": "Transport vendors are paid on 7-day terms",
+              "why": "Payment terms do not decide whether a payment is a duplicate."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Proper wording in a forensic fact-finding memo",
+          "text": "Which phrasing complies with ICAI Forensic Accounting and Investigation Standards in the report to the Board?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Buyer Hrishikesh Tilekar and store keeper Eknath Thube committed criminal fraud of ₹2.42 crore",
+              "why": "Forensic professionals state verified facts and never make legal determinations of guilt or crime."
+            },
+            {
+              "id": "b",
+              "text": "The purchase department appears corrupt based on anonymous complaints",
+              "why": "Speculative and unsubstantiated language violates forensic standards."
+            },
+            {
+              "id": "c",
+              "text": "Master records link three vendors receiving ₹2,41,58,939 across 187 payments to the bank account, PAN and home addresses of two employees",
+              "correct": true,
+              "why": "Objective, evidence-bound, quantified and free of legal conclusions."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the factual findings summary for the Board",
+      "prompt": "Assemble the concise factual findings note for Chairman Dilip Joglekar. Report only what the data proves.",
+      "hints": [
+        "List verified links, exact totals and controlled next steps without accusing individuals of fraud."
+      ],
+      "docs": [
+        "letter-wb",
+        "tbl-vendors",
+        "tbl-staff"
+      ],
+      "slots": [
+        {
+          "id": "scope",
+          "label": "Scope and data reviewed",
+          "options": [
+            {
+              "id": "a",
+              "text": "Following the 4 February 2030 complaint, we analysed 12,000 FY 2029–30 vendor payments (₹131.04 crore) and matched the vendor master against the staff master on bank accounts, PANs and addresses.",
+              "correct": true,
+              "why": "States exact population, period and objective analytical procedures."
+            },
+            {
+              "id": "b",
+              "text": "We investigated the purchase team to prove the whistle-blower’s allegations.",
+              "why": "Forensic reviews test facts neutrally, never to prove an allegation."
+            }
+          ]
+        },
+        {
+          "id": "links",
+          "label": "Verified master links",
+          "options": [
+            {
+              "id": "a",
+              "text": "Every vendor added by the purchase buyer or on 7-day terms was found to be fraudulent.",
+              "why": "Buyer also added two honest vendors, and honest vendors also hold 7-day terms."
+            },
+            {
+              "id": "b",
+              "text": "Three vendors matched employee masters: Nanekarwadi Tooling Supplies (buyer Hrishikesh Tilekar’s salary account and Flat 9 address), Bhamboli Engineering Stores (same Flat 9 address and proprietor) and Kharabwadi Industrial Traders (store keeper Eknath Thube’s own PAN and Room 3 address).",
+              "correct": true,
+              "why": "Names every verified master match precisely without overreaching."
+            }
+          ]
+        },
+        {
+          "id": "exp",
+          "label": "Quantified payment patterns",
+          "options": [
+            {
+              "id": "a",
+              "text": "Disbursements to these three vendors totalled ₹2,41,58,939 across 187 lines, accounting for 18 of 21 Sunday postings, 37 of 41 payments just under the ₹2,00,000 approval limit, 23 of 31 round sums and 4 of 6 duplicate pairs.",
+              "correct": true,
+              "why": "Precise totals and red-flag concentration directly from the data."
+            },
+            {
+              "id": "b",
+              "text": "Roughly ₹2.5 crore of suspicious bills were paid on weekends.",
+              "why": "Imprecise and misstates the total as all weekend payments."
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "label": "Recommended next steps",
+          "options": [
+            {
+              "id": "a",
+              "text": "Place payments to all three vendors on hold, preserve physical GRNs and invoices (especially those signed by Eknath Thube), conduct documented interviews and consult legal counsel on Board reporting.",
+              "correct": true,
+              "why": "Preserves evidence, stops further outflow and follows proper governance."
+            },
+            {
+              "id": "b",
+              "text": "Confront the two employees verbally before securing their physical GRN files.",
+              "why": "Tipping off subjects before preserving evidence risks document destruction."
+            }
+          ]
+        }
+      ],
+      "template": "{scope}\n\n{links}\n\n{exp}\n\n{next}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "indrajit",
+    "text": "Step back and run the master match first. Link the three vendors to exact employee identifiers, then filter out electricity debits, contracted advances and trip bills."
+  },
+  "wrapPartial": {
+    "from": "indrajit",
+    "text": "You found the main trail, though a few false positives or flags need tightening. Verify every match on exact bank account, PAN or flat number before briefing the chairman."
+  },
+  "wrap": {
+    "from": "indrajit",
+    "text": "Measured, factual work. You separated the three master-linked vendors from the false positives, quantified the ₹2.42 crore exposure accurately and kept every line of the Board note evidence-based."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.5,
+      "note": "Flag the genuine red-flag payments accurately without flagging false positives."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Compute the linked-vendor totals and shares accurately before passing."
+    }
+  ],
+  "model": {
+    "intro": "Master matching tied three vendors (₹2,41,58,939 across 187 payments) to buyer Hrishikesh Tilekar and store keeper Eknath Thube; five documented patterns were confirmed false positives.",
+    "blocks": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "key": "v",
+            "label": "Linked vendor"
+          },
+          {
+            "key": "link",
+            "label": "Verified master match"
+          },
+          {
+            "key": "lines",
+            "label": "Lines",
+            "format": "int"
+          },
+          {
+            "key": "amt",
+            "label": "Paid (₹)",
+            "format": "inr0"
+          }
+        ],
+        "rows": [
+          {
+            "v": "Nanekarwadi Tooling Supplies",
+            "link": "Salary bank a/c & Flat 9 of buyer E1101",
+            "lines": 79,
+            "amt": 10390031
+          },
+          {
+            "v": "Kharabwadi Industrial Traders",
+            "link": "PAN & Room 3 of store keeper E1104",
+            "lines": 60,
+            "amt": 7029003
+          },
+          {
+            "v": "Bhamboli Engineering Stores",
+            "link": "Flat 9 & same proprietor as Nanekarwadi",
+            "lines": 48,
+            "amt": 6739905
+          },
+          {
+            "_class": "total",
+            "v": "Total linked exposure",
+            "link": "18/21 Sundays; 37/41 under ₹2 lakh",
+            "lines": 187,
+            "amt": 24158939
+          }
+        ]
+      },
+      {
+        "type": "note",
+        "from": "dilip",
+        "text": "Clear facts, no drama. Freeze payments to those three names today and secure the stores GRN files before speaking to anyone."
+      }
+    ]
+  },
+  "principles": [
+    "No single ledger filter proves misconduct; corroborate anomalies with vendor-to-staff master matching.",
+    "Always rule out documented false positives before quantifying exposure.",
+    "Forensic reports state verified facts and figures, never legal conclusions of guilt."
+  ],
+  "earned": {
+    "clause": "identified {hits} genuine payment red flags across {rows} ledger lines in a forensic simulation; reconciled ₹2.42 crore across three staff-linked vendors and drafted the findings memo",
+    "counts": {
+      "hits": {
+        "kind": "huntHits",
+        "task": "t1"
+      },
+      "rows": {
+        "kind": "rows",
+        "doc": "pay-ledger"
+      },
+      "exp_amt": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "tot_amt",
+        "col": "val",
+        "format": "inr0"
+      }
+    },
+    "fallback": "tested {rows} payment ledger lines against vendor and staff masters and drafted a factual findings summary in a forensic simulation"
+  },
+  "interview": [
+    {
+      "q": "How do you investigate suspected vendor collusion in a large payment ledger?",
+      "checking": "whether you combine payment-anomaly analytics with master-file matching and false-positive filtering",
+      "outline": [
+        "I test for Sunday postings, round sums, split-under-limit bills and duplicate invoices.",
+        "I cross-match vendor bank accounts, PANs and addresses against the employee master.",
+        "[[I flagged {hits} verified red flags in {rows} lines ]]while clearing electricity debits and trip bills."
+      ]
+    },
+    {
+      "q": "Why must a forensic accountant avoid calling an employee guilty in a findings note?",
+      "checking": "whether you follow ICAI FAIS objectivity and evidence-preservation principles",
+      "outline": [
+        "Forensic standards restrict reports to verifiable facts, matched records and quantified exposure.",
+        "Legal determinations of fraud or criminal intent rest with the Board and courts.",
+        "Preserving source GRNs and halting outflows come before employee interviews."
+      ]
+    }
+  ]
+}

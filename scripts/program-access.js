@@ -31,7 +31,8 @@
     }
     function isEligibleCourse(course) {
         const value = canonicalCourse(course);
-        return value === 'industrial-training-mastery' || value === 'msc-ca-freshers-program' ||
+        // msc-ca-freshers-program-legacy: the earlier Fresher batch, moved to its own course at the relaunch; same access.
+        return value === 'industrial-training-mastery' || value === 'msc-ca-freshers-program' || value === 'msc-ca-freshers-program-legacy' ||
             /^(?:msc-)?(?:ca-)?articleship(?:-mastery|-program)?$/.test(value);
     }
     function programForStage(stage) {

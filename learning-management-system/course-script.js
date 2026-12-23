@@ -34,7 +34,18 @@ document.addEventListener('DOMContentLoaded', () => {
             thumbnail: '/assets/courseimg-industrial.png'
         },
         'msc-ca-freshers-program': {
-            title: 'MSC CA Freshers Program',
+            title: 'MSC CA Fresher Program',
+            description: 'Choose your domain, build your CV, apply, prepare for tests and interviews, use AI, and accept the right offer.',
+            thumbnail: '/assets/courseimg-fresher.png',
+            dayTitles: ['Start Here', 'Choose Your Domain', 'Your CV', 'Applying', 'LinkedIn and Referrals',
+                'Tests and Group Discussion', 'Interviews', 'ICAI Campus Placement', 'Offer and Joining', 'AI and Special Tracks'],
+            // New-style course, like Articleship: compact rows, copyable reader, no template canvas.
+            compactResources: true,
+            templateCanvas: false
+        },
+        // The earlier batch (Nov 2025 to Mar 2026): their seven sessions as they bought them, moved here at the relaunch.
+        'msc-ca-freshers-program-legacy': {
+            title: 'MSC CA Freshers Program (2025-26 batch)',
             description: 'A comprehensive program for CA freshers to kickstart their career.',
             thumbnail: '/assets/courseimg-fresher.png'
         },
@@ -188,7 +199,8 @@ document.addEventListener('DOMContentLoaded', () => {
             type === 'spreadsheet' ||
             type === 'sheets' ||
             type === 'gsheet' ||
-            title.includes('hiring companies list');
+            // The old title rule names a Google Sheet row; a file row of the same title (the fresher course's list) is a file.
+            (title.includes('hiring companies list') && Boolean(resource.url));
     };
 
     const getSheetPreviewUrl = (url) => {
@@ -315,7 +327,159 @@ document.addEventListener('DOMContentLoaded', () => {
         return null;
     };
 
+    // --- Fresher Study Cockpit helpers (strictly scoped to msc-ca-freshers-program) ---
+    const isFresherCockpit = () => state.courseSlug === 'msc-ca-freshers-program';
+
+    const FRESHER_DOMAINS = [
+        ['', 'All 18 Domains'],
+        ['sa', 'Statutory Audit'],
+        ['ia', 'Internal Audit'],
+        ['ra', 'Risk Advisory & IT Audit'],
+        ['fo', 'Forensic'],
+        ['dt', 'Direct Tax'],
+        ['tp', 'Transfer Pricing'],
+        ['mt', 'M&A & International Tax'],
+        ['gst', 'GST & Indirect Tax'],
+        ['fr', 'Reporting & Controllership'],
+        ['fpa', 'FP&A & Business Finance'],
+        ['cr', 'Banking, Credit & Treasury'],
+        ['fdd', 'Financial Due Diligence'],
+        ['val', 'Valuation'],
+        ['ib', 'Investment Banking'],
+        ['er', 'Equity Research'],
+        ['fa', 'Fund Accounting'],
+        ['mc', 'Management Consulting'],
+        ['erp', 'SAP & ERP Consulting']
+    ];
+
+    const loadJsonStore = (key, fallback) => {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        } catch (e) { return fallback; }
+    };
+
+    const saveJsonStore = (key, val) => {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { }
+    };
+
+    const readSharedFresherDomain = () => {
+        try {
+            if (window.MSCArticleshipProgress && typeof window.MSCArticleshipProgress.getMyDomain === 'function') {
+                const shared = window.MSCArticleshipProgress.getMyDomain();
+                if (shared) return shared;
+            }
+        } catch (e) { }
+        try { return localStorage.getItem('msc_fresher_domain_v1') || ''; } catch (e) { return ''; }
+    };
+
+    const writeSharedFresherDomain = (slug) => {
+        try { localStorage.setItem('msc_fresher_domain_v1', slug || ''); } catch (e) { }
+        try {
+            if (window.MSCArticleshipProgress) {
+                if (slug && typeof window.MSCArticleshipProgress.setMyDomain === 'function') {
+                    window.MSCArticleshipProgress.setMyDomain(slug);
+                } else if (!slug && typeof window.MSCArticleshipProgress.settings === 'function') {
+                    window.MSCArticleshipProgress.settings().update(d => { d.myDomain = null; return d; });
+                }
+            }
+        } catch (e) { }
+    };
+
+    const fresherCockpitState = {
+        done: loadJsonStore('msc_fresher_res_done_v1', {}),
+        stars: loadJsonStore('msc_fresher_res_star_v1', {}),
+        stage: (function () { try { return localStorage.getItem('msc_fresher_stage_v1') || 'all'; } catch (e) { return 'all'; } })(),
+        domain: readSharedFresherDomain(),
+        filter: 'all',
+        scope: 'day'
+    };
+
+    window.addEventListener('storage', (ev) => {
+        if (!isFresherCockpit()) return;
+        if (ev.key === 'msc.fresher.settings' || ev.key === 'msc_fresher_domain_v1') {
+            const nextDom = readSharedFresherDomain();
+            if (nextDom !== fresherCockpitState.domain) {
+                fresherCockpitState.domain = nextDom;
+                renderTabsAndContent();
+            }
+        }
+    });
+
+    const resKey = (dayNum, title) => `d${dayNum}::${String(title || '').trim().toLowerCase()}`;
+
+    const isResDone = (dayNum, title) => Boolean(fresherCockpitState.done[resKey(dayNum, title)]);
+    const isResStarred = (dayNum, title) => Boolean(fresherCockpitState.stars[resKey(dayNum, title)]);
+
+    const toggleResDone = (dayNum, title) => {
+        const k = resKey(dayNum, title);
+        if (fresherCockpitState.done[k]) delete fresherCockpitState.done[k];
+        else fresherCockpitState.done[k] = true;
+        saveJsonStore('msc_fresher_res_done_v1', fresherCockpitState.done);
+        updateCourseProgress();
+        renderCourseModules();
+        renderTabsAndContent();
+    };
+
+    const toggleResStar = (dayNum, title) => {
+        const k = resKey(dayNum, title);
+        if (fresherCockpitState.stars[k]) delete fresherCockpitState.stars[k];
+        else fresherCockpitState.stars[k] = true;
+        saveJsonStore('msc_fresher_res_star_v1', fresherCockpitState.stars);
+        renderTabsAndContent();
+    };
+
+    const getResourceKind = (resource) => {
+        if (!resource) return 'tool';
+        if (resource.type === 'xlsx' || isExcelViewerResource(resource)) return 'xlsx';
+        if (resource.type === 'pdf') return 'pdf';
+        return 'tool';
+    };
+
+    const resourceMatchesDomain = (resource, domainCode) => {
+        if (!domainCode || !resource) return false;
+        if (Array.isArray(resource.domains) && resource.domains.includes(domainCode)) return true;
+        return false;
+    };
+
+    const resourceMatchesStage = (resource, stage) => {
+        if (!stage || stage === 'all' || !resource) return false;
+        return Array.isArray(resource.stage) && resource.stage.includes(stage);
+    };
+
+    const escapeHtml = (str) => String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
     const updateCourseProgress = () => {
+        if (isFresherCockpit()) {
+            let totalRes = 0;
+            let doneRes = 0;
+            state.courseSections.forEach(section => {
+                section.videos.forEach(video => {
+                    (video.resources || []).forEach(r => {
+                        totalRes++;
+                        if (isResDone(section.day_number, r.title)) doneRes++;
+                    });
+                });
+            });
+            const progress = totalRes > 0 ? Math.round((doneRes / totalRes) * 100) : 0;
+            state.course.progress = progress;
+            const label = totalRes > 0 ? `${doneRes}/${totalRes} Done (${progress}%)` : '0% Complete';
+            DOMElements.courseProgressMeta.textContent = label;
+            DOMElements.sidebarProgressText.textContent = label;
+            DOMElements.sidebarProgressBar.style.width = `${progress}%`;
+            const sidebarCertContainer = document.getElementById('sidebar-certificate-container');
+            const certBtn = document.getElementById('download-certificate-btn');
+            if (sidebarCertContainer && certBtn) {
+                sidebarCertContainer.style.display = 'block';
+                certBtn.classList.remove('locked');
+                certBtn.disabled = false;
+                certBtn.innerHTML = '<i class="fas fa-certificate"></i> <span>Download Certificate</span>';
+                const lockMsg = sidebarCertContainer.querySelector('.cert-lock-msg');
+                if (lockMsg) lockMsg.style.display = 'none';
+            }
+            return;
+        }
         let totalCount = 0;
         let completedCount = 0;
         state.courseSections.forEach(section => {
@@ -329,19 +493,17 @@ document.addEventListener('DOMContentLoaded', () => {
         DOMElements.courseProgressMeta.textContent = `${progress}% Complete`;
         DOMElements.sidebarProgressText.textContent = `${progress}% Complete`;
         DOMElements.sidebarProgressBar.style.width = `${progress}%`;
-        if (state.courseSlug === 'industrial-training-mastery') {
+        if (state.courseSlug === 'industrial-training-mastery' || state.courseSlug === 'msc-ca-freshers-program') {
             const sidebarCertContainer = document.getElementById('sidebar-certificate-container');
             const certBtn = document.getElementById('download-certificate-btn');
 
             if (sidebarCertContainer && certBtn) {
-                sidebarCertContainer.style.display = 'block'; // Ensure container is visible
+                sidebarCertContainer.style.display = 'block';
 
-                // Certificate is now always unlocked for Industrial Training Mastery
                 certBtn.classList.remove('locked');
                 certBtn.disabled = false;
                 certBtn.innerHTML = '<i class="fas fa-certificate"></i> <span>Download Certificate</span>';
 
-                // Hide the lock message
                 const lockMsg = sidebarCertContainer.querySelector('.cert-lock-msg');
                 if (lockMsg) lockMsg.style.display = 'none';
             }
@@ -593,57 +755,115 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const totalResCount = state.courseSections.reduce((acc, d) =>
+            acc + d.videos.reduce((s, v) => s + (Array.isArray(v.resources) ? v.resources.length : 0), 0), 0);
+        const getEl = (id) => (typeof document !== 'undefined' && typeof document.getElementById === 'function') ? document.getElementById(id) : null;
+        const _isFresher = typeof isFresherCockpit === 'function' && isFresherCockpit();
+        const searchWrap = getEl('sidebar-search-wrap');
+        const searchInput = getEl('lms-resource-search');
+        if (searchWrap) {
+            searchWrap.style.display = totalResCount >= 25 ? 'block' : 'none';
+            if (searchInput && !searchInput._mscWired) {
+                searchInput._mscWired = true;
+                searchInput.addEventListener('input', () => renderCourseModules());
+            }
+        }
+        const query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+        let matchedModules = 0;
+
         state.courseSections.forEach((day, dayIndex) => {
-            const isDayCompleted = day.videos.every(v => v.completed);
+            const dayResourceCount = day.videos.reduce((s, v) => s + (Array.isArray(v.resources) ? v.resources.length : 0), 0);
+            const dayDoneCount = _isFresher
+                ? day.videos.reduce((s, v) => s + (Array.isArray(v.resources) ? v.resources.filter(r => isResDone(day.day_number, r.title)).length : 0), 0)
+                : 0;
+            const isDayCompleted = _isFresher
+                ? (dayResourceCount > 0 && dayDoneCount === dayResourceCount)
+                : day.videos.every(v => v.completed);
             const isDaySelected = day.videos.some(v => v.id === state.currentVideoId);
-            const moduleDiv = document.createElement('div');
-            moduleDiv.className = 'course-module';
+            const dayMatches = query && String(day.title || '').toLowerCase().includes(query);
 
             let sessionsHTML = '';
+            let dayHasMatch = dayMatches;
+            let dayMatchCount = 0;
             day.videos.forEach(video => {
                 const isVideoCompleted = video.completed;
                 const isVideoSelected = video.id === state.currentVideoId;
 
                 let resourcesHTML = '';
                 if (video.resources && video.resources.length > 0) {
+                    const filtered = query && !dayMatches
+                        ? video.resources.filter(r =>
+                            String(r.title || '').toLowerCase().includes(query) ||
+                            String(r.group || '').toLowerCase().includes(query) ||
+                            String(r.meta || '').toLowerCase().includes(query))
+                        : video.resources;
+                    if (filtered.length > 0) {
+                        dayHasMatch = true;
+                        dayMatchCount += filtered.length;
+                    }
                     const groups = {};
-                    video.resources.forEach(res => {
+                    filtered.forEach(res => {
                         const groupKey = res.group || 'General Resources';
                         if (!groups[groupKey]) groups[groupKey] = [];
                         groups[groupKey].push(res);
                     });
 
-                    resourcesHTML += '<div class="sidebar-resource-list">';
-                    for (const groupName in groups) {
-                        if (groupName !== 'General Resources') {
-                            resourcesHTML += `<h5 class="sidebar-resource-group-title">${groupName}</h5>`;
+                    if (filtered.length > 0) {
+                        resourcesHTML += '<div class="sidebar-resource-list">';
+                        for (const groupName in groups) {
+                            if (groupName !== 'General Resources') {
+                                resourcesHTML += `<h5 class="sidebar-resource-group-title">${groupName}</h5>`;
+                            }
+                            groups[groupName].forEach(resource => {
+                                const safeResourceStr = encodeURIComponent(JSON.stringify(resource));
+                                const doneCls = _isFresher && isResDone(day.day_number, resource.title) ? ' is-done' : '';
+                                const iconCls = doneCls ? 'fas fa-check-circle' : getResourceIcon(resource.type);
+                                resourcesHTML += `
+                                    <div class="resource-item-sidebar${doneCls}" data-resource="${safeResourceStr}">
+                                        <span class="resource-icon-sidebar"><i class="${iconCls}"></i></span>
+                                        <span class="resource-title-sidebar">${resource.title}</span>
+                                    </div>`;
+                            });
                         }
-                        groups[groupName].forEach(resource => {
-                            const safeResourceStr = encodeURIComponent(JSON.stringify(resource));
-                            resourcesHTML += `
-                                <div class="resource-item-sidebar" data-resource="${safeResourceStr}">
-                                    <span class="resource-icon-sidebar"><i class="${getResourceIcon(resource.type)}"></i></span>
-                                    <span class="resource-title-sidebar">${resource.title}</span>
-                                </div>`;
-                        });
+                        resourcesHTML += '</div>';
                     }
-                    resourcesHTML += '</div>';
                 }
 
-                // One session per Day: a session named like its Day reads as an action instead of repeating the title.
-                const sessionLabel = isCompactResourceCourse() && (day.title === video.title || String(day.title).endsWith(' · ' + video.title))
-                    ? `Open Day ${day.day_number}` : video.title;
-                sessionsHTML += `
-                    <div class="sub-video-item ${isVideoSelected ? 'active' : ''} ${isVideoCompleted ? 'completed' : ''}" data-video-id="${video.id}">
-                        <div class="sub-video-header">
-                            <i class="fas ${isVideoCompleted ? 'fa-check-circle' : 'fa-play-circle'}"></i>
-                            <span>${sessionLabel}</span>
+                // On the Fresher Study Cockpit (1 session per Day), clicking the Day header directly selects & opens it,
+                // so omit the redundant "Open Day N" sub-row.
+                const omitRedundantSubRow = _isFresher && day.videos.length === 1;
+                if (omitRedundantSubRow) {
+                    sessionsHTML += resourcesHTML;
+                } else {
+                    const sessionLabel = isCompactResourceCourse() && (day.title === video.title || String(day.title).endsWith(' · ' + video.title))
+                        ? `Open Day ${day.day_number}` : video.title;
+                    sessionsHTML += `
+                        <div class="sub-video-item ${isVideoSelected ? 'active' : ''} ${isVideoCompleted ? 'completed' : ''}" data-video-id="${video.id}">
+                            <div class="sub-video-header">
+                                <i class="fas ${isVideoCompleted ? 'fa-check-circle' : 'fa-play-circle'}"></i>
+                                <span>${sessionLabel}</span>
+                            </div>
                         </div>
-                    </div>
-                    ${resourcesHTML}
-                `;
+                        ${resourcesHTML}
+                    `;
+                }
             });
 
+            if (query && !dayHasMatch) return;
+            matchedModules++;
+            const isExpanded = query ? true : day.expanded;
+            const infoLabel = (query && !dayMatches && dayMatchCount > 0)
+                ? `${dayMatchCount} ${dayMatchCount === 1 ? 'Match' : 'Matches'}`
+                : (_isFresher && dayDoneCount > 0
+                    ? `${dayDoneCount}/${dayResourceCount} Done`
+                    : (_isFresher && day.videos.length > 1
+                        ? `${day.videos.length} Videos · ${dayResourceCount} Items`
+                        : (isCompactResourceCourse() && day.videos.length === 1 && dayResourceCount > 0
+                            ? `${dayResourceCount} ${dayResourceCount === 1 ? 'Item' : 'Items'}`
+                            : `${day.videos.length} Session${day.videos.length !== 1 ? 's' : ''}`)));
+
+            const moduleDiv = document.createElement('div');
+            moduleDiv.className = 'course-module';
             moduleDiv.innerHTML = `
                 <div class="module-header ${isDaySelected ? 'active' : ''} ${isDayCompleted ? 'completed' : ''}" data-day-index="${dayIndex}">
                     <div class="module-title-container">
@@ -651,21 +871,42 @@ document.addEventListener('DOMContentLoaded', () => {
                         <h4>${day.title}</h4>
                     </div>
                     <div class="module-info">
-                        <span>${day.videos.length} Session${day.videos.length !== 1 ? 's' : ''}</span>
-                        <i class="fas ${day.expanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+                        <span>${infoLabel}</span>
+                        <i class="fas ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
                     </div>
                 </div>
-                <div class="module-content ${day.expanded ? 'expanded' : ''}">
+                <div class="module-content ${isExpanded ? 'expanded' : ''}">
                     ${sessionsHTML}
                 </div>
             `;
             DOMElements.courseModulesContainer.appendChild(moduleDiv);
         });
 
+        if (query && matchedModules === 0) {
+            DOMElements.courseModulesContainer.innerHTML = `
+                <div class="empty-content" style="padding: 1.5rem 1rem;">
+                    <i class="fas fa-search"></i>
+                    <p>No resources match "${query.replace(/[<>&"]/g, '')}".</p>
+                </div>`;
+            return;
+        }
+
         DOMElements.courseModulesContainer.querySelectorAll('.module-header').forEach(el => {
             el.addEventListener('click', (e) => {
                 const dayIndex = parseInt(el.dataset.dayIndex);
                 if (!isNaN(dayIndex)) {
+                    const dayObj = state.courseSections[dayIndex];
+                    if (isFresherCockpit() && dayObj && dayObj.videos.length >= 1) {
+                        const isInsideDay = dayObj.videos.some(v => v.id === state.currentVideoId);
+                        if (!isInsideDay) {
+                            dayObj.expanded = true;
+                            selectVideo(dayObj.videos[0].id);
+                        } else {
+                            dayObj.expanded = !dayObj.expanded;
+                            renderCourseModules();
+                        }
+                        return;
+                    }
                     state.courseSections[dayIndex].expanded = !state.courseSections[dayIndex].expanded;
                     renderCourseModules();
                 }
@@ -692,19 +933,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Resolve a title from enrolled course rows; query strings never supply a bucket path or PDF URL.
     const getArticleshipResourceTarget = () => {
-        if (state.courseSlug !== 'msc-articleship-program' || !state.user || !state.isEnrolled) return null;
+        const lms = articleshipLms();
+        if (!lms || !lms.programmeFor(state.courseSlug) || !state.user || !state.isEnrolled) return null;
         const params = new URLSearchParams(window.location.search);
         const rawSession = params.get('session') || '';
         if (!/^[1-9]\d{0,5}$/.test(rawSession)) return null;
         const video = findVideoById(Number(rawSession));
         if (!video) return null;
         const title = params.get('resource');
-        // Only a programme PDF (articleship-program-v<N>/day-<d>/…) of an enrolled row; never a path from the URL.
-        // A title that matches no such row (not uploaded yet, renamed, or a tool row) still opens its Day's session.
+        // Only a programme PDF (articleship-program-v<N>/day-<d>/… or fresher-program-v<N>/day-<d>/…) of an enrolled
+        // row; never a path from the URL. A title that matches no such row (not uploaded yet, renamed, a tool row or a
+        // day-one file) still opens its Day's session.
         const resource = title ? video.resources?.find(item => item.title === title &&
-            /^articleship-program-v\d+\/day-[0-6]\//.test(String(item.view_storage_path || '')) &&
-            !String(item.view_storage_path || '').includes('..') &&
-            String(item.view_storage_path || '').toLowerCase().endsWith('.pdf')) || null : null;
+            lms.isProgrammePdfPath(item.view_storage_path, state.courseSlug)) || null : null;
         const rawPage = params.get('page') || '1';
         const page = /^[1-9]\d{0,5}$/.test(rawPage) ? Number(rawPage) : 1;
         // A row of this Day that is not a programme PDF (a tool, an Excel sheet): the Day opens on its row, scrolled to.
@@ -831,7 +1072,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const totalVideos = videoMetadata ? videoMetadata.length : 0;
             if (totalVideos > 0) {
-                DOMElements.totalVideosCount.textContent = `${totalVideos} Sessions`;
+                if (typeof isFresherCockpit === 'function' && isFresherCockpit()) {
+                    const totalRes = state.courseSections.reduce((acc, s) => acc + s.videos.reduce((a, v) => a + (v.resources ? v.resources.length : 0), 0), 0);
+                    DOMElements.totalVideosCount.textContent = `${state.courseSections.length} Days · ${totalRes} Resources`;
+                    document.title = 'MSC CA Fresher Program | My Student Club LMS';
+                    document.body.classList.add('fresher-lms-active');
+                    fresherCockpitState.domain = readSharedFresherDomain();
+                } else {
+                    DOMElements.totalVideosCount.textContent = `${totalVideos} Sessions`;
+                }
                 DOMElements.totalVideosMeta.style.display = 'flex';
             }
             await loadVideoProgress();
@@ -1024,6 +1273,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // The earlier Fresher batch (Nov 2025 to Mar 2026) was moved to its own course at the relaunch. One of them who
+    // opens the old link (bookmark, welcome mail, the app's last course) and is not in this batch lands on their own
+    // course instead of "not enrolled". Returns that URL, or null.
+    const earlierBatchUrl = (slug, courses, pathname) => {
+        if (slug !== 'msc-ca-freshers-program') return null;
+        const held = (courses || []).map(course => String(course || '').trim().toLowerCase());
+        if (!held.includes('msc-ca-freshers-program-legacy')) return null;
+        return (pathname || '/learning-management-system/course') + '?course=msc-ca-freshers-program-legacy';
+    };
+
     const checkEnrollment = async () => {
         try {
             const { data: enrollments, error } = await supabase
@@ -1037,6 +1296,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return normalizedEnrolled === state.courseSlug || enrolled === state.courseSlug;
             });
 
+            const moved = !error && !isMatch && earlierBatchUrl(state.courseSlug, (enrollments || []).map(e => e.course), window.location.pathname);
+            if (moved) {
+                window.location.replace(moved);
+                return;
+            }
             if (error || !isMatch) {
                 state.isEnrolled = false;
                 DOMElements.enrollmentModal.style.display = 'flex';
@@ -1684,8 +1948,21 @@ document.addEventListener('DOMContentLoaded', () => {
             DOMElements.videoLoadingOverlay.style.display = 'none';
         }
 
-        const resourceSession = isCompactResourceCourse() && currentVideo?.resources?.length &&
-            !currentVideo.hlsPath && !currentVideo.fileName;
+        const _isFresherSel = typeof isFresherCockpit === 'function' && isFresherCockpit();
+        const currentDayObjForTab = Array.isArray(state.courseSections)
+            ? state.courseSections.find(s => Array.isArray(s.videos) && s.videos.some(v => v.id === currentVideo?.id))
+            : null;
+        const fresherDayHasResources = _isFresherSel && Boolean(
+            currentDayObjForTab && currentDayObjForTab.videos.some(v => Array.isArray(v.resources) && v.resources.length > 0)
+        );
+        const resourceSession = fresherDayHasResources || (
+            isCompactResourceCourse() && currentVideo?.resources?.length &&
+            !currentVideo.hlsPath && !currentVideo.fileName
+        );
+        if (_isFresherSel) {
+            fresherCockpitState.filter = 'all';
+            fresherCockpitState.scope = 'day';
+        }
         setActiveTab(resourceSession ? 'resources' : 'overview');
         renderTabsAndContent();
 
@@ -1703,6 +1980,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const currentVideo = findVideoById(state.currentVideoId);
         if (!currentVideo) return;
 
+        const _isFresherTab = typeof isFresherCockpit === 'function' && isFresherCockpit();
+        const currentDayObj = Array.isArray(state.courseSections)
+            ? state.courseSections.find(s => Array.isArray(s.videos) && s.videos.some(v => v.id === currentVideo.id))
+            : null;
+        const fresherDayResources = _isFresherTab && currentDayObj
+            ? currentDayObj.videos.flatMap(v => (v.resources || []).map(r => ({ resource: r, videoId: v.id })))
+            : (currentVideo.resources || []).map(r => ({ resource: r, videoId: currentVideo.id }));
+        const hasResourcesForTab = fresherDayResources.length > 0;
+
         DOMElements.courseTabsContainer.innerHTML = '';
         const tabs = ['overview', 'resources', 'discussion', 'report'];
         tabs.forEach(tabId => {
@@ -1711,7 +1997,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.textContent = tabId === 'report' ? (isCompactResourceCourse() ? 'Report issue' : 'Report an Issue') : tabId.charAt(0).toUpperCase() + tabId.slice(1);
             btn.dataset.tab = tabId;
 
-            if (tabId === 'resources' && (!currentVideo.resources || currentVideo.resources.length === 0)) {
+            if (tabId === 'resources' && !hasResourcesForTab) {
                 return;
             }
 
@@ -1722,10 +2008,267 @@ document.addEventListener('DOMContentLoaded', () => {
             DOMElements.courseTabsContainer.appendChild(btn);
         });
 
-        DOMElements.tabContents.overview.innerHTML = currentVideo.description ? `<h3>Summary</h3><p>${currentVideo.description.replace(/\n/g, '<br>')}</p>` : '<p>No description available for this session.</p>';
+        DOMElements.tabContents.overview.innerHTML = currentVideo.description
+            ? `<h3>Day Summary</h3><p>${currentVideo.description.replace(/\n/g, '<br>')}</p>${_isFresherTab && hasResourcesForTab ? '<p style="margin-top:1rem;"><button type="button" class="fresher-next-btn" id="overview-go-resources-btn"><i class="fas fa-folder-open"></i> Open Day Resources</button></p>' : ''}`
+            : '<p>No description available for this session.</p>';
+        const goResBtn = (typeof document !== 'undefined' && typeof document.getElementById === 'function') ? document.getElementById('overview-go-resources-btn') : null;
+        if (goResBtn) goResBtn.addEventListener('click', () => setActiveTab('resources'));
 
         DOMElements.tabContents.resources.innerHTML = '';
-        if (currentVideo.resources && currentVideo.resources.length > 0) {
+        if (hasResourcesForTab) {
+            if (_isFresherTab) {
+                const currentDayNum = currentDayObj ? currentDayObj.day_number : 0;
+                const currentDayTitle = currentDayObj ? currentDayObj.title : currentVideo.title;
+
+                const dayResList = fresherDayResources.map(x => ({ resource: x.resource, dayNum: currentDayNum, dayTitle: currentDayTitle, videoId: x.videoId }));
+                const allResList = [];
+                state.courseSections.forEach(sec => {
+                    sec.videos.forEach(v => {
+                        (v.resources || []).forEach(r => {
+                            allResList.push({ resource: r, dayNum: sec.day_number, dayTitle: sec.title, videoId: v.id });
+                        });
+                    });
+                });
+
+                const dayDone = dayResList.filter(x => isResDone(x.dayNum, x.resource.title)).length;
+                const dayPct = dayResList.length > 0 ? Math.round((dayDone / dayResList.length) * 100) : 0;
+                const dayPdfCount = dayResList.filter(x => getResourceKind(x.resource) === 'pdf').length;
+                const dayToolCount = dayResList.filter(x => getResourceKind(x.resource) === 'tool').length;
+                const dayXlsxCount = dayResList.filter(x => getResourceKind(x.resource) === 'xlsx').length;
+                const totalSaved = allResList.filter(x => isResStarred(x.dayNum, x.resource.title)).length;
+
+                const nextUnfinished = dayResList.find(x => !isResDone(x.dayNum, x.resource.title))
+                    || allResList.find(x => !isResDone(x.dayNum, x.resource.title))
+                    || null;
+
+                const useAllScope = fresherCockpitState.scope === 'all' && fresherCockpitState.filter !== 'all';
+                const pool = useAllScope ? allResList : dayResList;
+                const activeFilter = fresherCockpitState.filter;
+                const activeStage = fresherCockpitState.stage;
+                const activeDomain = fresherCockpitState.domain;
+
+                const filteredEntries = pool.filter(entry => {
+                    const kind = getResourceKind(entry.resource);
+                    if (activeFilter === 'tool') return kind === 'tool';
+                    if (activeFilter === 'pdf') return kind === 'pdf';
+                    if (activeFilter === 'xlsx') return kind === 'xlsx';
+                    if (activeFilter === 'remaining') return !isResDone(entry.dayNum, entry.resource.title);
+                    if (activeFilter === 'saved') return isResStarred(entry.dayNum, entry.resource.title);
+                    return true;
+                });
+
+                const statPills = [];
+                if (dayPdfCount) statPills.push(`<span class="fresher-stat-pill"><i class="fas fa-book-open"></i> ${dayPdfCount} ${dayPdfCount === 1 ? 'Guide' : 'Guides'}</span>`);
+                if (dayToolCount) statPills.push(`<span class="fresher-stat-pill"><i class="fas fa-bolt"></i> ${dayToolCount} ${dayToolCount === 1 ? 'Tool' : 'Tools'}</span>`);
+                if (dayXlsxCount) statPills.push(`<span class="fresher-stat-pill"><i class="fas fa-table"></i> ${dayXlsxCount} ${dayXlsxCount === 1 ? 'Sheet' : 'Sheets'}</span>`);
+
+                const domainOpts = FRESHER_DOMAINS.map(([code, label]) =>
+                    `<option value="${code}"${activeDomain === code ? ' selected' : ''}>${escapeHtml(label)}</option>`
+                ).join('');
+
+                const multiRecBar = (currentDayObj && currentDayObj.videos.length > 1)
+                    ? `<div class="fresher-recording-switcher" role="group" aria-label="Session recordings for this Day">
+                            <span class="fresher-ctrl-label"><i class="fas fa-play-circle"></i> Recordings</span>
+                            ${currentDayObj.videos.map((v, idx) => `<button type="button" class="fresher-rec-btn${v.id === currentVideo.id ? ' active' : ''}" data-rec-video="${v.id}">${idx + 1}. ${escapeHtml(v.title)}</button>`).join('')}
+                       </div>`
+                    : '';
+
+                let cockpitHTML = `
+                    <div class="fresher-day-banner" id="fresher-day-banner">
+                        <div class="fresher-day-banner-top">
+                            <div class="fresher-day-title-row">
+                                <span class="fresher-day-kicker">${escapeHtml(currentDayTitle)}${currentVideo.fileName ? ' · <span class="fresher-rec-pill"><i class="fas fa-video"></i> Previous Batch Recording</span>' : ''}</span>
+                                ${currentVideo.description ? `<p class="fresher-day-goal">${escapeHtml(currentVideo.description)}</p>` : ''}
+                            </div>
+                            ${nextUnfinished ? `<button type="button" class="fresher-next-btn" id="fresher-next-up-btn" data-next-day="${nextUnfinished.dayNum}" data-next-video="${nextUnfinished.videoId}" data-next-title="${escapeHtml(nextUnfinished.resource.title)}"><i class="fas fa-arrow-right"></i> <span>Next: ${escapeHtml(nextUnfinished.resource.title.length > 34 ? nextUnfinished.resource.title.slice(0, 33) + '…' : nextUnfinished.resource.title)}</span></button>` : `<span class="fresher-stat-pill" style="background:#dcfce7;border-color:#86efac;color:#166534;"><i class="fas fa-check-circle"></i> All ${allResList.length} done</span>`}
+                        </div>
+                        ${multiRecBar}
+                        <div class="fresher-day-stats">
+                            ${statPills.join('')}
+                            <span class="fresher-stat-pill"><i class="fas fa-check-circle" style="color:#16a34a;"></i> ${dayDone}/${dayResList.length} Done (${dayPct}%)</span>
+                            <div class="fresher-day-mini-bar" aria-hidden="true"><div class="fresher-day-mini-fill" style="width:${dayPct}%"></div></div>
+                        </div>
+                    </div>
+                    <div class="fresher-cockpit-bar" id="fresher-cockpit-bar">
+                        <div class="fresher-personalise-row">
+                            <span class="fresher-ctrl-label">Your Stage</span>
+                            <div class="fresher-stage-group" role="group" aria-label="Stage filter">
+                                <button type="button" class="fresher-stage-btn${activeStage === 'all' ? ' active' : ''}" data-stage="all">All</button>
+                                <button type="button" class="fresher-stage-btn${activeStage === 'pre-result' ? ' active' : ''}" data-stage="pre-result">Pre-Result</button>
+                                <button type="button" class="fresher-stage-btn${activeStage === 'qualified' ? ' active' : ''}" data-stage="qualified">Qualified CA</button>
+                            </div>
+                            <span class="fresher-ctrl-label" style="margin-left:0.3rem;">Target Domain</span>
+                            <select id="fresher-domain-select" class="fresher-domain-select" aria-label="Target domain">${domainOpts}</select>
+                            <a class="fresher-doubt-pill" href="/msc-ca-fresher-program/placement-doubt-solver/" target="_blank" rel="noopener"><i class="fas fa-comments"></i> <span>Ask Doubt Solver</span></a>
+                        </div>
+                        <div class="fresher-filter-row" role="group" aria-label="Resource filters">
+                            <button type="button" class="fresher-chip${activeFilter === 'all' ? ' active' : ''}" data-filter="all">All (${dayResList.length})</button>
+                            <button type="button" class="fresher-chip${activeFilter === 'tool' ? ' active' : ''}" data-filter="tool"><i class="fas fa-bolt"></i> Tools</button>
+                            <button type="button" class="fresher-chip${activeFilter === 'pdf' ? ' active' : ''}" data-filter="pdf"><i class="fas fa-file-pdf"></i> Guides</button>
+                            <button type="button" class="fresher-chip${activeFilter === 'xlsx' ? ' active' : ''}" data-filter="xlsx"><i class="fas fa-file-excel"></i> Excel</button>
+                            <button type="button" class="fresher-chip${activeFilter === 'remaining' ? ' active' : ''}" data-filter="remaining"><i class="far fa-circle"></i> Remaining</button>
+                            <button type="button" class="fresher-chip${activeFilter === 'saved' ? ' active' : ''}" data-filter="saved"><i class="fas fa-star"></i> Saved (${totalSaved})</button>
+                            ${activeFilter !== 'all' ? `<button type="button" class="fresher-chip is-scope${useAllScope ? ' active' : ''}" id="fresher-scope-toggle">${useAllScope ? 'Showing All 10 Days' : 'Search All 10 Days'}</button>` : ''}
+                        </div>
+                    </div>`;
+
+                const groups = {};
+                filteredEntries.forEach(entry => {
+                    const groupKey = useAllScope
+                        ? `Day ${entry.dayNum} · ${entry.resource.group || 'Resources'}`
+                        : (entry.resource.group || 'General Resources');
+                    if (!groups[groupKey]) groups[groupKey] = [];
+                    groups[groupKey].push(entry);
+                });
+
+                let resourcesHTML = cockpitHTML;
+                if (filteredEntries.length === 0) {
+                    const emptyMsg = activeFilter === 'saved'
+                        ? 'No saved resources yet. Tap the star button on any guide, sheet or tool to pin it here.'
+                        : (activeFilter === 'remaining'
+                            ? 'Everything in this view is marked done.'
+                            : 'No items of this type in this Day. Tap "Search All 10 Days" to view across the full programme.');
+                    resourcesHTML += `<div class="empty-content" style="padding:1.5rem 1rem;"><i class="fas fa-filter"></i><p>${emptyMsg}</p></div>`;
+                } else {
+                    for (const groupName in groups) {
+                        resourcesHTML += `<div class="resource-group"><h4 class="resource-group-title">${escapeHtml(groupName)}</h4><ul class="resource-list">`;
+                        groups[groupName].forEach(({ resource, dayNum }) => {
+                            const viewLabel = getResourceViewLabel(resource);
+                            const downloadLabel = getResourceDownloadLabel(resource);
+                            const safeResourceStr = encodeURIComponent(JSON.stringify(resource));
+                            const hasViewTarget = Boolean(resource.url) || resource.type === 'external_link' || isExcelViewerResource(resource) ||
+                                Boolean(resource.view_storage_path && resource.view_storage_path !== 'None' && String(resource.view_storage_path).trim() !== '');
+                            const hasDownload = Boolean(resource.download_storage_path && resource.download_storage_path !== 'None' && String(resource.download_storage_path).trim() !== '');
+                            const done = isResDone(dayNum, resource.title);
+                            const starred = isResStarred(dayNum, resource.title);
+                            const domainHit = resourceMatchesDomain(resource, activeDomain);
+                            const stageHit = resourceMatchesStage(resource, activeStage);
+                            const itemCls = [
+                                'resource-item',
+                                done ? 'is-done' : '',
+                                domainHit ? 'is-domain-match' : '',
+                                stageHit ? 'is-stage-match' : ''
+                            ].filter(Boolean).join(' ');
+
+                            const badges = [];
+                            if (domainHit) badges.push('<span class="res-badge is-domain"><i class="fas fa-bullseye"></i> Your Domain</span>');
+                            if (stageHit) badges.push(`<span class="res-badge is-stage">${activeStage === 'pre-result' ? 'Pre-Result Priority' : 'Post-Result Priority'}</span>`);
+                            if (resource.meta) badges.push(`<span class="res-badge is-meta">${escapeHtml(resource.meta)}</span>`);
+                            if (useAllScope) badges.push(`<span class="res-badge is-day">Day ${dayNum}</span>`);
+
+                            resourcesHTML += `
+                                <li class="${itemCls}">
+                                    <button type="button" class="res-done-btn${done ? ' is-done' : ''}" data-day="${dayNum}" data-title="${escapeHtml(resource.title)}" aria-label="${done ? 'Mark undone' : 'Mark done'}" title="${done ? 'Marked done' : 'Mark done'}"><i class="fas fa-check"></i></button>
+                                    <span class="resource-icon"><i class="${getResourceIcon(resource.type)}"></i></span>
+                                    <div class="resource-meta">
+                                        <span class="resource-title">${escapeHtml(resource.title)}</span>
+                                        ${badges.length ? `<div class="res-badges">${badges.join('')}</div>` : ''}
+                                    </div>
+                                    <div class="resource-actions">
+                                        <button type="button" class="res-star-btn${starred ? ' is-starred' : ''}" data-day="${dayNum}" data-title="${escapeHtml(resource.title)}" aria-label="${starred ? 'Remove bookmark' : 'Save bookmark'}" title="${starred ? 'Saved' : 'Save for quick access'}"><i class="${starred ? 'fas' : 'far'} fa-star"></i></button>
+                                        ${hasViewTarget ? `<button class="resource-btn resource-btn-view" data-resource="${safeResourceStr}"><i class="fas fa-eye"></i> ${viewLabel}</button>` : ''}
+                                        ${hasDownload ? `<button class="resource-btn resource-btn-download" data-resource="${safeResourceStr}"><i class="fas fa-download"></i> ${downloadLabel}</button>` : ''}
+                                    </div>
+                                </li>`;
+                        });
+                        resourcesHTML += `</ul></div>`;
+                    }
+                }
+
+                DOMElements.tabContents.resources.innerHTML = resourcesHTML;
+
+                DOMElements.tabContents.resources.querySelectorAll('.fresher-rec-btn[data-rec-video]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const targetVid = parseInt(btn.dataset.recVideo);
+                        if (!isNaN(targetVid) && targetVid !== state.currentVideoId) {
+                            await selectVideo(targetVid);
+                        }
+                    });
+                });
+
+                const nextBtn = document.getElementById('fresher-next-up-btn');
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', async () => {
+                        const targetVid = parseInt(nextBtn.dataset.nextVideo);
+                        const targetTitle = nextBtn.dataset.nextTitle;
+                        if (fresherCockpitState.filter !== 'all') {
+                            fresherCockpitState.filter = 'all';
+                            fresherCockpitState.scope = 'day';
+                        }
+                        if (!isNaN(targetVid) && targetVid !== state.currentVideoId) {
+                            await selectVideo(targetVid);
+                        } else {
+                            renderTabsAndContent();
+                        }
+                        setActiveTab('resources');
+                        highlightResourceRow(targetTitle);
+                    });
+                }
+
+                DOMElements.tabContents.resources.querySelectorAll('.fresher-stage-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        fresherCockpitState.stage = btn.dataset.stage || 'all';
+                        try { localStorage.setItem('msc_fresher_stage_v1', fresherCockpitState.stage); } catch (e) { }
+                        renderTabsAndContent();
+                    });
+                });
+
+                const domSel = document.getElementById('fresher-domain-select');
+                if (domSel) {
+                    domSel.addEventListener('change', () => {
+                        fresherCockpitState.domain = domSel.value || '';
+                        writeSharedFresherDomain(fresherCockpitState.domain);
+                        renderTabsAndContent();
+                    });
+                }
+
+                DOMElements.tabContents.resources.querySelectorAll('.fresher-chip[data-filter]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const nextF = btn.dataset.filter || 'all';
+                        fresherCockpitState.filter = nextF;
+                        if (nextF === 'all') fresherCockpitState.scope = 'day';
+                        else if (nextF === 'saved') fresherCockpitState.scope = 'all';
+                        renderTabsAndContent();
+                    });
+                });
+
+                const scopeBtn = document.getElementById('fresher-scope-toggle');
+                if (scopeBtn) {
+                    scopeBtn.addEventListener('click', () => {
+                        fresherCockpitState.scope = fresherCockpitState.scope === 'all' ? 'day' : 'all';
+                        renderTabsAndContent();
+                    });
+                }
+
+                DOMElements.tabContents.resources.querySelectorAll('.res-done-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleResDone(parseInt(btn.dataset.day), btn.dataset.title);
+                    });
+                });
+
+                DOMElements.tabContents.resources.querySelectorAll('.res-star-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleResStar(parseInt(btn.dataset.day), btn.dataset.title);
+                    });
+                });
+
+                DOMElements.tabContents.resources.querySelectorAll('.resource-btn-view').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const resource = getResourceFromElement(btn);
+                        if (resource) handleResourceClick(resource);
+                    });
+                });
+                DOMElements.tabContents.resources.querySelectorAll('.resource-btn-download').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const resource = getResourceFromElement(btn);
+                        if (resource) downloadResource(resource);
+                    });
+                });
+                return;
+            }
             const groups = {};
             currentVideo.resources.forEach(res => {
                 const groupKey = res.group || 'General Resources';
@@ -1788,6 +2331,18 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const setActiveTab = (tabId) => {
+        // A session with no resources has no Resources tab (a Day whose rows are not out yet, or a deep link to it):
+        // open its Overview instead of an empty panel with no tab selected.
+        if (tabId === 'resources') {
+            const current = typeof findVideoById === 'function' ? findVideoById(state.currentVideoId) : null;
+            const currentDay = typeof isFresherCockpit === 'function' && isFresherCockpit() && current && Array.isArray(state.courseSections)
+                ? state.courseSections.find(s => Array.isArray(s.videos) && s.videos.some(v => v.id === current.id))
+                : null;
+            const hasAnyDayRes = currentDay
+                ? currentDay.videos.some(v => Array.isArray(v.resources) && v.resources.length > 0)
+                : Boolean(current && Array.isArray(current.resources) && current.resources.length > 0);
+            if (current && !hasAnyDayRes) tabId = 'overview';
+        }
         state.activeTab = tabId;
         DOMElements.courseTabsContainer.querySelectorAll('.tab-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.tab === tabId);
@@ -2012,112 +2567,77 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const resolveStudentName = () => {
+            let name = state.user.user_metadata?.full_name || state.user.email.split('@')[0];
+            try {
+                const localProfile = localStorage.getItem('userProfileData');
+                if (localProfile) {
+                    const parsed = JSON.parse(localProfile);
+                    if (parsed.full_name) name = parsed.full_name;
+                    else if (parsed.name) name = parsed.name;
+                    else if (parsed.first_name && parsed.last_name) name = `${parsed.first_name} ${parsed.last_name}`;
+                }
+            } catch (e) { /* ignore */ }
+            return name;
+        };
 
-
-        try {
+        const renderToPdf = (imgDataUrl, fmt) => {
             const { jsPDF } = window.jspdf;
-            // A4 Landscape: 297mm x 210mm. In pixels (approx 96dpi or arbitrary units)
-            // We use 'pt' or 'px'. Let's use 'px' for easier image mapping.
-            const doc = new jsPDF({
-                orientation: 'landscape',
-                unit: 'px',
-                format: [842, 595] // Standard A4 landscape in points (1 point = 1/72 inch). 842x595 is standard A4 pt.
-            });
-
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'px', format: [842, 595] });
             const width = doc.internal.pageSize.getWidth();
             const height = doc.internal.pageSize.getHeight();
+            doc.addImage(imgDataUrl, fmt, 0, 0, width, height);
 
-            const img = new Image();
-            // Assuming the user will upload it here. Using a query param to bust cache if needed?
-            img.src = '../assets/certificate_template.png';
-            img.crossOrigin = 'Anonymous';
+            const studentName = resolveStudentName();
+            const completionTime = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+            doc.setFontSize(45);
+            doc.setFont('times', 'bold');
+            doc.setTextColor(0, 0, 0);
+            doc.text(studentName.toUpperCase(), width / 1.9, height * 0.50, { align: 'center' });
 
-            img.onload = () => {
-                doc.addImage(img, 'PNG', 0, 0, width, height);
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(0, 0, 0);
+            doc.text(`${completionTime}`, width * 0.68, height * 0.82, { align: 'center' });
 
-                let studentName = state.user.user_metadata.full_name || state.user.email.split('@')[0];
+            const prefix = state.courseSlug === 'msc-ca-freshers-program' ? 'MSC_CA_Fresher_Certificate' : 'Certificate';
+            doc.save(`${studentName.replace(/\s+/g, '_')}_${prefix}.pdf`);
+        };
 
-                // Try getting name from local storage as requested
+        const loadAsPng = (src) => new Promise((resolve, reject) => {
+            const im = new Image();
+            im.crossOrigin = 'Anonymous';
+            im.onload = () => {
                 try {
-                    const localProfile = localStorage.getItem('userProfileData');
-                    if (localProfile) {
-                        const parsed = JSON.parse(localProfile);
-                        // Check common name fields
-                        if (parsed.full_name) studentName = parsed.full_name;
-                        else if (parsed.name) studentName = parsed.name;
-                        else if (parsed.first_name && parsed.last_name) studentName = `${parsed.first_name} ${parsed.last_name}`;
-                    }
-                } catch (e) {
-                    console.error("Error reading name from localStorage", e);
-                }
-
-                const completionTime = new Date().toLocaleDateString('en-GB', {
-                    day: 'numeric', month: 'long', year: 'numeric'
-                });
-
-                // Name - Moved down to sit in the empty space
-                doc.setFontSize(45);
-                doc.setFont("times", "bold"); // Changed to Times (Serif)
-                doc.setTextColor(0, 0, 0); // Black
-                // Adjusted vertical position to ~53% (was 45%) to avoid overlap with "Presented to"
-                doc.text(studentName.toUpperCase(), width / 1.9, height * 0.50, { align: 'center' });
-
-                // Date - Moved to bottom right to match the "Date" line
-                doc.setFontSize(14);
-                doc.setFont("helvetica", "bold");
-                doc.setTextColor(0, 0, 0); // Black
-                // Positioned at ~81% height and ~75% width to sit on the line
-                doc.text(`${completionTime}`, width * 0.68, height * 0.82, { align: 'center' });
-
-                doc.save(`${studentName.replace(/\s+/g, '_')}_Certificate.pdf`);
+                    const c = document.createElement('canvas');
+                    c.width = im.naturalWidth || 1684;
+                    c.height = im.naturalHeight || 1190;
+                    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                    resolve(c.toDataURL('image/png'));
+                } catch (err) { reject(err); }
             };
+            im.onerror = reject;
+            im.src = src;
+        });
 
-            img.onerror = () => {
-                // Fallback check for JPG
-                const imgJPG = new Image();
-                imgJPG.src = '../assets/certificate_template.jpg';
-                imgJPG.crossOrigin = 'Anonymous';
-                imgJPG.onload = () => {
-                    doc.addImage(imgJPG, 'JPG', 0, 0, width, height);
-
-                    // Get name again for fallback (scoped differently)
-                    let studentNameFallback = studentName;
-
-                    // Re-calculating name for JPG path
-                    studentNameFallback = state.user.user_metadata.full_name || state.user.email.split('@')[0];
-                    try {
-                        const localProfile = localStorage.getItem('userProfileData');
-                        if (localProfile) {
-                            const parsed = JSON.parse(localProfile);
-                            if (parsed.full_name) studentNameFallback = parsed.full_name;
-                            else if (parsed.name) studentNameFallback = parsed.name;
-                            else if (parsed.first_name && parsed.last_name) studentNameFallback = `${parsed.first_name} ${parsed.last_name}`;
-                        }
-                    } catch (e) { }
-
-                    const completionTime = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-
-                    doc.setFontSize(45); doc.setFont("times", "bold"); doc.setTextColor(0, 0, 0);
-                    doc.text(studentNameFallback.toUpperCase(), width / 1.9, height * 0.50, { align: 'center' });
-
-                    doc.setFontSize(14); doc.setFont("helvetica", "bold"); doc.setTextColor(0, 0, 0);
-                    doc.text(`${completionTime}`, width * 0.68, height * 0.82, { align: 'center' });
-
-                    doc.save(`${studentNameFallback.replace(/\s+/g, '_')}_Certificate.pdf`);
-                };
-                imgJPG.onerror = () => {
-                    alert('Certificate template not found. Please ensure "certificate_template.png" or "certificate_template.jpg" exists in the assets folder.');
-                };
-            };
-
+        try {
+            const sources = state.courseSlug === 'msc-ca-freshers-program'
+                ? ['/assets/certificate-fresher.webp', '/assets/certificate_template.png', '../assets/certificate_template.png']
+                : ['/assets/certificate_template.png', '../assets/certificate_template.png', '../assets/certificate_template.jpg'];
+            let dataUrl = null;
+            for (const src of sources) {
+                try { dataUrl = await loadAsPng(src); break; } catch (_) { /* try next */ }
+            }
+            if (!dataUrl) {
+                alert('Certificate template could not be loaded. Please try again.');
+                return;
+            }
+            renderToPdf(dataUrl, 'PNG');
         } catch (e) {
-            console.error("Certificate generation failed", e);
-            alert("Failed to generate certificate functionality. Please try again.");
+            console.error('Certificate generation failed', e);
+            alert('Failed to generate certificate. Please try again.');
         }
     };
-
-    const certBtn = document.getElementById('download-certificate-btn');
-    if (certBtn) certBtn.addEventListener('click', generateCertificate);
 
     let csvTooltipElement = null;
     const attachCsvTooltipListener = (tableEl) => {
@@ -2590,7 +3110,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openResourceViewer = async (resource, type, initialPage = 1) => {
-        if (state.courseSlug === 'msc-articleship-program' && (!state.user || !state.isEnrolled)) return;
+        if (articleshipLms()?.programmeFor(state.courseSlug) && (!state.user || !state.isEnrolled)) return;
         state.pdfDoc = null; state.csvData = null; state.pdfCurrentPage = 1; state.pdfTotalPages = 1;
         const ctx = DOMElements.pdfCanvas.getContext('2d');
         ctx.clearRect(0, 0, DOMElements.pdfCanvas.width, DOMElements.pdfCanvas.height);

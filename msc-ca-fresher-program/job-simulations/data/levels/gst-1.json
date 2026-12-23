@@ -1,0 +1,827 @@
+{
+  "id": "gst-1",
+  "domain": "gst",
+  "number": 1,
+  "title": "Input credit: books against 2B",
+  "minutes": 70,
+  "learn": [
+    "How to reconcile a purchase register against GSTR-2B",
+    "How section 17(5) blocked credits and statutory provisos work",
+    "Why goods in transit in 2B must wait until physical receipt"
+  ],
+  "do": [
+    "Classify ten key purchase-register and GSTR-2B lines",
+    "Reconcile gross tax to exact eligible January ITC (₹1,49,20,810)",
+    "Draft the GSTR-3B ITC sign-off and vendor follow-up note"
+  ],
+  "case": {
+    "role": "Indirect tax associate, Tax and Regulatory (a simulation)",
+    "client": "Tamhini Drivetech Private Limited, Chakan, Pune (GSTIN 27ZHDCT5940H1Z4)",
+    "team": "Harpreet Bedi (Indirect Tax Manager)",
+    "goal": "Reconcile January 2030 books against GSTR-2B, isolate blocked credit and arrive at eligible ITC",
+    "period": "January 2030 return (worked February 2030, CGST Act rules in force today)",
+    "where": "Pune office"
+  },
+  "brief": {
+    "from": "harpreet",
+    "time": "11:00 am",
+    "messages": [
+      "Reconcile Tamhini’s January purchase register to 2B to the last rupee. Never write ‘approx’ on a GST working paper.",
+      "Watch the canteen bills, the hyphenated invoice number and the ₹1 rounding before you disallow anything. Goods in transit wait for February."
+    ]
+  },
+  "documents": [
+    {
+      "id": "mail-pallavi",
+      "type": "letter",
+      "style": "email",
+      "title": "January 2030 ITC pack from Pallavi Shinde",
+      "tab": "Client mail",
+      "from": "pallavi",
+      "to": "harpreet",
+      "date": "11-02-2030",
+      "subject": "Tamhini Maharashtra (27ZHDCT5940H1Z4) · Jan 2030 Purchase Register vs GSTR-2B",
+      "body": [
+        "Harpreet,",
+        "Sharing the January 2030 Maharashtra purchase register (1,074 lines, including supplier credit note VB/CN/2930/118 of −₹25,560 IGST from Vishwamitri Bearings) and auto-drafted GSTR-2B (1,054 lines). This simulation is set in FY 2029–30 and worked on CGST law in force today.",
+        "## Summary of full register (1,074 lines)",
+        "- Gross tax on all 1,073 purchase invoices in books: ₹1,50,57,106 (IGST ₹77,75,514; CGST ₹36,40,796; SGST ₹36,40,796).",
+        "- Supplier credit note in both books and 2B: Vishwamitri Bearings VB/CN/2930/118 (−₹25,560 IGST, rate difference on bearings).",
+        "- Clean matched lines (1,057 lines): exact match between books and 2B.",
+        "- Additional lines not in the 10-line test slice: Kolak Polypack second late-filed bill KP/2930/0880 (₹5,778 IGST, not in 2B); Hotel Nanekarwadi Grand directors’ club membership HN/2930/0875 (₹32,400 CGST+SGST, blocked u/s 17(5)); Hebbal Tooling bill HT/2930/1098 (₹6,372 IGST, in Jan 2B only, goods received 4 Feb).",
+        "- Factory headcount: ~190 regular workmen plus 120 contract workers (310 total), making a factory canteen obligatory under labour law. Tamhini bears 100% of the canteen cost."
+      ],
+      "sign": {
+        "name": "Pallavi Shinde",
+        "role": "AM, Accounts and GST, Tamhini Drivetech"
+      }
+    },
+    {
+      "id": "tbl-reco",
+      "type": "table",
+      "style": "portal",
+      "brand": "GST ITC Reconciliation · Books vs GSTR-2B (Jan 2030)",
+      "title": "Ten lines needing classification · 27ZHDCT5940H1Z4",
+      "tab": "Reco extract",
+      "meta": [
+        {
+          "label": "GSTIN",
+          "value": "27ZHDCT5940H1Z4"
+        },
+        {
+          "label": "Return Period",
+          "value": "January 2030"
+        },
+        {
+          "label": "Tolerance",
+          "value": "₹5 per bill"
+        }
+      ],
+      "check": false,
+      "columns": [
+        {
+          "key": "inv",
+          "label": "Invoice No.",
+          "mono": true
+        },
+        {
+          "key": "vendor",
+          "label": "Supplier"
+        },
+        {
+          "key": "kind",
+          "label": "Nature"
+        },
+        {
+          "key": "books_tax",
+          "label": "Books Tax (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "g2b_tax",
+          "label": "GSTR-2B Tax (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "note",
+          "label": "Facts & Portal Remarks",
+          "wrap": true
+        }
+      ],
+      "rows": [
+        {
+          "_id": "g1",
+          "inv": "KS/2930/1796",
+          "vendor": "Kharun Steels Private Limited",
+          "kind": "goods",
+          "books_tax": 50220,
+          "g2b_tax": 50220,
+          "note": "In 2B as KS-2930-1796 (hyphens instead of slashes), same ₹50,220 IGST"
+        },
+        {
+          "_id": "g2",
+          "inv": "RF/2930/2056",
+          "vendor": "Rankala Forgings Private Limited",
+          "kind": "goods",
+          "books_tax": 32904,
+          "g2b_tax": 32905,
+          "note": "2B CGST ₹16,453 vs books ₹16,452 (₹1 rounding, inside ₹5 tolerance)"
+        },
+        {
+          "_id": "g3",
+          "inv": "CA/2930/0383",
+          "vendor": "Chakan Annachhatra Caterers",
+          "kind": "canteen",
+          "books_tax": 4090,
+          "g2b_tax": 4090,
+          "note": "Factory canteen meals (one of four bills totalling ₹21,248); factory has 310 workers"
+        },
+        {
+          "_id": "g4",
+          "inv": "KP/2930/0868",
+          "vendor": "Kolak Polypack Private Limited",
+          "kind": "goods",
+          "books_tax": 5832,
+          "g2b_tax": 0,
+          "note": "Not in Jan 2B; supplier filed GSTR-1 on 14 Feb (will appear in Feb 2B)"
+        },
+        {
+          "_id": "g5",
+          "inv": "TE/2930/0657",
+          "vendor": "Talegaon Electricals",
+          "kind": "repairs",
+          "books_tax": 2664,
+          "g2b_tax": 0,
+          "note": "Not in Jan 2B; QRMP quarterly supplier did not upload via IFF"
+        },
+        {
+          "_id": "g6",
+          "inv": "PF/2930/1703",
+          "vendor": "Phillaur Fasteners Private Limited",
+          "kind": "goods",
+          "books_tax": 6102,
+          "g2b_tax": 0,
+          "note": "Reported by supplier against Tamhini’s Tamil Nadu GSTIN 33ZHDCT5940H1ZB"
+        },
+        {
+          "_id": "g7",
+          "inv": "ML/2930/1128",
+          "vendor": "Mundhwa Lubricants and Chemicals",
+          "kind": "goods",
+          "books_tax": 8190,
+          "g2b_tax": 4230,
+          "note": "Books taxable ₹45,500 (tax ₹8,190) vs 2B taxable ₹23,500 (tax ₹4,230; short ₹3,960)"
+        },
+        {
+          "_id": "g8",
+          "inv": "GT/2930/0566",
+          "vendor": "Ghorpadi Travel House",
+          "kind": "car hire",
+          "books_tax": 15480,
+          "g2b_tax": 15480,
+          "note": "In Jan 2B; hire of passenger sedan cars for visiting guests"
+        },
+        {
+          "_id": "g9",
+          "inv": "HN/2930/0880",
+          "vendor": "Hotel Nanekarwadi Grand",
+          "kind": "food and beverages",
+          "books_tax": 38520,
+          "g2b_tax": 38520,
+          "note": "In Jan 2B; food and beverages served at external dealers’ conference"
+        },
+        {
+          "_id": "g10",
+          "inv": "GA/2930/1858",
+          "vendor": "Ghanekar Alloy Steels Private Limited",
+          "kind": "goods (in transit)",
+          "books_tax": 0,
+          "g2b_tax": 52456,
+          "note": "Billed 31 Jan; truck arrived Chakan factory on 2 Feb (booked in Feb register)"
+        }
+      ]
+    },
+    {
+      "id": "tbl-all-diffs",
+      "type": "table",
+      "style": "sheet",
+      "title": "Complete list of January 2030 ITC adjustments (all lines)",
+      "tab": "Full summary",
+      "sheetName": "Jan2030_ITC",
+      "formula": "=B2+B3+B4+B5+B6",
+      "check": false,
+      "columns": [
+        {
+          "key": "grp",
+          "label": "Adjustment group"
+        },
+        {
+          "key": "bills",
+          "label": "Bills / Notes"
+        },
+        {
+          "key": "tax",
+          "label": "Tax Impact (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "grp": "Gross tax on invoices in Purchase Register",
+          "bills": "1,073 invoices",
+          "tax": 15057106
+        },
+        {
+          "grp": "Supplier credit note (Vishwamitri Bearings)",
+          "bills": "VB/CN/2930/118",
+          "tax": -25560
+        },
+        {
+          "grp": "Blocked credits u/s 17(5) (car hire, dealers’ food, club)",
+          "bills": "GT/0566 (₹15,480), HN/0880 (₹38,520), HN/0875 (₹32,400)",
+          "tax": -86400
+        },
+        {
+          "grp": "Not in Jan 2B (3 bills) + Wrong TN GSTIN (1 bill)",
+          "bills": "KP/0868 (₹5,832), KP/0880 (₹5,778), TE/0657 (₹2,664), PF/1703 (₹6,102)",
+          "tax": -20376
+        },
+        {
+          "grp": "Value mismatch short in 2B (Mundhwa Lubricants)",
+          "bills": "ML/2930/1128 (₹8,190 books vs ₹4,230 2B)",
+          "tax": -3960
+        },
+        {
+          "grp": "In Jan 2B only; goods received in February",
+          "bills": "HT/1098 (₹6,372) & GA/1858 (₹52,456); not in Jan books",
+          "tax": 0
+        }
+      ],
+      "notes": [
+        "January 2030 Maharashtra registration (27ZHDCT5940H1Z4) · All figures in ₹ · Canteen bills (₹21,248) remain inside eligible credit."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Classify ten key lines from the Purchase Register and GSTR-2B",
+      "prompt": "Review each line against GSTR-2B and CGST Act sections 16(2) and 17(5). Decide whether full ITC is claimable in January or must be held back, restricted or disallowed.",
+      "hints": [
+        "Watch the three traps that are FULLY ELIGIBLE: hyphen/slash invoice formatting, ₹1 rounding within ₹5 tolerance, and statutory factory canteen meals under section 17(5)(b) proviso.",
+        "Goods billed on 31 January that arrived on 2 February fail section 16(2)(b) (receipt of goods) in January and must wait for February."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "mail-pallavi",
+        "tbl-reco"
+      ],
+      "fields": [
+        {
+          "id": "call",
+          "kind": "choice",
+          "label": "January GSTR-3B action",
+          "gate": true,
+          "options": [
+            {
+              "id": "claim",
+              "label": "Claim full credit in Jan"
+            },
+            {
+              "id": "hold",
+              "label": "Hold / defer / restrict"
+            },
+            {
+              "id": "block",
+              "label": "Disallow (blocked u/s 17(5))"
+            }
+          ]
+        },
+        {
+          "id": "bucket",
+          "kind": "choice",
+          "label": "Reconciliation bucket",
+          "options": [
+            {
+              "id": "matched",
+              "label": "Matched / eligible credit",
+              "short": "matched"
+            },
+            {
+              "id": "missing_2b",
+              "label": "Not in Jan 2B (defer until reflected)",
+              "short": "not in 2B"
+            },
+            {
+              "id": "wrong_gstin",
+              "label": "Wrong recipient GSTIN (TN vs MH)",
+              "short": "wrong GSTIN"
+            },
+            {
+              "id": "val_diff",
+              "label": "Value short in 2B (claim lower of books/2B)",
+              "short": "value mismatch"
+            },
+            {
+              "id": "blocked",
+              "label": "Blocked credit u/s 17(5)",
+              "short": "blocked 17(5)"
+            },
+            {
+              "id": "transit",
+              "label": "In 2B only; goods in transit (claim in Feb)",
+              "short": "goods in transit"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "r1",
+          "label": "KS/2930/1796 · Kharun Steels",
+          "short": "KS/1796",
+          "docRow": {
+            "tbl-reco": "g1"
+          },
+          "answer": {
+            "call": "claim",
+            "bucket": "matched"
+          },
+          "note": "Hyphens vs slashes in invoice number only; same supplier, date and ₹50,220 IGST. Fully eligible."
+        },
+        {
+          "id": "r2",
+          "label": "RF/2930/2056 · Rankala Forgings",
+          "short": "RF/2056",
+          "docRow": {
+            "tbl-reco": "g2"
+          },
+          "answer": {
+            "call": "claim",
+            "bucket": "matched"
+          },
+          "note": "₹1 CGST rounding difference sits inside the firm’s ₹5 tolerance. Claim ₹32,904 as per books."
+        },
+        {
+          "id": "r3",
+          "label": "CA/2930/0383 · Chakan Annachhatra Caterers",
+          "short": "CA/0383",
+          "docRow": {
+            "tbl-reco": "g3"
+          },
+          "answer": {
+            "call": "claim",
+            "bucket": "matched"
+          },
+          "note": "With 310 workers, running a factory canteen is obligatory under labour law; proviso to section 17(5)(b) allows full ITC."
+        },
+        {
+          "id": "r4",
+          "label": "KP/2930/0868 · Kolak Polypack",
+          "short": "KP/0868",
+          "docRow": {
+            "tbl-reco": "g4"
+          },
+          "answer": {
+            "call": "hold",
+            "bucket": "missing_2b"
+          },
+          "note": "Supplier filed GSTR-1 on 14 Feb; absent from Jan 2B, so hold ₹5,832 under section 16(2)(aa) until Feb 2B."
+        },
+        {
+          "id": "r5",
+          "label": "TE/2930/0657 · Talegaon Electricals",
+          "short": "TE/0657",
+          "docRow": {
+            "tbl-reco": "g5"
+          },
+          "answer": {
+            "call": "hold",
+            "bucket": "missing_2b"
+          },
+          "note": "QRMP quarterly supplier did not upload via IFF; hold ₹2,664 until reflected in GSTR-2B."
+        },
+        {
+          "id": "r6",
+          "label": "PF/2930/1703 · Phillaur Fasteners",
+          "short": "PF/1703",
+          "docRow": {
+            "tbl-reco": "g6"
+          },
+          "answer": {
+            "call": "hold",
+            "bucket": "wrong_gstin"
+          },
+          "note": "Uploaded to Tamhini’s Tamil Nadu GSTIN; absent from Maharashtra 2B. Hold ₹6,102 and ask supplier to amend GSTIN."
+        },
+        {
+          "id": "r7",
+          "label": "ML/2930/1128 · Mundhwa Lubricants",
+          "short": "ML/1128",
+          "docRow": {
+            "tbl-reco": "g7"
+          },
+          "answer": {
+            "call": "hold",
+            "bucket": "val_diff"
+          },
+          "note": "Claim only ₹4,230 shown in 2B and hold ₹3,960 until supplier amends the ₹22,000 taxable shortfall."
+        },
+        {
+          "id": "r8",
+          "label": "GT/2930/0566 · Ghorpadi Travel House",
+          "short": "GT/0566",
+          "docRow": {
+            "tbl-reco": "g8"
+          },
+          "answer": {
+            "call": "block",
+            "bucket": "blocked"
+          },
+          "note": "Hire of passenger motor vehicles for visitors is permanently blocked under section 17(5)(b)(i) (₹15,480)."
+        },
+        {
+          "id": "r9",
+          "label": "HN/2930/0880 · Hotel Nanekarwadi Grand",
+          "short": "HN/0880",
+          "docRow": {
+            "tbl-reco": "g9"
+          },
+          "answer": {
+            "call": "block",
+            "bucket": "blocked"
+          },
+          "note": "Food and beverages at a dealers’ meet carry no statutory obligation and are blocked under section 17(5)(b)(i) (₹38,520)."
+        },
+        {
+          "id": "r10",
+          "label": "GA/2930/1858 · Ghanekar Alloy Steels",
+          "short": "GA/1858",
+          "docRow": {
+            "tbl-reco": "g10"
+          },
+          "answer": {
+            "call": "hold",
+            "bucket": "transit"
+          },
+          "note": "Appears in Jan 2B, but goods arrived on 2 Feb. Section 16(2)(b) bars credit until receipt; defer ₹52,456 to February."
+        }
+      ],
+      "weight": 3
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Reconcile gross purchase register tax to eligible January ITC",
+      "prompt": "Build the exact rupee-for-rupee bridge from gross purchase register tax (₹1,50,57,106) to eligible January 2030 ITC for GSTR-3B Table 4.",
+      "hints": [
+        "Include all three blocked bills (₹15,480 + ₹38,520 + ₹32,400 = ₹86,400) and all four missing/wrong-GSTIN bills (₹5,832 + ₹5,778 + ₹2,664 + ₹6,102 = ₹20,376).",
+        "Enter reductions as positive amounts in the deduction rows, then subtract them all from ₹1,50,57,106."
+      ],
+      "docs": [
+        "mail-pallavi",
+        "tbl-all-diffs"
+      ],
+      "columns": [
+        {
+          "key": "step",
+          "label": "ITC reconciliation bridge"
+        },
+        {
+          "key": "amt",
+          "label": "Amount (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "id": "cn",
+          "cells": {
+            "step": "Less: Supplier credit note (Vishwamitri Bearings)",
+            "amt": {
+              "input": true,
+              "answer": 25560,
+              "tolerance": 0,
+              "working": "VB/CN/2930/118 IGST ₹25,560"
+            }
+          }
+        },
+        {
+          "id": "blk",
+          "cells": {
+            "step": "Less: Blocked credits u/s 17(5) (all three bills)",
+            "amt": {
+              "input": true,
+              "answer": 86400,
+              "tolerance": 0,
+              "working": "15,480 + 38,520 + 32,400 = 86,400"
+            }
+          }
+        },
+        {
+          "id": "miss",
+          "cells": {
+            "step": "Less: Not in Jan 2B (three bills) + wrong TN GSTIN (one bill)",
+            "amt": {
+              "input": true,
+              "answer": 20376,
+              "tolerance": 0,
+              "working": "5,832 + 5,778 + 2,664 + 6,102 = 20,376"
+            }
+          }
+        },
+        {
+          "id": "vdiff",
+          "cells": {
+            "step": "Less: Value mismatch short in 2B (Mundhwa Lubricants)",
+            "amt": {
+              "input": true,
+              "answer": 3960,
+              "tolerance": 0,
+              "working": "8,190 − 4,230 = 3,960"
+            }
+          }
+        },
+        {
+          "id": "elig",
+          "cells": {
+            "step": "Eligible January 2030 ITC from purchase register",
+            "amt": {
+              "input": true,
+              "answer": 14920810,
+              "tolerance": 0,
+              "follow": "15057106 - {cn.amt} - {blk.amt} - {miss.amt} - {vdiff.amt}",
+              "working": "1,50,57,106 − 25,560 − 86,400 − 20,376 − 3,960 = 1,49,20,810"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "blk.amt": "Car hire ₹15,480 + dealers’ meet food ₹38,520 + directors’ club membership ₹32,400 = ₹86,400 (canteen ₹21,248 is eligible).",
+        "elig.amt": "Reconciles to the exact rupee: ₹1,49,20,810 (IGST ₹77,32,242; CGST ₹35,94,284; SGST ₹35,94,284)."
+      },
+      "weight": 6
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "CGST input-tax eligibility and blocked-credit calls",
+      "prompt": "Answer Harpreet Bedi’s three technical checks before uploading GSTR-3B.",
+      "hints": [
+        "Check section 16(2)(b) on receipt of goods and the proviso to section 17(5)(b) on obligatory employer facilities."
+      ],
+      "docs": [
+        "mail-pallavi",
+        "tbl-reco"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why factory canteen ITC is allowed while dealers’ food is blocked",
+          "text": "Why is ITC of ₹21,248 on factory canteen meals allowed when ₹38,520 on dealers’ meet food is blocked?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because canteen food is taxed at 5% whereas hotel food is taxed at 18%",
+              "why": "Tax rate does not determine section 17(5) eligibility."
+            },
+            {
+              "id": "b",
+              "text": "The proviso to section 17(5)(b) allows ITC on food where the employer is legally obliged under labour law to provide a canteen (310 factory workers)",
+              "correct": true,
+              "why": "Statutory obligation under factory labour law triggers the proviso to section 17(5)(b); dealers’ meet catering carries no statutory obligation."
+            },
+            {
+              "id": "c",
+              "text": "Because the canteen supplier is an MSME",
+              "why": "MSME status has no effect on section 17(5) blocked credits."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Treatment of goods in transit appearing in January 2B",
+          "text": "Ghanekar Alloy Steels’ ₹52,456 bill sits in January GSTR-2B, but the truck arrived on 2 February. How is it handled in January GSTR-3B?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Defer to February via Table 4(B)(2) because goods arrived after 31 January u/s 16(2)(b)",
+              "correct": true,
+              "why": "Section 16(2)(b) requires actual receipt of goods before availing credit; deferring via Table 4(B)(2) keeps 3B aligned to 2B."
+            },
+            {
+              "id": "b",
+              "text": "Claim full credit in January GSTR-3B automatically because the supplier’s invoice already reflects in January GSTR-2B",
+              "why": "Reflection in 2B alone is insufficient when goods have not been received by month-end."
+            },
+            {
+              "id": "c",
+              "text": "Permanently disallow it in Table 4(B)(1)",
+              "why": "It is a timing difference, not a permanent section 17(5) disallowance."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Correcting the Phillaur Fasteners Tamil Nadu GSTIN error",
+          "text": "Phillaur Fasteners reported ₹6,102 IGST against Tamhini’s Tamil Nadu GSTIN instead of Maharashtra. What must happen?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Claim the ₹6,102 in Tamil Nadu and transfer it manually to Maharashtra",
+              "why": "Cross-state ITC transfer between distinct registrations without cross-charge is illegal, and goods went to Chakan."
+            },
+            {
+              "id": "b",
+              "text": "Write off the tax permanently",
+              "why": "The supplier can amend B2B GSTIN in next month’s GSTR-1 within the statutory time limit."
+            },
+            {
+              "id": "c",
+              "text": "Hold credit in Maharashtra now and instruct Phillaur Fasteners to amend the recipient GSTIN to 27ZHDCT5940H1Z4 in February GSTR-1",
+              "correct": true,
+              "why": "Once amended in February GSTR-1, the invoice appears in Maharashtra GSTR-2B for valid claim."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the ITC reconciliation & vendor follow-up note",
+      "prompt": "Write the rupee-exact GSTR-3B ITC sign-off and supplier follow-up list for Mahesh Kadam and Pallavi Shinde.",
+      "hints": [
+        "Harpreet reconciles to the rupee and dislikes ‘approx’. State ₹1,49,20,810 and name every vendor action."
+      ],
+      "docs": [
+        "mail-pallavi",
+        "tbl-all-diffs"
+      ],
+      "slots": [
+        {
+          "id": "head",
+          "label": "Eligible ITC headline",
+          "options": [
+            {
+              "id": "a",
+              "text": "After reconciling all 1,074 lines of the January 2030 Maharashtra purchase register against GSTR-2B, eligible ITC is ₹1,49,20,810 (from ₹1,50,57,106 gross tax less ₹25,560 credit note and ₹1,10,736 of disallowances and holds).",
+              "correct": true,
+              "why": "Reconciles to the exact rupee with zero approximation."
+            },
+            {
+              "id": "b",
+              "text": "Eligible ITC for January 2030 is roughly ₹1.49 crore after removing most unmatched bills.",
+              "why": "Harpreet never accepts approximate numbers on a GST return sign-off."
+            }
+          ]
+        },
+        {
+          "id": "blk",
+          "label": "Blocked vs eligible section 17(5) treatment",
+          "options": [
+            {
+              "id": "a",
+              "text": "Permanently disallow ₹86,400 under section 17(5) (car hire ₹15,480, dealers’ meet food ₹38,520, directors’ club ₹32,400); retain ₹21,248 statutory factory canteen credit under the section 17(5)(b) proviso.",
+              "correct": true,
+              "why": "Separates permanent disallowances from the legally eligible canteen credit cleanly."
+            },
+            {
+              "id": "b",
+              "text": "Disallow all food, travel and canteen bills totalling ₹1,07,648 under section 17(5).",
+              "why": "Wrongly forfeits ₹21,248 of legally allowable factory canteen ITC."
+            }
+          ]
+        },
+        {
+          "id": "def",
+          "label": "Timing & goods-in-transit treatment",
+          "options": [
+            {
+              "id": "a",
+              "text": "Defer ₹58,828 appearing in January 2B for goods received in February (Ghanekar Alloy Steels ₹52,456 and Hebbal Tooling ₹6,372) via Table 4(B)(2) to reclaim in February GSTR-3B.",
+              "correct": true,
+              "why": "Complies with section 16(2)(b) and current Table 4 reporting mechanics."
+            },
+            {
+              "id": "b",
+              "text": "Avail ₹58,828 in January since both invoices sit in January 2B.",
+              "why": "Breaches section 16(2)(b) receipt-of-goods condition."
+            }
+          ]
+        },
+        {
+          "id": "fup",
+          "label": "Supplier follow-up actions",
+          "options": [
+            {
+              "id": "a",
+              "text": "Track Kolak Polypack (₹11,610) in February 2B, follow up with Talegaon Electricals (₹2,664) on quarterly filing, obtain GSTIN amendment from Phillaur Fasteners (₹6,102) and taxable-value amendment from Mundhwa Lubricants (₹3,960).",
+              "correct": true,
+              "why": "Names every exact supplier, rupee amount and required GSTR-1 amendment."
+            },
+            {
+              "id": "b",
+              "text": "Stop paying all suppliers whose bills had hyphens or ₹1 rounding differences.",
+              "why": "Kharun Steels and Rankala Forgings are already matched within policy tolerance."
+            }
+          ]
+        }
+      ],
+      "template": "{head}\n\n{blk}\n\n{def}\n\n{fup}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "harpreet",
+    "text": "Start again from the ₹1,50,57,106 register tax. Separate matched tolerance items and statutory canteen bills from blocked section 17(5) expenses and missing 2B bills."
+  },
+  "wrapPartial": {
+    "from": "harpreet",
+    "text": "Close, though re-check the statutory canteen proviso, the goods-in-transit deferral or one of the bridge deductions before we lock Table 4."
+  },
+  "wrap": {
+    "from": "harpreet",
+    "text": "Reconciled to the exact rupee: ₹1,49,20,810 eligible ITC. You saved the ₹21,248 statutory canteen credit, blocked the ₹86,400 properly and gave Pallavi a crisp vendor follow-up list."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.6,
+      "note": "Classify more purchase-register and GSTR-2B lines accurately before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Reconcile the ITC bridge figures accurately, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "From ₹1,50,57,106 gross purchase register tax, deducting the ₹25,560 credit note, ₹86,400 blocked credit, ₹20,376 missing/wrong-GSTIN bills and ₹3,960 value mismatch yields ₹1,49,20,810 eligible January ITC.",
+    "blocks": [
+      {
+        "type": "list",
+        "label": "Traps cleared cleanly",
+        "items": [
+          "Kharun Steels (KS/2930/1796 vs KS-2930-1796): punctuation only, fully matched.",
+          "Rankala Forgings (RF/2930/2056): ₹1 CGST rounding inside ₹5 tolerance.",
+          "Chakan Annachhatra Caterers (₹21,248): obligatory factory canteen for 310 workers, allowed under section 17(5)(b) proviso."
+        ]
+      },
+      {
+        "type": "note",
+        "from": "pallavi",
+        "text": "Noted. I have emailed Phillaur Fasteners and Mundhwa Lubricants for February GSTR-1 amendments and marked Ghanekar and Hebbal for February reclaim."
+      }
+    ]
+  },
+  "principles": [
+    "Eligible ITC requires both GSTR-2B reflection (section 16(2)(aa)) and physical receipt of goods (section 16(2)(b)).",
+    "Check statutory provisos under section 17(5)(b) before disallowing obligatory factory canteen expenses.",
+    "Every GSTR-2B reconciliation must tie to the exact rupee and assign a vendor amendment action to every hold."
+  ],
+  "earned": {
+    "clause": "reconciled {lines} purchase-register and GSTR-2B lines in a GST compliance simulation; identified blocked section 17(5) credits, computed eligible input credit of {elig} and drafted the filing summary",
+    "counts": {
+      "lines": {
+        "kind": "items",
+        "task": "t1",
+        "answered": "gate"
+      },
+      "elig": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "elig",
+        "col": "amt",
+        "format": "inr0"
+      }
+    },
+    "fallback": "reconciled {lines} purchase-register and GSTR-2B lines, identified blocked section 17(5) credits and computed eligible input credit in a GST simulation"
+  },
+  "interview": [
+    {
+      "q": "Walk me through how you reconcile a purchase register against GSTR-2B each month.",
+      "checking": "whether you separate matched/tolerance items, section 17(5) blocks, timing holds, wrong GSTINs and goods in transit",
+      "outline": [
+        "I reconciled {lines} exception and trap lines between books and GSTR-2B to arrive at eligible ITC.",
+        "I cleared punctuation differences, ₹1 rounding and statutory factory canteen credit under section 17(5)(b) proviso.",
+        "I blocked car hire, dealers’ food and club bills, held missing 2B bills and deferred goods in transit."
+      ]
+    },
+    {
+      "q": "If a vendor invoice appears in January GSTR-2B but goods arrive in February, can you claim ITC in January?",
+      "checking": "whether you apply section 16(2)(b) and GSTR-3B Table 4(B)(2) temporary reversal",
+      "outline": [
+        "No; section 16(2)(b) requires actual receipt of goods or services before claiming ITC.",
+        "I report the invoice in Table 4(A) and temporarily reverse it in Table 4(B)(2) in January.",
+        "Once goods arrive in February, I reclaim the credit in February GSTR-3B."
+      ]
+    }
+  ]
+}

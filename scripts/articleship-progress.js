@@ -8,6 +8,11 @@
  * - Holds the one release switch every tool reads: WORK_SIMULATION_LIVE (true from release 2; false in release 1: no tool
  *   shows, links or promises the Work Simulation), with releaseText()/releaseContent() to draw content for the release.
  *
+ * Programme: the Articleship Program by default. A CA Fresher Program page sets <html data-programme="fresher"> and loads
+ * /scripts/fresher-programme.js first (generated from the programme's data: its domains and the rows not in the course
+ * yet); the engine then keeps its own device keys (msc.fresher.*), saves account rows under tool ids "fresher-<tool>",
+ * and reads the fresher domains and release list. Node tests set globalThis.MSC_PROGRAMME = 'fresher' instead.
+ *
  * Browser: window.MSCArticleshipProgress. Node (tests): require('./scripts/articleship-progress.js').
  * API reference: msc-content/articleship-program/v3/build/tools/PLATFORM.md
  */
@@ -19,9 +24,25 @@
 })(typeof self !== 'undefined' ? self : globalThis, function (root) {
     'use strict';
 
+    function pickProgramme() {
+        try {
+            if (root.MSC_PROGRAMME === 'fresher') return 'fresher';
+            const el = root.document && root.document.documentElement;
+            if (el && el.getAttribute && el.getAttribute('data-programme') === 'fresher') return 'fresher';
+        } catch (_) { /* no document */ }
+        return 'articleship';
+    }
+    const PROGRAMME = pickProgramme();
+    const FRESHER = PROGRAMME === 'fresher' ? (root.MSCFresherProgramme ||
+        (typeof require === 'function' ? (() => { try { return require('./fresher-programme.js'); } catch (_) { return {}; } })() : {})) : null;
+    const COURSE = FRESHER ? 'msc-ca-freshers-program' : 'msc-articleship-program';
+
     const TABLE = 'articleship_tool_progress';
-    const KEY_PREFIX = 'msc.articleship.';
-    const REMOTE_FLAG = 'msc.articleship.remote';
+    const KEY_PREFIX = FRESHER ? 'msc.fresher.' : 'msc.articleship.';
+    const REMOTE_FLAG = FRESHER ? 'msc.fresher.remote' : 'msc.articleship.remote';
+    // Account rows share one table, keyed by (user, tool): a fresher tool's row is "fresher-<tool>", so the two
+    // programmes' tools of the same name never overwrite each other. The table allows [a-z0-9-]{2,40}.
+    const TOOL_PREFIX = FRESHER ? 'fresher-' : '';
     // supabase-js stores the session under sb-<first host label>-auth-token: "sb-auth-…" for auth.mystudentclub.com
     // (the live client) and the project-ref key for older pages.
     const AUTH_KEYS = ['sb-auth-auth-token', 'sb-izsggdtdiacxdsjjncdq-auth-token'];
@@ -30,7 +51,9 @@
     const ENVELOPE_VERSION = 1;
 
     // The 13 domains used everywhere (keywords, roadmaps, booklets, Work Simulation, tracker), most common first.
-    const DOMAINS = Object.freeze([
+    // A fresher page reads the programme's 18 domains from its generated data instead.
+    const DOMAINS = FRESHER ? Object.freeze((FRESHER.domains || []).map(d => Object.freeze({ slug: d.slug, label: d.label })))
+        : Object.freeze([
         { slug: 'statutory-audit', label: 'Statutory audit' },
         { slug: 'internal-audit', label: 'Internal audit, risk & IFC' },
         { slug: 'direct-tax', label: 'Direct tax' },
@@ -46,7 +69,7 @@
         { slug: 'ib-er', label: 'IB & equity research' }
     ].map(Object.freeze));
 
-    const DOMAIN_ALIASES = Object.freeze({
+    const DOMAIN_ALIASES = FRESHER ? Object.freeze(Object.assign({}, FRESHER.domainAliases || {})) : Object.freeze({
         'audit': 'statutory-audit', 'statutory': 'statutory-audit', 'stat-audit': 'statutory-audit',
         'statutory-audit-assurance': 'statutory-audit', 'assurance': 'statutory-audit',
         'ia': 'internal-audit', 'internal-audit-risk-ifc': 'internal-audit', 'internal-audit-risk-and-ifc': 'internal-audit',
@@ -79,7 +102,9 @@
     // "Read in <title>", or points a student to "<title> – Day N" while it is listed here. When a row goes into the
     // course (003 / 004 run), delete its line here: the links come back with no other change. Kept equal to the LMS
     // build (rows in lms-rows.json that are not in rows-release-1.json) by tests/articleship-release.test.cjs.
-    const ROWS_NOT_LIVE = Object.freeze([
+    // Fresher rows are named by Day and title only (the public file carries no internal row numbers).
+    const ROWS_NOT_LIVE = FRESHER ? Object.freeze((FRESHER.rowsNotLive || []).map(r => Object.freeze({ day: r.day, title: r.title })))
+        : Object.freeze([
         // Row 1.6 follows WORK_SIMULATION_LIVE (its text and links are the Work Simulation rules' job below).
         ...(WORK_SIMULATION_LIVE ? [] : [Object.freeze({ row: '1.6', day: 1, title: 'Work Simulation' })]),
         Object.freeze({ row: '2.6', day: 2, title: 'Automail' }),
@@ -109,7 +134,7 @@
         let params;
         try { params = new URL(href.trim(), 'https://www.mystudentclub.com').searchParams; } catch (error) { return false; }
         const course = params.get('course');
-        if (course && course !== 'msc-articleship-program') return false;
+        if (course && course !== COURSE) return false;
         const title = params.get('resource');
         if (!title) return false;
         const session = Number(params.get('session'));
@@ -117,7 +142,14 @@
     }
 
     // "<title> – Day N" (the programme's pointer form) or "Read in <title>", for a row that is not in the course yet.
-    const NOT_LIVE_POINTER = new RegExp('(?:\\bread in (?:the )?)?\\b(?:' + ROWS_NOT_LIVE
+    // Fresher pages: a row is matched only as a pointer, in its exact case: "<Title>, Day N", "<Title> – Day N", or
+    // after "Read in" / "Open". Its 52 titles include everyday phrases ("Education Section", "Offer Mails"), so the bare
+    // title, any case, would empty plain sentences. The Articleship pattern below is unchanged.
+    const FRESHER_TITLES = ROWS_NOT_LIVE.map(row => row.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const NOT_LIVE_POINTER = FRESHER ? (ROWS_NOT_LIVE.length === 0 ? /(?!)/ : new RegExp(
+        '(?:\\b[Rr]ead in (?:the )?|\\b[Oo]pen (?:the )?)(?:' + FRESHER_TITLES + ')\\b(?:,?\\s*(?:[–—-]\\s*)?Day\\s*\\d\\b)?' +
+        '|\\b(?:' + FRESHER_TITLES + ')(?:,\\s*Day\\s*\\d\\b|\\s*[–—-]\\s*Day\\s*\\d\\b)')) :
+        !ROWS_NOT_LIVE.some(row => row.row !== '1.6') ? /(?!)/ : new RegExp('(?:\\bread in (?:the )?)?\\b(?:' + ROWS_NOT_LIVE
         .filter(row => row.row !== '1.6')
         .map(row => row.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
         .join('|') + ')(?:\\s*[–—-]\\s*Day\\s*\\d\\b|(?=[\\s.,;:)]|$)(?!\\s+tracker))', 'i');
@@ -363,7 +395,12 @@
     }
 
     function isValidTool(tool) {
-        return typeof tool === 'string' && /^[a-z0-9][a-z0-9-]{1,39}$/.test(tool);
+        return typeof tool === 'string' && /^[a-z0-9][a-z0-9-]{1,39}$/.test(tool) && TOOL_PREFIX.length + tool.length <= 40;
+    }
+
+    /** The tool id of the account row (the device key stays KEY_PREFIX + tool). */
+    function remoteTool(tool) {
+        return TOOL_PREFIX + tool;
     }
 
     function storageKey(tool) {
@@ -569,7 +606,7 @@
             const version = editVersion;
             try {
                 const { data, error } = await client.from(TABLE)
-                    .upsert({ user_id: userId, tool, data: envelope.data }, { onConflict: 'user_id,tool' })
+                    .upsert({ user_id: userId, tool: remoteTool(tool), data: envelope.data }, { onConflict: 'user_id,tool' })
                     .select('updated_at').single();
                 if (error) {
                     if (isMissingTableError(error)) markMissing(); else remoteState = 'error';
@@ -615,7 +652,7 @@
                 emit('account-switch');
             }
             try {
-                const { data, error } = await client.from(TABLE).select('data, updated_at').eq('tool', tool).maybeSingle();
+                const { data, error } = await client.from(TABLE).select('data, updated_at').eq('tool', remoteTool(tool)).maybeSingle();
                 if (error) {
                     if (isMissingTableError(error)) markMissing(); else remoteState = 'error';
                     return 'local';
@@ -805,7 +842,7 @@
     }
 
     return Object.freeze({
-        TABLE, KEY_PREFIX, SETTINGS_TOOL, MAX_BYTES, DOMAINS, SITUATIONS,
+        PROGRAMME, COURSE, TABLE, KEY_PREFIX, TOOL_PREFIX, remoteTool, SETTINGS_TOOL, MAX_BYTES, DOMAINS, SITUATIONS,
         WORK_SIMULATION_LIVE, workSimulationLive, mentionsWorkSimulation, isWorkSimulationLink, withoutWorkSimulation,
         releaseText, releaseContent, ROWS_NOT_LIVE, isRowLive, isNotLiveRowLink, namesNotLiveRow, withoutNotLiveRows,
         normaliseDomain, domainLabel, isValidTool, storageKey, isMissingTableError, reconcile,

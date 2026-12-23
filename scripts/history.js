@@ -1,5 +1,6 @@
 import { getDaysAgo } from './date-utils.js';
 import { unlockJobDetails, getCachedUnlockedJob } from './browser-guard.js';
+import { openApplyLinks } from './apply-links.js';
 
 function isSalaryDisclosed(val) {
     if (!val) return false;
@@ -73,7 +74,7 @@ async function prefetchEnrollmentStatus(userId) {
         if (hasAny) {
             const [r1, r2] = await Promise.all([
                 supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).eq('course', 'industrial-training-mastery'),
-                supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).eq('course', 'msc-ca-freshers-program')
+                supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).in('course', ['msc-ca-freshers-program', 'msc-ca-freshers-program-legacy'])
             ]);
             enrollmentStatusCache.industrialTraining = (r1.count || 0) > 0;
             enrollmentStatusCache.freshers = (r2.count || 0) > 0;
@@ -735,7 +736,8 @@ function showJobModal(application) {
             // If the browser blocks the new tab, the links stay in the popup below with Open buttons.
             if (applyHref) {
                 if (applyHref.startsWith('mailto:')) window.location.href = applyHref;
-                else window.open(applyHref, '_blank', 'noopener');
+                // Several comma-separated links: each opens in its own tab.
+                else openApplyLinks(unlocked.applicationId, applyHref, null);
             }
 
             const newApp = { ...application, applied_at: new Date().toISOString() };

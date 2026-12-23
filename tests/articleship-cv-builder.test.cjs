@@ -742,12 +742,10 @@ test('stage: thumbnails show each design\'s applicant while the CV is blank; exp
     s.click('[data-action=example]');
     assert.equal(s.S.previewSource('articleship-layout-profile-sidebar'), null, 'once a starter is chosen, thumbnails show the student\'s CV');
 
-    const frame = new JSDOM('<!doctype html><body><div id="cv-page"><div data-msc-program-brand="header">MSC Articleship Program | Design 1</div><h1>Riya Shah</h1><div data-msc-program-brand="footer">CA Padam Bhansali | My Student Club</div></div></body>').window.document;
-    const html = s.S.exportHtml(frame);
-    assert.doesNotMatch(html, /data-msc-program-brand|CA Padam Bhansali/);
-    assert.match(html, /Riya Shah/);
-    assert.equal(frame.querySelectorAll('[data-msc-program-brand]').length, 2, 'the preview keeps them');
-    assert.equal(s.S.exportHtml(new JSDOM('<p>plain</p>').window.document), null, 'other CVs export exactly as before');
+    const exported = s.S.exportData({ personal: { name: 'Riya Shah' } });
+    assert.equal(exported.omitProgramBrand, true, 'the CV a firm receives carries no programme lines');
+    assert.equal(exported.personal.name, 'Riya Shah');
+    assert.equal(s.S.exportData(null), null, 'no data, nothing to mark');
 });
 
 // ---------- The CV Builder page wiring ----------
@@ -763,7 +761,7 @@ test('the CV Builder page ships no Articleship assets; the lazy loader adds them
     assert.ok(order.every(index => index >= 0), 'all four scripts');
     assert.deepEqual([...order].sort((a, b) => a - b), order, 'in order');
     assert.match(feature, /\/articleship-program\/cv-builder\/stage\.css/);
-    ['blankCv', 'init', 'renderTemplateCards', 'previewSource', 'theme', 'layoutName', 'onChange', 'exportHtml']
+    ['blankCv', 'init', 'renderTemplateCards', 'previewSource', 'theme', 'layoutName', 'onChange', 'exportData']
         .forEach(hook => assert.match(script, new RegExp(`MSCArticleshipStage\\?\\.${hook}\\?\\.\\(`), hook));
 });
 

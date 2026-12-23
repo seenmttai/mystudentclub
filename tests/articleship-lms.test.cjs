@@ -302,14 +302,16 @@ test('Articleship resource rows stay compact on a phone without changing other c
     const compact = slug => courseFunction('isCompactResourceCourse', { state: { courseSlug: slug } })();
     assert.equal(compact('msc-articleship-program'), true);
     assert.equal(compact('industrial-training-mastery'), false);
-    assert.equal(compact('msc-ca-freshers-program'), false);
+    // The CA Fresher Program is a new-style course too (relaunch, Nov 2026); its earlier batch keeps the old rows.
+    assert.equal(compact('msc-ca-freshers-program'), true);
+    assert.equal(compact('msc-ca-freshers-program-legacy'), false);
 });
 
 test('deep links select only an enrolled Articleship session and a programme PDF on it', () => {
     const rows = fullCourse();
     const state = { courseSlug: 'msc-articleship-program', user: { id: 'student' }, isEnrolled: true };
     const window = { location: { search: '' } };
-    const target = courseFunction('getArticleshipResourceTarget', { state, window, URLSearchParams,
+    const target = courseFunction('getArticleshipResourceTarget', { state, window, URLSearchParams, articleshipLms: () => LMS,
         findVideoById: id => rows.find(row => row.video_number === id) });
     window.location.search = '?course=msc-articleship-program&session=2&resource=Choose%20your%20CV&page=5';
     let result = target();
@@ -349,7 +351,7 @@ test('deep links select only an enrolled Articleship session and a programme PDF
     assert.equal(target(), null);
     // v2 paths (rows not yet replaced) still pass; a path that climbs out never does
     state.courseSlug = 'msc-articleship-program';
-    const v2 = courseFunction('getArticleshipResourceTarget', { state, window, URLSearchParams, findVideoById: () => ({ id: 6, resources: [
+    const v2 = courseFunction('getArticleshipResourceTarget', { state, window, URLSearchParams, articleshipLms: () => LMS, findVideoById: () => ({ id: 6, resources: [
         { title: 'Old', view_storage_path: 'articleship-program-v2/day-5/domain-roadmaps/MSC Domain Roadmaps.pdf' },
         { title: 'Climb', view_storage_path: 'articleship-program-v3/day-1/../../secret.pdf' }] }) });
     window.location.search = '?session=6&resource=Old';

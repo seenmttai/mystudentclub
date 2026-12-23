@@ -1,0 +1,701 @@
+{
+  "id": "mc-1",
+  "domain": "mc",
+  "number": 1,
+  "title": "Why did the margin fall: issue tree and one slide",
+  "minutes": 70,
+  "learn": [
+    "How to decompose a 4-point EBITDA margin drop into a MECE tree",
+    "How to triangulate a regional market size top-down and bottom-up",
+    "How to write an answer-first executive slide with a Monday plan"
+  ],
+  "do": [
+    "Build the 4.0-point margin bridge and two-way market sizing",
+    "Map six P&L movers onto a MECE issue tree",
+    "Build the one-slide headline, facts and Monday action plan"
+  ],
+  "case": {
+    "role": "Business consulting associate, Consulting (a simulation)",
+    "client": "Khamang Foods Private Limited, Ranjangaon, Pune (₹506 cr packaged snacks)",
+    "team": "Arnav Chatterjee (Business Consulting Manager)",
+    "goal": "Diagnose the 4.0-point EBITDA margin drop, size the extruded-snacks market two ways and build one boardroom slide",
+    "period": "FY 2029–30 vs FY 2028–29 diagnostic (May 2030)",
+    "where": "Pune office"
+  },
+  "brief": {
+    "from": "arnav",
+    "time": "9:15 am",
+    "messages": [
+      "Shrirang wants to know which rupee of margin went where; and what to do on Monday. Put the answer in the headline.",
+      "Bridge the 4.0-point EBITDA fall cleanly, size the West India extruded market both top-down and bottom-up, and bring me one tight slide."
+    ]
+  },
+  "documents": [
+    {
+      "id": "memo-mc",
+      "type": "letter",
+      "style": "memo",
+      "title": "Diagnostic brief · Why did Khamang’s EBITDA margin fall 4.0 points?",
+      "tab": "Case brief",
+      "letterhead": "Gokarn Varadarajan & Co LLP · Business Consulting",
+      "from": "arnav",
+      "to": "shrirang",
+      "date": "13-05-2030",
+      "ref": "GV/KF/29-30/MC-01",
+      "subject": "Khamang Foods · FY 2029–30 Margin Diagnostic & Extruded Market Sizing",
+      "body": [
+        "This simulation is set in May 2030 (comparing FY 2029–30 against FY 2028–29) and worked on consulting diagnostic frameworks in force today.",
+        "## Client question",
+        "Revenue grew 8.1% from ₹468.00 crore to ₹506.00 crore in FY 2029–30, yet EBITDA fell ₹15.84 crore (₹54.29 cr -> ₹38.45 cr) and EBITDA margin dropped 4.0 percentage points (11.6% -> 7.6%). MD Shrirang Ghaisas wants to know exactly where every rupee of margin went and what to do on Monday.",
+        "## Operational facts from plant & sales interviews",
+        "- A 3% price increase on namkeen and farsan planned for July 2029 was delayed until 1 January 2030 while palm oil, besan and groundnut prices surged.",
+        "- The extruded-snacks line (commissioned March 2029) ran at 46% capacity utilisation in FY 2029–30 (needs ~70% to absorb fixed overheads & second-shift wages), causing yield loss and wastage to more than double (₹247L -> ₹523L).",
+        "- Quick commerce doubled its share of sales (5% -> 10%), but carries ~3× the trade spend % of general trade.",
+        "- Two new regional depots (Hubballi and Surat) opened during the year, pushing freight per tonne up 9%.",
+        "- Advertising spend was cut in H2 (₹1,451L -> ₹1,417L; 3.10% -> 2.80% of sales) to protect short-term profit.",
+        "## West India extruded-snacks market sizing inputs (level-specific field data)",
+        "- Top-down: 3.20 crore urban households in West India (MH, GJ, GA, KA-North); 45% buy packaged extruded snacks; average consumer spend ₹1,250/household/year; manufacturer realisation = 70% of MRP.",
+        "- Bottom-up: 4,00,000 kirana, modern-trade & quick-commerce dark-store points in the region; 60% stock extruded snacks; average wholesale purchase ₹49,500/outlet/year."
+      ],
+      "sign": {
+        "name": "Arnav Chatterjee",
+        "role": "Manager, Business Consulting"
+      }
+    },
+    {
+      "id": "tbl-pl",
+      "type": "table",
+      "style": "sheet",
+      "title": "Khamang Foods · Two-year EBITDA & Cost % of Revenue (₹ lakh)",
+      "tab": "Margin pack",
+      "sheetName": "MarginBridge",
+      "formula": "=C2/50600*100-B2/46800*100",
+      "check": false,
+      "columns": [
+        {
+          "key": "line",
+          "label": "P&L Cost / Profit Line"
+        },
+        {
+          "key": "y29",
+          "label": "FY29 (₹ L)",
+          "format": "num"
+        },
+        {
+          "key": "p29",
+          "label": "FY29 % Rev",
+          "format": "pct2"
+        },
+        {
+          "key": "y30",
+          "label": "FY30 (₹ L)",
+          "format": "num"
+        },
+        {
+          "key": "p30",
+          "label": "FY30 % Rev",
+          "format": "pct2"
+        }
+      ],
+      "rows": [
+        {
+          "line": "Revenue",
+          "y29": 46800,
+          "p29": 100.0,
+          "y30": 50600,
+          "p30": 100.0
+        },
+        {
+          "_id": "c1",
+          "line": "Raw & packing materials",
+          "y29": 28207,
+          "p29": 60.27,
+          "y30": 31659,
+          "p30": 62.57
+        },
+        {
+          "_id": "c2",
+          "line": "Yield loss, wastage & stock movement",
+          "y29": 247,
+          "p29": 0.53,
+          "y30": 523,
+          "p30": 1.03
+        },
+        {
+          "_id": "c3",
+          "line": "Employee cost",
+          "y29": 3510,
+          "p29": 7.5,
+          "y30": 3896,
+          "p30": 7.7
+        },
+        {
+          "_id": "c4",
+          "line": "Trade schemes & distributor incentives",
+          "y29": 2621,
+          "p29": 5.6,
+          "y30": 3239,
+          "p30": 6.4
+        },
+        {
+          "_id": "c5",
+          "line": "Freight outward",
+          "y29": 2293,
+          "p29": 4.9,
+          "y30": 2732,
+          "p30": 5.4
+        },
+        {
+          "_id": "c6",
+          "line": "Advertising & sales promotion",
+          "y29": 1451,
+          "p29": 3.1,
+          "y30": 1417,
+          "p30": 2.8
+        },
+        {
+          "line": "All other operating expenses (power, repairs, rent, travel, misc)",
+          "y29": 3042,
+          "p29": 6.5,
+          "y30": 3289,
+          "p30": 6.5
+        },
+        {
+          "_class": "total",
+          "line": "EBITDA",
+          "y29": 5429,
+          "p29": 11.6,
+          "y30": 3845,
+          "p30": 7.6
+        }
+      ],
+      "notes": [
+        "All figures in ₹ lakh · Points of margin lost = FY30 cost % minus FY29 cost % (a lower cost % like advertising is a negative loss = margin gain)."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Build the 4.0-point margin bridge and two-way market sizing",
+      "prompt": "Compute exact EBITDA margin points lost (or gained, negative) for the key cost drivers and size the West India extruded-snacks manufacturer market both top-down and bottom-up (₹ crore).",
+      "hints": [
+        "Points lost = FY30 % of revenue − FY29 % of revenue. Advertising dropped from 3.10% to 2.80%, so enter −0.30 (helped margin!).",
+        "Top-down = 3.20 cr × 45% × ₹1,250 × 70% = ₹1,260 cr; Bottom-up = 4,00,000 × 60% × ₹49,500 = ₹1,188 cr."
+      ],
+      "docs": [
+        "memo-mc",
+        "tbl-pl"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "Diagnostic Bridge / Market Sizing Line"
+        },
+        {
+          "key": "val",
+          "label": "Value (pts / ₹ cr)",
+          "format": "num",
+          "signed": true
+        }
+      ],
+      "rows": [
+        {
+          "id": "mat",
+          "cells": {
+            "line": "Materials inflation & delayed pricing (margin pts lost)",
+            "val": {
+              "input": true,
+              "answer": 2.3,
+              "tolerance": 0.03,
+              "working": "62.57% − 60.27% = +2.30 pts"
+            }
+          }
+        },
+        {
+          "id": "yld",
+          "cells": {
+            "line": "Yield loss & wastage on extruded line (margin pts lost)",
+            "val": {
+              "input": true,
+              "answer": 0.5,
+              "tolerance": 0.03,
+              "working": "1.03% − 0.53% = +0.50 pts (0.51 exact)"
+            }
+          }
+        },
+        {
+          "id": "trd",
+          "cells": {
+            "line": "Trade schemes & quick-commerce mix (margin pts lost)",
+            "val": {
+              "input": true,
+              "answer": 0.8,
+              "tolerance": 0.03,
+              "working": "6.40% − 5.60% = +0.80 pts"
+            }
+          }
+        },
+        {
+          "id": "frt",
+          "cells": {
+            "line": "Freight outward / new depots (margin pts lost)",
+            "val": {
+              "input": true,
+              "answer": 0.5,
+              "tolerance": 0.03,
+              "working": "5.40% − 4.90% = +0.50 pts"
+            }
+          }
+        },
+        {
+          "id": "adv",
+          "cells": {
+            "line": "Advertising cut in H2 (signed: negative = margin gain)",
+            "val": {
+              "input": true,
+              "answer": -0.3,
+              "tolerance": 0.03,
+              "working": "2.80% − 3.10% = −0.30 pts (helped)"
+            }
+          }
+        },
+        {
+          "id": "td",
+          "cells": {
+            "line": "West India extruded snacks; Top-down manufacturer market (₹ cr)",
+            "val": {
+              "input": true,
+              "answer": 1260,
+              "tolerance": 5,
+              "working": "3.20 cr × 45% × 1,250 × 70% = ₹1,260 cr"
+            }
+          }
+        },
+        {
+          "id": "bu",
+          "cells": {
+            "line": "West India extruded snacks; Bottom-up manufacturer market (₹ cr)",
+            "val": {
+              "input": true,
+              "answer": 1188,
+              "tolerance": 5,
+              "working": "4,00,000 × 60% × 49,500 = ₹1,188 cr"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "adv.val": "Advertising fell 30 bps, partially offsetting 4.30 pts of gross operational margin erosion (net 4.00 pts).",
+        "bu.val": "Top-down (₹1,260 cr) and bottom-up (₹1,188 cr) triangulate within 6%; Khamang’s ₹68.31 cr extruded sales hold only ~5.5% regional share, proving demand headroom to lift utilisation from 46% to 70%."
+      },
+      "weight": 4
+    },
+    {
+      "id": "t2",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Structure the six margin causes into a MECE issue tree",
+      "prompt": "Map each of the six P&L movers onto its mutually exclusive, collectively exhaustive (MECE) issue-tree branch and indicate whether it hurt or helped FY 2029–30 EBITDA margin.",
+      "hints": [
+        "Only advertising helped margin (−0.30 pts cost); the other five drove 4.30 pts of gross margin erosion."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "memo-mc",
+        "tbl-pl"
+      ],
+      "fields": [
+        {
+          "id": "impact",
+          "kind": "choice",
+          "label": "Margin direction",
+          "gate": true,
+          "options": [
+            {
+              "id": "hurt",
+              "label": "Eroded EBITDA margin"
+            },
+            {
+              "id": "help",
+              "label": "Supported EBITDA margin"
+            }
+          ]
+        },
+        {
+          "id": "branch",
+          "kind": "choice",
+          "label": "MECE issue-tree branch",
+          "options": [
+            {
+              "id": "pricing",
+              "label": "Input costs & pricing lag"
+            },
+            {
+              "id": "plant",
+              "label": "Plant utilisation & yield"
+            },
+            {
+              "id": "channel",
+              "label": "Channel mix & trade spend"
+            },
+            {
+              "id": "logistics",
+              "label": "Distribution & freight"
+            },
+            {
+              "id": "brand",
+              "label": "Brand & advertising spend"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "m1",
+          "label": "Materials (+2.30 pts): oil, besan, groundnut up; hike delayed to Jan",
+          "short": "Materials",
+          "docRow": {
+            "tbl-pl": "c1"
+          },
+          "answer": {
+            "impact": "hurt",
+            "branch": "pricing"
+          },
+          "note": "Single largest driver (57% of net fall): unrecovered input inflation from delaying the 3% price hike six months."
+        },
+        {
+          "id": "m2",
+          "label": "Yield loss & wastage (+0.51 pts): extruded line at 46% capacity",
+          "short": "Yield loss",
+          "docRow": {
+            "tbl-pl": "c2"
+          },
+          "answer": {
+            "impact": "hurt",
+            "branch": "plant"
+          },
+          "note": "Low batch utilisation on the new extruded line doubled wastage from 0.53% to 1.03% of sales."
+        },
+        {
+          "id": "m3",
+          "label": "Employee cost (+0.20 pts): extruded second shift under-absorbed",
+          "short": "Second shift",
+          "docRow": {
+            "tbl-pl": "c3"
+          },
+          "answer": {
+            "impact": "hurt",
+            "branch": "plant"
+          },
+          "note": "Fixed labour on the under-utilised extruded line dragged EBITDA margin by 20 bps."
+        },
+        {
+          "id": "m4",
+          "label": "Trade schemes (+0.80 pts): quick commerce doubled share",
+          "short": "Trade schemes",
+          "docRow": {
+            "tbl-pl": "c4"
+          },
+          "answer": {
+            "impact": "hurt",
+            "branch": "channel"
+          },
+          "note": "Quick-commerce trade spend is nearly 3× general trade’s, adding 80 bps to scheme cost as mix shifted."
+        },
+        {
+          "id": "m5",
+          "label": "Freight outward (+0.50 pts): Hubballi & Surat depots, +9% rate/tonne",
+          "short": "Freight",
+          "docRow": {
+            "tbl-pl": "c5"
+          },
+          "answer": {
+            "impact": "hurt",
+            "branch": "logistics"
+          },
+          "note": "Sub-scale depot dispatches and higher per-tonne freight added 50 bps."
+        },
+        {
+          "id": "m6",
+          "label": "Advertising (−0.30 pts): brand spend cut in H2",
+          "short": "Advertising",
+          "docRow": {
+            "tbl-pl": "c6"
+          },
+          "answer": {
+            "impact": "help",
+            "branch": "brand"
+          },
+          "note": "Cutting advertising protected 30 bps in H2, masking 4.30 pts of underlying operational erosion."
+        }
+      ],
+      "weight": 5
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Consulting prioritisation and Monday-morning calls",
+      "prompt": "Answer Arnav Chatterjee’s three executive-communication questions before building the client slide.",
+      "hints": [
+        "Arnav wants the answer in the headline and asks: ‘So what should they do on Monday?’"
+      ],
+      "docs": [
+        "memo-mc",
+        "tbl-pl"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why cutting advertising further is the wrong fix",
+          "text": "Advertising was the only line that helped margin (−0.30 pts). Why should Khamang NOT cut advertising further to recover the remaining 4.0 points?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Indian Accounting Standards classify brand advertising as a committed fixed cost that cannot be trimmed mid-year",
+              "why": "Advertising is discretionary, not legally fixed; the risk is commercial."
+            },
+            {
+              "id": "b",
+              "text": "Starving brand pull weakens namkeen pricing power and slows extruded-line volume ramp",
+              "correct": true,
+              "why": "Cutting brand spend masks symptoms while hurting the exact volume and pricing levers that recover 3+ points."
+            },
+            {
+              "id": "c",
+              "text": "Because advertising is tax-deductible at 200%",
+              "why": "No 200% tax deduction exists for advertising."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "What two-way market sizing proves for the extruded line",
+          "text": "Both top-down (₹1,260 cr) and bottom-up (₹1,188 cr) show a ~₹1,200+ crore West India extruded-snacks market vs Khamang’s ₹68.31 cr sales. What does that prove?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Khamang holds ~5.5% regional share, proving demand headroom exists to lift extruded utilisation from 46% to 70% through focused distribution rather than shutting the line",
+              "correct": true,
+              "why": "Shows the 46% utilisation problem is a go-to-market execution gap, not a saturated market."
+            },
+            {
+              "id": "b",
+              "text": "The extruded market is too small and Khamang must scrap the new machine",
+              "why": "A ₹1,200 cr regional market easily supports adding ₹35 cr of extruded sales to reach 70% utilisation."
+            },
+            {
+              "id": "c",
+              "text": "Khamang already dominates 50% of West India",
+              "why": "₹68.31 cr ÷ ₹1,224 cr ≈ 5.6% share, not 50%."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Which two levers recover the biggest slice of margin fastest",
+          "text": "Which two Monday-morning actions address the largest share (3.1 points) of the 4.0-point margin loss?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Shutting Hubballi depot and firing head-office staff",
+              "why": "Freight is only 0.50 pts and head-office wages are not the issue."
+            },
+            {
+              "id": "b",
+              "text": "Cutting advertising to zero and stopping quick-commerce sales",
+              "why": "Destroys brand demand and fast-growing digital distribution."
+            },
+            {
+              "id": "c",
+              "text": "Enforcing quarterly input-indexed pricing/grammage governance (2.30 pts) and introducing quick-commerce exclusive packs with capped scheme ROI (0.80 pts)",
+              "correct": true,
+              "why": "Materials/pricing (2.30 pts) plus channel trade spend (0.80 pts) directly attack 3.10 pts of the 4.30 pts gross fall."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Build the Executive Summary Slide (headline, supporting facts and Monday plan)",
+      "prompt": "Draft the single boardroom slide for MD Shrirang Ghaisas: action headline first, three data-backed facts and a concrete Monday action plan.",
+      "hints": [
+        "Consulting slides put the answer in the action title, never a label like ‘Margin Analysis’."
+      ],
+      "docs": [
+        "memo-mc",
+        "tbl-pl"
+      ],
+      "slots": [
+        {
+          "id": "hl",
+          "label": "Slide action-title headline",
+          "options": [
+            {
+              "id": "a",
+              "text": "Delayed pricing (+2.3 pts), quick-commerce trade spend (+0.8 pts) and extruded under-utilisation (+0.7 pts) drove a 4.0-pt EBITDA drop; disciplined pricing, QC pack-mix and extruded volume can recover >3 pts.",
+              "correct": true,
+              "why": "Answer-first action title stating exact causes and the quantified recovery path."
+            },
+            {
+              "id": "b",
+              "text": "FY 2029–30 EBITDA Margin Analysis; Khamang Foods Private Limited",
+              "why": "Topic label, not an action headline; Arnav sends label-only slides back."
+            }
+          ]
+        },
+        {
+          "id": "f1",
+          "label": "Fact 1: Pricing & materials (2.30 pts)",
+          "options": [
+            {
+              "id": "a",
+              "text": "Fact 1 (Input-price lag): Holding namkeen/farsan prices until 1 January while palm oil, besan and groundnut rose expanded materials from 60.27% to 62.57% of sales (−2.30 pts, 57% of net EBITDA drop).",
+              "correct": true,
+              "why": "Sharp, quantified and links exact delay to exact margin points."
+            },
+            {
+              "id": "b",
+              "text": "Fact 1: Raw material prices rose slightly across the industry.",
+              "why": "No numbers and misses the six-month self-inflicted pricing delay."
+            }
+          ]
+        },
+        {
+          "id": "f2",
+          "label": "Fact 2: Channel mix & extruded plant (1.51 pts)",
+          "options": [
+            {
+              "id": "a",
+              "text": "Fact 2 (Channel & plant drag): Quick commerce doubled to 10% of sales at ~3× GT trade spend (−0.80 pts), while the extruded line ran at 46% capacity vs 70% breakeven (−0.71 pts across yield and second shift) despite a ~₹1,200 cr West India market (only ~5.5% share).",
+              "correct": true,
+              "why": "Combines channel trade spend, plant utilisation and two-way market sizing cleanly."
+            },
+            {
+              "id": "b",
+              "text": "Fact 2: Advertising cuts caused most of the margin drop.",
+              "why": "Advertising actually helped margin by +0.30 pts."
+            }
+          ]
+        },
+        {
+          "id": "mon",
+          "label": "Fact 3 & Monday action plan",
+          "options": [
+            {
+              "id": "a",
+              "text": "Fact 3 & Monday plan: Freight added −0.50 pts (two new depots) while H2 ad cuts masked +0.30 pts. Starting Monday: (1) trigger automatic grammage/price review whenever oil/besan moves >3%, (2) launch QC-exclusive ₹99/₹149 packs with capped 9% trade spend, and (3) run a 90-day distributor push to lift extruded utilisation past 70%.",
+              "correct": true,
+              "why": "Answers Arnav’s exact test: concrete, numbered Monday actions tied to every major leak."
+            },
+            {
+              "id": "b",
+              "text": "Monday plan: Form a committee to study margins over the next six months.",
+              "why": "Zero concrete operational action."
+            }
+          ]
+        }
+      ],
+      "template": "{hl}\n\n{f1}\n\n{f2}\n\n{mon}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "arnav",
+    "text": "Re-work the percentage-of-revenue bridge from the P&L pack first (FY30 % minus FY29 %), then check both top-down and bottom-up extruded market sizing."
+  },
+  "wrapPartial": {
+    "from": "arnav",
+    "text": "Good structure, though check the sign on advertising (−0.30 pts helped margin) or tighten the market sizing math before we put this in front of Shrirang."
+  },
+  "wrap": {
+    "from": "arnav",
+    "text": "Boardroom-ready slide. Action headline up front, all 4.0 points reconciled including the −0.30 pt advertising offset, two-way market sizing triangulated within 6%, and three sharp Monday actions."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.5,
+      "note": "Compute more margin-bridge and market-sizing figures accurately before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.6,
+      "note": "Map more issue-tree drivers and directions accurately before passing."
+    }
+  ],
+  "model": {
+    "intro": "EBITDA margin fell 4.0 points (11.6% -> 7.6%) from 4.30 pts gross erosion (materials 2.30, trade schemes 0.80, yield 0.51, freight 0.50, labour 0.20) partially masked by a −0.30 pt H2 ad cut; West India extruded market (~₹1,188–₹1,260 cr) supports lifting utilisation past 70%.",
+    "blocks": [
+      {
+        "type": "list",
+        "label": "Three Monday actions for Shrirang Ghaisas",
+        "items": [
+          "Index namkeen/farsan pricing & pack grammage automatically to palm oil/besan spikes (>3% move).",
+          "Create QC-exclusive ₹99/₹149 packs with capped 9% trade spend instead of discounting general-trade SKUs.",
+          "Run a 90-day regional distributor drive (West India market ~₹1,200 cr, Khamang share ~5.5%) to push extruded utilisation from 46% to 70%."
+        ]
+      },
+      {
+        "type": "note",
+        "from": "shrirang",
+        "text": "Now I can see where every single rupee went. Let us lock the quick-commerce pack architecture and extruded distributor target on Monday morning."
+      }
+    ]
+  },
+  "principles": [
+    "Decompose margin erosion into a MECE bridge where every basis point adds up to the headline drop.",
+    "Always triangulate market sizing two independent ways (top-down and bottom-up) to stress-test growth plans.",
+    "Lead every consulting slide with an answer-first action headline and close with concrete Monday actions."
+  ],
+  "earned": {
+    "clause": "prepared a MECE margin-leakage bridge and two-way market sizing (₹{td} cr / ₹{bu} cr) in a management consulting simulation; drafted the executive slide and Monday action plan",
+    "counts": {
+      "td": {
+        "kind": "cell",
+        "task": "t1",
+        "row": "td",
+        "col": "val"
+      },
+      "bu": {
+        "kind": "cell",
+        "task": "t1",
+        "row": "bu",
+        "col": "val"
+      },
+      "drvs": {
+        "kind": "items",
+        "task": "t2",
+        "answered": "gate"
+      }
+    },
+    "fallback": "prepared a MECE EBITDA margin bridge, triangulated market size two ways and drafted a boardroom slide with action plan in a management consulting simulation"
+  },
+  "interview": [
+    {
+      "q": "A client’s revenue grew 8% but EBITDA margin fell 400 bps. How do you diagnose it in 48 hours?",
+      "checking": "whether you build a MECE % of revenue bridge, isolate gross erosion from ad-cut offsets and prioritise Monday levers",
+      "outline": [
+        "I express every cost line as % of revenue across both years so drivers sum to 4.0.",
+        "I group drivers into a MECE tree: pricing/inputs, plant yield/utilisation, channel trade spend and freight.",
+        "I spot masking offsets like H2 advertising cuts and target the top two levers recovering >3 points."
+      ]
+    },
+    {
+      "q": "Why size a market both top-down and bottom-up before recommending a sales push?",
+      "checking": "whether you use triangulation to validate demand headroom and catch unrealistic assumptions",
+      "outline": [
+        "Top-down starts from regional households, penetration, annual spend and manufacturer realisation.",
+        "Bottom-up counts active retail outlets multiplied by average annual wholesale purchase.",
+        "Triangulating ₹1,260 cr and ₹1,188 cr within 6% confirmed demand headroom to lift plant utilisation."
+      ]
+    }
+  ]
+}

@@ -1,10 +1,13 @@
 import { getDaysAgo, isJobExpired, getPostedLabel, JOB_EXPIRATION_DAYS } from './date-utils.js?v=20261118_1';
-import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
+import './job-seo.js';
+import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 import { unlockJobDetails, getCachedUnlockedJob } from './browser-guard.js';
+import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
 import { calculateProfileCompletion as calculateSharedProfileCompletion, readCachedProfile } from './profile-completion.js';
+import { checkCvOnFile } from './cv-on-file.js?v=20261125_1';
 import { ARTICLESHIP_TABLE, getExclusiveKind, isExclusiveLocked, renderCardNote, renderModalNote, renderLockScreen, showExclusiveAppliedPopup, fetchMyProgramRegistrations, applyExclusiveDemo, ensureExclusiveStyles } from './exclusive-vacancy.js';
 import { portalFor, extraSelectColumns, companyTypeFilter, applyJobFilters, describeJobFilters, withoutFilterValue, renderJobFilters, syncJobFilters, formatPayRange, formatDeadline, FIRM_TIERS } from './job-filters.js';
-import { assessmentGate } from './apply-assessment.js';
+import { assessmentGate, stoppedByCriteria, pendingAssessmentAfterApply } from './apply-assessment.js';
 
 function isSalaryDisclosed(val) {
     if (!val) return false;
@@ -18,6 +21,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
             window.location.href = '/login.html';
             return;
         }
+        await confirmCvOnFile();
         if (!isProfileComplete()) {
             showRecruiterProfileWarningPopup(job, calculateProfileCompletion());
             return;
@@ -30,6 +34,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
         return;
     }
 
+    await confirmCvOnFile();
     if (!isProfileComplete()) {
         showResumeRedirectModal();
         return;
@@ -57,7 +62,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
         openMailtoLink(aiMailto);
     } catch (error) {
         console.error("AI Apply Failed:", error);
-        showToast("Server busy, reverting to simple apply", "error");
+        showToast(aiApplyFailMessage(error), "error");
         const rawLink = job['Application ID'];
         const emailMatch = rawLink.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
         const email = emailMatch ? emailMatch[0] : '';
@@ -77,6 +82,55 @@ const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS
 const supabaseClient = window.supabaseClient || (typeof getSupabaseClient === 'function' ? getSupabaseClient() : supabase.createClient(supabaseUrl, supabaseKey));
 const BROWSER_GUARD_WORKER_URL = window.BROWSER_GUARD_WORKER_URL || 'https://browser-guard-unlock.bhansalimanan55.workers.dev';
 const WORKER_URL = window.WORKER_URL || 'https://storer.bhansalimanan55.workers.dev';
+
+// Signed-in students see the application link as soon as a job opens, with no "View Application
+// Details" tap. The link still goes through BrowserGuard (challenge, proof-of-work and the device
+// key), so bots and scrapers get no easier route than before: only the tap is gone. One unlock per
+// job (cached for the session, shared while it is in flight), so a student pays one challenge per
+// job they open. When a network, blocker or preview link cannot reach the Worker, the popup shows a
+// plain message with a Try again button instead of a bare "Failed to fetch".
+const applicationDetailsCache = new Map();
+const applicationDetailsInFlight = new Map();
+
+function applicationDetailsKey(job, tableName = currentTable) {
+    return `${currentSession?.user?.id || ''}:${tableName}:${job?.id}`;
+}
+
+function getCachedApplicationDetails(job) {
+    if (!currentSession || !job) return null;
+    return applicationDetailsCache.get(applicationDetailsKey(job))
+        || getCachedUnlockedJob(job.id, currentTable, currentSession);
+}
+
+async function loadApplicationDetails(job) {
+    const tableName = currentTable;
+    const session = currentSession;
+    const key = applicationDetailsKey(job, tableName);
+    if (applicationDetailsCache.has(key)) return applicationDetailsCache.get(key);
+    if (applicationDetailsInFlight.has(key)) return applicationDetailsInFlight.get(key);
+
+    const pending = (async () => {
+        const unlocked = await unlockJobDetails(job, tableName, session, { endpoint: BROWSER_GUARD_WORKER_URL });
+        const details = { applicationId: unlocked.applicationId || null, description: unlocked.description || null };
+        applicationDetailsCache.set(key, details);
+        return details;
+    })();
+
+    applicationDetailsInFlight.set(key, pending);
+    try {
+        return await pending;
+    } finally {
+        applicationDetailsInFlight.delete(key);
+    }
+}
+
+function friendlyApplicationLoadError(error) {
+    const message = String(error?.message || '');
+    if (!message || error instanceof TypeError || /failed to fetch|load failed|networkerror|network request failed/i.test(message)) {
+        return "Couldn't load the application link. Check your internet and try again.";
+    }
+    return message;
+}
 
 let currentJobFetchController = null;
 let lastCursor = null; // { createdAt, id }
@@ -192,29 +246,9 @@ async function runPublicJobSelect(build) {
     return result;
 }
 
-function slugifyText(text) {
-    if (text === null || text === undefined || text === '') return '';
-    return String(text)
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 50);
-}
-
-function generateJobSlug(job) {
-    const company = slugifyText(job.Company || 'job');
-    const role = slugifyText(job.Role || job.Category || '');
-    const rawLocation = String(job.Location || '').split(',')[0].trim();
-    const location = slugifyText(rawLocation || 'india');
-    const id = String(job.id || '');
-
-    const parts = [company];
-    if (role && role !== company) parts.push(role);
-    if (location) parts.push(location);
-    if (id) parts.push(id);
-
-    return parts.filter(Boolean).join('-');
-}
+// Job page URLs ("/jobs/industrial/dbs-hiring-ca-industrial-trainee-finance-pune-10651")
+// come from scripts/job-seo.js, the same code that builds the static job pages.
+const jobSeo = globalThis.MSCJobSeo;
 let currentSession = null;
 const pendingRecruiterApplications = new Set();
 const completedRecruiterApplications = new Set();
@@ -639,8 +673,7 @@ function renderJobCard(job) {
         `;
     }
 
-    const jobSlug = generateJobSlug(job);
-    const jobCategorySlug = TABLE_SLUG_MAP[currentTable] || 'industrial';
+    const jobPagePath = jobSeo.jobPath(job, TABLE_SLUG_MAP[currentTable] || 'industrial');
 
     jobCard.classList.toggle('job-card-expired', isExpired);
     jobCard.innerHTML = `
@@ -680,7 +713,7 @@ function renderJobCard(job) {
         ${descriptionText ? `<p class="job-card-description">${descriptionText.slice(0, 120)}${descriptionText.length > 120 ? "…" : ""}</p>` : ""}
         <div class="job-card-actions">
             ${applyButtonHtml}
-            <a href="/jobs/${jobCategorySlug}/${jobSlug}.html" class="view-details-card-btn secondary" onclick="event.preventDefault();">View Details ›</a>
+            <a href="${jobPagePath}" class="view-details-card-btn secondary" onclick="event.preventDefault();">View Details ›</a>
         </div>
         ${exclusiveNoteHtml}`;
 
@@ -785,10 +818,9 @@ function generateApplicationLinks(applicationId) {
 
 // Share job using Web Share API or fallback to copy link
 function shareJob(job, btnElement) {
-    const jobType = currentTable === 'Industrial Training Job Portal' ? 'industrial' :
-        currentTable === 'Fresher Jobs' ? 'fresher' :
-            currentTable === 'Semi Qualified Jobs' ? 'semi' : 'articleship';
-    const jobUrl = `${window.location.origin}/job.html?id=${job.id}&type=${jobType}`;
+    // Readable job page URL ("…/jobs/industrial/dbs-hiring-ca-industrial-trainee-finance-pune-10651");
+    // jobs posted in the last few hours, whose page isn't built yet, keep the job.html link.
+    const jobUrl = jobSeo.shareUrl(job, TABLE_SLUG_MAP[currentTable] || 'industrial');
 
     const shareText = `Check out this job at *${job.Company}* for *${job.Location}*
 URL - ${jobUrl}
@@ -840,6 +872,9 @@ function checkConnectLink(job) {
     return null;
 }
 
+// Easy Apply vacancies (posted on hire.msc or by MSC's own team account) send the student's profile and CV
+// to the hirer dashboard. Every other vacancy, exclusive or not, is applied to on the company's own link or
+// email: the click handler opens that itself, and this only notes the job as applied, with no dashboard message.
 async function recordApplication(job, btnElement) {
     if (job.__exclusiveDemo) {
         // Preview demo only (?exclusive-demo on localhost / pages.dev): no database write.
@@ -853,36 +888,51 @@ async function recordApplication(job, btnElement) {
         return false;
     }
 
-    const recruiterPosted = isRecruiterPostedJob(job);
-    if (recruiterPosted && !isProfileComplete()) {
+    if (!isRecruiterPostedJob(job)) {
+        await markJobAsApplied(job);
+        return true;
+    }
+
+    await confirmCvOnFile();
+    if (!isProfileComplete()) {
         showRecruiterProfileWarningPopup(job, calculateProfileCompletion());
         return false;
     }
     const applicationKey = `${currentTable}:${job.id}`;
-    if (recruiterPosted && (pendingRecruiterApplications.has(applicationKey) || completedRecruiterApplications.has(applicationKey) || appliedJobIds.has(job.id))) {
-        showToast('Already applied to this vacancy.', 'info');
+    if (pendingRecruiterApplications.has(applicationKey) || completedRecruiterApplications.has(applicationKey) || appliedJobIds.has(job.id)) {
+        if (pendingRecruiterApplications.has(applicationKey)) return false;
+        // Already applied: if the recruiter's mandatory assessment is still pending (applied from an app build without
+        // the gate, or hire was unreachable), open it now instead of a dead "Already applied".
+        pendingRecruiterApplications.add(applicationKey);
+        try {
+            const late = await pendingAssessmentAfterApply({ table: currentTable, job, supabaseClient, session: currentSession });
+            const ok = late === 'submitted';
+            showToast(ok ? 'Assessment submitted. The recruiter now sees your score with your application.' : late === 'left' ? 'Your assessment is not submitted yet. Tap Easy Apply again to finish it.' : 'Already applied to this vacancy.', ok ? 'success' : 'info');
+        } finally {
+            pendingRecruiterApplications.delete(applicationKey);
+        }
         return false;
     }
 
     const originalText = btnElement.innerHTML;
-    if (recruiterPosted) {
-        pendingRecruiterApplications.add(applicationKey);
-        btnElement.style.pointerEvents = 'none';
-        if ('disabled' in btnElement) btnElement.disabled = true;
-    }
+    pendingRecruiterApplications.add(applicationKey);
+    btnElement.style.pointerEvents = 'none';
+    if ('disabled' in btnElement) btnElement.disabled = true;
     btnElement.innerHTML = '<div class="loader-spinner" style="width: 20px; height: 20px; border-width: 2px;"></div>';
-
-    // The recruiter's mandatory assessment, when the vacancy has one: taken before the application is saved.
-    if (recruiterPosted && !(await assessmentGate({ table: currentTable, job, supabaseClient, session: currentSession }))) {
-        pendingRecruiterApplications.delete(applicationKey);
+    const restoreButton = () => {
         btnElement.style.pointerEvents = '';
         if ('disabled' in btnElement) btnElement.disabled = false;
         btnElement.innerHTML = originalText;
-        showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
-        return false;
-    }
+    };
 
     try {
+        // The recruiter's mandatory assessment, when the vacancy has one: taken before the application is saved.
+        if (!(await assessmentGate({ table: currentTable, job, supabaseClient, session: currentSession }))) {
+            restoreButton();
+            if (!stoppedByCriteria()) showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
+            return false;
+        }
+
         let dbJobId = job.id;
         let dbJobTable = currentTable;
         if (typeof job.id === 'string' && job.id.includes('-')) {
@@ -898,33 +948,17 @@ async function recordApplication(job, btnElement) {
                 job_table: dbJobTable,
                 applied_at: new Date().toISOString()
             });
+        // 23505 = already applied (unique key): the application is in the dashboard either way.
+        if (error && error.code !== '23505') throw error;
 
-        if (error) {
-            if (error.code === '23505') { // Unique violation (already applied)
-                // Just proceed
-            } else {
-                throw error;
-            }
-        } else {
-            // Success
-            appliedJobIds.add(job.id);
-            // Update local count if possible for immediate feedback (optional)
-        }
-
-        if (recruiterPosted) {
-            completedRecruiterApplications.add(applicationKey);
-            appliedJobIds.add(job.id);
-        }
-
+        completedRecruiterApplications.add(applicationKey);
+        appliedJobIds.add(job.id);
+        // Keep the completed state visible while allowing the guarded click
+        // handler to explain why another application will not be submitted.
+        restoreButton();
         btnElement.classList.add('applied');
-        btnElement.innerHTML = recruiterPosted ? '<i class="fas fa-check"></i> Applied' : originalText;
-        if (recruiterPosted) {
-            // Keep the completed state visible while allowing the guarded click
-            // handler to explain why another application will not be submitted.
-            btnElement.style.pointerEvents = '';
-            if ('disabled' in btnElement) btnElement.disabled = false;
-        }
-        if (recruiterPosted && getExclusiveKind(job, currentTable) === 'partial' && !isEnrolledSync(currentTable)) {
+        btnElement.innerHTML = '<i class="fas fa-check"></i> Applied';
+        if (getExclusiveKind(job, currentTable) === 'partial' && !isEnrolledSync(currentTable)) {
             showExclusiveAppliedPopup(job);
         } else {
             showToast('Application submitted to the hirer dashboard.', 'success');
@@ -932,14 +966,11 @@ async function recordApplication(job, btnElement) {
         return true;
     } catch (e) {
         console.error('Application exception:', e);
-        if (recruiterPosted) {
-            btnElement.style.pointerEvents = '';
-            if ('disabled' in btnElement) btnElement.disabled = false;
-        }
-        btnElement.innerHTML = originalText;
+        restoreButton();
+        showToast('Your application could not be sent. Please try again.', 'error');
         return false;
     } finally {
-        if (recruiterPosted) pendingRecruiterApplications.delete(applicationKey);
+        pendingRecruiterApplications.delete(applicationKey);
     }
 }
 
@@ -1041,8 +1072,13 @@ function showModal(job) {
     const isExpired = isJobExpired(job.Created_At);
     const postedDate = isExpired ? 'Expired' : (job.Created_At ? getDaysAgo(job.Created_At) : 'N/A');
     const applyCount = job.application_count || 0;
-    const cachedUnlocked = currentSession ? getCachedUnlockedJob(job.id, currentTable, currentSession) : null;
+    const cachedUnlocked = currentSession ? getCachedApplicationDetails(job) : null;
     const isApplicationUnlocked = recruiterPosted || job.__browserGuardUnlocked === true || Boolean(cachedUnlocked) || Boolean(job['Application ID']);
+    const needsApplicationLoad = Boolean(currentSession) && !isApplicationUnlocked;
+    const applicationJobKey = applicationDetailsKey(job);
+    // True while the popup still shows this job (not closed, not switched to another job).
+    const isShowingThisJob = () => dom.modalOverlay.style.display === 'flex'
+        && document.getElementById('modalAppLinksContainer')?.dataset.jobKey === applicationJobKey;
     const effectiveApplicationId = recruiterPosted ? null : (cachedUnlocked?.applicationId || job['Application ID']);
     const effectiveDescription = cachedUnlocked?.description || job.Description || '';
     const applyLink = getApplicationLink(effectiveApplicationId, job.Company);
@@ -1219,9 +1255,11 @@ function showModal(job) {
                 if (!error && data && data.Description) {
                     job.Description = data.Description;
                     const descEl = document.getElementById('modalDescriptionContent');
-                    if (descEl) {
-                        const updatedEffective = (currentSession ? getCachedUnlockedJob(job.id, currentTable, currentSession)?.description : null) || job.Description;
-                        const finalRaw = isApplicationUnlocked ? updatedEffective : getMaskedDescription(updatedEffective);
+                    if (descEl && isShowingThisJob()) {
+                        // The application link may have loaded (and the popup re-rendered) while this ran.
+                        const loaded = currentSession ? getCachedApplicationDetails(job) : null;
+                        const updatedEffective = loaded?.description || job.Description;
+                        const finalRaw = (isApplicationUnlocked || loaded) ? updatedEffective : getMaskedDescription(updatedEffective);
                         descEl.innerHTML = renderMarkdown(finalRaw);
                     }
                 }
@@ -1244,10 +1282,9 @@ function showModal(job) {
                 </div>`
             : `
                 <div class="apply-prompt-box" id="applyPromptBox">
-                    <button type="button" class="btn btn-primary btn-reveal-app" id="btnRevealAppId">
-                        <i class="fas fa-external-link-alt" style="font-size: 0.85rem; margin-right: 4px;"></i>
-                        <span>View Application Details & Link to Apply</span>
-                    </button>
+                    <p class="modal-description" style="margin: 0; color: #64748b;">
+                        <i class="fas fa-spinner fa-spin" style="margin-right: 6px;"></i>Loading application link...
+                    </p>
                 </div>`;
 
     dom.modalBody.innerHTML = `
@@ -1280,7 +1317,7 @@ function showModal(job) {
         ${tagsSectionsHtml}
         <div class="modal-section">
             <h3><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" /></svg>Apply here!</h3>
-            <div id="modalAppLinksContainer">
+            <div id="modalAppLinksContainer" data-job-key="${applicationJobKey.replace(/"/g, '&quot;')}">
                 ${applicationContentHtml}
             </div>
         </div>
@@ -1298,8 +1335,23 @@ function showModal(job) {
     dom.modalOverlay.style.display = 'flex';
     document.body.style.overflow = 'hidden';
 
-    // Handler to unlock via BrowserGuard and optionally redirect immediately
-    const handleUnlockAndApply = async (btnElement, autoRedirect = true) => {
+    const withApplicationDetails = (details) => ({
+        ...job,
+        'Application ID': details.applicationId,
+        Description: details.description || job.Description,
+        __browserGuardUnlocked: true
+    });
+
+    // Re-render this job with its application link, keeping the reader's scroll position.
+    const showModalWithApplicationDetails = (details) => {
+        const scrollers = [dom.modalBody, dom.modalBody?.parentElement].filter(Boolean);
+        const scrollTops = scrollers.map((el) => el.scrollTop);
+        showModal(withApplicationDetails(details));
+        scrollers.forEach((el, i) => { el.scrollTop = scrollTops[i]; });
+    };
+
+    // Apply Now pressed while the link is still loading: wait for it, record, then open it.
+    const handleUnlockAndApply = async (btnElement) => {
         if (!currentSession) {
             window.location.href = '/login.html';
             return;
@@ -1311,38 +1363,38 @@ function showModal(job) {
         btnElement.innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size: 1.1rem;"></i>';
 
         try {
-            const unlocked = await unlockJobDetails(job, currentTable, currentSession, {
-                endpoint: BROWSER_GUARD_WORKER_URL
-            });
+            const details = await loadApplicationDetails(job);
+            const unlockedJob = withApplicationDetails(details);
+            // Re-render only if the student is still on this job (they may have closed it or opened another).
+            if (isShowingThisJob()) showModalWithApplicationDetails(details);
+            const shownApplyBtn = isShowingThisJob() ? document.getElementById('modalExternalApplyBtn') : null;
 
-            const unlockedJob = {
-                ...job,
-                'Application ID': unlocked.applicationId,
-                Description: unlocked.description || job.Description,
-                __browserGuardUnlocked: true
-            };
-
-            const targetApplyLink = getApplicationLink(unlocked.applicationId, job.Company);
-
-            // Only record application when the Apply button was clicked, not for 'View Application Link'
-            if (autoRedirect) {
-                await recordApplication(unlockedJob, btnElement);
+            // Application ID turned out to be MSC's own Easy Apply address: send it to the hirer dashboard,
+            // never open a mail to that address.
+            if (isRecruiterPostedJob(unlockedJob)) {
+                await recordApplication(unlockedJob, shownApplyBtn || btnElement);
+                return;
             }
 
-            // Re-render modal in fully unlocked state (untruncates description and displays links)
-            showModal(unlockedJob);
-
-            // Directly navigate only if primary Apply Now was clicked
-            if (autoRedirect && targetApplyLink) {
-                if (targetApplyLink.startsWith('mailto:')) {
-                    window.location.href = targetApplyLink;
-                } else {
-                    window.open(targetApplyLink, '_blank');
-                }
+            // The company's own link or email opens first, while the browser still counts this as the
+            // student's click (a tab opened after more waiting can be blocked), then the application is noted.
+            // A mail is a navigation, which can cancel a save still in flight, so it waits for the save;
+            // a mail needs no click to open, unlike a new tab.
+            const targetApplyLink = getApplicationLink(details.applicationId, job.Company);
+            if (targetApplyLink.startsWith('mailto:')) {
+                await recordApplication(unlockedJob, shownApplyBtn || btnElement);
+                window.location.href = targetApplyLink;
+                return;
             }
+            if (targetApplyLink && targetApplyLink !== '#') openApplyLinks(details.applicationId, targetApplyLink, shownApplyBtn);
+            recordApplication(unlockedJob, shownApplyBtn || btnElement);
         } catch (error) {
-            console.error('BrowserGuard unlock failed:', error);
-            showToast(error.message || 'Unable to verify this browser. Please try again.', 'error');
+            console.error('Application link load failed:', error);
+            if (error?.status === 401) {
+                window.location.href = '/login.html';
+                return;
+            }
+            showToast(friendlyApplicationLoadError(error), 'error');
             btnElement.disabled = false;
             btnElement.innerHTML = originalHtml;
         }
@@ -1351,15 +1403,35 @@ function showModal(job) {
     const modalApplyNowLockedBtn = document.getElementById('modalApplyNowLockedBtn');
     if (modalApplyNowLockedBtn) {
         modalApplyNowLockedBtn.addEventListener('click', () => {
-            handleUnlockAndApply(modalApplyNowLockedBtn, true);
+            handleUnlockAndApply(modalApplyNowLockedBtn);
         });
     }
 
-    const revealButton = document.getElementById('btnRevealAppId');
-    if (revealButton) {
-        revealButton.addEventListener('click', () => {
-            handleUnlockAndApply(revealButton, false);
-        });
+    // Signed in: load the application link straight away (no "View Application Details" tap).
+    if (needsApplicationLoad) {
+        loadApplicationDetails(job)
+            .then((details) => {
+                if (isShowingThisJob() && document.getElementById('applyPromptBox')) showModalWithApplicationDetails(details);
+            })
+            .catch((error) => {
+                console.error('Application link load failed:', error);
+                const box = document.getElementById('applyPromptBox');
+                if (!isShowingThisJob() || !box) return;
+                if (error?.status === 401) {
+                    // Expired session: retrying can't work, signing in again does.
+                    box.innerHTML = `
+                        <p class="modal-description" style="margin: 0 0 0.75rem; color: #b91c1c;">Your session has expired. Please sign in again to see the application link.</p>
+                        <a href="/login.html" class="btn btn-primary">Sign in again</a>`;
+                    return;
+                }
+                box.innerHTML = `
+                    <p class="modal-description" style="margin: 0 0 0.75rem; color: #b91c1c;"></p>
+                    <button type="button" class="btn btn-secondary" id="btnRetryAppLink">
+                        <i class="fas fa-redo" style="margin-right: 6px;"></i>Try again
+                    </button>`;
+                box.querySelector('p').textContent = friendlyApplicationLoadError(error);
+                document.getElementById('btnRetryAppLink')?.addEventListener('click', () => showModal(job));
+            });
     }
 
     // Copy button event listener binding helper
@@ -1398,8 +1470,9 @@ function showModal(job) {
                 if (recruiterPosted) {
                     await recordApplication(job, e.currentTarget);
                 } else {
-                    if (currentSession) await recordApplication(job, e.currentTarget);
+                    // Open the mail first, inside the click, then note the application.
                     window.open(applyLink, '_blank');
+                    if (currentSession) recordApplication(job, e.currentTarget);
                 }
             });
         }
@@ -1422,11 +1495,17 @@ function showModal(job) {
         if (modalExternalApplyBtn) {
             modalExternalApplyBtn.addEventListener('click', async (e) => {
                 e.preventDefault();
+                const button = e.currentTarget;
+                // A 2nd/3rd link the browser held back: this click only opens it.
+                if (openQueuedApplyLink(button)) return;
                 if (recruiterPosted) {
-                    await recordApplication(job, e.currentTarget);
+                    await recordApplication(job, button);
                 } else {
-                    if (currentSession) await recordApplication(job, e.currentTarget);
-                    window.open(applyLink, '_blank');
+                    // Open the company's link first, inside the click (a tab opened after waiting on the
+                    // database can be blocked), then note the application.
+                    // Several links go through master's opener; a job with no link never opens a blank "#" tab.
+                    if (applyLink && applyLink !== '#') openApplyLinks(effectiveApplicationId, applyLink, button);
+                    if (currentSession) recordApplication(job, button);
                 }
             });
         }
@@ -2857,7 +2936,7 @@ async function fetchUserEnrollmentsOnce(userId) {
     enrollmentStatusCache = {
         any: hasAny,
         industrialTraining: userEnrollmentsCache.includes('industrial-training-mastery'),
-        freshers: userEnrollmentsCache.includes('msc-ca-freshers-program'),
+        freshers: userEnrollmentsCache.includes('msc-ca-freshers-program') || userEnrollmentsCache.includes('msc-ca-freshers-program-legacy'),
         articleship: userEnrollmentsCache.includes('msc-articleship-program') || programRegistrations.includes('msc-articleship-program')
     };
     return userEnrollmentsCache;
@@ -3102,6 +3181,7 @@ async function handleApplyClick(job, buttonElement, isAiApply = false) {
             return;
         }
 
+        await confirmCvOnFile();
         const percent = calculateProfileCompletion();
         if (percent < 100) {
             showRecruiterProfileWarningPopup(job, percent);
@@ -3124,7 +3204,7 @@ async function executeActualApply(job, buttonElement, isAiApply = false) {
     if (!isAiApply) {
         const applyLink = getApplicationLink(job['Application ID']);
         if (applyLink.startsWith('mailto:')) openMailtoLink(constructMailto(job, generateFallbackEmail(job, currentTable)));
-        else if (applyLink && applyLink !== '#') window.open(applyLink, '_blank');
+        else if (applyLink && applyLink !== '#') openApplyLinks(job['Application ID'], applyLink, document.getElementById('modalExternalApplyBtn'));
         return true;
     }
     const emailBody = await generateEmailBody(job, currentTable, supabaseClient, currentSession.user);
@@ -3174,9 +3254,11 @@ async function markJobAsApplied(job) {
         const { error } = await supabaseClient
             .from('job_applications')
             .insert({ user_id: currentSession.user.id, job_id: dbJobId, job_table: dbJobTable });
-        if (error) throw error;
+        // 23505 = already applied (unique key).
+        if (error && error.code !== '23505') throw error;
     } catch (error) {
         console.error('Failed to save application status:', error);
+        appliedJobIds.delete(job.id); // a later click may save it
     }
 }
 
@@ -3224,7 +3306,11 @@ function openMailtoLink(mailtoUrl) {
 
 function getApplicationLink(id, companyName = 'the company') {
     if (!id) return '#';
-    const trimmedId = id.trim();
+    let trimmedId = id.trim();
+    // Several comma-separated links: the button's own link is the first one
+    // (openApplyLinks opens all of them on click).
+    const firstPart = trimmedId.split(/,\s*(?=https?:\/\/)/i)[0].trim();
+    if (trimmedId.includes(',') && /^https?:\/\//i.test(firstPart)) trimmedId = firstPart;
     if (trimmedId.startsWith('http')) {
         try {
             new URL(trimmedId);
@@ -4199,11 +4285,23 @@ function checkAndOpenSharedJob() {
 async function fetchSharedJob(jobId) {
     try {
         // A shared link to a hidden vacancy opens nothing.
-        const { data, error } = await runPublicJobSelect(cols => excludeHidden(supabaseClient
-            .from(currentTable)
-            .select(cols)
-            .eq('id', jobId))
-            .maybeSingle());
+        const { data, error } = await runPublicJobSelect(cols => {
+            let query = excludeHidden(supabaseClient
+                .from(currentTable)
+                .select(cols));
+            // Semi-qualified job URLs carry only the first 8 characters of the job's UUID.
+            if (currentTable === 'Semi Qualified Jobs' && /^[0-9a-f]{8}$/i.test(jobId)) {
+                const prefix = jobId.toLowerCase();
+                query = query
+                    .gte('id', `${prefix}-0000-0000-0000-000000000000`)
+                    .lte('id', `${prefix}-ffff-ffff-ffff-ffffffffffff`)
+                    .order('Created_At', { ascending: false })
+                    .limit(1);
+            } else {
+                query = query.eq('id', jobId);
+            }
+            return query.maybeSingle();
+        });
 
         if (!error && data) {
             setTimeout(() => showModal(data), 300);
@@ -5107,6 +5205,15 @@ function initOnboardingSegmentForm() {
             submitBtn.innerHTML = originalBtnText;
         }
     });
+}
+
+// An MSC-posted job needs a CV that really reached storage (scripts/cv-on-file.js, Padam 25 Nov 2026). The answer is
+// cached, so this is instant after the first check; unknown (offline) never blocks.
+async function confirmCvOnFile() {
+    try {
+        const { data: { session } } = await supabaseClient.auth.getSession();   // fresh token, not the page-load one
+        await checkCvOnFile(session || currentSession);
+    } catch (_) { /* unknown is never "missing" */ }
 }
 
 function calculateProfileCompletion() {

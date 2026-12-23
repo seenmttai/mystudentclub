@@ -1,0 +1,2956 @@
+{
+  "title": "Domain Technical Tests",
+  "lede": "Two hundred technically tight CA fresher questions across ten domain suites — aligned with the Income-tax Act, 2025, Finance Act 2026, GST 2.0, Ind AS, SAs, CARO 2020, and RBI norms. Take a single 20-minute domain test or build a custom mixed paper.",
+  "suites": [
+    {
+      "id": "accounting-indas",
+      "name": "Accounting & Ind AS",
+      "shortName": "Ind AS",
+      "domainSlugs": [
+        "fr",
+        "sa"
+      ],
+      "bookletTitle": "Accounting and Ind AS Interview Booklet",
+      "tagline": "Ind AS 115, 116, 109, 103, 12, 36, 21 & Schedule III Division II",
+      "durationMin": 20,
+      "questions": [
+        {
+          "id": "indas-01",
+          "subtopic": "Ind AS 115 · Revenue",
+          "difficulty": "Core",
+          "stem": "Under Ind AS 115, an entity recognises revenue when (or as) it satisfies a performance obligation by:",
+          "options": [
+            "Receiving cash from the customer",
+            "Issuing a GST tax invoice to the buyer",
+            "Transferring control of a promised good or service to the customer",
+            "Completing internal production of the good"
+          ],
+          "answer": 2,
+          "explanation": "Step 5 of Ind AS 115 anchors revenue recognition on transfer of control (the ability to direct the use of and obtain substantially all remaining benefits from the asset), not invoice date or cash collection."
+        },
+        {
+          "id": "indas-02",
+          "subtopic": "Ind AS 115 · Revenue",
+          "difficulty": "Interview-grade",
+          "stem": "A software company bundles a 1-year licence and 1-year phone support for ₹1,20,000. Standalone selling prices are ₹1,00,000 for the licence and ₹50,000 for support. How much transaction price is allocated to the licence?",
+          "options": [
+            "₹1,00,000",
+            "₹80,000",
+            "₹90,000",
+            "₹75,000"
+          ],
+          "answer": 1,
+          "explanation": "Under Ind AS 115 Step 4, allocate transaction price in proportion to standalone selling prices: Licence share = 1,00,000 / (1,00,000 + 50,000) = 2/3. Allocated price = (2/3) × ₹1,20,000 = ₹80,000 (and ₹40,000 to support)."
+        },
+        {
+          "id": "indas-03",
+          "subtopic": "Ind AS 115 · Revenue",
+          "difficulty": "Tricky",
+          "stem": "An online travel platform connects travellers with airlines, does not hold seat inventory, cannot set ticket prices, and earns a flat 4% commission. Under Ind AS 115, how should it present revenue?",
+          "options": [
+            "Gross ticket value as revenue and airline remittance as cost of sales",
+            "Net 4% commission as revenue because it acts as an agent",
+            "Gross ticket value only for domestic flights and net for international flights",
+            "Deferred revenue until the passenger completes the return leg"
+          ],
+          "answer": 1,
+          "explanation": "Because the platform does not control the flight seat before it transfers to the customer (no inventory risk, no pricing discretion), it is an agent under Ind AS 115 and recognises only its 4% fee net."
+        },
+        {
+          "id": "indas-04",
+          "subtopic": "Ind AS 115 · Revenue",
+          "difficulty": "Interview-grade",
+          "stem": "Under Ind AS 115, what distinguishes a Contract Asset from a Trade Receivable?",
+          "options": [
+            "A contract asset relates only to government contracts",
+            "A trade receivable is an unconditional right to payment where only passage of time is required; a contract asset is conditional on something else (like completing another milestone)",
+            "A contract asset is always non-current while receivables are always current",
+            "There is no difference; both sit inside Trade Receivables on the balance sheet"
+          ],
+          "answer": 1,
+          "explanation": "Ind AS 115 requires separating conditional rights to payment (Contract Assets — e.g., unbilled milestone work contingent on further performance) from unconditional rights (Trade Receivables)."
+        },
+        {
+          "id": "indas-05",
+          "subtopic": "Ind AS 116 · Leases",
+          "difficulty": "Core",
+          "stem": "Under Ind AS 116's single lessee accounting model, which two leases may a lessee elect to expense straight-line without recognising an ROU asset and lease liability?",
+          "options": [
+            "All operating leases and all vehicle leases",
+            "Short-term leases (12 months or less with no purchase option) and leases of low-value underlying assets",
+            "Any lease whose annual rent is under 5% of EBITDA",
+            "Only leases between related parties"
+          ],
+          "answer": 1,
+          "explanation": "Ind AS 116 paragraph 5 gives lessees two recognition exemptions: short-term leases (≤12 months, no purchase option) and leases where the underlying asset is of low value when new (like laptops or small office furniture)."
+        },
+        {
+          "id": "indas-06",
+          "subtopic": "Ind AS 116 · Leases",
+          "difficulty": "Interview-grade",
+          "stem": "When a lessee moves a 5-year office lease onto the balance sheet under Ind AS 116 (versus straight-line rent expense), what happens to EBITDA and front-loaded total P&L expense in Year 1?",
+          "options": [
+            "EBITDA falls and Year 1 total expense falls",
+            "EBITDA rises (rent is replaced by depreciation and interest below EBITDA), and Year 1 total expense is higher than straight-line rent because interest is front-loaded",
+            "EBITDA stays unchanged and total expense is identical every year",
+            "EBITDA rises and Year 1 total expense is lower than Year 5 expense"
+          ],
+          "answer": 1,
+          "explanation": "Rent expense disappears from Opex (boosting EBITDA), replaced by straight-line ROU depreciation and reducing-balance finance cost. Because lease liability is largest in Year 1, interest + depreciation exceeds flat cash rent early on."
+        },
+        {
+          "id": "indas-07",
+          "subtopic": "Ind AS 116 · Leases",
+          "difficulty": "Tricky",
+          "stem": "Following the Ind AS 116 amendment on lease liability in a sale and leaseback (paragraph 102A), how must a seller-lessee subsequently measure the lease liability?",
+          "options": [
+            "By remeasuring it to fair market rent every reporting date",
+            "In a way that it recognises no amount of gain or loss relating to the right of use it retains",
+            "By keeping the liability frozen until the final year of the lease",
+            "By writing off all variable lease payments straight to equity"
+          ],
+          "answer": 1,
+          "explanation": "Amended paragraph 102A of Ind AS 116 requires a seller-lessee to measure the leaseback liability subsequently so no gain or loss is recognised on the portion of the right of use it kept."
+        },
+        {
+          "id": "indas-08",
+          "subtopic": "Ind AS 109 · Financial Instruments",
+          "difficulty": "Core",
+          "stem": "Under Ind AS 109, a debt investment is measured at Amortised Cost ONLY when which two criteria are met together?",
+          "options": [
+            "Listed on a stock exchange AND maturity over 5 years",
+            "Business model is 'hold to collect' contractual cash flows AND cash flows pass the SPPI (Solely Payments of Principal and Interest) test",
+            "Rated AAA AND denominated in Indian rupees",
+            "Zero coupon AND held by a manufacturing company"
+          ],
+          "answer": 1,
+          "explanation": "Ind AS 109 classifies debt assets using the Business Model test (Hold to Collect → Amortised Cost; Hold to Collect & Sell → FVOCI; else FVTPL) combined with the contractual cash flow SPPI test."
+        },
+        {
+          "id": "indas-09",
+          "subtopic": "Ind AS 109 · Financial Instruments",
+          "difficulty": "Interview-grade",
+          "stem": "Under Ind AS 109's simplified approach for trade receivables without a significant financing component, how is Expected Credit Loss (ECL) measured?",
+          "options": [
+            "12-month ECL on all current receivables and lifetime ECL only after 90 days overdue",
+            "Lifetime ECL from initial recognition (typically using an ageing-based provision matrix)",
+            "Only when a customer formally files for insolvency",
+            "At a flat 0.40% of closing receivables"
+          ],
+          "answer": 1,
+          "explanation": "For trade receivables without a significant financing component, Ind AS 109 mandates the simplified approach: recognise Lifetime ECL from day one, usually via a historical-loss ageing matrix adjusted for forward-looking factors."
+        },
+        {
+          "id": "indas-10",
+          "subtopic": "Ind AS 109 · Financial Instruments",
+          "difficulty": "Tricky",
+          "stem": "An entity irrevocably elects to classify a strategic equity investment (not held for trading) at FVOCI under Ind AS 109. When those shares are eventually sold at a gain, where does the cumulative fair value gain go?",
+          "options": [
+            "Reclassified (recycled) from OCI into Profit or Loss",
+            "Never recycled to Profit or Loss; it stays in equity (may transfer within equity to Retained Earnings)",
+            "Reduced from the cost of goodwill",
+            "Deferred over five years in Other Income"
+          ],
+          "answer": 1,
+          "explanation": "Under Ind AS 109, fair value changes on equity instruments elected at FVOCI are never recycled to P&L on disposal (unlike debt at FVOCI). Dividends (unless a return of cost) still hit P&L."
+        },
+        {
+          "id": "indas-11",
+          "subtopic": "Ind AS 103 · Business Combinations",
+          "difficulty": "Core",
+          "stem": "Company A pays ₹80 crore for 80% of Company B. Fair value of B's identifiable net assets is ₹75 crore, and Non-Controlling Interest (20%) is measured at proportionate share of net assets (₹15 crore). What is Goodwill under Ind AS 103?",
+          "options": [
+            "₹5 crore",
+            "₹15 crore",
+            "₹20 crore",
+            "₹25 crore"
+          ],
+          "answer": 2,
+          "explanation": "Goodwill = Consideration (₹80 cr) + NCI (₹15 cr) − Fair Value of Net Identifiable Assets (₹75 cr) = 95 − 75 = ₹20 crore."
+        },
+        {
+          "id": "indas-12",
+          "subtopic": "Ind AS 103 · Business Combinations",
+          "difficulty": "Tricky",
+          "stem": "Under Ind AS 103 (unlike IFRS 3), where is a bargain purchase gain (negative goodwill) recognised after re-checking asset valuations?",
+          "options": [
+            "Directly in Profit or Loss as Other Income",
+            "In OCI and accumulated in equity as Capital Reserve (or directly in Capital Reserve if clear evidence of bargain purchase is absent)",
+            "Amortised over 10 years to P&L",
+            "Deducted from fixed assets proportionately"
+          ],
+          "answer": 1,
+          "explanation": "This is a favourite Big 4 Ind AS vs IFRS carve-out question! IFRS 3 books bargain purchase gain in P&L; Ind AS 103 routes it to OCI → Capital Reserve (or directly to Capital Reserve in equity) so it never inflates distributable profit."
+        },
+        {
+          "id": "indas-13",
+          "subtopic": "Ind AS 103 · Business Combinations",
+          "difficulty": "Interview-grade",
+          "stem": "How are acquisition-related advisory and legal fees (e.g., investment banker and FDD fees) treated in a business combination under Ind AS 103?",
+          "options": [
+            "Capitalised as part of Goodwill",
+            "Expensed in Profit or Loss in the period incurred",
+            "Adjusted directly against Securities Premium",
+            "Added to the cost of acquired intangible assets"
+          ],
+          "answer": 1,
+          "explanation": "Under Ind AS 103, acquisition-related costs (advisory, legal, valuation, due diligence) are expensed to P&L as incurred. Only share/debt issue costs follow Ind AS 32 / 109."
+        },
+        {
+          "id": "indas-14",
+          "subtopic": "Ind AS 12 · Income Taxes",
+          "difficulty": "Core",
+          "stem": "A machine has a carrying amount of ₹60 lakh in the books and a tax base (WDV) of ₹40 lakh. The applicable corporate tax rate is 25.168%. What deferred tax balance arises under Ind AS 12?",
+          "options": [
+            "Deferred Tax Asset of ₹5.03 lakh",
+            "Deferred Tax Liability of ₹5.03 lakh",
+            "Deferred Tax Liability of ₹15.10 lakh",
+            "No deferred tax because it is a permanent difference"
+          ],
+          "answer": 1,
+          "explanation": "For an asset, Carrying Amount (₹60L) > Tax Base (₹40L) creates a Taxable Temporary Difference of ₹20L (future tax depreciation will be lower, so higher tax payable later) → DTL = ₹20L × 25.168% = ₹5.03 lakh."
+        },
+        {
+          "id": "indas-15",
+          "subtopic": "Ind AS 12 · Income Taxes",
+          "difficulty": "Interview-grade",
+          "stem": "Under the August 2025 Ind AS 12 amendment (G.S.R. 549(E)) addressing OECD Pillar Two model rules, what mandatory exception applies?",
+          "options": [
+            "Entities must double their deferred tax assets on foreign subsidiaries",
+            "An exception from recognising and disclosing information about deferred tax assets and liabilities related to Pillar Two income taxes",
+            "Deferred tax balances must be discounted to present value",
+            "Current tax under Pillar Two is routed to OCI"
+          ],
+          "answer": 1,
+          "explanation": "G.S.R. 549(E) introduced the temporary mandatory exception in Ind AS 12 from recognising and disclosing deferred taxes arising from Pillar Two global minimum top-up taxes."
+        },
+        {
+          "id": "indas-16",
+          "subtopic": "Ind AS 36 · Impairment",
+          "difficulty": "Core",
+          "stem": "Under Ind AS 36, an asset is impaired when its carrying amount exceeds its Recoverable Amount. How is Recoverable Amount defined?",
+          "options": [
+            "Lower of Fair Value Less Costs of Disposal and Value in Use",
+            "Higher of Fair Value Less Costs of Disposal and Value in Use",
+            "Historical cost minus accumulated tax depreciation",
+            "Current replacement cost minus salvage value"
+          ],
+          "answer": 1,
+          "explanation": "Recoverable Amount is the HIGHER of Fair Value Less Costs of Disposal (FVLCD) and Value in Use (VIU — present value of future cash flows), because a rational owner can choose whichever yields more value."
+        },
+        {
+          "id": "indas-17",
+          "subtopic": "Ind AS 36 · Impairment",
+          "difficulty": "Interview-grade",
+          "stem": "If a Cash-Generating Unit's recoverable amount improves two years after an impairment write-down, which impairment loss can NEVER be reversed under Ind AS 36?",
+          "options": [
+            "Impairment on Plant & Machinery",
+            "Impairment on Goodwill",
+            "Impairment on a Factory Building",
+            "Impairment on acquired Brand Intangible"
+          ],
+          "answer": 1,
+          "explanation": "Ind AS 36 strictly prohibits reversing an impairment loss recognised for Goodwill in any subsequent period, because any subsequent rise in recoverable amount is likely internally generated goodwill."
+        },
+        {
+          "id": "indas-18",
+          "subtopic": "Ind AS 21 & Ind AS 1 Amendments",
+          "difficulty": "Tricky",
+          "stem": "Which two practical disclosures were updated by the 2025 Ind AS amendments (G.S.R. 291(E) and G.S.R. 549(E))?",
+          "options": [
+            "Reintroducing LIFO inventory costing and pooling-of-interests mergers",
+            "Estimating spot exchange rates when a currency lacks exchangeability (Ind AS 21), plus covenant-based liability classification (Ind AS 1) and supplier finance disclosures (Ind AS 7 / 107)",
+            "Abolishing lease capitalisation for IT companies",
+            "Allowing upward revaluation of goodwill"
+          ],
+          "answer": 1,
+          "explanation": "G.S.R. 291(E) amended Ind AS 21 for lack of exchangeability; G.S.R. 549(E) amended Ind AS 1 (current/non-current liabilities with covenants), Ind AS 7 & 107 (supplier finance arrangements), and Ind AS 12 (Pillar Two)."
+        },
+        {
+          "id": "indas-19",
+          "subtopic": "Schedule III · Division II",
+          "difficulty": "Core",
+          "stem": "Under Schedule III Division II (Additional Regulatory Information), when must a company explain the variance in any of the 11 disclosed analytical ratios?",
+          "options": [
+            "When the ratio moves by more than 10% from the preceding year",
+            "When the ratio changes by more than 25% compared to the preceding year",
+            "Only when the company posts a net loss",
+            "Only for Debt-Equity and Current Ratio"
+          ],
+          "answer": 1,
+          "explanation": "Schedule III Division II mandates disclosing 11 ratios (with numerator and denominator explained) and providing an explanation for any change exceeding 25% over the prior year."
+        },
+        {
+          "id": "indas-20",
+          "subtopic": "Schedule III · Division II",
+          "difficulty": "Interview-grade",
+          "stem": "In Schedule III Division II ageing schedules, how many time buckets are prescribed for Trade Receivables and Trade Payables respectively?",
+          "options": [
+            "4 buckets for Receivables; 4 buckets for Payables",
+            "5 buckets for Receivables (<6m, 6m–1y, 1–2y, 2–3y, >3y); 4 buckets for Payables (<1y, 1–2y, 2–3y, >3y)",
+            "3 buckets for Receivables; 3 buckets for Payables",
+            "6 buckets for Receivables; 5 buckets for Payables"
+          ],
+          "answer": 1,
+          "explanation": "Trade Receivables use 5 buckets from the due date (adding the <6 months vs 6 months–1 year split), while Trade Payables use 4 buckets (<1 yr, 1–2 yrs, 2–3 yrs, >3 yrs), split into MSME, Others, and Disputed."
+        }
+      ],
+      "bookletHref": "/learning-management-system/course.html?course=msc-ca-freshers-program&session=7&resource=Accounting%20and%20Ind%20AS%20Interview%20Booklet"
+    },
+    {
+      "id": "statutory-audit",
+      "name": "Statutory Audit",
+      "shortName": "Stat Audit",
+      "domainSlugs": [
+        "sa"
+      ],
+      "bookletTitle": "Statutory Audit Interview Booklet",
+      "tagline": "SAs, CARO 2020, ICFR, Rule 11(g) Audit Trail, Materiality & Auditor Rotation",
+      "durationMin": 20,
+      "questions": [
+        {
+          "id": "audit-01",
+          "subtopic": "Quality Control · SQC 1",
+          "difficulty": "Tricky",
+          "stem": "What is the current status of ICAI's firm-level quality management standards (SQC 1 vs SQM 1 & SQM 2) for audit firms in India?",
+          "options": [
+            "SQM 1 and SQM 2 mandatorily replaced SQC 1 from 1 April 2026",
+            "SQC 1 continues in force because the ICAI Council deferred the mandatory effective date of SQM 1 and SQM 2 until further announcement",
+            "SQC 1 applies only to listed company audits",
+            "Neither SQC 1 nor SQM 1 applies to CA firms anymore"
+          ],
+          "answer": 1,
+          "explanation": "A classic current-awareness trap! At its 451st meeting on 30–31 March 2026, the ICAI Council deferred the mandatory date of SQM 1 and SQM 2 until further announcement, so SQC 1 continues to govern audit firms."
+        },
+        {
+          "id": "audit-02",
+          "subtopic": "SA 200 & SA 315 · Audit Risk",
+          "difficulty": "Core",
+          "stem": "In the audit risk model (Audit Risk = Inherent Risk × Control Risk × Detection Risk), if an auditor assesses Inherent Risk and Control Risk as HIGH, how must Detection Risk be set?",
+          "options": [
+            "Set Detection Risk HIGH by cutting substantive testing",
+            "Set Detection Risk LOW by increasing substantive testing (larger samples, year-end timing, stronger evidence)",
+            "Keep Detection Risk unchanged regardless of internal controls",
+            "Issue an adverse opinion automatically before testing"
+          ],
+          "answer": 1,
+          "explanation": "To hold overall Audit Risk at an acceptably low level when RMM (IR × CR) is high, the auditor must drive Detection Risk down via more persuasive, larger-scale substantive procedures closer to year-end."
+        },
+        {
+          "id": "audit-03",
+          "subtopic": "SA 320 · Materiality",
+          "difficulty": "Core",
+          "stem": "Why does SA 320 require setting Performance Materiality lower than Overall Materiality?",
+          "options": [
+            "To reduce the probability that the aggregate of uncorrected and undetected misstatements exceeds overall materiality",
+            "Because statutory law caps performance materiality at 10% of overall materiality",
+            "Only to test petty cash vouchers",
+            "To eliminate the need for analytical procedures"
+          ],
+          "answer": 0,
+          "explanation": "Performance materiality builds a safety buffer so that smaller individual misstatements left uncorrected or missed across different accounts do not pile up past Overall Materiality."
+        },
+        {
+          "id": "audit-04",
+          "subtopic": "Assertions & Substantive Testing",
+          "difficulty": "Core",
+          "stem": "Vouching recorded sales invoices forward to dispatch notes (GRN/LR) and customer acknowledgements primarily tests which assertion?",
+          "options": [
+            "Completeness",
+            "Occurrence (and Cut-off)",
+            "Valuation of inventory",
+            "Presentation"
+          ],
+          "answer": 1,
+          "explanation": "Testing from ledger/invoice back to physical dispatch proof checks whether recorded sales actually happened (Occurrence). Going the opposite direction (dispatch register → sales ledger) tests Completeness!"
+        },
+        {
+          "id": "audit-05",
+          "subtopic": "Assertions & Substantive Testing",
+          "difficulty": "Interview-grade",
+          "stem": "Tracing Goods Received Notes (GRNs) issued in the last week of March into the Purchase Register and Accruals list primarily tests which assertion for Trade Payables?",
+          "options": [
+            "Existence",
+            "Completeness and Cut-off",
+            "Rights and Obligations",
+            "Accuracy of fixed assets"
+          ],
+          "answer": 1,
+          "explanation": "For liabilities, understatement is the primary risk. Tracing from physical receipt records (GRNs) forward into the books checks Completeness and proper Cut-off."
+        },
+        {
+          "id": "audit-06",
+          "subtopic": "SA 501 · Inventory",
+          "difficulty": "Core",
+          "stem": "Under SA 501, if inventory is material and attending the physical count on the balance-sheet date is impracticable due to unforeseen weather, what must the auditor do?",
+          "options": [
+            "Accept management's signed stock certificate as sole evidence",
+            "Perform physical counts on an alternative date and audit intervening roll-forward/roll-back transactions, or perform alternative procedures — else modify the opinion",
+            "Exclude inventory from the balance sheet",
+            "Rely solely on the previous year's closing count"
+          ],
+          "answer": 1,
+          "explanation": "SA 501 never accepts a management certificate alone. If year-end attendance is impracticable, count on another date and audit intervening movements, or apply alternative procedures; if still unable to get sufficient evidence, modify under SA 705."
+        },
+        {
+          "id": "audit-07",
+          "subtopic": "SA 505 · External Confirmations",
+          "difficulty": "Interview-grade",
+          "stem": "When is a Negative Confirmation request acceptable as the SOLE substantive audit procedure under SA 505?",
+          "options": [
+            "Whenever a client has over ₹100 crore of receivables",
+            "Only when RMM is assessed low, population has many small homogeneous balances, very low exception rate is expected, and recipients are unlikely to disregard requests",
+            "Whenever management asks to save postage and email time",
+            "Never — negative confirmations are prohibited in India"
+          ],
+          "answer": 1,
+          "explanation": "Negative confirmations ask recipients to reply only if they disagree, giving weaker evidence. SA 505 allows them alone ONLY when all four strict low-risk conditions hold together."
+        },
+        {
+          "id": "audit-08",
+          "subtopic": "SA 560 · Subsequent Events",
+          "difficulty": "Interview-grade",
+          "stem": "A major debtor owing ₹4 crore on 31 March is declared bankrupt on 18 April (before financial statements are approved), confirming long-standing financial distress that existed at year-end. Under SA 560 & Ind AS 10, this is:",
+          "options": [
+            "A non-adjusting event requiring only a footnote",
+            "An adjusting event requiring a provision/write-down in the 31 March financial statements",
+            "Ignored completely until the next financial year",
+            "Reported only in the Directors' Report"
+          ],
+          "answer": 1,
+          "explanation": "Bankruptcy shortly after year-end confirms conditions that already existed on 31 March (credit impairment), making it an adjusting event requiring adjustment to closing receivables."
+        },
+        {
+          "id": "audit-09",
+          "subtopic": "SA 570 · Going Concern",
+          "difficulty": "Core",
+          "stem": "Under SA 570 (Revised), if a material uncertainty exists regarding Going Concern AND management discloses it adequately in the notes, what audit opinion does the auditor issue?",
+          "options": [
+            "Qualified Opinion",
+            "Adverse Opinion",
+            "Unmodified Opinion with a separate 'Material Uncertainty Related to Going Concern' section",
+            "Disclaiming an Opinion"
+          ],
+          "answer": 2,
+          "explanation": "When going concern basis is still appropriate and disclosure of the material uncertainty is adequate, issue an Unmodified Opinion with a dedicated 'Material Uncertainty Related to Going Concern' section (NOT Emphasis of Matter!). If disclosure is missing/inadequate, issue Qualified or Adverse."
+        },
+        {
+          "id": "audit-10",
+          "subtopic": "SA 701 & SA 705 · Reporting",
+          "difficulty": "Interview-grade",
+          "stem": "An auditor is unable to obtain sufficient appropriate audit evidence regarding inventory representing 45% of total assets, and concludes the possible effects are BOTH material AND pervasive. Which opinion applies under SA 705?",
+          "options": [
+            "Qualified Opinion ('Except for')",
+            "Adverse Opinion",
+            "Disclaiming an Opinion",
+            "Unmodified Opinion with Key Audit Matter"
+          ],
+          "answer": 2,
+          "explanation": "Remember the SA 705 matrix: Material + Pervasive MISSTATEMENT → Adverse Opinion. Material + Pervasive SCOPE LIMITATION (unable to obtain evidence) → Disclaiming an Opinion."
+        },
+        {
+          "id": "audit-11",
+          "subtopic": "CARO 2020 · Applicability",
+          "difficulty": "Core",
+          "stem": "A standalone private limited company (not a subsidiary or holding of a public company) is exempt from CARO 2020 ONLY if ALL THREE thresholds hold together. What are those three ceilings?",
+          "options": [
+            "Paid-up capital + reserves ≤ ₹1 cr; bank/FI borrowings ≤ ₹1 cr at any time; Schedule III total revenue ≤ ₹10 cr",
+            "Paid-up capital ≤ ₹4 cr; turnover ≤ ₹40 cr; zero borrowings",
+            "Paid-up capital + reserves ≤ ₹5 cr; borrowings ≤ ₹5 cr; revenue ≤ ₹50 cr",
+            "All private companies are automatically exempt from CARO 2020"
+          ],
+          "answer": 0,
+          "explanation": "CARO 2020 paragraph 1(2) exempts a standalone private company only when paid-up capital + reserves ≤ ₹1 cr on B/S date, total bank/FI borrowings ≤ ₹1 cr at any point during the year, AND Schedule III total revenue ≤ ₹10 cr. Breaching even one triggers CARO!"
+        },
+        {
+          "id": "audit-12",
+          "subtopic": "CARO 2020 · Clauses",
+          "difficulty": "Core",
+          "stem": "Under CARO 2020 Clause 3(ii)(a) and 3(ii)(b), what are the two specific numerical triggers the auditor checks for inventory and working capital?",
+          "options": [
+            "5% inventory discrepancy and ₹2 crore working capital limits",
+            "10% or more discrepancy in aggregate for each class of inventory; and sanctioned working capital limits above ₹5 crore on security of current assets (reconciling quarterly bank statements to books)",
+            "1% inventory discrepancy and ₹10 crore working capital limits",
+            "25% inventory discrepancy and ₹25 crore working capital limits"
+          ],
+          "answer": 1,
+          "explanation": "Clause 3(ii)(a) flags physical verification discrepancies of 10% or more per inventory class; Clause 3(ii)(b) checks whether quarterly statements filed with banks/FIs match the books whenever sanctioned WC limits exceed ₹5 crore in aggregate."
+        },
+        {
+          "id": "audit-13",
+          "subtopic": "CARO 2020 · Clauses",
+          "difficulty": "Interview-grade",
+          "stem": "Under CARO 2020, which clause specifically applies to Consolidated Financial Statements (CFS)?",
+          "options": [
+            "All 21 clauses apply identically to CFS",
+            "Only Clause 3(xxi) — reporting qualifications or adverse remarks in the CARO reports of Indian companies included in the CFS",
+            "CARO 2020 never applies to CFS",
+            "Only Clauses 3(i) and 3(xi)"
+          ],
+          "answer": 1,
+          "explanation": "CARO 2020 does not apply to CFS EXCEPT Clause 3(xxi), where the principal auditor summarises any qualifications or adverse remarks given by respective auditors in the CARO reports of group companies."
+        },
+        {
+          "id": "audit-14",
+          "subtopic": "Rule 11(g) · Audit Trail",
+          "difficulty": "Core",
+          "stem": "Under Rule 11(g) of the Companies (Audit and Auditors) Rules, what must the statutory auditor report regarding accounting software audit trail (edit log)?",
+          "options": [
+            "Only whether the company bought licensed ERP software",
+            "Whether software with an audit trail feature was used, operated throughout the year for all transactions, was not tampered with, and has been preserved as per statutory record retention",
+            "Only whether backups are stored on a cloud server",
+            "Only if the company is listed on NSE or BSE"
+          ],
+          "answer": 1,
+          "explanation": "Rule 11(g) (mandatory company requirement from FY 2023-24 onwards) requires reporting on four points: edit-log enabled, operated throughout the year for all transactions, untampered, and preserved per statutory retention rules (8 years under Sec 128)."
+        },
+        {
+          "id": "audit-15",
+          "subtopic": "Section 143(12) · Fraud Reporting",
+          "difficulty": "Core",
+          "stem": "A statutory auditor discovers fraud committed by a company's finance manager involving ₹1.8 crore. Under Section 143(12) read with Rule 13, what is the exact reporting sequence?",
+          "options": [
+            "File Form ADT-4 straight with MCA within 24 hours without informing the Board",
+            "Report to the Board / Audit Committee within 2 days, seek their reply within 45 days, and forward the report with reply & comments to the Central Government in Form ADT-4 within 15 days of reply (or after 45 days if no reply)",
+            "Disclose it only in CARO Clause 3(xi) at year-end",
+            "Wait until the AGM to inform shareholders"
+          ],
+          "answer": 1,
+          "explanation": "For fraud ≥ ₹1 crore: 2 days to Board/AC → 45 days for their reply → 15 days to Central Government in Form ADT-4. If fraud is < ₹1 crore, report to AC/Board within 2 days (no ADT-4 to Central Govt, but Board's Report discloses it)."
+        },
+        {
+          "id": "audit-16",
+          "subtopic": "Section 139(2) · Auditor Rotation",
+          "difficulty": "Core",
+          "stem": "Under Section 139(2) of the Companies Act, 2013, what are the maximum consecutive terms and cooling-off period for an audit FIRM in a listed company?",
+          "options": [
+            "One term of 5 years; 5-year cooling-off",
+            "Two terms of 5 consecutive years (10 years total); 5-year cooling-off period",
+            "Three terms of 3 years; 3-year cooling-off",
+            "No rotation applies to partnership audit firms"
+          ],
+          "answer": 1,
+          "explanation": "Under Section 139(2), an individual auditor serves max 1 term of 5 consecutive years and an audit firm serves max 2 terms of 5 consecutive years, followed by a 5-year cooling-off period."
+        },
+        {
+          "id": "audit-17",
+          "subtopic": "ICFR · Internal Financial Controls",
+          "difficulty": "Interview-grade",
+          "stem": "In testing Internal Financial Controls over Financial Reporting (ICFR) under Section 143(3)(i), what is the difference between Design Effectiveness (ToD) and Operating Effectiveness (ToE)?",
+          "options": [
+            "ToD tests whether a control exists on paper and can prevent/detect misstatements if followed (walkthrough of 1 item); ToE tests whether the control actually operated consistently across the year (sample testing)",
+            "ToD is done by internal auditors; ToE is done by management",
+            "ToD uses 25 samples; ToE uses 1 walkthrough",
+            "They are two names for the same substantive test"
+          ],
+          "answer": 0,
+          "explanation": "Test of Design (ToD) confirms via walkthrough (typically 1 transaction end-to-end) that the control is properly designed and implemented; Test of Operating Effectiveness (ToE) tests a sample across the period to prove it ran consistently."
+        },
+        {
+          "id": "audit-18",
+          "subtopic": "SA 530 · Audit Sampling",
+          "difficulty": "Interview-grade",
+          "stem": "During a substantive test of details on a sample of sales invoices, the auditor finds a ₹50,000 misstatement caused by a recurring pricing-table error (not an isolated anomaly). Under SA 530, what must the auditor do?",
+          "options": [
+            "Record only ₹50,000 in the summary of unadjusted misstatements",
+            "Project (extrapolate) the misstatement across the entire sampled population to estimate total possible misstatement and compare against tolerable misstatement",
+            "Ignore it if ₹50,000 is below overall materiality",
+            "Drop the faulty invoice from the sample and pick a clean replacement"
+          ],
+          "answer": 1,
+          "explanation": "Never replace a failed sample item! Under SA 530, for tests of details the auditor must project sample misstatements to the full population to gauge total likely error (only true anomalies are excluded from projection)."
+        },
+        {
+          "id": "audit-19",
+          "subtopic": "SA 600 · Group Audits",
+          "difficulty": "Interview-grade",
+          "stem": "When the principal auditor of a holding company uses the audited financial statements of a subsidiary audited by another firm under SA 600, how is responsibility divided in the audit report?",
+          "options": [
+            "The principal auditor must re-audit 100% of the subsidiary's ledgers",
+            "The principal auditor includes an 'Other Matter' paragraph stating the magnitude of assets, revenues, and cash flows audited by other auditors and that the opinion thereon rests solely on their reports",
+            "The principal auditor signs the subsidiary's standalone report as well",
+            "The subsidiary is dropped from consolidation"
+          ],
+          "answer": 1,
+          "explanation": "Under ICAI's SA 600 (in force in India), the principal auditor is not responsible for the other auditor's work when properly evaluated, and clearly delineates division of responsibility via an Other Matter paragraph stating the component's financial share."
+        },
+        {
+          "id": "audit-20",
+          "subtopic": "SA 230 · Audit Documentation",
+          "difficulty": "Core",
+          "stem": "Under SA 230 and SQC 1, within how many days of the audit report date must the final audit file be assembled, and for how long must it be retained?",
+          "options": [
+            "Assembled within 30 days; retained for 5 years",
+            "Assembled ordinarily within 60 days of the auditor's report date; retained for at least 7 years from the report date",
+            "Assembled within 90 days; retained for 3 years",
+            "Assembled within 15 days; retained for 10 years"
+          ],
+          "answer": 1,
+          "explanation": "SQC 1 & SA 230 prescribe ordinarily not more than 60 days after the auditor's report date to complete assembly of the final audit file, and a minimum retention period of 7 years from the date of the auditor's report (or group report, if later)."
+        }
+      ],
+      "bookletHref": "/learning-management-system/course.html?course=msc-ca-freshers-program&session=7&resource=Statutory%20Audit%20Interview%20Booklet"
+    },
+    {
+      "id": "internal-audit-risk",
+      "name": "Internal Audit, Risk & Forensic",
+      "shortName": "IA & Risk",
+      "domainSlugs": [
+        "ia",
+        "ra",
+        "fo"
+      ],
+      "bookletTitle": "Internal Audit, Risk and Forensic Interview Booklet",
+      "tagline": "Section 138, P2P/O2C RCMs, COSO, ITGC/SOX & Forensic Fraud Red Flags",
+      "durationMin": 20,
+      "questions": [
+        {
+          "id": "ia-01",
+          "subtopic": "Section 138 · Applicability",
+          "difficulty": "Core",
+          "stem": "Under Section 138 read with Rule 13 of the Companies (Accounts) Rules, 2014, when must a PRIVATE limited company appoint an internal auditor?",
+          "options": [
+            "Whenever paid-up share capital is ₹50 crore or more",
+            "Whenever turnover is ₹200 crore or more, OR outstanding bank/PFI borrowings exceed ₹100 crore at any time in the preceding financial year",
+            "Whenever it has more than 100 employees",
+            "Private companies are never required to appoint an internal auditor"
+          ],
+          "answer": 1,
+          "explanation": "For private companies, only two triggers apply (preceding FY): Turnover ≥ ₹200 crore OR bank/PFI borrowings > ₹100 crore at any point. Unlisted public companies additionally have Paid-up Capital ≥ ₹50 cr and Deposits ≥ ₹25 cr; all listed companies are covered."
+        },
+        {
+          "id": "ia-02",
+          "subtopic": "P2P Process & Controls",
+          "difficulty": "Core",
+          "stem": "In a Procure-to-Pay (P2P) cycle, what is the most critical Segregation of Duties (SoD) conflict an internal auditor checks first?",
+          "options": [
+            "The same person raising a travel claim and booking a flight",
+            "The same employee having rights to create/edit the Vendor Master AND approve purchase orders or release bank payments",
+            "The same person printing invoices and filing them",
+            "Two managers reviewing the same budget sheet"
+          ],
+          "answer": 1,
+          "explanation": "Combining Vendor Master creation/modification with PO approval or payment release lets a single insider set up a fictitious shell vendor and pay themselves without independent detection."
+        },
+        {
+          "id": "ia-03",
+          "subtopic": "P2P Process & Controls",
+          "difficulty": "Core",
+          "stem": "Which three documents are matched in an automated P2P Three-Way Match before posting a vendor invoice for payment?",
+          "options": [
+            "Quotation, Bank Statement, and Tax Audit Report",
+            "Purchase Order (PO), Goods Receipt Note (GRN), and Vendor Invoice",
+            "Sales Order, Delivery Challan, and Customer Receipt",
+            "Budget Sheet, Trial Balance, and GSTR-1"
+          ],
+          "answer": 1,
+          "explanation": "Three-way match validates Price & Terms (PO), Physical Quantity Received (GRN), and Billed Amount (Vendor Invoice), preventing payment for unordered, short-delivered, or overpriced goods."
+        },
+        {
+          "id": "ia-04",
+          "subtopic": "P2P Process & Controls",
+          "difficulty": "Interview-grade",
+          "stem": "During a P2P data-analytics run, you notice 14 purchase orders of ₹4,95,000 each issued to the same supplier across 10 days when the Plant Head's approval limit is ₹5,00,000. What risk does this indicate?",
+          "options": [
+            "Normal seasonal discounting",
+            "Split-PO / threshold avoidance to bypass senior management or committee approval",
+            "Duplicate vendor master creation",
+            "Unrecorded export sales"
+          ],
+          "answer": 1,
+          "explanation": "Clustering POs right under a Delegation of Authority (DoA) ceiling (e.g., ₹4.95L against a ₹5L cap) is the textbook red flag for PO splitting to bypass higher approval controls."
+        },
+        {
+          "id": "ia-05",
+          "subtopic": "O2C Process & Controls",
+          "difficulty": "Core",
+          "stem": "In an Order-to-Cash (O2C) review, you find heavy dispatches in the last 3 days of March followed by large credit notes/sales returns in the first 10 days of April. What red flag is this?",
+          "options": [
+            "Vendor kickbacks",
+            "Channel stuffing / aggressive period-end revenue pull-forward",
+            "Ghost employee payroll fraud",
+            "Capitalisation of repair costs"
+          ],
+          "answer": 1,
+          "explanation": "Spiking year-end dispatches immediately reversed via April credit notes signals channel stuffing (pushing unwanted stock onto distributors to hit quarterly targets, violating Ind AS 115)."
+        },
+        {
+          "id": "ia-06",
+          "subtopic": "O2C Process & Controls",
+          "difficulty": "Interview-grade",
+          "stem": "An accounts receivable clerk steals cash collected from Customer A and covers the shortage days later using Customer B's payment, continuing the cycle. What is this fraud scheme called?",
+          "options": [
+            "Skimming",
+            "Lapping (Teeming and Lading)",
+            "Window dressing",
+            "Round-tripping"
+          ],
+          "answer": 1,
+          "explanation": "Lapping (teeming and lading) uses subsequent customer receipts to conceal earlier stolen collections. Controls: split cash/cheque handling from AR posting, send periodic customer balance statements, and enforce mandatory staff rotation."
+        },
+        {
+          "id": "ia-07",
+          "subtopic": "COSO & Risk Frameworks",
+          "difficulty": "Core",
+          "stem": "Which five interrelated components make up the COSO Internal Control Integrated Framework?",
+          "options": [
+            "Planning, Sampling, Vouching, Reporting, Follow-up",
+            "Control Environment, Risk Assessment, Control Activities, Information & Communication, and Monitoring Activities",
+            "Board, Audit Committee, CFO, Statutory Auditor, Regulator",
+            "Liquidity, Solvency, Profitability, Efficiency, Growth"
+          ],
+          "answer": 1,
+          "explanation": "The five COSO components (CRIME mnemonic: Control environment, Risk assessment, Information & communication, Monitoring, Existing control activities) anchor SOX 404 and Indian IFC assessments."
+        },
+        {
+          "id": "ia-08",
+          "subtopic": "Three Lines Model",
+          "difficulty": "Core",
+          "stem": "Under the IIA's Three Lines Model, where does Internal Audit sit, and who owns day-to-day operational risk controls?",
+          "options": [
+            "Internal Audit is the 1st Line; Statutory Auditors are the 2nd Line",
+            "Operational management is the 1st Line; Risk/Compliance functions are the 2nd Line; Internal Audit is the independent 3rd Line reporting functionally to the Audit Committee",
+            "Internal Audit owns all operational controls directly",
+            "Board of Directors is the 1st Line"
+          ],
+          "answer": 1,
+          "explanation": "1st Line = Business/Operations (owns & executes controls); 2nd Line = Risk/Compliance/Controllership oversight; 3rd Line = Internal Audit (independent assurance reporting functionally to the Audit Committee)."
+        },
+        {
+          "id": "ia-09",
+          "subtopic": "Control Types · RCM",
+          "difficulty": "Core",
+          "stem": "Which of the following is an example of an AUTOMATED PREVENTIVE control in an ERP system?",
+          "options": [
+            "Monthly bank reconciliation prepared by a senior executive",
+            "ERP system hard-stopping a sales order automatically when the customer exceeds their approved credit limit",
+            "Quarterly review of exception reports by the CFO",
+            "Annual physical inventory count"
+          ],
+          "answer": 1,
+          "explanation": "Preventive controls stop an error or breach BEFORE it occurs (system hard-block on credit limit). Reconciliations, exception reviews, and stock counts detect issues AFTER the fact (Detective controls)."
+        },
+        {
+          "id": "ia-10",
+          "subtopic": "ITGC & SOX 404",
+          "difficulty": "Core",
+          "stem": "Which four domains form the core of IT General Controls (ITGCs) tested in SOX and IFC audits?",
+          "options": [
+            "Hardware buying, Office Wi-Fi, Email signatures, Helpdesk chat",
+            "Access to Programs & Data (User Access), Program Changes (Change Management), Program Development (SDLC), and Computer Operations (Jobs & Backups)",
+            "Sales invoicing, Payroll, Fixed Assets, Inventory",
+            "Firewall pricing, Cloud billing, Laptop tagging, Printer logs"
+          ],
+          "answer": 1,
+          "explanation": "The four ITGC pillars — Access Security, Change Management, Program Development (SDLC), and Computer Operations — underpin trust in every automated application control (ITAC) and system-generated report (IPE)."
+        },
+        {
+          "id": "ia-11",
+          "subtopic": "ITGC & SOX 404",
+          "difficulty": "Interview-grade",
+          "stem": "Why does a serious failure in ITGC User Access (e.g., 12 exited employees still holding active SAP posting access, or developers able to move code directly to production) matter to a financial audit?",
+          "options": [
+            "It only affects IT department KPIs and has no impact on finance",
+            "It undermines reliance on automated controls (ITACs) and ERP-generated reports (IPE), forcing expanded substantive testing or compensating manual controls",
+            "It automatically triggers a ₹1 crore SEBI penalty",
+            "It cancels the need to audit revenue"
+          ],
+          "answer": 1,
+          "explanation": "ITGCs are the foundation under automated controls. If Change Management or User Access fails, an auditor cannot rely on automated checks without testing compensating controls or expanding manual substantive work."
+        },
+        {
+          "id": "ia-12",
+          "subtopic": "ITGC · IPE Testing",
+          "difficulty": "Interview-grade",
+          "stem": "In SOX / IFC testing, what does 'IPE' (Information Produced by Entity) testing check on an ERP report like a Receivables Ageing Report?",
+          "options": [
+            "Whether the report is printed in colour",
+            "Completeness and Accuracy — verifying source parameters, query logic/standard report code, and tying report totals back to the General Ledger",
+            "Whether the report was emailed on Monday",
+            "Only whether the manager signed the cover page"
+          ],
+          "answer": 1,
+          "explanation": "If a control relies on an ERP report (IPE), auditors must test its Completeness and Accuracy: check filter parameters/dates, confirm standard or unchanged report code, and tie the grand total to the Trial Balance."
+        },
+        {
+          "id": "ia-13",
+          "subtopic": "Internal Audit Reporting",
+          "difficulty": "Core",
+          "stem": "What are the five standard elements (the '5 Cs') of a crisp Internal Audit observation?",
+          "options": [
+            "Cash, Credit, Cost, Capital, Compliance",
+            "Criteria (what should be), Condition (what was found), Cause (why it happened), Consequence/Effect (business/financial impact), and Corrective Action (agreed owner & date)",
+            "Company, Client, Contract, Clause, Conclusion",
+            "Count, Check, Confirm, Close, Certify"
+          ],
+          "answer": 1,
+          "explanation": "Every sharp audit finding follows Criteria, Condition, Cause, Consequence (quantified impact!), and Corrective Action Plan (with named management owner and target closure date)."
+        },
+        {
+          "id": "ia-14",
+          "subtopic": "Forensic · Fraud Triangle",
+          "difficulty": "Core",
+          "stem": "According to Donald Cressey's Fraud Triangle, which three elements typically converge when occupational fraud occurs?",
+          "options": [
+            "Greed, Debt, and Audit Failure",
+            "Pressure (Incentive), Opportunity (Weak Controls), and Rationalisation",
+            "Cash, Inventory, and Receivables",
+            "Collusion, Forgery, and Concealment"
+          ],
+          "answer": 1,
+          "explanation": "Pressure/Incentive, Opportunity (weak controls or management override), and Rationalisation ('I am just borrowing it'). Management can control Opportunity directly through strong internal controls."
+        },
+        {
+          "id": "ia-15",
+          "subtopic": "Forensic · Data Analytics",
+          "difficulty": "Interview-grade",
+          "stem": "In forensic accounting, what does Benford's Law test when analysing a large ledger of natural expense or invoice amounts?",
+          "options": [
+            "Whether every invoice carries a valid GSTIN",
+            "The expected frequency distribution of leading digits (digit '1' appears ~30.1% of the time vs '9' at ~4.6%), flagging fabricated or threshold-manipulated numbers",
+            "Whether bank reconciliations are signed within 5 days",
+            "The exact ratio of direct to indirect expenses"
+          ],
+          "answer": 1,
+          "explanation": "Naturally occurring multi-order financial figures follow Benford's Law (leading digit 1 ≈ 30.1%, 2 ≈ 17.6% ... 9 ≈ 4.6%). Spikes in digits like 4 or 9 often point to manual fabrication or approval-threshold splitting."
+        },
+        {
+          "id": "ia-16",
+          "subtopic": "Forensic · Shell Vendors",
+          "difficulty": "Interview-grade",
+          "stem": "Which automated master-data match is the fastest way to catch ghost or employee-linked shell vendors in a forensic review?",
+          "options": [
+            "Sorting vendors alphabetically by company name",
+            "Cross-matching Vendor Master bank accounts, PANs, phone numbers, and street addresses against the Employee Payroll Master",
+            "Checking only vendors paid over ₹5 crore",
+            "Reviewing only foreign currency invoices"
+          ],
+          "answer": 1,
+          "explanation": "Matching bank account numbers, mobile numbers, PANs, and addresses across Vendor Master and Employee Master immediately exposes hidden employee-owned shell vendors."
+        },
+        {
+          "id": "ia-17",
+          "subtopic": "Forensic · Standards",
+          "difficulty": "Core",
+          "stem": "ICAI's revised Forensic Accounting and Investigation Standards (FAIS) became mandatory for engagements conducted on or after:",
+          "options": [
+            "1 April 2018",
+            "1 July 2023",
+            "1 January 2025",
+            "They are purely voluntary guidelines"
+          ],
+          "answer": 1,
+          "explanation": "ICAI released the revised Forensic Accounting and Investigation Standards (FAIS) mandatory for all forensic accounting and investigation engagements conducted on or after 1 July 2023."
+        },
+        {
+          "id": "ia-18",
+          "subtopic": "Forensic · Fund Diversion",
+          "difficulty": "Interview-grade",
+          "stem": "A manufacturing borrower draws ₹30 crore from a term loan meant for plant machinery and immediately transfers ₹25 crore to a newly incorporated supplier with no factory, which routes ₹24 crore back into the promoter's real-estate LLP the next day. What red flag is this?",
+          "options": [
+            "Normal working capital optimisation",
+            "Round-tripping and diversion of borrowed funds",
+            "Timing difference in bank clearing",
+            "Transfer pricing adjustment"
+          ],
+          "answer": 1,
+          "explanation": "Rapid pass-through transfers via an entity lacking commercial substance back to promoter-linked entities is classic fund diversion / round-tripping — a core focus of forensic bank audits and CARO Clause 3(ix)(c)."
+        },
+        {
+          "id": "ia-19",
+          "subtopic": "Payroll & H2R Controls",
+          "difficulty": "Core",
+          "stem": "Which test best detects 'ghost employees' during a Hire-to-Retire (Payroll) internal audit?",
+          "options": [
+            "Recalculating TDS on the CFO's salary",
+            "Reconciling the monthly Payroll payout file against active Biometric/Access logs and HR separation/exit records, plus scanning for duplicate bank accounts across employee IDs",
+            "Checking the office seating chart once a year",
+            "Comparing total payroll to last year's budget only"
+          ],
+          "answer": 1,
+          "explanation": "Matching paid employees against physical/VPN login logs, HR exit dates, and duplicate bank accounts/PANs quickly uncovers terminated or fictitious staff still receiving salary."
+        },
+        {
+          "id": "ia-20",
+          "subtopic": "Control Sampling · Frequency",
+          "difficulty": "Interview-grade",
+          "stem": "In standard Big 4 SOX/IFC methodology, if a key control operates MONTHLY (12 times a year) vs DAILY (250+ times a year), how does the typical minimum test sample size compare?",
+          "options": [
+            "Same 50 samples for both",
+            "Typically 2–3 months for a monthly control vs 25–40 occurrences for a daily/multi-daily control (depending on risk level)",
+            "12 samples for monthly and 5 samples for daily",
+            "Only 1 walkthrough is needed for daily controls"
+          ],
+          "answer": 1,
+          "explanation": "Control testing sample sizes scale with control frequency and risk: annual (1), quarterly (2), monthly (2–5), weekly (5–15), daily/multiple-per-day (25–40+)."
+        }
+      ],
+      "bookletHref": "/learning-management-system/course.html?course=msc-ca-freshers-program&session=7&resource=Internal%20Audit%2C%20Risk%20and%20Forensic%20Interview%20Booklet"
+    },
+    {
+      "id": "direct-tax",
+      "name": "Direct Tax & International Tax",
+      "shortName": "Direct Tax",
+      "domainSlugs": [
+        "dt",
+        "tp",
+        "mt"
+      ],
+      "bookletTitle": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+      "tagline": "Income-tax Act, 2025 (with 1961 Act equivalents), Finance Act 2026, TDS, MAT & Transfer Pricing",
+      "durationMin": 20,
+      "questions": [
+        {
+          "id": "dtax-01",
+          "subtopic": "Income-tax Act, 2025 · Basics",
+          "difficulty": "Core",
+          "stem": "From 1 April 2026, the Income-tax Act, 2025 replaces the 1961 Act. What single term replaces 'Previous Year' and 'Assessment Year' under Section 3 of the 2025 Act, and which Act governs FY 2025-26 returns?",
+          "options": [
+            "'Fiscal Year'; the 2025 Act retroactively governs FY 2025-26 too",
+            "'Tax Year' (so April 2026–March 2027 is Tax Year 2026-27); FY 2025-26 and earlier years continue under the 1961 Act",
+            "'Revenue Year'; both Acts apply simultaneously to FY 2026-27",
+            "'Assessment Cycle'; the 1961 Act stops completely for pending assessments"
+          ],
+          "answer": 1,
+          "explanation": "Section 3 of the Income-tax Act, 2025 introduces 'Tax Year' from 1 April 2026 (Tax Year 2026-27). Under Section 536 savings provisions, returns, assessments, and appeals for FY 2025-26 (AY 2026-27) and earlier remain under the 1961 Act."
+        },
+        {
+          "id": "dtax-02",
+          "subtopic": "Personal Tax · Default New Regime",
+          "difficulty": "Core",
+          "stem": "Under Section 202(1) of the Income-tax Act, 2025 (formerly Section 115BAC), read with Section 19 standard deduction (₹75,000) and Section 156 rebate (formerly 87A, up to ₹60,000), up to what gross salary does a resident salaried individual pay NIL income tax in Tax Year 2026-27?",
+          "options": [
+            "₹7,75,000",
+            "₹10,75,000",
+            "₹12,00,000",
+            "₹12,75,000"
+          ],
+          "answer": 3,
+          "explanation": "Gross salary ₹12,75,000 minus ₹75,000 standard deduction (Section 19 / old 16) = ₹12,00,000 taxable income. Slab tax on ₹12 lakh = 0 (0–4L) + ₹20,000 (5% on 4–8L) + ₹40,000 (10% on 8–12L) = ₹60,000, fully offset by the ₹60,000 rebate under Section 156 (old 87A)."
+        },
+        {
+          "id": "dtax-03",
+          "subtopic": "Salary Deductions · New vs Old Regime",
+          "difficulty": "Interview-grade",
+          "stem": "Under the Income-tax Act, 2025 default new regime (Section 202), what is the cap on deduction for an employer's contribution to the notified pension scheme (NPS) under Section 124 (formerly 80CCD(2)) for a private-sector employee?",
+          "options": [
+            "Not allowed in the new regime",
+            "Up to 10% of salary",
+            "Up to 14% of salary for every employer (whereas old regime stays 10% for non-government employers)",
+            "Flat ₹50,000 per year"
+          ],
+          "answer": 2,
+          "explanation": "Section 124(2) of the 2025 Act allows employer NPS contribution up to 14% of salary for ALL employers under the new regime (Section 202), compared to 10% in the old regime for private employers. Professional tax, HRA, and Section 123 (old 80C) are not allowed under Section 202."
+        },
+        {
+          "id": "dtax-04",
+          "subtopic": "TDS · Consolidated Section 393",
+          "difficulty": "Core",
+          "stem": "Under Section 393(1) of the Income-tax Act, 2025 (formerly Section 194J), what are the TDS rates and annual threshold for Fees for Technical Services (FTS) vs Professional Services paid to a resident?",
+          "options": [
+            "10% for both; threshold ₹30,000",
+            "2% on Fees for Technical Services and 10% on Professional Services; annual threshold ₹50,000 (no threshold for director's fees)",
+            "5% for both; threshold ₹1,00,000",
+            "1% for individuals and 2% for companies; threshold ₹30,000"
+          ],
+          "answer": 1,
+          "explanation": "Section 393(1) Table Sl. No. 6(iii) (old 194J) prescribes 2% on FTS (and call-centre/film-distribution royalty) and 10% on professional services, general royalty, and director's fees, with a ₹50,000 annual threshold (nil threshold for director's fees)."
+        },
+        {
+          "id": "dtax-05",
+          "subtopic": "TDS · Contractors & Rent",
+          "difficulty": "Core",
+          "stem": "Under Section 393(1) of the 2025 Act (formerly Section 194-I), what is the threshold for TDS on rent paid by a company for office building premises (at 10%)?",
+          "options": [
+            "₹2,40,000 per year",
+            "₹50,000 for a month or part of a month",
+            "₹1,00,000 per year",
+            "₹20,000 per month"
+          ],
+          "answer": 1,
+          "explanation": "Section 393(1) Table Sl. No. 2 (merging old 194-I and 194-IB) sets a unified monthly threshold of ₹50,000 for a month or part of a month (10% for land/building/furniture; 2% for plant/machinery/equipment)."
+        },
+        {
+          "id": "dtax-06",
+          "subtopic": "TDS · Purchase of Goods",
+          "difficulty": "Interview-grade",
+          "stem": "Under Section 393(1) Table Sl. No. 8(ii) (formerly Section 194Q), when must a buyer deduct 0.1% TDS on purchase of goods from a resident seller?",
+          "options": [
+            "On every purchase above ₹1 lakh regardless of buyer size",
+            "When the buyer's business turnover exceeded ₹10 crore in the preceding tax year AND aggregate purchases from one seller exceed ₹50 lakh in the current year (0.1% on the sum above ₹50 lakh)",
+            "When the seller's turnover exceeds ₹10 crore, on the full invoice value including GST",
+            "Only on imports of capital goods"
+          ],
+          "answer": 1,
+          "explanation": "Buyer test: turnover > ₹10 crore in the preceding tax year (Section 402). Rate: 0.1% on payments/credits exceeding ₹50 lakh to a single resident seller in the tax year (where no other TDS/TCS applies)."
+        },
+        {
+          "id": "dtax-07",
+          "subtopic": "PGBP Disallowances · TDS Default",
+          "difficulty": "Core",
+          "stem": "A company pays ₹10 lakh in audit fees to a resident CA firm and ₹10 lakh in technical consultancy to a foreign vendor, deducting NO TDS on either. Under Section 35 of the 2025 Act (formerly Sections 40(a)(ia) and 40(a)(i)), how much is disallowed in PGBP?",
+          "options": [
+            "₹3 lakh on resident and ₹3 lakh on non-resident",
+            "₹3 lakh (30%) on the resident payment and ₹10 lakh (100%) on the non-resident payment",
+            "₹10 lakh on both",
+            "Zero disallowance if paid before 31 March"
+          ],
+          "answer": 1,
+          "explanation": "Section 35 (old 40(a)(ia) & 40(a)(i)) disallows 30% of resident payments and 100% of payments outside India/to non-residents where tax was deductible and not deducted (or not deposited by the return due date). Allowed in the year TDS is eventually paid."
+        },
+        {
+          "id": "dtax-08",
+          "subtopic": "PGBP · MSME Actual Payment Rule",
+          "difficulty": "Interview-grade",
+          "stem": "Under Section 37(g) of the 2025 Act (formerly Section 43B(h)), an amount owed to a Micro or Small supplier beyond the MSMED Act limit (15 days, or up to 45 days by written agreement) is unpaid on 31 March, then paid on 10 April (before the ITR due date). When is it deductible?",
+          "options": [
+            "In the year ended 31 March because it was paid before the return due date",
+            "Only in the subsequent tax year of actual payment — the return-due-date proviso does NOT apply to MSME dues",
+            "Never deductible permanently",
+            "50% in the current year and 50% next year"
+          ],
+          "answer": 1,
+          "explanation": "Section 37(g) (old 43B(h)) carves out Micro and Small enterprise dues from the ITR-due-date proviso. If overdue beyond the MSMED limit on 31 March, deduction shifts to the year of actual payment (even if paid on 10 April!). Medium enterprises are NOT covered."
+        },
+        {
+          "id": "dtax-09",
+          "subtopic": "PGBP · Employee PF Contribution",
+          "difficulty": "Core",
+          "stem": "An employer deducts ₹2 lakh of employee PF from March salary, misses the statutory EPF due date (15 April), and deposits it on 25 April (well before the ITR due date). Under Section 29 of the 2025 Act (formerly Section 36(1)(va)), what is the tax impact?",
+          "options": [
+            "Fully allowed because it was paid before the ITR due date",
+            "Permanently disallowed as income of the employer because employee contributions must be deposited by the PF Act's own due date",
+            "Allowed in the next financial year on payment basis",
+            "Only 30% is disallowed"
+          ],
+          "answer": 1,
+          "explanation": "Section 29 of the 2025 Act (old 36(1)(va), settled by Supreme Court in Checkmate Services) allows employee PF/ESI deductions ONLY if deposited on or before the statutory due date under the respective fund's Act — late deposit means permanent disallowance."
+        },
+        {
+          "id": "dtax-10",
+          "subtopic": "Corporate Tax & MAT · Finance Act 2026",
+          "difficulty": "Tricky",
+          "stem": "Following the Finance Act, 2026 amendments to Section 206 of the Income-tax Act, 2025 (formerly Section 115JB), what is the MAT rate from Tax Year 2026-27 and what happens to new MAT credit?",
+          "options": [
+            "15% of book profit, with 15-year MAT credit carry-forward as before",
+            "14% of book profit, and NO new MAT credit arises from Tax Year 2026-27 onwards (brought-forward credit on 31 Mar 2026 is usable only by companies opting for Section 200/201 up to 25% of tax)",
+            "18.5% of book profit with full MAT credit",
+            "MAT is abolished for all domestic companies"
+          ],
+          "answer": 1,
+          "explanation": "Major Finance Act 2026 change (clause 59 amending Section 206)! MAT rate dropped from 15% to 14%, no fresh MAT credit arises from Tax Year 2026-27, and brought-forward credit on 31 March 2026 can be set off only by a domestic company opting for the 22% (Sec 200) or 15% (Sec 201) regime, capped at 25% of tax payable per year."
+        },
+        {
+          "id": "dtax-11",
+          "subtopic": "Corporate Tax Rates",
+          "difficulty": "Core",
+          "stem": "What is the effective tax rate (including mandatory 10% surcharge and 4% Health & Education Cess) for a domestic company opting for Section 200 of the 2025 Act (formerly Section 115BAA)?",
+          "options": [
+            "22.88%",
+            "25.168%",
+            "26.00%",
+            "29.12%"
+          ],
+          "answer": 1,
+          "explanation": "Section 200 (old 115BAA): 22% base × 1.10 surcharge × 1.04 cess = 25.168%. (Section 201 / old 115BAB manufacturing rate is 15% × 1.10 × 1.04 = 17.16%.)"
+        },
+        {
+          "id": "dtax-12",
+          "subtopic": "Capital Gains · Rates & Holding Periods",
+          "difficulty": "Core",
+          "stem": "Under Sections 196, 197, and 198 of the Income-tax Act, 2025 (formerly Sections 111A, 112, and 112A), what are the tax rates on STT-paid listed equity STCG (≤12 months) and LTCG (>12 months)?",
+          "options": [
+            "15% STCG and 10% LTCG above ₹1,00,000",
+            "20% STCG (Section 196) and 12.5% LTCG on gains above ₹1,25,000 in a year (Section 198)",
+            "30% STCG and 20% LTCG with indexation",
+            "10% STCG and 10% LTCG"
+          ],
+          "answer": 1,
+          "explanation": "Listed equity holding period is 12 months (other assets: 24 months; slump sale: 36 months). STCG with STT is 20% under Section 196 (old 111A); LTCG with STT is 12.5% above ₹1,25,000 under Section 198 (old 112A); general LTCG is 12.5% under Section 197 (old 112)."
+        },
+        {
+          "id": "dtax-13",
+          "subtopic": "Buy-back of Shares · Finance Act 2026",
+          "difficulty": "Tricky",
+          "stem": "From 1 April 2026 (under Section 69 of the 2025 Act, formerly 46A, as substituted by the Finance Act, 2026), how is buy-back consideration taxed in the hands of a shareholder?",
+          "options": [
+            "The company pays 20% buy-back tax under Section 115QA and shareholders are exempt",
+            "Entire gross proceeds are taxed as Dividend without cost deduction for all shareholders",
+            "Taxed as Capital Gains in the shareholder's hands, with an additional tax levied where the shareholder is a promoter",
+            "Completely exempt from tax for listed companies"
+          ],
+          "answer": 2,
+          "explanation": "Know the 3-era timeline! Before 1 Oct 2024: company paid tax (115QA). From 1 Oct 2024 to 31 Mar 2026: taxed as dividend. From 1 Apr 2026 (Finance Act 2026, Section 69): taxed as Capital Gains in shareholder's hands, plus additional tax on promoters (2%/10% STCG; 9.5%/17.5% LTCG)."
+        },
+        {
+          "id": "dtax-14",
+          "subtopic": "Tax Audit & TP Report · Late Fees",
+          "difficulty": "Tricky",
+          "stem": "Under the Income-tax Act, 2025 (as amended by Finance Act, 2026), what happens if a business fails to furnish its Tax Audit Report (Section 63, Form 26) or TP Accountant's Report (Section 172, Form 48) on time?",
+          "options": [
+            "Discretionary penalty of 0.5% of turnover under Section 271B",
+            "A mandatory fixed FEE under Section 428(c) (₹75,000 up to 1 month delay; ₹1,50,000 after) for Tax Audit and Section 428(d) (₹50,000 up to 1 month; ₹1,00,000 after) for TP Report",
+            "Flat ₹5,000 late fee",
+            "Automatic cancellation of PAN"
+          ],
+          "answer": 1,
+          "explanation": "Big Finance Act 2026 update! Tax audit default (old Sec 271B) and TP report default (old Sec 271BA) were converted from penalties into graded mandatory FEES under Section 428(c) (₹75k / ₹1.5L) and Section 428(d) (₹50k / ₹1L). Also note Tax Audit is now Form 26 and TP report is Form 48!"
+        },
+        {
+          "id": "dtax-15",
+          "subtopic": "Return Due Dates & Revised Returns",
+          "difficulty": "Interview-grade",
+          "stem": "Under Section 263(1) of the 2025 Act (as substituted by Finance Act, 2026), what are the FOUR statutory ITR due dates for Tax Year 2026-27?",
+          "options": [
+            "31 July (all non-audit), 31 October (audit), 30 November (TP)",
+            "31 July (salaried/others), 31 August (non-audit business/profession & partners), 31 October (companies/audit cases & partners), and 30 November (TP cases under Section 172)",
+            "30 June, 30 September, 31 October, 31 December",
+            "31 July for all individuals and 30 September for all companies"
+          ],
+          "answer": 1,
+          "explanation": "Finance Act 2026 introduced the 31 August due date specifically for non-audit business/profession assessees and their partners! Revised return window also stretches to 12 months from year-end (with a fee under Section 428 if filed after 9 months)."
+        },
+        {
+          "id": "dtax-16",
+          "subtopic": "Reassessment Time Limits",
+          "difficulty": "Interview-grade",
+          "stem": "Under Sections 279 to 282 of the 2025 Act (formerly Sections 147 to 149), what are the normal and extended time limits for issuing a reassessment notice?",
+          "options": [
+            "3 years normal; 10 years if escaped income ≥ ₹50 lakh",
+            "4 years and 3 months from end of tax year normally; up to 6 years and 3 months where the AO holds evidence showing escaped income of ₹50 lakh or more",
+            "2 years normal; 5 years for all companies",
+            "1 year normal; 3 years for international cases"
+          ],
+          "answer": 1,
+          "explanation": "Section 282 sets 4 years and 3 months from the end of the tax year normally, and 6 years and 3 months where books/documents/evidence indicate escaped income ≥ ₹50 lakh (preceded by a Section 281 / old 148A show-cause inquiry)."
+        },
+        {
+          "id": "dtax-17",
+          "subtopic": "Transfer Pricing · Methods & ALP",
+          "difficulty": "Core",
+          "stem": "Under Section 165 of the 2025 Act (formerly Section 92C), an Indian captive IT/GCC subsidiary renders software services exclusively to its US parent on a cost-plus-15% markup with limited risk. Which Transfer Pricing method is typically the Most Appropriate Method (MAM)?",
+          "options": [
+            "Resale Price Method (RPM)",
+            "Transactional Net Margin Method (TNMM) using Operating Profit / Operating Cost as PLI",
+            "Profit Split Method (PSM)",
+            "Comparable Uncontrolled Price (CUP) using retail software licences"
+          ],
+          "answer": 1,
+          "explanation": "For captive service centres/GCCs with no identical third-party comparable prices (ruling out CUP) and no complex unique intangibles on both sides (ruling out PSM), TNMM with OP/OC (Net Cost Plus) is the standard MAM."
+        },
+        {
+          "id": "dtax-18",
+          "subtopic": "Transfer Pricing · Interest Cap",
+          "difficulty": "Interview-grade",
+          "stem": "Under Section 177 of the 2025 Act (formerly Section 94B), interest paid by an Indian company to a non-resident Associated Enterprise (exceeding ₹1 crore) is restricted to what ceiling?",
+          "options": [
+            "10% of Total Revenue",
+            "30% of EBITDA (excess interest disallowed can be carried forward up to 8 tax years)",
+            "50% of Net Profit After Tax",
+            "100% disallowed permanently"
+          ],
+          "answer": 1,
+          "explanation": "Thin-capitalisation rule Section 177 (old 94B) caps interest paid to non-resident AEs (or AE-backed debt) at 30% of EBITDA when interest exceeds ₹1 crore, carrying forward excess disallowed interest for 8 tax years."
+        },
+        {
+          "id": "dtax-19",
+          "subtopic": "International Tax · DTAA & PE",
+          "difficulty": "Core",
+          "stem": "Under Section 159 of the 2025 Act (formerly Section 90), when a payment to a non-resident is covered by both the domestic Income-tax Act and a Double Taxation Avoidance Agreement (DTAA), which provision applies?",
+          "options": [
+            "Always the domestic Income-tax Act rate",
+            "Always the DTAA rate, even if higher than domestic law",
+            "Whichever is MORE BENEFICIAL to the assessee (subject to TRC, Form 10F, and GAAR/PPT)",
+            "The Assessing Officer chooses whichever yields higher revenue"
+          ],
+          "answer": 2,
+          "explanation": "Treaty override under Section 159 (old Section 90(2)): domestic law applies only to the extent it is more beneficial than the DTAA, provided the non-resident holds a valid Tax Residency Certificate (TRC) and satisfies MLI Principal Purpose Test / GAAR."
+        },
+        {
+          "id": "dtax-20",
+          "subtopic": "Tax Loss Carry-Forward · M&A",
+          "difficulty": "Interview-grade",
+          "stem": "Under Section 119(3) of the 2025 Act (formerly Section 79), when does a closely held company retain the right to carry forward and set off past business losses after a change in shareholding?",
+          "options": [
+            "Only if 100% of shareholders stay unchanged",
+            "Only if shares carrying at least 51% of the voting power remain beneficially held by the same persons on the last day of both the loss year and the set-off year",
+            "Only if the company changes its statutory auditor",
+            "Business losses always carry forward regardless of ownership changes"
+          ],
+          "answer": 1,
+          "explanation": "Section 119(3) (old Section 79) requires at least 51% voting-power continuity for closely held companies to carry forward business losses (exceptions apply for eligible startups, IBC resolution plans, and certain restructurings). Note: unabsorbed depreciation is NOT hit by this bar!"
+        }
+      ],
+      "bookletHref": "/learning-management-system/course.html?course=msc-ca-freshers-program&session=7&resource=Direct%20Tax%2C%20Transfer%20Pricing%20and%20M%26A%20Tax%20Interview%20Booklet"
+    },
+    {
+      "id": "gst-indirect-tax",
+      "name": "GST & Indirect Tax",
+      "shortName": "GST",
+      "domainSlugs": [
+        "gst"
+      ],
+      "bookletTitle": "GST and Indirect Tax Interview Booklet",
+      "tagline": "GST 2.0 Rates, ITC 2B/17(5), IMS, RCM, Mandatory ISD, Section 74A, Exports & Rule 86B",
+      "durationMin": 20,
+      "questions": [
+        {
+          "id": "gst-01",
+          "subtopic": "GST 2.0 · Rate Structure",
+          "difficulty": "Core",
+          "stem": "Following the GST Council's rate rationalisation effective from 22 September 2025 (GST 2.0), what is the main GST rate structure in force in India?",
+          "options": [
+            "Four slabs: 5%, 12%, 18%, and 28%",
+            "Two main slabs — 5% (merit) and 18% (standard) — plus a 40% special rate on a short list; the 12% and 28% slabs are gone",
+            "Single flat 15% GST across all goods and services",
+            "Three slabs: 6%, 12%, and 24%"
+          ],
+          "answer": 1,
+          "explanation": "From 22 Sep 2025, GST moved to two main rates — 5% merit and 18% standard — with a 40% special rate for a short list of demerit/luxury items; the old 12% and 28% slabs were removed (and tobacco/pan masala moved to 40% with nil compensation cess from 1 Feb 2026)."
+        },
+        {
+          "id": "gst-02",
+          "subtopic": "ITC · GSTR-2B & Section 16(2)",
+          "difficulty": "Core",
+          "stem": "Under Section 16(2)(aa) and Rule 36(4) of the CGST Rules, can a recipient claim Input Tax Credit on a valid vendor tax invoice that does NOT appear in their auto-drafted GSTR-2B?",
+          "options": [
+            "Yes, up to 5% provisional tolerance",
+            "Yes, up to 10% provisional tolerance",
+            "No — 0% provisional credit; the supplier must report the invoice in GSTR-1/IFF and it must appear in the recipient's GSTR-2B",
+            "Yes, if payment is made via RTGS"
+          ],
+          "answer": 2,
+          "explanation": "Section 16(2)(aa) + Rule 36(4) enforce 100% matching with GSTR-2B (zero provisional buffer). Alongside possession of invoice, receipt of goods/services, supplier tax payment, and return filing."
+        },
+        {
+          "id": "gst-03",
+          "subtopic": "ITC · Time Limit (Section 16(4))",
+          "difficulty": "Core",
+          "stem": "What is the statutory cut-off date under Section 16(4) of the CGST Act to claim ITC on an invoice dated 15 February 2026 (FY 2025-26)?",
+          "options": [
+            "31 March 2026",
+            "30 September 2026",
+            "30 November 2026, or the date of filing the FY 2025-26 Annual Return (GSTR-9), whichever is earlier",
+            "31 December 2026"
+          ],
+          "answer": 2,
+          "explanation": "Section 16(4) sets the ITC time limit at 30 November following the end of the financial year to which the invoice or debit note pertains, or the date of filing the annual return, whichever is earlier."
+        },
+        {
+          "id": "gst-04",
+          "subtopic": "ITC · 180-Day Payment Rule",
+          "difficulty": "Interview-grade",
+          "stem": "Under the second proviso to Section 16(2) read with Rule 37, if a buyer fails to pay a domestic supplier (invoice value + GST) within 180 days of the invoice date, what happens — and does this apply to Reverse Charge (RCM) supplies?",
+          "options": [
+            "ITC is permanently lost even if paid later; applies to RCM too",
+            "Proportionate ITC must be reversed with interest in GSTR-3B, can be re-availed upon actual payment, and does NOT apply to RCM supplies",
+            "A flat ₹10,000 penalty applies with no ITC reversal",
+            "Only applies to capital goods"
+          ],
+          "answer": 1,
+          "explanation": "Unpaid beyond 180 days → reverse proportionate ITC with interest in GSTR-3B; re-avail freely once paid (no Sec 16(4) bar on re-availment!). RCM supplies and deemed Schedule I supplies without consideration are exempt from the 180-day rule."
+        },
+        {
+          "id": "gst-05",
+          "subtopic": "Blocked Credits · Section 17(5)",
+          "difficulty": "Core",
+          "stem": "Which of the following input services or goods is ELIGIBLE for Input Tax Credit (NOT blocked under Section 17(5)) for a regular manufacturing company?",
+          "options": [
+            "A 5-seater executive sedan bought for the Managing Director's commute",
+            "Outdoor catering ordered for an annual staff dinner (not statutorily obligatory)",
+            "A heavy commercial truck bought to transport raw materials and finished goods",
+            "Free festival gift hampers distributed to dealers"
+          ],
+          "answer": 2,
+          "explanation": "Section 17(5)(a) blocks motor vehicles for transporting PERSONS with approved seating ≤ 13 (including driver). Goods-transport trucks are fully eligible! Staff catering (unless statutorily mandatory) and gifts/free samples (Sec 17(5)(h)) are blocked."
+        },
+        {
+          "id": "gst-06",
+          "subtopic": "ITC & Depreciation · Section 16(3)",
+          "difficulty": "Core",
+          "stem": "A company buys a ₹10 lakh machine plus ₹1.8 lakh GST, capitalises the full ₹11.8 lakh in fixed assets, and claims income-tax depreciation on ₹11.8 lakh. Can it claim the ₹1.8 lakh GST ITC?",
+          "options": [
+            "Yes, 50% in Year 1 and 50% in Year 2",
+            "No — Section 16(3) bars ITC on the tax component of capital goods if depreciation is claimed on that tax component under the Income-tax law",
+            "Yes, in full during the same month",
+            "Only if the machine is imported"
+          ],
+          "answer": 1,
+          "explanation": "No double benefit! Section 16(3) prohibits claiming GST ITC on the tax component of capital goods if the taxpayer claims income-tax depreciation on that GST amount."
+        },
+        {
+          "id": "gst-07",
+          "subtopic": "Invoice Management System (IMS)",
+          "difficulty": "Interview-grade",
+          "stem": "On GSTN's Invoice Management System (IMS), what happens if a recipient takes NO action on a supplier's uploaded invoice before GSTR-2B generation, and when should a recipient click 'Reject'?",
+          "options": [
+            "No action auto-rejects the invoice and cancels ITC",
+            "No action treats the invoice as 'Deemed Accepted' into GSTR-2B; 'Reject' should be used only when the invoice does not belong to the recipient or has errors a credit/debit note cannot fix",
+            "No action moves it to Pending indefinitely",
+            "IMS applies only to export invoices"
+          ],
+          "answer": 1,
+          "explanation": "IMS default is Deemed Accepted if untouched. Rejecting blocks your credit completely (and affects supplier liability on credit notes), so reject only wrong-GSTIN / non-belonging invoices — use 'Pending' if goods are still in transit."
+        },
+        {
+          "id": "gst-08",
+          "subtopic": "Reverse Charge Mechanism (RCM)",
+          "difficulty": "Core",
+          "stem": "A company has ₹5 lakh balance in its Electronic Credit Ledger and owes ₹1 lakh GST under Reverse Charge (Section 9(3)) on legal services from an advocate. How must the ₹1 lakh RCM liability be discharged?",
+          "options": [
+            "Fully offset using the ₹5 lakh Electronic Credit Ledger",
+            "Paid 100% in CASH through the Electronic Cash Ledger (Section 49(4) read with Section 2(82)); once paid in cash, eligible ITC can be claimed in the same month",
+            "99% via Credit Ledger and 1% in Cash",
+            "Exempt because advocates are unregistered"
+          ],
+          "answer": 1,
+          "explanation": "Electronic Credit Ledger pays only 'output tax', and Section 2(82) explicitly excludes RCM tax from output tax. So RCM MUST be paid in cash first, and then taken as ITC (if otherwise eligible)."
+        },
+        {
+          "id": "gst-09",
+          "subtopic": "Mandatory ISD · Sections 20 & 24",
+          "difficulty": "Interview-grade",
+          "stem": "A head office in Mumbai receives a ₹20 lakh common audit/ERP licence invoice (including RCM input services) benefiting its distinct GST registrations in Mumbai, Pune, and Bengaluru. Under amended Section 20(1) and Section 24(viii), what must the head office do?",
+          "options": [
+            "Keep all credit in Mumbai — no distribution needed",
+            "Compulsorily register as an Input Service Distributor (ISD) and distribute common third-party input service credit (including RCM services) to the respective branches",
+            "Raise a normal cross-charge tax invoice instead of ISD — ISD is strictly optional",
+            "Claim a cash refund from the GST portal"
+          ],
+          "answer": 1,
+          "explanation": "Amended Sections 20(1) and 24(viii) make ISD registration MANDATORY for distributing common third-party input service credits (including RCM input services) across distinct registrations under the same PAN (distinct from cross-charge for internally generated services)."
+        },
+        {
+          "id": "gst-10",
+          "subtopic": "Composite vs Mixed Supply",
+          "difficulty": "Core",
+          "stem": "A gift shop packs chocolate (18%), dry fruits (5%), and a steel jar (18%) together in a single festive hamper for one lump-sum price of ₹1,500 (not naturally bundled). Under Section 8 of the CGST Act, how is it taxed?",
+          "options": [
+            "At 5% (the lowest rate in the hamper)",
+            "As a Mixed Supply at the HIGHEST tax rate among all items in the bundle (18%)",
+            "Proportionately at each item's individual rate",
+            "Exempt as festive gifts"
+          ],
+          "answer": 1,
+          "explanation": "Composite supply (naturally bundled in ordinary course, e.g., machine + transit insurance) takes the PRINCIPAL supply's rate. Mixed supply (separate items bundled for a single price) takes the HIGHEST rate among all components."
+        },
+        {
+          "id": "gst-11",
+          "subtopic": "Place of Supply · B2B Services",
+          "difficulty": "Core",
+          "stem": "A Delhi-based CA firm provides tax advisory to a GST-registered client in Maharashtra, and the partner travels to Pune for meetings. Under Section 12(2) of the IGST Act, what is the Place of Supply and which tax is charged?",
+          "options": [
+            "Delhi → CGST + SGST",
+            "Maharashtra (location of the registered recipient) → IGST",
+            "Delhi → IGST",
+            "Maharashtra → CGST + SGST"
+          ],
+          "answer": 1,
+          "explanation": "Under the default B2B service rule (IGST Act Section 12(2)(a)), Place of Supply is the location of the registered recipient (Maharashtra). Supplier is in Delhi → inter-State supply → IGST."
+        },
+        {
+          "id": "gst-12",
+          "subtopic": "Place of Supply · Immovable Property",
+          "difficulty": "Interview-grade",
+          "stem": "A Mumbai-registered company books a hotel stay in Jaipur (Rajasthan) for its executives attending a conference. Can the Mumbai GST registration claim ITC on the Rajasthan CGST + SGST charged by the hotel?",
+          "options": [
+            "Yes, Rajasthan SGST can offset Maharashtra SGST",
+            "No — Place of Supply for hotel accommodation is the location of the property (Rajasthan), so Rajasthan CGST + SGST is charged and is NOT creditable against the Mumbai registration",
+            "Yes, if converted into IGST in GSTR-3B",
+            "Hotels charge zero GST to corporate guests"
+          ],
+          "answer": 1,
+          "explanation": "Under IGST Section 12(3), Place of Supply for hotel/immovable property is where the property sits (Rajasthan). Location of supplier & Place of Supply are both Rajasthan → Raj CGST + SGST, which a Maharashtra GSTIN cannot credit!"
+        },
+        {
+          "id": "gst-13",
+          "subtopic": "Value of Supply · Section 15",
+          "difficulty": "Interview-grade",
+          "stem": "Under Section 15(2) of the CGST Act, which of the following is EXCLUDED from the taxable Value of Supply?",
+          "options": [
+            "Packing charges and freight billed by the supplier on the invoice",
+            "A direct price subsidy received from a private industry association",
+            "A subsidy directly linked to the price provided by the Central or a State Government, AND GST itself",
+            "Late-payment interest actually recovered from the customer"
+          ],
+          "answer": 2,
+          "explanation": "Section 15(2) includes incidental packing/freight, non-GST taxes, private subsidies, and recovered late-payment interest, but EXCLUDES GST/cess and Central or State Government subsidies."
+        },
+        {
+          "id": "gst-14",
+          "subtopic": "Demands · Section 74A (Unified)",
+          "difficulty": "Tricky",
+          "stem": "For FY 2024-25 onwards, Section 74A replaces separate Sections 73 and 74 with one unified demand section. What are the notice time limit, order time limit, and penalty rates under Section 74A?",
+          "options": [
+            "Notice within 30 months; order within 6 months; flat 15% penalty",
+            "Notice within 42 months from Annual Return due date; order within 12 months of notice; penalty = 10% of tax (or ₹10,000, higher) for non-fraud vs 100% of tax for fraud/suppression",
+            "Notice within 60 months; order within 24 months; 200% penalty",
+            "Section 74A applies only to import customs duty"
+          ],
+          "answer": 1,
+          "explanation": "Section 74A unifies fraud and non-fraud timelines from FY 2024-25 onwards: 42 months from annual return due date to issue notice, 12 months from notice to pass order (extendable by 6 months), and 10%/₹10k (non-fraud) vs 100% tax (fraud) penalty."
+        },
+        {
+          "id": "gst-15",
+          "subtopic": "Rule 86B · 1% Cash Rule",
+          "difficulty": "Interview-grade",
+          "stem": "Under Rule 86B of the CGST Rules, if a registered person's taxable supplies (excluding exempt and zero-rated supplies) exceed ₹50 lakh in a month, what restriction applies (absent an exemption)?",
+          "options": [
+            "They must pay 10% of output tax in cash",
+            "They cannot use the Electronic Credit Ledger to pay more than 99% of output tax liability (at least 1% must be paid in cash)",
+            "They cannot claim any ITC that month",
+            "They must file returns weekly"
+          ],
+          "answer": 1,
+          "explanation": "Rule 86B caps ITC utilisation at 99% of output tax when monthly taxable supplies > ₹50 lakh — unless exempted (e.g., proprietor/MD/2 directors paid > ₹1L income tax in each of last 2 years, > ₹1L export/inverted refund last year, or cumulative cash tax > 1% for the FY)."
+        },
+        {
+          "id": "gst-16",
+          "subtopic": "E-Invoicing · 30-Day IRP Window",
+          "difficulty": "Interview-grade",
+          "stem": "From 1 April 2025, what reporting time limit applies on the Invoice Registration Portal (IRP) for taxpayers with Aggregate Annual Turnover (AATO) of ₹10 crore or more?",
+          "options": [
+            "No time limit — invoices can be reported anytime before year-end",
+            "E-invoices, credit notes, and debit notes cannot be reported on the IRP more than 30 days after the invoice/note date",
+            "Must be reported within 24 hours strictly",
+            "Must be reported within 90 days"
+          ],
+          "answer": 1,
+          "explanation": "From 1 April 2025, GSTN lowered the 30-day e-invoice IRP reporting cap from ₹100 crore AATO down to ₹10 crore and above — missing 30 days blocks IRN generation completely."
+        },
+        {
+          "id": "gst-17",
+          "subtopic": "Zero-Rated Supplies · Exports & SEZ",
+          "difficulty": "Core",
+          "stem": "How does a Zero-Rated Supply (exports / authorised SEZ supplies) differ from an Exempt Supply under GST?",
+          "options": [
+            "Both block Input Tax Credit completely",
+            "In a Zero-Rated supply, output GST is 0% (under LUT) or refunded (IGST paid) AND full Input Tax Credit / refund remains available; in an Exempt supply, ITC on inputs is disallowed",
+            "Exempt supplies qualify for cash ITC refund while exports do not",
+            "There is no legal distinction"
+          ],
+          "answer": 1,
+          "explanation": "Key GST distinction! Zero-rated supplies preserve the ITC chain (export tax-free under LUT + refund of unutilised ITC, or pay IGST and claim refund), whereas exempt supplies break the credit chain (no ITC)."
+        },
+        {
+          "id": "gst-18",
+          "subtopic": "Annual Return & Reconciliation",
+          "difficulty": "Core",
+          "stem": "Under Section 44 read with Rule 80 of the CGST Rules, what is the annual filing due date for GSTR-9 and above what aggregate turnover is self-certified reconciliation statement GSTR-9C required?",
+          "options": [
+            "30 September; GSTR-9C above ₹2 crore",
+            "31 December following the end of the financial year; GSTR-9C required where aggregate turnover exceeds ₹5 crore",
+            "31 October; GSTR-9C above ₹10 crore",
+            "31 March; GSTR-9C required for all taxpayers"
+          ],
+          "answer": 1,
+          "explanation": "GSTR-9 is due by 31 December following the FY end, and taxpayers with aggregate turnover exceeding ₹5 crore also file the self-certified reconciliation statement GSTR-9C by 31 December."
+        },
+        {
+          "id": "gst-19",
+          "subtopic": "E-Way Bill Rules",
+          "difficulty": "Core",
+          "stem": "Under Rule 138 of the CGST Rules, above what consignment value is an E-Way Bill mandatory before moving goods, and what is its validity for regular cargo?",
+          "options": [
+            "Above ₹1,00,000; 1 day per 100 km",
+            "Above ₹50,000; 1 day for up to 200 km and 1 additional day for every further 200 km or part thereof (20 km/day for over-dimensional cargo)",
+            "Above ₹25,000; flat 7 days for any distance",
+            "Above ₹50,000; valid only within the same state"
+          ],
+          "answer": 1,
+          "explanation": "Rule 138 requires an E-Way Bill for consignment value > ₹50,000 (including GST) with validity of 1 day per 200 km or part (20 km for over-dimensional cargo)."
+        },
+        {
+          "id": "gst-20",
+          "subtopic": "GSTAT · Appellate Tribunal",
+          "difficulty": "Interview-grade",
+          "stem": "Under Section 112 of the CGST Act, what are the filing window and additional pre-deposit required to appeal a first-appellate order before the GST Appellate Tribunal (GSTAT)?",
+          "options": [
+            "60 days; 20% additional pre-deposit",
+            "3 months from communication of order (or notified date); full admitted tax plus 10% of remaining disputed tax (capped at ₹20 crore) on top of first-appeal pre-deposit",
+            "6 months; zero pre-deposit",
+            "30 days; 50% of disputed tax"
+          ],
+          "answer": 1,
+          "explanation": "Section 112 sets a 3-month window and pre-deposit of 100% admitted amount + 10% of remaining disputed tax (reduced from 20%, subject to ₹20 cr CGST ceiling) on top of the 10% paid at first appeal."
+        }
+      ],
+      "bookletHref": "/learning-management-system/course.html?course=msc-ca-freshers-program&session=7&resource=GST%20and%20Indirect%20Tax%20Interview%20Booklet"
+    },
+    {
+      "id": "reporting-fpa",
+      "name": "Financial Reporting & FP&A",
+      "shortName": "FR & FP&A",
+      "domainSlugs": [
+        "fr",
+        "fpa"
+      ],
+      "bookletTitle": "Reporting, Controllership and FP&A Interview Booklet",
+      "tagline": "Month-End Close (R2R), Variance Bridges, Working Capital, SaaS/FMCG KPIs & Budgeting",
+      "durationMin": 20,
+      "questions": [
+        {
+          "id": "fpa-01",
+          "subtopic": "Month-End Close · Accruals",
+          "difficulty": "Core",
+          "stem": "On 31 March, a factory has received ₹18 lakh of March electricity and freight services whose vendor invoices will arrive only on 6 April. What journal entry must the controllership team post during March close?",
+          "options": [
+            "Wait for the April invoice so GST matches cleanly",
+            "Debit Electricity & Freight Expense ₹18 lakh; Credit Accrued Expenses (Unbilled Payables) ₹18 lakh, set to auto-reverse on 1 April",
+            "Debit Prepaid Expenses ₹18 lakh; Credit Cash ₹18 lakh",
+            "Disclose it only as a contingent liability"
+          ],
+          "answer": 1,
+          "explanation": "Accrual matching demands booking March costs in March! Booking an auto-reversing accrual on 31 March matches expense to March revenue while preventing double counting when the actual invoice posts on 6 April."
+        },
+        {
+          "id": "fpa-02",
+          "subtopic": "Month-End Close · Prepaids",
+          "difficulty": "Core",
+          "stem": "A company pays ₹12 lakh on 1 January for a 12-month factory insurance policy running Jan–Dec. At the 31 March financial year-end close, what balances appear in P&L and Balance Sheet?",
+          "options": [
+            "₹12 lakh Expense; ₹0 Prepaid",
+            "₹3 lakh Insurance Expense in P&L; ₹9 lakh Prepaid Expense (Current Asset) on the Balance Sheet",
+            "₹9 lakh Expense in P&L; ₹3 lakh Prepaid",
+            "₹0 Expense; ₹12 lakh Intangible Asset"
+          ],
+          "answer": 1,
+          "explanation": "Three months (Jan–Mar) are consumed = 3/12 × ₹12 lakh = ₹3 lakh expensed; the remaining nine months (Apr–Dec = ₹9 lakh) sit as a Prepaid Expense current asset."
+        },
+        {
+          "id": "fpa-03",
+          "subtopic": "Consolidation · Intercompany",
+          "difficulty": "Interview-grade",
+          "stem": "Parent sells inventory costing ₹80 lakh to its wholly owned Subsidiary for ₹100 lakh. At year-end, 40% of that stock is still sitting unsold in the Subsidiary's warehouse. What consolidation adjustment is required?",
+          "options": [
+            "Eliminate ₹100 lakh revenue & COGS only",
+            "Eliminate ₹100 lakh intercompany sales/COGS AND eliminate ₹8 lakh of unrealised profit (40% of ₹20 lakh margin) by debiting Consolidated COGS and crediting Closing Inventory",
+            "Eliminate ₹20 lakh full profit from inventory",
+            "No adjustment needed because both companies are Indian"
+          ],
+          "answer": 1,
+          "explanation": "Always eliminate 100% of intercompany revenue/purchases (₹100L) PLUS the unrealised profit sitting in unsold closing stock: 40% × (100 − 80) = ₹8 lakh reduced from Inventory and added back to COGS."
+        },
+        {
+          "id": "fpa-04",
+          "subtopic": "Variance Bridge · Price vs Volume",
+          "difficulty": "Core",
+          "stem": "Budgeted sales were 10,000 units at ₹500/unit (₹50 lakh). Actual sales were 11,000 units at ₹480/unit (₹52.8 lakh). What are the Sales Volume Variance and Sales Price Variance?",
+          "options": [
+            "Volume +₹4.8 lakh (F); Price −₹2.0 lakh (A)",
+            "Volume +₹5.0 lakh (F); Price −₹2.2 lakh (A) → Net +₹2.8 lakh (F)",
+            "Volume +₹2.8 lakh (F); Price ₹0",
+            "Volume −₹2.2 lakh (A); Price +₹5.0 lakh (F)"
+          ],
+          "answer": 1,
+          "explanation": "Volume Variance = (Actual Vol − Budget Vol) × Budget Price = +1,000 × ₹500 = +₹5.0 lakh (F). Price Variance = (Actual Price − Budget Price) × Actual Vol = −₹20 × 11,000 = −₹2.2 lakh (A). Sum = +₹2.8 lakh!"
+        },
+        {
+          "id": "fpa-05",
+          "subtopic": "Variance Analysis · Mix Effect",
+          "difficulty": "Interview-grade",
+          "stem": "An FMCG division beat its total unit volume target by 8%, kept every SKU's selling price and unit cost exactly on budget, yet its blended Gross Margin % dropped by 180 bps. What is the single mathematical cause?",
+          "options": [
+            "Higher depreciation on factory buildings",
+            "Adverse Product Mix variance — lower-margin SKUs grew much faster than higher-margin SKUs",
+            "Foreign exchange translation loss",
+            "Increase in income tax rate"
+          ],
+          "answer": 1,
+          "explanation": "When unit prices and unit costs are unchanged on every SKU, a drop in blended Gross Margin % can come from only one driver: adverse product/channel mix (more low-margin SKUs in total sales)."
+        },
+        {
+          "id": "fpa-06",
+          "subtopic": "Working Capital · Cash Conversion",
+          "difficulty": "Core",
+          "stem": "A company reports DSO = 52 days, DIO = 48 days, and DPO = 65 days. What is its Cash Conversion Cycle (CCC) and what happens to Operating Cash Flow if DSO jumps to 62 days?",
+          "options": [
+            "CCC = 35 days; rising DSO reduces Operating Cash Flow because more cash is tied up in receivables",
+            "CCC = 165 days; rising DSO increases Operating Cash Flow",
+            "CCC = 35 days; rising DSO has zero cash impact",
+            "CCC = −13 days; rising DSO increases cash"
+          ],
+          "answer": 0,
+          "explanation": "CCC = DSO (52) + DIO (48) − DPO (65) = 35 days. When DSO rises (customers pay slower), Trade Receivables increase — a working capital cash OUTFLOW reducing Operating Cash Flow."
+        },
+        {
+          "id": "fpa-07",
+          "subtopic": "Working Capital · Negative NWC",
+          "difficulty": "Interview-grade",
+          "stem": "Why do leading FMCG and quick-commerce retailers often show NEGATIVE Net Working Capital — and is that a sign of liquidity strength or distress?",
+          "options": [
+            "Always a sign of imminent bankruptcy",
+            "A major cash-flow strength: they collect cash from customers immediately (low DSO), turn stock rapidly (low DIO), and pay suppliers on 45–60 days credit (high DPO), so suppliers effectively fund their growth",
+            "It happens only when companies stop paying employees",
+            "It means they have zero inventory"
+          ],
+          "answer": 1,
+          "explanation": "Negative NWC in high-velocity B2C/FMCG businesses (DSO + DIO < DPO) is a structural cash machine — faster sales growth actually GENERATES cash upfront instead of consuming it."
+        },
+        {
+          "id": "fpa-08",
+          "subtopic": "Cash Flow vs EBITDA",
+          "difficulty": "Core",
+          "stem": "Company X reports ₹100 crore EBITDA, zero tax/interest change, Inventory up by ₹20 crore, Receivables up by ₹15 crore, and Payables up by ₹10 crore. What is Operating Cash Flow before tax?",
+          "options": [
+            "₹125 crore",
+            "₹105 crore",
+            "₹75 crore",
+            "₹55 crore"
+          ],
+          "answer": 2,
+          "explanation": "Rise in Assets (Inventory +20, Receivables +15) = −₹35 cr cash outflow. Rise in Liabilities (Payables +10) = +₹10 cr cash inflow. Net WC change = −₹25 cr. OCF = 100 − 25 = ₹75 crore."
+        },
+        {
+          "id": "fpa-09",
+          "subtopic": "SaaS KPIs · NRR / NDR",
+          "difficulty": "Interview-grade",
+          "stem": "A B2B SaaS firm starts the year with ₹100 crore ARR from existing customers, loses ₹8 crore to churn/contraction, and adds ₹22 crore in upsell/expansion from those SAME existing customers (plus ₹30 crore from brand-new logos). What is Net Revenue Retention (NRR)?",
+          "options": [
+            "92%",
+            "114%",
+            "144%",
+            "122%"
+          ],
+          "answer": 1,
+          "explanation": "NRR measures ONLY the existing cohort (excluding new logos!): (Opening ₹100 + Expansion ₹22 − Churn ₹8) ÷ ₹100 = 114%. NRR > 100% means existing customers grow even without new sales!"
+        },
+        {
+          "id": "fpa-10",
+          "subtopic": "SaaS KPIs · Unit Economics",
+          "difficulty": "Core",
+          "stem": "A SaaS company has Monthly ARPA = ₹50,000, Gross Margin = 80%, Monthly Churn = 2%, and Customer Acquisition Cost (CAC) = ₹4,00,000. What are Customer Lifetime Value (LTV) and CAC Payback Period?",
+          "options": [
+            "LTV = ₹25,00,000; Payback = 8 months",
+            "LTV = ₹20,00,000 (LTV:CAC = 5x); Payback = 10 months",
+            "LTV = ₹10,00,000; Payback = 20 months",
+            "LTV = ₹4,00,000; Payback = 12 months"
+          ],
+          "answer": 1,
+          "explanation": "Monthly Gross Margin per customer = ₹50,000 × 80% = ₹40,000. Average lifetime = 1 / 0.02 = 50 months → LTV = ₹40,000 × 50 = ₹20,00,000 (LTV:CAC = 5:1). CAC Payback = ₹4,00,000 ÷ ₹40,000 = 10 months."
+        },
+        {
+          "id": "fpa-11",
+          "subtopic": "SaaS KPIs · Rule of 40",
+          "difficulty": "Core",
+          "stem": "In SaaS FP&A benchmarking, what does the 'Rule of 40' combine?",
+          "options": [
+            "Gross Margin % + Net Margin % ≥ 40%",
+            "Annual Revenue Growth % + Free Cash Flow (or EBITDA) Margin % ≥ 40%",
+            "Sales Headcount % + Engineering Headcount % ≥ 40%",
+            "NRR % − Churn % ≥ 40%"
+          ],
+          "answer": 1,
+          "explanation": "Rule of 40 balances growth against profitability: Revenue Growth Rate % + FCF (or EBITDA) Margin % should equal or exceed 40% (e.g., 30% growth + 12% FCF margin = 42%)."
+        },
+        {
+          "id": "fpa-12",
+          "subtopic": "FMCG & Retail KPIs · SSSG",
+          "difficulty": "Core",
+          "stem": "A retail chain grows total revenue by 28% YoY while increasing its store count by 30% during the year. Why do FP&A teams focus sharply on Same-Store Sales Growth (SSSG)?",
+          "options": [
+            "SSSG includes online warehouse sales only",
+            "SSSG strips out new store openings to measure true organic demand growth in mature stores open for at least 12 months",
+            "SSSG measures only store rent per square foot",
+            "SSSG ignores inflation"
+          ],
+          "answer": 1,
+          "explanation": "Opening new stores easily inflates top-line revenue even if existing stores are losing footfall! SSSG isolates stores operating across both full comparable periods to test genuine brand demand."
+        },
+        {
+          "id": "fpa-13",
+          "subtopic": "Budgeting Methods",
+          "difficulty": "Core",
+          "stem": "How does Zero-Based Budgeting (ZBB) differ from Incremental Budgeting?",
+          "options": [
+            "ZBB sets every department's budget to ₹0 permanently",
+            "Incremental budgeting adjusts last year's actuals by a small percentage; ZBB requires every cost line to be justified from scratch based on next year's business drivers",
+            "ZBB applies only to government ministries",
+            "Incremental budgeting ignores historical data"
+          ],
+          "answer": 1,
+          "explanation": "ZBB forces cost owners to justify every rupee from a zero base rather than automatically rolling forward last year's inefficiencies + 5% inflation."
+        },
+        {
+          "id": "fpa-14",
+          "subtopic": "Flexible vs Static Budgets",
+          "difficulty": "Interview-grade",
+          "stem": "A factory produced 12,000 units instead of the budgeted 10,000 units, so raw material spend came in ₹15 lakh over the static budget. Why is comparing actuals against a STATIC budget misleading for the Plant Manager?",
+          "options": [
+            "Raw material is a fixed cost",
+            "Variable costs naturally rise with higher volume; a FLEXIBLE budget restates allowed variable spend for the actual 12,000 units so efficiency is judged fairly",
+            "Plant managers are never evaluated on variable costs",
+            "Static budgets exclude sales revenue"
+          ],
+          "answer": 1,
+          "explanation": "A flexible budget adjusts variable costs to actual output volume (12,000 units), cleanly separating true cost overruns (rate/efficiency) from higher spend caused simply by producing more units."
+        },
+        {
+          "id": "fpa-15",
+          "subtopic": "Rolling Forecasts",
+          "difficulty": "Core",
+          "stem": "What is the key operational advantage of a 12-month Rolling Forecast over a fixed April–March annual budget?",
+          "options": [
+            "It eliminates statutory financial reporting",
+            "After each month or quarter closes, a new period is added at the end so leadership always sees a fresh 12-month forward cash and margin horizon",
+            "It locks prices for five years",
+            "It requires no variance analysis"
+          ],
+          "answer": 1,
+          "explanation": "A fixed annual budget goes blind by Q4 (only 3 months left!). A rolling forecast drops the completed month/quarter and extends another forward, keeping visibility continuously updated."
+        },
+        {
+          "id": "fpa-16",
+          "subtopic": "Operating Cost Structure",
+          "difficulty": "Interview-grade",
+          "stem": "Company A has 70% fixed costs and 30% variable costs; Company B has 30% fixed costs and 70% variable costs. If sales jump by 20% at both companies, which company sees a sharper percentage jump in EBIT?",
+          "options": [
+            "Company B",
+            "Company A — higher fixed-cost proportion creates a higher contribution margin per extra unit, amplifying EBIT gains when volume rises (and losses when volume falls)",
+            "Both see an identical 20% EBIT jump",
+            "Neither company's EBIT changes"
+          ],
+          "answer": 1,
+          "explanation": "High fixed-cost / high contribution-margin models (airlines, software, cement plants) exhibit high Degree of Operating Gearing (Contribution ÷ EBIT): incremental sales drop almost straight to EBIT on the upside, and hurt sharply on the downside."
+        },
+        {
+          "id": "fpa-17",
+          "subtopic": "FX Variance · Translation vs Transaction",
+          "difficulty": "Interview-grade",
+          "stem": "An Indian IT company bills a US client $1,00,000 when USD/INR is ₹90 and collects cash 45 days later when USD/INR is ₹92.80. What kind of FX gain is the ₹2,80,000 difference, and where is it booked?",
+          "options": [
+            "Translation gain in OCI",
+            "Realised FX Transaction gain recognised in Profit or Loss under Ind AS 21",
+            "Adjusted against Share Capital",
+            "Ignored under Ind AS 21"
+          ],
+          "answer": 1,
+          "explanation": "Settling a foreign-currency monetary receivable creates a realised FX Transaction gain/loss routed to P&L. Translation differences arise when converting a foreign subsidiary's entire financial statements for consolidation (routed to OCI / FCTR)."
+        },
+        {
+          "id": "fpa-18",
+          "subtopic": "Close Governance · R2R Controls",
+          "difficulty": "Core",
+          "stem": "During a Record-to-Report (R2R) close, why must every clearing and suspense account (like GR/IR clearing or Payroll clearing) be reconciled to zero or aged line-by-line every month?",
+          "options": [
+            "Because ERP software deletes suspense accounts automatically after 30 days",
+            "Unreconciled suspense balances hide unbooked expenses, duplicate payments, or missing vendor invoices that distort monthly P&L and create year-end audit surprises",
+            "Only for tax audit Form 26",
+            "Because Schedule III prohibits all clearing accounts"
+          ],
+          "answer": 1,
+          "explanation": "Stale GR/IR or suspense balances are classic audit landmines — monthly ageing and clearance stops hidden expenses or unrecorded liabilities from piling up until March."
+        },
+        {
+          "id": "fpa-19",
+          "subtopic": "Capital Budgeting · NPV vs IRR",
+          "difficulty": "Core",
+          "stem": "When evaluating two mutually exclusive capex projects of very different sizes (Project A: ₹5 cr outlay, IRR 28%, NPV ₹2 cr; Project B: ₹25 cr outlay, IRR 20%, NPV ₹7 cr, WACC 12%), which metric decides under finance theory?",
+          "options": [
+            "Always pick the higher IRR (Project A)",
+            "Pick the higher NPV (Project B), because NPV directly measures absolute rupee wealth added to shareholders above WACC",
+            "Pick the shorter payback period regardless of NPV",
+            "Average the two IRRs"
+          ],
+          "answer": 1,
+          "explanation": "IRR ignores project scale and assumes reinvestment at IRR itself. For mutually exclusive projects (assuming capital is available at 12% WACC), NPV wins because ₹7 crore of shareholder value beats ₹2 crore."
+        },
+        {
+          "id": "fpa-20",
+          "subtopic": "MIS Commentary · CFO Communication",
+          "difficulty": "Interview-grade",
+          "stem": "Which of the following is the sharpest one-line FP&A variance commentary for a CFO deck?",
+          "options": [
+            "EBITDA decreased by ₹4.2 crore compared to budget this quarter.",
+            "EBITDA missed budget by ₹4.2 cr (−11%), driven primarily by a ₹3.1 cr spike in polymer resin rates (+9% vs plan) and ₹1.1 cr higher West-zone freight; a 3% list-price hike takes effect next Monday to recover ₹2.8 cr in Q3.",
+            "Expenses went up more than revenue due to market factors.",
+            "Please see tabs 4 to 9 of the attached Excel workbook for details."
+          ],
+          "answer": 1,
+          "explanation": "Great FP&A commentary follows the 3-part rule: Headline variance (₹ & %) → Quantified root causes → Action/outlook to close the gap."
+        }
+      ],
+      "bookletHref": "/learning-management-system/course.html?course=msc-ca-freshers-program&session=7&resource=Reporting%2C%20Controllership%20and%20FP%26A%20Interview%20Booklet"
+    },
+    {
+      "id": "banking-credit-treasury",
+      "name": "Banking, Credit & Treasury",
+      "shortName": "Banking & Credit",
+      "domainSlugs": [
+        "cr"
+      ],
+      "bookletTitle": "Banking, Credit and Treasury Interview Booklet",
+      "tagline": "CMA/MPBF, Drawing Power, DSCR, RBI IRAC/NPA/SMA, Provisioning, MSME Limits, LC/BG & ALM",
+      "durationMin": 20,
+      "questions": [
+        {
+          "id": "bank-01",
+          "subtopic": "Working Capital · MPBF Method II",
+          "difficulty": "Core",
+          "stem": "A borrower projects Total Current Assets = ₹100 crore and Other Current Liabilities (trade creditors + expenses, excluding bank borrowing) = ₹30 crore. Under Tandon Committee Method II, what is the Maximum Permissible Bank Finance (MPBF)?",
+          "options": [
+            "₹70 crore",
+            "₹52.5 crore",
+            "₹45 crore",
+            "₹75 crore"
+          ],
+          "answer": 2,
+          "explanation": "Method II requires the borrower to fund at least 25% of Total Current Assets from long-term sources (NWC = 25% × 100 = ₹25 cr). Working Capital Gap = 100 − 30 = ₹70 cr. MPBF = 70 − 25 = ₹45 crore (minimum Current Ratio 1.33:1)."
+        },
+        {
+          "id": "bank-02",
+          "subtopic": "Working Capital · Drawing Power",
+          "difficulty": "Core",
+          "stem": "A borrower has Inventory ₹40 cr, Trade Creditors (for inventory) ₹10 cr, and eligible Debtors (<90 days) ₹20 cr. Bank margins are 25% on paid stock and 40% on debtors. Sanctioned CC limit is ₹38 cr. What is the Drawing Power (DP)?",
+          "options": [
+            "₹42.0 crore",
+            "₹34.5 crore",
+            "₹38.0 crore",
+            "₹30.0 crore"
+          ],
+          "answer": 1,
+          "explanation": "Paid Stock = Inventory (40) − Creditors (10) = ₹30 cr. Less 25% margin → ₹22.5 cr. Eligible Debtors (20) less 40% margin → ₹12.0 cr. Computed DP = 22.5 + 12.0 = ₹34.5 cr (lower than ₹38 cr limit, so DP is ₹34.5 cr)."
+        },
+        {
+          "id": "bank-03",
+          "subtopic": "Credit Appraisal · DSCR",
+          "difficulty": "Core",
+          "stem": "A borrower reports PAT = ₹6 cr, Depreciation = ₹3 cr, Interest on Term Loan = ₹3 cr, and annual Term Loan Principal Repayment = ₹5 cr. What is the Debt Service Coverage Ratio (DSCR)?",
+          "options": [
+            "1.20x",
+            "1.50x",
+            "2.00x",
+            "2.40x"
+          ],
+          "answer": 1,
+          "explanation": "DSCR = (PAT + Depreciation + Term Loan Interest) ÷ (Term Loan Interest + Principal Repayment) = (6 + 3 + 3) ÷ (3 + 5) = 12 ÷ 8 = 1.50x. Banks typically look for DSCR ≥ 1.25x–1.50x."
+        },
+        {
+          "id": "bank-04",
+          "subtopic": "Credit Appraisal · TOL/TNW",
+          "difficulty": "Interview-grade",
+          "stem": "In a corporate CMA appraisal, why do credit analysts calculate Adjusted Tangible Net Worth (ATNW) by deducting intangible assets, revaluation reserves, and investments/advances to stressed group entities?",
+          "options": [
+            "To inflate the borrower's net worth for higher sanction",
+            "To measure true, realisable equity cushion available to absorb business losses before bank debt is impaired",
+            "Because RBI prohibits intangible assets on balance sheets",
+            "Only to compute income tax"
+          ],
+          "answer": 1,
+          "explanation": "Goodwill, revaluation reserves, and unrecoverable promoter-group advances cannot repay a bank in stress. Adjusting them out reveals real equity skin-in-the-game and true TOL/ATNW gearing."
+        },
+        {
+          "id": "bank-05",
+          "subtopic": "RBI IRAC · NPA Definition",
+          "difficulty": "Core",
+          "stem": "Under RBI's IRAC Directions, when is a standard Term Loan classified as a Non-Performing Asset (NPA)?",
+          "options": [
+            "When overdue for more than 60 days",
+            "When interest and/or an instalment of principal remains overdue for a period of more than 90 days",
+            "Only after 180 days overdue",
+            "Only when legal recovery starts"
+          ],
+          "answer": 1,
+          "explanation": "A term loan turns NPA when interest or principal instalment stays overdue for MORE than 90 days (e.g., due on 31 March → SMA-1 on 30 April → SMA-2 on 30 May → NPA on 29 June at day-end!)."
+        },
+        {
+          "id": "bank-06",
+          "subtopic": "RBI IRAC · Out of Order (CC/OD)",
+          "difficulty": "Interview-grade",
+          "stem": "Under RBI's IRAC norms, when is a Cash Credit / Overdraft account treated as 'Out of Order' (and hence NPA) even if the closing balance stays WITHIN the sanctioned limit?",
+          "options": [
+            "Never — staying inside the sanctioned limit always keeps a CC account Standard",
+            "When there are NO credits continuously for 90 days, OR the total credits during the previous 90 days are NOT enough to cover the interest debited during the same period",
+            "Whenever the borrower submits CMA data one week late",
+            "Only if Drawing Power drops below 50% of limit"
+          ],
+          "answer": 1,
+          "explanation": "All three 'Out of Order' triggers: (1) balance continuously above sanctioned limit/DP for 90 days; (2) balance within limit but zero credits for 90 continuous days; or (3) credits over the previous 90 days do not cover interest debited in that period."
+        },
+        {
+          "id": "bank-07",
+          "subtopic": "RBI Stressed Assets · SMA Buckets",
+          "difficulty": "Core",
+          "stem": "How do RBI's Special Mention Account (SMA) sub-categories classify overdue days for a term loan before it hits NPA?",
+          "options": [
+            "SMA-0: 1–15 days; SMA-1: 16–30 days; SMA-2: 31–60 days",
+            "SMA-0: up to 30 days; SMA-1: more than 30 and up to 60 days; SMA-2: more than 60 and up to 90 days (classified at day-end)",
+            "SMA-0: 30–60 days; SMA-1: 61–90 days; SMA-2: 91–120 days",
+            "SMA applies only to loans above ₹100 crore"
+          ],
+          "answer": 1,
+          "explanation": "Term loan overdue buckets: SMA-0 (1–30 days), SMA-1 (31–60 days), SMA-2 (61–90 days), NPA (>90 days). Note: for CC/OD out-of-order excess balance, SMA starts directly at SMA-1 (>30–60d) and SMA-2 (>60–90d)."
+        },
+        {
+          "id": "bank-08",
+          "subtopic": "RBI IRAC · Borrower-Wise Classification",
+          "difficulty": "Tricky",
+          "stem": "A company has two facilities with the same bank: a ₹20 crore Term Loan (paid on time) and a ₹5 crore Cash Credit limit (out of order for 95 days). How must the bank classify BOTH accounts?",
+          "options": [
+            "Term Loan stays Standard; only Cash Credit becomes NPA",
+            "BOTH facilities must be classified as NPA because RBI mandates borrower-wise (not facility-wise) NPA classification",
+            "Both remain SMA-2 until the Term Loan also defaults",
+            "Only 50% of the Term Loan becomes NPA"
+          ],
+          "answer": 1,
+          "explanation": "RBI IRAC rule: asset classification is BORROWER-WISE across all facilities extended by that bank to the borrower (one NPA facility drags all other facilities of that borrower in that bank to NPA)."
+        },
+        {
+          "id": "bank-09",
+          "subtopic": "RBI IRAC · Provisioning Rates",
+          "difficulty": "Interview-grade",
+          "stem": "Under RBI IRAC provisioning norms, what are the provisioning rates for a Substandard asset (secured vs unsecured exposure) and a Doubtful asset (up to 1 year in Doubtful category, on secured vs unsecured portion)?",
+          "options": [
+            "Substandard: 10% / 20%; Doubtful up to 1 yr: 20% secured / 50% unsecured",
+            "Substandard: 15% secured / 25% unsecured; Doubtful up to 1 yr: 25% on secured portion + 100% on unsecured portion",
+            "Substandard: 25% flat; Doubtful up to 1 yr: 50% flat",
+            "Substandard: 5% flat; Doubtful up to 1 yr: 15% flat"
+          ],
+          "answer": 1,
+          "explanation": "Standard: 0.40% general (0.25% agri/housing/MSE, 1.00% CRE). Substandard (≤12 months NPA): 15% general, 25% unsecured. Doubtful: 100% on unsecured part; on secured part 25% (up to 1 yr), 40% (1–3 yrs), 100% (>3 yrs). Loss: 100%."
+        },
+        {
+          "id": "bank-10",
+          "subtopic": "MSME Classification · Apr 2025 Limits",
+          "difficulty": "Tricky",
+          "stem": "Effective from 1 April 2025 (Notification S.O. 1364(E)), what are the revised composite Investment (plant & machinery) and Turnover ceilings for Micro, Small, and Medium enterprises?",
+          "options": [
+            "Micro ₹1 cr / ₹5 cr · Small ₹10 cr / ₹50 cr · Medium ₹50 cr / ₹250 cr",
+            "Micro ₹2.5 cr / ₹10 cr · Small ₹25 cr / ₹100 cr · Medium ₹125 cr / ₹500 cr",
+            "Micro ₹5 cr / ₹25 cr · Small ₹25 cr / ₹100 cr · Medium ₹100 cr / ₹400 cr",
+            "Micro ₹2 cr / ₹10 cr · Small ₹20 cr / ₹80 cr · Medium ₹100 cr / ₹300 cr"
+          ],
+          "answer": 1,
+          "explanation": "Revised 1 April 2025 limits (2.5× investment & 2× turnover over old 2020 caps!): Micro ≤ ₹2.5 cr inv & ₹10 cr turnover; Small ≤ ₹25 cr & ₹100 cr; Medium ≤ ₹125 cr & ₹500 cr. Key for both bank priority lending and Section 37(g)/43B(h)!"
+        },
+        {
+          "id": "bank-11",
+          "subtopic": "Trade Finance · Letters of Credit",
+          "difficulty": "Core",
+          "stem": "What is the key difference between a Sight Letter of Credit (LC) and a Usance LC?",
+          "options": [
+            "Sight LC is revocable; Usance LC is irrevocable",
+            "Under a Sight LC, the issuing bank pays immediately upon presentation of compliant shipping documents; under a Usance LC, payment is made on a specified future maturity date (e.g., 90 days from Bill of Lading)",
+            "Sight LC applies only to domestic trade",
+            "Usance LC requires no shipping documents"
+          ],
+          "answer": 1,
+          "explanation": "Sight LC = immediate payout upon compliant documents. Usance (deferred-payment) LC = built-in supplier credit period (e.g., 60/90/180 days), counted under non-fund-based working capital limits."
+        },
+        {
+          "id": "bank-12",
+          "subtopic": "Trade Finance · Bank Guarantees",
+          "difficulty": "Core",
+          "stem": "How does a Financial Bank Guarantee differ from a Performance Bank Guarantee in credit risk appraisal?",
+          "options": [
+            "A Performance BG covers direct loan repayment; a Financial BG covers engineering quality",
+            "A Financial BG backs a direct monetary obligation (like customs duty, advance payment, or lease deposit) and carries higher invocation risk; a Performance BG backs timely/quality execution of a contract",
+            "Financial BGs have zero margin requirement",
+            "Performance BGs are illegal in public tenders"
+          ],
+          "answer": 1,
+          "explanation": "Financial BGs directly substitute for cash payment obligations (hence higher credit conversion factor under Basel norms), whereas Performance BGs cover contract delivery/warranty performance."
+        },
+        {
+          "id": "bank-13",
+          "subtopic": "Treasury · FX Hedging",
+          "difficulty": "Interview-grade",
+          "stem": "An Indian IT exporter expects to receive $2 million in 90 days and wants to lock in today's forward INR/USD rate with zero upfront option premium. Which treasury hedge fits?",
+          "options": [
+            "Buy a USD Call Option",
+            "Enter a 90-day Sell USD / Buy INR Forward Contract (fixing the exact exchange rate, giving up upside if INR weakens further)",
+            "Buy a 90-day Buy USD Forward Contract",
+            "Hold cash in domestic fixed deposits"
+          ],
+          "answer": 1,
+          "explanation": "An exporter is naturally LONG USD (receives USD → needs to SELL USD for INR). Selling a USD forward locks in the rate at zero upfront premium (while a Put option would protect downside + keep upside, for an upfront premium)."
+        },
+        {
+          "id": "bank-14",
+          "subtopic": "Treasury · Natural Hedge",
+          "difficulty": "Core",
+          "stem": "An Indian pharmaceutical company earns $40 million from US exports and pays $28 million for imported active pharmaceutical ingredients (APIs) in USD. What is its net open FX exposure after Natural Hedging?",
+          "options": [
+            "$68 million",
+            "$40 million",
+            "$12 million net long USD exposure",
+            "$28 million"
+          ],
+          "answer": 2,
+          "explanation": "Natural hedging matches USD inflows ($40M) against USD outflows ($28M), leaving only the net $12 million mismatch requiring external forward/option hedging — saving substantial bank spread costs."
+        },
+        {
+          "id": "bank-15",
+          "subtopic": "RBI Monetary Policy & Corridor",
+          "difficulty": "Core",
+          "stem": "In RBI's Liquidity Adjustment Facility (LAF) corridor (with Policy Repo Rate at 5.50%), how are the Standing Deposit Facility (SDF) floor and Marginal Standing Facility (MSF) ceiling positioned?",
+          "options": [
+            "SDF is 50 bps below Repo; MSF is 50 bps above Repo",
+            "SDF sits 25 bps below Repo (5.25%, uncollateralised floor) and MSF sits 25 bps above Repo (5.75%, emergency ceiling)",
+            "Both SDF and MSF equal the Repo Rate",
+            "SDF sits above MSF"
+          ],
+          "answer": 1,
+          "explanation": "The LAF corridor is symmetrical at ±25 bps around Policy Repo: SDF = Repo − 25 bps (5.25%) and MSF / Bank Rate = Repo + 25 bps (5.75%)."
+        },
+        {
+          "id": "bank-16",
+          "subtopic": "Bank Reserve Ratios · CRR & SLR",
+          "difficulty": "Core",
+          "stem": "What is the key difference between a bank's Cash Reserve Ratio (CRR, 3.00%) and Statutory Liquidity Ratio (SLR, 18.00%)?",
+          "options": [
+            "Both earn market G-Sec interest from RBI",
+            "CRR is cash parked with RBI earning ZERO interest; SLR is held by the bank itself in liquid assets (cash, gold, approved G-Secs) that earn interest/return",
+            "SLR is parked in cash with RBI; CRR is invested in corporate bonds",
+            "Neither applies to private sector banks"
+          ],
+          "answer": 1,
+          "explanation": "CRR = unremunerated cash balance kept with RBI as % of NDTL (zero interest); SLR = liquid reserve (predominantly G-Secs) maintained by the bank itself, earning coupon yield."
+        },
+        {
+          "id": "bank-17",
+          "subtopic": "ALM · Interest Rate Risk",
+          "difficulty": "Interview-grade",
+          "stem": "A bank funds 5-year fixed-rate auto loans using 6-month renewable retail deposits (a negative short-term repricing gap: Rate-Sensitive Liabilities > Rate-Sensitive Assets). If RBI hikes interest rates by 75 bps, what happens to the bank's Net Interest Income (NII) over the next year?",
+          "options": [
+            "NII expands sharply",
+            "NII compresses because deposits reprice upward quickly while fixed-rate loan yields stay locked",
+            "NII stays totally unchanged",
+            "Loan defaults drop to zero"
+          ],
+          "answer": 1,
+          "explanation": "When Rate-Sensitive Liabilities exceed Rate-Sensitive Assets in the near bucket, a rate hike lifts funding cost immediately while fixed asset yields lag — squeezing NIM and NII."
+        },
+        {
+          "id": "bank-18",
+          "subtopic": "Bank Liquidity · LCR",
+          "difficulty": "Core",
+          "stem": "Under Basel III / RBI Liquidity Risk rules, what does the Liquidity Coverage Ratio (LCR ≥ 100%) measure?",
+          "options": [
+            "Total Equity ÷ Risk-Weighted Assets",
+            "Stock of High-Quality Liquid Assets (HQLA) ÷ Total Net Cash Outflows over a stressed 30-day window",
+            "Total Loans ÷ Total Deposits",
+            "Net NPA ÷ Net Advances"
+          ],
+          "answer": 1,
+          "explanation": "LCR = HQLA / 30-day stressed net cash outflows ≥ 100%, verifying that a bank can survive a severe 30-day funding run without emergency central bank bailout. (NSFR tests 1-year structural stability.)"
+        },
+        {
+          "id": "bank-19",
+          "subtopic": "Bank Profitability · CASA & NIM",
+          "difficulty": "Core",
+          "stem": "Why do Indian commercial banks aggressively chase a higher CASA (Current Account + Savings Account) ratio?",
+          "options": [
+            "CASA deposits are exempt from CRR and SLR",
+            "CASA funds carry very low interest cost (0% on Current, ~2.5% on Savings vs 6–7% on Term Deposits), directly lowering Cost of Funds and lifting Net Interest Margin (NIM)",
+            "CASA deposits cannot be withdrawn for 3 years",
+            "CASA increases non-interest fee income directly"
+          ],
+          "answer": 1,
+          "explanation": "High CASA gives a bank sticky, low-cost deposits — the biggest structural advantage for sustaining healthy NIMs without taking risky high-yield borrowers."
+        },
+        {
+          "id": "bank-20",
+          "subtopic": "Credit Appraisal · Diversion Check",
+          "difficulty": "Interview-grade",
+          "stem": "In a borrower's Balance Sheet, Short-Term Bank Borrowings jumped by ₹25 crore while Current Assets rose by only ₹5 crore and Capital Work-in-Progress (CWIP) rose by ₹22 crore. What credit red flag does this reveal?",
+          "options": [
+            "Excess liquidity surplus",
+            "Diversion of short-term working capital funds into long-term fixed assets — causing a severe asset-liability mismatch and low Current Ratio",
+            "Rapid customer collections",
+            "High EBITDA margin expansion"
+          ],
+          "answer": 1,
+          "explanation": "Using short-term CC/WC money to build long-term plant/CWIP violates core banking discipline (also flagged under CARO Clause 3(ix)(d)!) and creates immediate liquidity crunch when WC repayments come due."
+        }
+      ],
+      "bookletHref": "/learning-management-system/course.html?course=msc-ca-freshers-program&session=7&resource=Banking%2C%20Credit%20and%20Treasury%20Interview%20Booklet"
+    },
+    {
+      "id": "fdd-valuation",
+      "name": "FDD & Valuation",
+      "shortName": "FDD & Val",
+      "domainSlugs": [
+        "fdd",
+        "val"
+      ],
+      "bookletTitle": "FDD and Valuation Interview Booklet",
+      "tagline": "QoE Adjusted EBITDA, NWC Peg, Net Debt & Debt-like Items, DCF/WACC, Multiples & EV Bridge",
+      "durationMin": 20,
+      "questions": [
+        {
+          "id": "fdd-01",
+          "subtopic": "FDD · Quality of Earnings (QoE)",
+          "difficulty": "Core",
+          "stem": "In a buy-side Financial Due Diligence (FDD) of a promoter-owned factory, Reported EBITDA is ₹40 cr. It includes a ₹4 cr one-time gain on selling surplus land, and the promoter charged ₹1 cr rent for a warehouse whose market rent is ₹3 cr. What is Normalised / Adjusted EBITDA?",
+          "options": [
+            "₹44 crore",
+            "₹38 crore",
+            "₹34 crore",
+            "₹36 crore"
+          ],
+          "answer": 2,
+          "explanation": "Start with Reported EBITDA ₹40 cr → Subtract ₹4 cr non-recurring land-sale gain → Subtract ₹2 cr additional market rent expense (₹3 cr market vs ₹1 cr related-party rent) = ₹34 crore sustainable EBITDA! At 10× EV/EBITDA, that QoE work saves the buyer ₹60 crore!"
+        },
+        {
+          "id": "fdd-02",
+          "subtopic": "FDD · QoE Adjustments",
+          "difficulty": "Interview-grade",
+          "stem": "A target company hired a new CFO six months before the deal at ₹1.2 crore annual salary (so only ₹0.6 crore hit LTM P&L). How does a buy-side FDD team treat this in Adjusted EBITDA?",
+          "options": [
+            "Add back ₹0.6 crore because the CFO is new",
+            "Deduct an additional ₹0.6 crore negative run-rate adjustment so LTM EBITDA reflects the full ₹1.2 crore ongoing annual cost",
+            "Ignore it because it is an employee cost",
+            "Move it to Net Debt"
+          ],
+          "answer": 1,
+          "explanation": "Full-year run-rate adjustments bring LTM costs to true steady-state going forward — the buyer will pay the CFO ₹1.2 cr every year post-close, so ₹0.6 cr extra annualised expense reduces sustainable EBITDA."
+        },
+        {
+          "id": "fdd-03",
+          "subtopic": "FDD · Net Working Capital Peg",
+          "difficulty": "Core",
+          "stem": "In a Cash-Free, Debt-Free acquisition, the agreed NWC Peg is ₹20 crore, and Actual NWC delivered at Closing is ₹17 crore. How is the purchase price adjusted?",
+          "options": [
+            "Purchase price increases by ₹3 crore",
+            "Purchase price decreases by ₹3 crore (dollar-for-dollar deduction) because the buyer must inject ₹3 crore of working capital after close",
+            "No adjustment unless shortfall exceeds 25%",
+            "Seller pays ₹3 crore to income-tax authorities"
+          ],
+          "answer": 1,
+          "explanation": "NWC Peg protects the buyer from the seller squeezing receivables or delaying supplier payments right before closing. Actual NWC (₹17 cr) < Peg (₹20 cr) → ₹3 crore price reduction to buyer."
+        },
+        {
+          "id": "fdd-04",
+          "subtopic": "FDD · NWC Peg Setting",
+          "difficulty": "Interview-grade",
+          "stem": "Why do FDD teams usually compute the NWC Peg using a Trailing 12-Month (LTM) average rather than just the latest month-end balance sheet?",
+          "options": [
+            "Because latest month-end data is unaudited",
+            "To smooth out seasonal peaks/troughs (like festive inventory builds) and capture the true average working capital needed to run the business all year",
+            "Because RBI requires a 12-month average",
+            "To always give a lower peg for the seller"
+          ],
+          "answer": 1,
+          "explanation": "Seasonal businesses swing wildly between peak and lean months. An LTM monthly average (or trend-adjusted LTM average for high-growth targets) sets a fair normal operating working capital baseline."
+        },
+        {
+          "id": "fdd-05",
+          "subtopic": "FDD · Debt-Like Items",
+          "difficulty": "Core",
+          "stem": "In a buy-side FDD Net Debt schedule, which of the following is routinely argued by the buyer as a 'Debt-like Item' (reducing Equity Purchase Price)?",
+          "options": [
+            "Regular 30-day trade payables within normal credit terms",
+            "Unfunded employee gratuity liability, overdue income-tax payables, and severely stretched trade payables beyond normal terms",
+            "Prepaid annual software subscriptions",
+            "Closing finished goods inventory"
+          ],
+          "answer": 1,
+          "explanation": "Debt-like items are non-operating or past-period cash obligations the buyer inherits (unfunded gratuity/leave encashment, overdue tax/litigation dues, deferred capex, overdue payables). They reduce Equity Value directly."
+        },
+        {
+          "id": "fdd-06",
+          "subtopic": "FDD · Trapped Cash",
+          "difficulty": "Interview-grade",
+          "stem": "A target shows ₹15 crore Cash & Bank on its balance sheet, of which ₹4 crore is fixed deposits lien-marked as margin money against Bank Guarantees. How much Cash should be deducted in Net Debt?",
+          "options": [
+            "₹15 crore in full",
+            "Only ₹11 crore freely usable cash; the ₹4 crore lien-marked FD is restricted / trapped cash and excluded from cash deduction",
+            "₹4 crore only",
+            "Zero cash is ever deducted in Net Debt"
+          ],
+          "answer": 1,
+          "explanation": "Under Cash-Free Debt-Free deals, only unrestricted, freely distributable cash counts toward reducing Net Debt. Restricted/lien-marked cash (or cash needed in retail tills) is 'trapped cash' and excluded."
+        },
+        {
+          "id": "fdd-07",
+          "subtopic": "FDD · Completion Accounts vs Locked Box",
+          "difficulty": "Interview-grade",
+          "stem": "How does a Locked Box pricing mechanism differ from Completion Accounts in M&A?",
+          "options": [
+            "Locked Box adjusts price post-closing; Completion Accounts fixes price beforehand",
+            "In a Locked Box deal, equity price is fixed upfront based on an agreed historical balance sheet date, with economic risk passing to buyer from that date and strict 'no-leakage' covenants (often with a daily ticker fee)",
+            "Locked Box is used only in distressed insolvency sales",
+            "Completion Accounts bans working capital adjustments"
+          ],
+          "answer": 1,
+          "explanation": "Locked Box gives price certainty (popular with PE sellers) by fixing price off a historical audited date and prohibiting 'leakage' (dividends/fees to seller) between locked-box date and closing; Completion Accounts true-up actual Cash, Debt, and NWC at closing."
+        },
+        {
+          "id": "fdd-08",
+          "subtopic": "Valuation · EV to Equity Bridge",
+          "difficulty": "Core",
+          "stem": "A company has Enterprise Value = ₹500 cr, Total Debt = ₹120 cr, Preference Shares = ₹20 cr, Minority Interest (NCI) = ₹30 cr, and Unrestricted Cash = ₹50 cr. What is Equity Value?",
+          "options": [
+            "₹380 crore",
+            "₹430 crore",
+            "₹330 crore",
+            "₹410 crore"
+          ],
+          "answer": 0,
+          "explanation": "EV = Equity + Debt + Preferred + NCI − Cash → Equity Value = EV (500) − Debt (120) − Preferred (20) − NCI (30) + Cash (50) = ₹380 crore."
+        },
+        {
+          "id": "fdd-09",
+          "subtopic": "Valuation · FCFF Formula",
+          "difficulty": "Core",
+          "stem": "A firm has EBIT = ₹100 cr, Tax Rate = 25%, Depreciation & Amortisation = ₹20 cr, Capex = ₹30 cr, and Increase in Net Working Capital = ₹10 cr. What is Free Cash Flow to the Firm (FCFF)?",
+          "options": [
+            "₹75 crore",
+            "₹65 crore",
+            "₹55 crore",
+            "₹85 crore"
+          ],
+          "answer": 2,
+          "explanation": "FCFF = EBIT(1 − t) + D&A − Capex − ΔNWC = 100(0.75) + 20 − 30 − 10 = 75 + 20 − 30 − 10 = ₹55 crore."
+        },
+        {
+          "id": "fdd-10",
+          "subtopic": "Valuation · FCFF vs FCFE Matching",
+          "difficulty": "Core",
+          "stem": "Which discount rate pairs correctly with FCFF and FCFE respectively?",
+          "options": [
+            "Cost of Equity (Ke) with FCFF; WACC with FCFE",
+            "WACC with FCFF (yielding Enterprise Value); Cost of Equity (Ke) with FCFE (yielding Equity Value)",
+            "Cost of Debt (Kd) with FCFF; Risk-Free Rate with FCFE",
+            "WACC with both FCFF and FCFE"
+          ],
+          "answer": 1,
+          "explanation": "Consistency principle! FCFF belongs to ALL capital providers (debt + equity) → discount at WACC → gives Enterprise Value. FCFE belongs ONLY to equity holders (after interest & net borrowing) → discount at Ke → gives Equity Value."
+        },
+        {
+          "id": "fdd-11",
+          "subtopic": "Valuation · WACC Calculation",
+          "difficulty": "Core",
+          "stem": "A company's target capital structure is 60% Equity (Ke = 14%) and 40% Debt (pre-tax Kd = 10%, corporate tax rate = 25%). What is its WACC?",
+          "options": [
+            "12.4%",
+            "11.4%",
+            "10.8%",
+            "11.9%"
+          ],
+          "answer": 1,
+          "explanation": "After-tax Kd = 10% × (1 − 0.25) = 7.5%. WACC = (0.60 × 14%) + (0.40 × 7.5%) = 8.4% + 3.0% = 11.4%. (Always use MARKET-VALUE weights, never book equity!)"
+        },
+        {
+          "id": "fdd-12",
+          "subtopic": "Valuation · CAPM & Hamada Beta",
+          "difficulty": "Interview-grade",
+          "stem": "When valuing a private Indian company using listed peer Betas, why do valuers UN-GEAR (de-lever) peer Betas and RE-GEAR to the target's debt-to-equity ratio?",
+          "options": [
+            "To eliminate industry business risk",
+            "Because listed peer Equity Betas reflect each peer's own financial debt structure; stripping out peer debt gives pure Asset (business) Beta, which is then re-geared to the target's optimal capital structure",
+            "To inflate WACC artificially",
+            "Because private companies always have Beta = 1.0"
+          ],
+          "answer": 1,
+          "explanation": "Hamada equation: β_Asset = β_Equity / [1 + (1 − t)(D/E)]. Un-gearing peers isolates pure operating risk; re-gearing applies the target's own financial risk cleanly."
+        },
+        {
+          "id": "fdd-13",
+          "subtopic": "Valuation · Terminal Value",
+          "difficulty": "Core",
+          "stem": "In a DCF with WACC = 12%, Year 5 FCFF = ₹100 crore, and perpetual growth rate g = 4%, what is the undiscounted Terminal Value at the end of Year 5 using Gordon Growth?",
+          "options": [
+            "₹1,250 crore",
+            "₹1,300 crore",
+            "₹1,040 crore",
+            "₹867 crore"
+          ],
+          "answer": 1,
+          "explanation": "Terminal Value at Year 5 = [FCFF_5 × (1 + g)] ÷ (WACC − g) = (100 × 1.04) ÷ (0.12 − 0.04) = 104 ÷ 0.08 = ₹1,300 crore! (Then discount back 5 years at 12% — never forget to grow Year 5 by (1+g) AND discount TV back!)"
+        },
+        {
+          "id": "fdd-14",
+          "subtopic": "Valuation · Mid-Year Convention",
+          "difficulty": "Interview-grade",
+          "stem": "Why does switching a DCF from end-of-year discounting to the mid-year convention increase Enterprise Value?",
+          "options": [
+            "It lowers the tax rate",
+            "It recognises that operating cash flows arrive steadily across the year (averaging mid-year: t − 0.5) rather than all on 31 March, reducing discounting time by half a year",
+            "It raises perpetual growth rate g",
+            "It removes capital expenditure from Year 1"
+          ],
+          "answer": 1,
+          "explanation": "Cash flows arrive continuously across all 12 months, not in one lump on day 365. Discounting by (t − 0.5) instead of t raises PV by roughly (1 + WACC)^0.5 — typically +5–6%."
+        },
+        {
+          "id": "fdd-15",
+          "subtopic": "Valuation · Multiples Consistency",
+          "difficulty": "Core",
+          "stem": "Why is 'EV / Net Income' or 'Price / EBITDA' considered a broken valuation multiple?",
+          "options": [
+            "Because Net Income is always negative",
+            "Numerator-denominator mismatch: EV belongs to debt + equity (pairs with Revenue, EBIT, EBITDA), while Equity Value / Price belongs to equity alone (pairs with Net Income / EPS / Book Equity)",
+            "Because SEBI bans EV multiples",
+            "Because EBITDA excludes depreciation"
+          ],
+          "answer": 1,
+          "explanation": "Golden rule of multiples: Match who owns the numerator with who owns the denominator! EV pairs with un-geared metrics (Revenue, EBITDA, EBIT); Equity Value/Share Price pairs with equity metrics (Net Income, EPS, Book Value)."
+        },
+        {
+          "id": "fdd-16",
+          "subtopic": "Valuation · EV/EBITDA vs P/E",
+          "difficulty": "Core",
+          "stem": "Why do M&A bankers prefer EV / EBITDA over P/E when comparing two manufacturing peers?",
+          "options": [
+            "EV/EBITDA ignores taxes completely",
+            "EV/EBITDA neutralises differences in debt structure (interest), tax regimes, and depreciation policies — letting you compare core operating earning power directly",
+            "P/E cannot be calculated for listed companies",
+            "EV/EBITDA always produces a higher valuation"
+          ],
+          "answer": 1,
+          "explanation": "Two identical factories with different debt loads or depreciation methods show wildly different P/E ratios, while EV/EBITDA isolates core pre-financing, pre-depreciation operating profitability."
+        },
+        {
+          "id": "fdd-17",
+          "subtopic": "Valuation · Precedent Transactions",
+          "difficulty": "Interview-grade",
+          "stem": "Why do Precedent M&A Transaction multiples typically trade HIGHER than Public Trading Comparables (Comps) for the same sector?",
+          "options": [
+            "Public markets always undervalue companies",
+            "Acquirers pay a Control Premium and price in expected cost/revenue Synergies to buy 100% control, whereas public stock prices reflect minority non-controlling shares",
+            "Precedent transactions ignore debt",
+            "Public comps exclude profitable firms"
+          ],
+          "answer": 1,
+          "explanation": "Control Premium + Synergies explain why Precedent Transactions usually sit at the top of the valuation football field above Trading Comps."
+        },
+        {
+          "id": "fdd-18",
+          "subtopic": "Valuation · DLOM & DLOC",
+          "difficulty": "Core",
+          "stem": "When valuing a 15% minority equity stake in a private unlisted company starting from a controlling DCF value, which two valuation discounts commonly apply?",
+          "options": [
+            "Trade discount and cash discount",
+            "Discount for Lack of Control (DLOC) and Discount for Lack of Marketability / Liquidity (DLOM)",
+            "Inflation discount and FX discount",
+            "Only tax shield discount"
+          ],
+          "answer": 1,
+          "explanation": "A minority stake in an unlisted company lacks board/cash-flow control (DLOC) AND cannot be sold quickly on a liquid stock exchange (DLOM). They apply multiplicatively, not additively."
+        },
+        {
+          "id": "fdd-19",
+          "subtopic": "Valuation · Banking & NBFC Sector",
+          "difficulty": "Interview-grade",
+          "stem": "Why is Enterprise Value / EBITDA NOT used to value banks and NBFCs, and what multiples replace it?",
+          "options": [
+            "Banks do not publish EBITDA or Revenue",
+            "For banks, debt/deposits are raw material (not financing structure) and interest is operating income/cost; valuers instead use Price / Book Value (P/B or P/ABV), P/E, and Excess Returns / Residual Income models",
+            "RBI forbids valuing banks on DCF",
+            "Banks use EV / Sales exclusively"
+          ],
+          "answer": 1,
+          "explanation": "Never apply EV/EBITDA to a bank or NBFC! Interest is core operating revenue/cost, and balance sheet capital drives lending capacity — so P/B (paired with RoE) and P/E rule financial services valuation."
+        },
+        {
+          "id": "fdd-20",
+          "subtopic": "Valuation · Calendarisation",
+          "difficulty": "Interview-grade",
+          "stem": "You are building a trading-comps sheet in June for an Indian client with a March year-end, and one global listed peer closes its year in December. What must you do before comparing FY multiples?",
+          "options": [
+            "Drop the global peer automatically",
+            "Calendarise the peer's quarterly financials (e.g., sum Apr–Mar quarters or weight fractions) so every peer covers the exact same 12-month operating period",
+            "Multiply the peer's EBITDA by 1.25",
+            "Compare unmatched fiscal years without note"
+          ],
+          "answer": 1,
+          "explanation": "Calendarisation aligns all peers to one common 12-month window (or NTM forward 12 months) so macroeconomic swings or seasonal quarters do not distort relative multiples."
+        }
+      ],
+      "bookletHref": "/learning-management-system/course.html?course=msc-ca-freshers-program&session=7&resource=FDD%20and%20Valuation%20Interview%20Booklet"
+    },
+    {
+      "id": "ib-equity-research",
+      "name": "Investment Banking & Equity Research",
+      "shortName": "IB & ER",
+      "domainSlugs": [
+        "ib",
+        "er"
+      ],
+      "bookletTitle": "Investment Banking and Equity Research Interview Booklet",
+      "tagline": "3-Statement Linkages, Accretion/Dilution, LBO Mechanics, Indian IPOs/SEBI & Forensic Ratios",
+      "durationMin": 20,
+      "questions": [
+        {
+          "id": "ib-01",
+          "subtopic": "3-Statement Linkages",
+          "difficulty": "Core",
+          "stem": "Walk through a ₹100 crore INCREASE in Depreciation across all three financial statements (assuming a 25% tax rate):",
+          "options": [
+            "Net Income −₹100, Cash −₹100, PPE −₹100",
+            "IS: EBIT −₹100, Net Income −₹75; CFS: Net Income −₹75 + D&A +₹100 → Cash +₹25; BS: Cash +₹25, PPE −₹100 (Assets −₹75) = Retained Earnings −₹75",
+            "IS: Net Income −₹75; CFS: Cash −₹75; BS: Cash −₹75, Equity −₹75",
+            "Zero impact on Cash or Equity"
+          ],
+          "answer": 1,
+          "explanation": "The #1 IB technical interview question! Depreciation is non-cash yet tax-deductible, creating a ₹25 tax shield: Cash rises +₹25, PPE drops −₹100 → Total Assets −₹75 = Retained Earnings −₹75. Balanced!"
+        },
+        {
+          "id": "ib-02",
+          "subtopic": "3-Statement Linkages",
+          "difficulty": "Interview-grade",
+          "stem": "A company collects ₹40 crore upfront cash for an annual software contract not yet delivered (Deferred Revenue rises by ₹40 cr, 0% revenue earned yet). How do the three statements move immediately?",
+          "options": [
+            "IS: Revenue +₹40; CFS: Cash +₹40; BS: Equity +₹40",
+            "IS: No immediate impact; CFS: Operating Cash Flow +₹40 (rise in deferred revenue liability); BS: Cash +₹40 and Deferred Revenue Liability +₹40",
+            "IS: Revenue +₹40; BS: Receivables +₹40",
+            "CFS: Financing Cash Flow +₹40"
+          ],
+          "answer": 1,
+          "explanation": "Cash received before service delivery creates a liability (Deferred Revenue), not revenue yet: IS untouched, CFO +₹40, Cash +₹40, Liability +₹40."
+        },
+        {
+          "id": "ib-03",
+          "subtopic": "3-Statement Linkages",
+          "difficulty": "Interview-grade",
+          "stem": "A company writes down obsolete inventory by ₹20 crore (25% tax rate, assume tax-deductible write-off). What is the immediate impact on Cash and Balance Sheet?",
+          "options": [
+            "Cash drops by ₹20 crore",
+            "IS: Net Income −₹15 cr; CFS: Net Income −₹15 cr + non-cash write-down +₹20 cr → Cash +₹5 cr (tax savings); BS: Cash +₹5, Inventory −₹20 (Assets −₹15) = Retained Earnings −₹15",
+            "IS: No impact; Inventory −₹20, Equity −₹20",
+            "Cash rises by ₹20 crore"
+          ],
+          "answer": 1,
+          "explanation": "Like depreciation, a non-cash asset write-down lowers Net Income by ₹15 cr, adds back ₹20 cr on CFS (or reduces Inventory by ₹20 cr), boosting Cash by the ₹5 cr tax shield while Net Assets drop by ₹15 cr."
+        },
+        {
+          "id": "ib-04",
+          "subtopic": "3-Statement Linkages · PIK Interest",
+          "difficulty": "Tricky",
+          "stem": "In a buyout structure, ₹10 crore of Paid-In-Kind (PIK) interest accrues on mezzanine debt (25% tax rate, tax-deductible). What happens to Cash and Debt on the balance sheet?",
+          "options": [
+            "Cash falls by ₹10 crore and Debt stays unchanged",
+            "IS: Net Income −₹7.5 cr; CFS: Net Income −₹7.5 + non-cash PIK +₹10 → Cash +₹2.5 cr; BS: Cash +₹2.5, Debt +₹10, Retained Earnings −₹7.5 (Balanced!)",
+            "Cash falls by ₹7.5 crore and Debt rises by ₹10 crore",
+            "PIK interest never hits the Income Statement"
+          ],
+          "answer": 1,
+          "explanation": "PIK interest is paid by adding to loan principal instead of paying cash! It reduces Net Income by ₹7.5 cr, gets added back as non-cash on CFS (raising Cash by ₹2.5 cr tax shield), and increases Debt by ₹10 cr."
+        },
+        {
+          "id": "ib-05",
+          "subtopic": "M&A · Accretion / Dilution (All-Stock)",
+          "difficulty": "Core",
+          "stem": "Buyer trades at 25× P/E and acquires Target in a 100% ALL-STOCK deal at an offer valuation of 18× P/E (ignore synergies/intangibles). Is the deal immediately EPS accretive or dilutive to Buyer?",
+          "options": [
+            "Dilutive",
+            "Accretive — because Buyer's P/E (25×) is HIGHER than Target's offer P/E (18×), meaning Buyer issues higher-valued stock to buy cheaper earnings",
+            "Neutral",
+            "Cannot tell without EBITDA margin"
+          ],
+          "answer": 1,
+          "explanation": "Classic all-stock rule: Buyer P/E > Offer P/E → Accretive! (Equivalently, Target Earnings Yield 1/18 = 5.56% > Buyer Earnings Yield 1/25 = 4.00%.)"
+        },
+        {
+          "id": "ib-06",
+          "subtopic": "M&A · Accretion / Dilution (All-Cash/Debt)",
+          "difficulty": "Interview-grade",
+          "stem": "Buyer acquires Target in an ALL-DEBT deal at 16× P/E (Earnings Yield = 6.25%). Buyer borrows at 8% pre-tax interest (tax rate = 25%, so after-tax cost of debt = 6.00%). Ignoring synergies, is the deal accretive or dilutive?",
+          "options": [
+            "Dilutive because 8% > 6.25%",
+            "Accretive — because Target's Earnings Yield (6.25%) exceeds Buyer's AFTER-TAX cost of debt (6.00%)",
+            "Dilutive unless Buyer's P/E is above 20×",
+            "Always neutral in debt deals"
+          ],
+          "answer": 1,
+          "explanation": "In a debt/cash deal, compare Target Earnings Yield (1 / Offer P/E = 6.25%) against AFTER-TAX cost of debt (8% × 0.75 = 6.00%) or after-tax foregone interest on cash. Since 6.25% > 6.00%, it is EPS accretive!"
+        },
+        {
+          "id": "ib-07",
+          "subtopic": "M&A · Goodwill & DTL Creation",
+          "difficulty": "Tricky",
+          "stem": "In a stock acquisition, Buyer pays ₹300 cr for a Target with Book Equity ₹150 cr, writes up Target's Brand Intangible by ₹40 cr (not tax-deductible, tax rate 25%), and wipes out Target's existing Goodwill of ₹20 cr. What new Goodwill is created?",
+          "options": [
+            "₹150 crore",
+            "₹140 crore",
+            "₹130 crore",
+            "₹110 crore"
+          ],
+          "answer": 1,
+          "explanation": "Start with Excess Purchase Price = 300 − 150 = ₹150 cr. Add back written-off existing Goodwill (+₹20 cr) → ₹170 cr. Subtract Intangible write-up (−₹40 cr) → ₹130 cr. Add Deferred Tax Liability created on non-deductible intangible write-up (+25% × 40 = +₹10 cr) → New Goodwill = ₹140 crore!"
+        },
+        {
+          "id": "ib-08",
+          "subtopic": "LBO Mechanics · Ideal Candidate",
+          "difficulty": "Core",
+          "stem": "Which target profile makes the strongest Debt-Funded Buyout (LBO) candidate for a Private Equity fund?",
+          "options": [
+            "A pre-revenue biotech startup with massive R&D burn",
+            "A mature business with stable, predictable recurring cash flows, low maintenance capex, strong market share, and clear debt-paydown capacity",
+            "A heavily cyclical commodity miner already at 6× Debt/EBITDA",
+            "A company with negative EBITDA and high capex needs"
+          ],
+          "answer": 1,
+          "explanation": "Heavy acquisition debt requires predictable cash conversion to service interest and pay down principal reliably. Recurring cash flows + low maintenance capex + strong margins = classic LBO target."
+        },
+        {
+          "id": "ib-09",
+          "subtopic": "LBO Mechanics · Returns & Math",
+          "difficulty": "Core",
+          "stem": "A PE sponsor puts ₹200 crore of equity into an LBO and exits 5 years later with ₹600 crore of equity proceeds (3.0× MOIC). Roughly what is the sponsor's Equity IRR?",
+          "options": [
+            "~15%",
+            "~20%",
+            "~25% (exact ~24.6%)",
+            "~33%"
+          ],
+          "answer": 2,
+          "explanation": "Mental IB shortcut! Over 5 years: 2.0× MOIC ≈ 15% IRR; 2.5× MOIC ≈ 20% IRR; 3.0× MOIC ≈ 25% IRR (check: 1.2457⁵ = 3.00). Over 3 years, 2.0× MOIC ≈ 26% IRR."
+        },
+        {
+          "id": "ib-10",
+          "subtopic": "LBO Mechanics · Value Drivers",
+          "difficulty": "Core",
+          "stem": "What are the three classic levers driving Private Equity equity returns in an LBO?",
+          "options": [
+            "Tax evasion, dividend cuts, and IPO delays",
+            "EBITDA growth (revenue + margin expansion), De-gearing (paying down debt using free cash flow), and Exit Multiple expansion",
+            "Issuing fresh equity every year, rising interest rates, and higher capex",
+            "FX translation, goodwill amortisation, and stock splits"
+          ],
+          "answer": 1,
+          "explanation": "Every PE returns bridge breaks equity gain into: (1) Operational EBITDA growth, (2) Cash generation / debt paydown transferring EV from lenders to equity, and (3) Multiple expansion."
+        },
+        {
+          "id": "ib-11",
+          "subtopic": "Indian IPOs · Fresh Issue vs OFS",
+          "difficulty": "Core",
+          "stem": "In a ₹1,200 crore Indian mainboard IPO consisting of ₹400 crore Fresh Issue and ₹800 crore Offer for Sale (OFS), how much cash actually enters the company's bank account (before issue expenses)?",
+          "options": [
+            "₹1,200 crore",
+            "₹400 crore (Fresh Issue goes to the company; ₹800 crore OFS goes straight to selling promoters/PE investors)",
+            "₹800 crore",
+            "₹600 crore"
+          ],
+          "answer": 1,
+          "explanation": "Only the Fresh Issue raises primary capital for the company (for capex, debt repayment, or working capital). OFS is simply existing shareholders selling their shares to the public — zero cash enters the company."
+        },
+        {
+          "id": "ib-12",
+          "subtopic": "Indian IPOs · SEBI ICDR Quotas",
+          "difficulty": "Interview-grade",
+          "stem": "In a standard profitable-track Indian mainboard book-built IPO (SEBI ICDR Regulation 6(1)), what is the maximum investor allocation split across QIB, NII (HNI), and Retail categories?",
+          "options": [
+            "Not more than 50% QIB, at least 15% NII, at least 35% Retail",
+            "At least 75% QIB, 15% NII, 10% Retail",
+            "33% QIB, 33% NII, 34% Retail",
+            "100% Retail"
+          ],
+          "answer": 0,
+          "explanation": "Under SEBI ICDR Reg 6(1) (profitability track): max 50% QIB, min 15% NII, min 35% Retail. Under Reg 6(2) (loss-making / QIB route): min 75% QIB, max 15% NII, max 10% Retail!"
+        },
+        {
+          "id": "ib-13",
+          "subtopic": "Indian IPOs · Greenshoe Option",
+          "difficulty": "Core",
+          "stem": "What is the purpose of a Greenshoe (Over-Allotment) Option in an IPO?",
+          "options": [
+            "To fund green energy projects",
+            "A post-listing price stabilisation mechanism allowing the stabilising agent to over-allot up to 15% extra shares and buy shares back in the open market if price dips below issue price",
+            "To reserve shares for employees",
+            "To skip filing a DRHP with SEBI"
+          ],
+          "answer": 1,
+          "explanation": "Greenshoe allows up to 15% over-allotment; if the stock drops post-listing, the stabilising agent buys shares in the market to support the price, smoothing post-IPO volatility."
+        },
+        {
+          "id": "ib-14",
+          "subtopic": "Equity Research · DuPont Analysis",
+          "difficulty": "Core",
+          "stem": "In the 3-factor DuPont decomposition, Return on Equity (ROE) equals the product of which three ratios?",
+          "options": [
+            "Gross Margin × Current Ratio × Debt/EBITDA",
+            "Net Profit Margin × Asset Turnover × Equity Multiplier (Total Assets ÷ Equity)",
+            "EBITDA Margin × P/E × Dividend Payout",
+            "ROCE × Tax Rate × Interest Coverage"
+          ],
+          "answer": 1,
+          "explanation": "ROE = (Net Income / Sales) × (Sales / Assets) × (Assets / Equity). DuPont immediately tells an equity analyst whether high ROE comes from strong margins, high asset efficiency, or aggressive debt."
+        },
+        {
+          "id": "ib-15",
+          "subtopic": "Equity Research · Economic Moat (ROIC)",
+          "difficulty": "Interview-grade",
+          "stem": "Company Alpha grows revenue 25% a year with ROIC = 9% and WACC = 12%. Company Beta grows 12% a year with ROIC = 24% and WACC = 11%. Which company is creating genuine economic value as it grows?",
+          "options": [
+            "Company Alpha because 25% growth is faster",
+            "Company Beta — growth creates shareholder value ONLY when ROIC exceeds WACC (Beta has +13% spread; Alpha destroys value at −3% spread every time it reinvests)",
+            "Both create equal value",
+            "Neither creates value"
+          ],
+          "answer": 1,
+          "explanation": "Growth without ROIC > WACC destroys value! Equity researchers look for high ROIC − WACC spread combined with a long reinvestment runway."
+        },
+        {
+          "id": "ib-16",
+          "subtopic": "Equity Research · Forensic Red Flags",
+          "difficulty": "Interview-grade",
+          "stem": "Over 5 consecutive years, a listed company reports ₹500 crore cumulative EBITDA and ₹300 crore cumulative PAT, yet cumulative Cash Flow from Operations (CFO) is only ₹90 crore (CFO/EBITDA = 18%), while Trade Receivables grew 3× faster than Sales. What forensic flag is flashing?",
+          "options": [
+            "Exceptional cash discipline",
+            "Poor earnings quality — possible aggressive/fictitious revenue booking, uncollectible debtors, or hidden cash leakage",
+            "Excessive depreciation charges",
+            "Normal SaaS upfront billing"
+          ],
+          "answer": 1,
+          "explanation": "Persistent CFO/EBITDA far below 50–60% paired with ballooning receivable days is the classic forensic warning sign (also captured by DSRI in the Beneish M-Score) that reported profits are not turning into real cash."
+        },
+        {
+          "id": "ib-17",
+          "subtopic": "Equity Research · Capitalising Opex",
+          "difficulty": "Interview-grade",
+          "stem": "If a company aggressively capitalises routine repair costs as Fixed Assets instead of expensing them, what happens in Year 1 to EBITDA, Operating Cash Flow (CFO), and Free Cash Flow (FCF)?",
+          "options": [
+            "EBITDA rises, CFO rises, and FCF rises",
+            "EBITDA rises and CFO rises (expense shifts from Operating to Investing Capex), while FCF stays broadly unchanged (except timing of tax)!",
+            "EBITDA falls and CFO falls",
+            "Only Investing Cash Flow improves"
+          ],
+          "answer": 1,
+          "explanation": "Brilliant forensic trick! Moving Opex into Capex inflates BOTH EBITDA and CFO (making earnings look rosy), yet Capex jumps by the exact same amount — so Free Cash Flow (CFO − Capex) catches the distortion immediately!"
+        },
+        {
+          "id": "ib-18",
+          "subtopic": "Equity Research · PEG Ratio",
+          "difficulty": "Core",
+          "stem": "Stock X trades at 30× forward P/E with expected EPS CAGR of 25%. Stock Y trades at 18× forward P/E with expected EPS CAGR of 9%. Comparing PEG ratios (P/E ÷ EPS Growth %), which looks cheaper relative to growth?",
+          "options": [
+            "Stock Y (PEG 2.0) is cheaper",
+            "Stock X (PEG = 30 / 25 = 1.2) is cheaper relative to growth than Stock Y (PEG = 18 / 9 = 2.0)",
+            "Both have identical PEG",
+            "PEG cannot be used above 20× P/E"
+          ],
+          "answer": 1,
+          "explanation": "PEG normalises P/E for growth: Stock X PEG = 1.2 vs Stock Y PEG = 2.0. Always check whether the 25% EPS growth is actually sustainable and backed by strong ROIC."
+        },
+        {
+          "id": "ib-19",
+          "subtopic": "Capital Markets · Treasury Stock Method",
+          "difficulty": "Interview-grade",
+          "stem": "A company has 100 lakh basic shares trading at ₹200/share, plus 10 lakh in-the-money employee stock options with an exercise price of ₹120/share. Under the Treasury Stock Method, what is the diluted share count?",
+          "options": [
+            "110 lakh shares",
+            "104 lakh shares",
+            "106 lakh shares",
+            "100 lakh shares"
+          ],
+          "answer": 1,
+          "explanation": "Exercise creates 10 lakh new shares and brings in ₹120 × 10L = ₹1,200 lakh cash. At ₹200/share, that cash buys back 1,200 / 200 = 6 lakh shares. Net dilution = 10 − 6 = 4 lakh shares → Diluted count = 104 lakh!"
+        },
+        {
+          "id": "ib-20",
+          "subtopic": "Equity Research · Sector Multiples",
+          "difficulty": "Core",
+          "stem": "Match the most common primary valuation multiple for (i) High-growth loss-making SaaS, (ii) Capital-intensive Cement/Steel, and (iii) Private Banks:",
+          "options": [
+            "(i) P/B · (ii) EV/Sales · (iii) EV/EBITDA",
+            "(i) EV / ARR or EV / Sales · (ii) EV / EBITDA & EV / Tonne · (iii) Price / Book (P/B)",
+            "(i) P/E · (ii) P/B · (iii) EV/Sales",
+            "EV/EBITDA for all three"
+          ],
+          "answer": 1,
+          "explanation": "Sector-matched multiples: loss-making SaaS → EV/ARR or EV/Sales; cement/metals → EV/EBITDA and EV/Tonne capacity; banks/NBFCs → Price/Book (P/B) and P/E."
+        }
+      ],
+      "bookletHref": "/learning-management-system/course.html?course=msc-ca-freshers-program&session=7&resource=Investment%20Banking%20and%20Equity%20Research%20Interview%20Booklet"
+    },
+    {
+      "id": "fund-consulting-erp",
+      "name": "Fund Accounting, Consulting & SAP/ERP",
+      "shortName": "Fund · MC · SAP",
+      "domainSlugs": [
+        "fa",
+        "mc",
+        "erp"
+      ],
+      "bookletTitle": "Fund Accounting, Consulting and ERP Interview Booklet",
+      "tagline": "NAV, PE Waterfall, TVPI/DPI, MECE & Issue Trees, SAP S/4HANA ACDOCA, OBYC & F110",
+      "durationMin": 20,
+      "questions": [
+        {
+          "id": "erp-01",
+          "subtopic": "Fund Accounting · NAV",
+          "difficulty": "Core",
+          "stem": "An open-ended mutual fund holds securities at market value ₹480 cr, cash ₹25 cr, accrued dividends ₹5 cr, and accrued management fees & payables ₹10 cr, with 25 crore units outstanding. What is the NAV per unit?",
+          "options": [
+            "₹20.40",
+            "₹20.00",
+            "₹19.20",
+            "₹20.80"
+          ],
+          "answer": 1,
+          "explanation": "Net Assets = Total Assets (480 + 25 + 5 = ₹510 cr) − Total Liabilities (₹10 cr) = ₹500 cr. NAV per unit = ₹500 cr ÷ 25 cr units = ₹20.00."
+        },
+        {
+          "id": "erp-02",
+          "subtopic": "Fund Accounting · High-Water Mark",
+          "difficulty": "Core",
+          "stem": "A hedge fund charges a 20% performance fee with a High-Water Mark (HWM). NAV starts at ₹100, drops to ₹85 in Year 1, and recovers to ₹110 in Year 2. On what gain per unit does the manager earn the 20% performance fee in Year 2?",
+          "options": [
+            "On ₹25 (from ₹85 to ₹110)",
+            "On ₹10 only (above the prior ₹100 High-Water Mark) → ₹2 performance fee",
+            "On ₹110 full closing NAV",
+            "Zero fee because Year 1 lost money"
+          ],
+          "answer": 1,
+          "explanation": "A High-Water Mark stops investors from paying performance fees twice for recovering past losses — the manager earns carry ONLY on net new profit above the previous peak (₹110 − ₹100 = ₹10)."
+        },
+        {
+          "id": "erp-03",
+          "subtopic": "Fund Accounting · PE Waterfall",
+          "difficulty": "Interview-grade",
+          "stem": "In a standard European (whole-fund) Private Equity distribution waterfall, what is the exact four-tier order of distributing exit cash?",
+          "options": [
+            "Carried Interest → Management Fee → Return of Capital → Hurdle",
+            "1. Return of Capital (100% to LPs) → 2. Preferred Return / Hurdle (e.g., 8% to LPs) → 3. GP Catch-up → 4. Remaining profit split (typically 80% LP / 20% GP carry)",
+            "80/20 split immediately from the first rupee",
+            "GP takes 20% first before returning LP capital"
+          ],
+          "answer": 1,
+          "explanation": "Standard 4-tier PE waterfall: Return of LP Capital → Preferred Return (Hurdle, e.g. 8%) → GP Catch-up (bringing GP to 20% of total profits) → 80/20 Carry split thereafter."
+        },
+        {
+          "id": "erp-04",
+          "subtopic": "Fund Accounting · TVPI, DPI & RVPI",
+          "difficulty": "Core",
+          "stem": "A PE fund has called ₹500 cr of LP capital, distributed ₹350 cr in realised cash back to LPs, and holds remaining unsold portfolio investments valued at ₹450 cr. What are DPI, RVPI, and TVPI?",
+          "options": [
+            "DPI = 0.70x · RVPI = 0.90x · TVPI = 1.60x",
+            "DPI = 0.90x · RVPI = 0.70x · TVPI = 1.60x",
+            "DPI = 1.60x · RVPI = 0.90x · TVPI = 2.50x",
+            "DPI = 0.70x · RVPI = 1.60x · TVPI = 2.30x"
+          ],
+          "answer": 0,
+          "explanation": "DPI (Distributions to Paid-In = realised cash) = 350/500 = 0.70x; RVPI (Residual Value to Paid-In = paper value) = 450/500 = 0.90x; TVPI (Total Value = DPI + RVPI) = 800/500 = 1.60x."
+        },
+        {
+          "id": "erp-05",
+          "subtopic": "Fund Accounting · Corporate Actions",
+          "difficulty": "Interview-grade",
+          "stem": "On a stock's Ex-Dividend date, how does a Fund Accountant record an announced cash dividend on shares already held prior to the ex-date?",
+          "options": [
+            "Wait until cash hits the bank account two weeks later",
+            "Accrue Dividend Receivable (Dr) and Dividend Income (Cr) on the Ex-Date so daily NAV stays accurate for incoming/exiting investors",
+            "Reduce the cost basis of the shares",
+            "Ignore dividends until quarter-end"
+          ],
+          "answer": 1,
+          "explanation": "Because the stock price drops by roughly the dividend amount on the Ex-Date, accruing Dividend Receivable on the Ex-Date prevents an artificial drop in daily NAV."
+        },
+        {
+          "id": "erp-06",
+          "subtopic": "Fund Accounting · Capital Calls & Equalisation",
+          "difficulty": "Interview-grade",
+          "stem": "In a closed-end Private Equity fund, why do subsequent-close investors pay 'Equalisation Interest' when joining 6 months after the First Close?",
+          "options": [
+            "As a penalty for late paperwork",
+            "To compensate First-Close investors for funding early investments and expenses earlier, placing all LPs economically in the same position as if everyone joined at First Close",
+            "To pay the statutory auditor",
+            "To avoid SEBI registration"
+          ],
+          "answer": 1,
+          "explanation": "Subsequent-close investors catch up their pro-rata share of prior capital calls plus equalisation interest (often at hurdle rate, e.g., 8% p.a.), paid to earlier LPs so every LP bears fair time-value cost."
+        },
+        {
+          "id": "erp-07",
+          "subtopic": "Fund Accounting · Trade Breaks",
+          "difficulty": "Core",
+          "stem": "During daily T+1 cash and position reconciliation in a global fund admin desk, the Fund Ledger shows 10,000 shares of Infosys while the Custodian statement shows 9,500 shares. What is the first step?",
+          "options": [
+            "Overwrite the Fund Ledger to match the Custodian blindly",
+            "Investigate the 500-share break against broker trade confirmations, pending settlements, or corporate actions (like partial fills or failed settlement) before booking any adjustment",
+            "Freeze the entire fund for a week",
+            "Report fraud to SEBI immediately"
+          ],
+          "answer": 1,
+          "explanation": "Never plug a reconciliation break blindly! Trace back to trade blotter, broker confirmations, settlement status, and corporate actions to distinguish a timing break (failed/partial settlement) from a booking error."
+        },
+        {
+          "id": "erp-08",
+          "subtopic": "Management Consulting · MECE",
+          "difficulty": "Core",
+          "stem": "In consulting case interviews, what does structuring an Issue Tree using the 'MECE' principle mean?",
+          "options": [
+            "Most Expensive Costs Eliminated",
+            "Mutually Exclusive (zero overlap between branches) and Collectively Exhaustive (nothing important left out)",
+            "Monthly Earnings Compared Equally",
+            "Minimum Effort, Complete Execution"
+          ],
+          "answer": 1,
+          "explanation": "MECE keeps every root cause in exactly one bucket (no double-counting) and the buckets together cover 100% of the problem (e.g., Profit = Revenue − Cost; Revenue = Price × Volume)."
+        },
+        {
+          "id": "erp-09",
+          "subtopic": "Management Consulting · Profitability Tree",
+          "difficulty": "Core",
+          "stem": "A client says, 'Our operating profit fell 20% this year — help us diagnose why.' What is the sharpest first MECE split in a consulting case?",
+          "options": [
+            "Ask immediately whether they should launch a mobile app",
+            "Split Profit into Revenue (Price × Volume × Product Mix) vs Costs (Fixed Costs + Variable Costs), and check whether the drop is company-specific or industry-wide",
+            "Suggest cutting staff salaries by 20%",
+            "Focus only on marketing spend"
+          ],
+          "answer": 1,
+          "explanation": "Start with the clean Profit = Revenue − Cost tree plus an industry-vs-company sanity check before jumping to solutions — that isolates the actual leak in 90 seconds."
+        },
+        {
+          "id": "erp-10",
+          "subtopic": "Management Consulting · Pyramid Principle",
+          "difficulty": "Core",
+          "stem": "Under Barbara Minto's Pyramid Principle (used across MBB and Big 4 consulting decks), how should you present a recommendation to a CEO?",
+          "options": [
+            "Build suspense across 15 slides of raw data and reveal the recommendation on the final slide",
+            "Lead with the top-line Answer/Recommendation first, supported by 3 crisp grouped arguments, with granular data tables underneath",
+            "Present every interview transcript verbatim",
+            "List 20 ungrouped bullet points in chronological order"
+          ],
+          "answer": 1,
+          "explanation": "Answer-first communication (Top-down Pyramid): State the recommendation up front, back it with 3 MECE supporting pillars, and keep granular data in supporting exhibits."
+        },
+        {
+          "id": "erp-11",
+          "subtopic": "Management Consulting · Guesstimates",
+          "difficulty": "Interview-grade",
+          "stem": "In a market-sizing guesstimate ('Estimate annual revenue of metro coffee chains in Bengaluru'), which habit separates a top candidate from an average one?",
+          "options": [
+            "Guessing one big number from memory with zero breakdown",
+            "Choosing either a clean Demand-side (target commuters × cups/week × ticket size) OR Supply-side (outlets × orders/day × ticket) equation, stating every assumption clearly, and running a quick sanity check",
+            "Calculating decimals to four places",
+            "Refusing to estimate without Google"
+          ],
+          "answer": 1,
+          "explanation": "Interviewers grade structure and commercial sanity, not exact trivia! Pick demand or supply cleanly, use round arithmetic, and do a 10-second sanity check (e.g., implied revenue per store/day)."
+        },
+        {
+          "id": "erp-12",
+          "subtopic": "Management Consulting · Market Entry",
+          "difficulty": "Core",
+          "stem": "Which four pillars form a standard MECE Market Entry framework for a company evaluating a new geography or product?",
+          "options": [
+            "Audit, Tax, GST, Payroll",
+            "Market Attractiveness (size/growth/margins), Competitive Intensity, Company Capabilities & Financials (breakeven/investment), and Mode of Entry (organic, JV, or acquisition)",
+            "HR, Legal, IT, Admin",
+            "Only Pricing and Advertising"
+          ],
+          "answer": 1,
+          "explanation": "Market Attractiveness + Competition + Company Fit/Economics + Entry Mode (Build vs Buy vs Partner) covers every decision angle cleanly without overlap."
+        },
+        {
+          "id": "erp-13",
+          "subtopic": "SAP S/4HANA · Universal Journal (ACDOCA)",
+          "difficulty": "Core",
+          "stem": "What was the single biggest Finance architecture shift moving from legacy SAP ECC to SAP S/4HANA?",
+          "options": [
+            "Eliminating General Ledger accounts",
+            "Combining FI (Financial Accounting), CO (Controlling), Asset Accounting, and Material Ledger line items into ONE single source-of-truth table called the Universal Journal (ACDOCA)",
+            "Removing automated bank reconciliations",
+            "Replacing double-entry accounting with single-entry sheets"
+          ],
+          "answer": 1,
+          "explanation": "ACDOCA (Universal Journal) unified legacy tables (BSEG, FAGLFLEXA, COEP, ANEP, MLIT) into a single real-time column-store table, eliminating FI–CO reconciliation lags completely!"
+        },
+        {
+          "id": "erp-14",
+          "subtopic": "SAP FI-MM · OBYC Integration",
+          "difficulty": "Interview-grade",
+          "stem": "In SAP FI-MM integration, what is transaction code OBYC used to configure, and what entry posts automatically upon Goods Receipt (MIGO) for a stock purchase order?",
+          "options": [
+            "Vendor invoice approval; Dr Vendor / Cr Cash",
+            "Automatic MM-to-FI GL account determination (mapping BSX inventory & WRX GR/IR keys); MIGO posts Dr Inventory (BSX) / Cr GR/IR Clearing (WRX)",
+            "Payroll tax slabs; Dr Salary / Cr Bank",
+            "Fixed asset depreciation run"
+          ],
+          "answer": 1,
+          "explanation": "OBYC is the classic SAP FICO interview question! MIGO (Goods Receipt) triggers BSX (Dr Inventory) and WRX (Cr GR/IR Clearing); MIRO (Invoice Receipt) clears WRX (Dr GR/IR) and credits Vendor (plus GST input tax)!"
+        },
+        {
+          "id": "erp-15",
+          "subtopic": "SAP FI-SD · VKOA & O2C Flow",
+          "difficulty": "Interview-grade",
+          "stem": "In SAP FI-SD (Order-to-Cash), which two postings occur at Post Goods Issue (PGI / VL02N) and Customer Billing (VF01) respectively?",
+          "options": [
+            "PGI: Dr Cash / Cr Sales; Billing: Dr Inventory / Cr COGS",
+            "PGI: Dr COGS / Cr Inventory (via OBYC GBB-VAX & BSX); Billing (VF01 via VKOA): Dr Customer / Cr Revenue & Output Tax",
+            "Both entries post only when cash arrives",
+            "PGI makes no accounting entry"
+          ],
+          "answer": 1,
+          "explanation": "In SAP O2C: Sales Order (VA01) = no FI posting; PGI (VL02N) = Dr COGS / Cr Inventory; Billing (VF01, configured via VKOA) = Dr Customer / Cr Sales Revenue + Output GST; Incoming Payment (F-28) = Dr Bank / Cr Customer."
+        },
+        {
+          "id": "erp-16",
+          "subtopic": "SAP FI · Automatic Payment Program (F110)",
+          "difficulty": "Core",
+          "stem": "In SAP Finance, what does transaction code F110 automate, and what key configuration controls house bank selection and payment methods?",
+          "options": [
+            "Fixed asset retirement; configured in OAYZ",
+            "Automatic vendor/customer Payment Program (batch payouts via NEFT/RTGS/cheque); configured via FBZP (company codes, payment methods, bank determination & ranking order)",
+            "Monthly GST return filing",
+            "Cost centre allocation"
+          ],
+          "answer": 1,
+          "explanation": "F110 runs batch vendor payments (Parameters → Proposal → Edit/Review → Payment Run → Bank File), governed by FBZP configuration (All/Paying Company Codes, Payment Methods, Bank Determination)."
+        },
+        {
+          "id": "erp-17",
+          "subtopic": "SAP CO · Cost Centre vs Profit Centre",
+          "difficulty": "Core",
+          "stem": "In SAP Controlling (CO), what is the practical difference between a Cost Centre and a Profit Centre?",
+          "options": [
+            "Cost Centres track revenues only; Profit Centres track expenses only",
+            "Cost Centres capture and control departmental COSTS (e.g., HR, IT, Finance); Profit Centres track BOTH revenues and costs to measure internal divisional profitability (and balance-sheet splits via Document Splitting)",
+            "Profit Centres cannot receive overhead allocations",
+            "They are identical objects"
+          ],
+          "answer": 1,
+          "explanation": "Cost Centres = responsibility units for costs; Profit Centres = internal mini-companies measuring profit (and with New GL / S/4HANA Document Splitting, full segment/profit-centre balance sheets!)."
+        },
+        {
+          "id": "erp-18",
+          "subtopic": "SAP FI · Reconciliation Accounts",
+          "difficulty": "Interview-grade",
+          "stem": "Why can an SAP user NOT post a manual journal entry (FB50) directly to a Vendor or Customer Reconciliation GL Account?",
+          "options": [
+            "Because reconciliation accounts do not sit in the Balance Sheet",
+            "Because sub-ledger transactions (Vendor/Customer/Asset postings) update the Reconciliation GL automatically in real time — blocking direct manual postings keeps the sub-ledger 100% tied to the General Ledger",
+            "Because reconciliation accounts are read-only in all countries except India",
+            "Because SAP lacks manual journal entry screens"
+          ],
+          "answer": 1,
+          "explanation": "Sub-ledger integrity! Posting to a vendor code automatically hits its mapped Reconciliation GL; blocking direct manual entries keeps Sub-ledger = GL at every instant."
+        },
+        {
+          "id": "erp-19",
+          "subtopic": "SAP FI · Parallel Ledgers & Document Splitting",
+          "difficulty": "Interview-grade",
+          "stem": "An Indian listed company with a US parent needs financial statements under BOTH Ind AS (Leading Ledger 0L) and US GAAP (Non-Leading Ledger 2L). How does SAP S/4HANA handle accounting differences cleanly?",
+          "options": [
+            "Maintain two completely separate SAP servers and re-key every invoice twice",
+            "Use Parallel Ledgers (Leading Ledger 0L + Non-Leading Ledger 2L): common entries post to all ledgers automatically, while GAAP-specific adjustments post strictly to the target ledger via FB50L",
+            "Keep US GAAP only in offline Excel files",
+            "Overwrite 0L entries every December"
+          ],
+          "answer": 1,
+          "explanation": "Parallel Accounting via Ledger Approach in S/4HANA posts routine transactions simultaneously to 0L and 2L while isolating GAAP differences (like Ind AS 103 bargain purchase or R&D capitalisation) into ledger-specific postings."
+        },
+        {
+          "id": "erp-20",
+          "subtopic": "SAP FI-AA · Depreciation Run",
+          "difficulty": "Core",
+          "stem": "In SAP Asset Accounting (FI-AA), which transaction executes the periodic monthly Depreciation Posting Run to the General Ledger?",
+          "options": [
+            "OBYC",
+            "F110",
+            "AFAB",
+            "MIRO"
+          ],
+          "answer": 2,
+          "explanation": "AFAB posts periodic depreciation from Asset Accounting to FI/CO (usually run in Test Run first, checked for errors, then executed in background Update Run during month-end close)."
+        }
+      ],
+      "bookletHref": "/learning-management-system/course.html?course=msc-ca-freshers-program&session=7&resource=Fund%20Accounting%2C%20Consulting%20and%20ERP%20Interview%20Booklet"
+    }
+  ]
+}

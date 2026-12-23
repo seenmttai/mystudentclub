@@ -366,6 +366,7 @@
             ],
             'ca-fresher': [
                 'msc-ca-freshers-program',
+                'msc-ca-freshers-program-legacy',
                 'ca-freshers',
                 'freshers',
                 'ca-freshers-program',
@@ -373,6 +374,7 @@
                 'msc-ca-fresher-program'
             ],
             'semi-qualified': [
+                'msc-ca-freshers-program-legacy',
                 'industrial-training-mastery',
                 'industrial-training',
                 'ca-industrial-training',
@@ -487,12 +489,17 @@
                 }
 
                 let targetStoragePath = resourceName;
-                // Each file lives in the bucket its path says (the Articleship Program has its own private bucket).
-                // Same rule as bucketFor() in scripts/articleship-lms.js, which the LMS uses for the same files.
+                // Each file lives in the bucket its path says (the Articleship Program and the CA Fresher Program have
+                // their own private buckets). Same rule as bucketFor() in scripts/articleship-lms.js, which the LMS uses.
                 const BUCKET_DEFAULT = 'industrial-training-mastery-resources';
                 const BUCKET_ARTICLESHIP = 'articleship-program-resources';
-                const bucketFor = (path) => /^articleship-program-v\d+\//.test(String(path === undefined || path === null ? '' : path).trim())
-                    ? BUCKET_ARTICLESHIP : BUCKET_DEFAULT;
+                const BUCKET_FRESHER = 'fresher-program-resources';
+                const bucketFor = (path) => {
+                    const value = String(path === undefined || path === null ? '' : path).trim();
+                    if (/^articleship-program-v\d+\//.test(value)) return BUCKET_ARTICLESHIP;
+                    if (/^fresher-program-v\d+\//.test(value)) return BUCKET_FRESHER;
+                    return BUCKET_DEFAULT;
+                };
 
                 // Why a file could not be opened. Shown on the error card, so a report says which step failed:
                 // no-match (not found in the course's resource list, so the name was tried as a file name),
