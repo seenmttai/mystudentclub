@@ -1503,6 +1503,13 @@
             let token = localStorage.getItem(TOKEN_KEY);
             if (!token && runningInFlutterApp) {
               try { token = await getFlutterFcmToken(); } catch (_) {}
+            } else if (!token && typeof Notification !== "undefined" && Notification.permission === "granted" && "serviceWorker" in navigator) {
+              try {
+                if (!firebase.apps.length) firebase.initializeApp(NOTIFY_FIREBASE_CONFIG);
+                const messaging = firebase.messaging();
+                await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+                token = await messaging.getToken({ vapidKey: NOTIFY_VAPID_KEY });
+              } catch (_) {}
             }
             if (!token) {
               throw new Error("Missing push token for unsubscribe");
@@ -1520,7 +1527,7 @@
             localStorage.removeItem(TOKEN_KEY);
             localStorage.setItem(UNSUBSCRIBED_KEY, "true");
             syncButtonStates(false);
-            setNotifyStatus("Removed from the waitlist.", "info");
+            setNotifyStatus("Push alerts turned off on this device.", "info");
           } catch (err) {
             console.error("NotifyMe unsubscribe error:", err);
             syncButtonStates(true);
