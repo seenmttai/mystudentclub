@@ -1619,6 +1619,8 @@ const WZ = (() => {
             goTo('prefs', 'forward');
         } else if (phase === 'prefs') {
             collectPrefAnswer();
+            // Continue must not skip gender: Easy Apply needs it.
+            if (st.prefQueue[st.prefIdx] === 'gender' && !st.answers.gender) { showToast('Please select your gender.', 'warning'); return; }
             advancePref('collected');
         } else if (phase === 'missing') {
             const field = st.missingQueue[st.missingIdx];
