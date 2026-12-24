@@ -134,7 +134,7 @@ test('removing the CV forgets the copy in memory, so it is never uploaded afterw
 
 test('profile.html loads the new profile.js (cache bump), so returning students get the fix', () => {
   const html = fs.readFileSync(path.join(root, 'profile.html'), 'utf8');
-  assert.match(html, /scripts\/profile\.js\?v=20261207_1/);
+  assert.match(html, /scripts\/profile\.js\?v=20261225_1/);
 });
 
 // ---- profile.js's own upload functions, run in a browser-like page with a fake storer ----

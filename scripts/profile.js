@@ -537,7 +537,8 @@ const WZ_QUESTION_CONFIGS = {
             { label: 'Female', value: 'Female' },
             { label: 'Other', value: 'Other' }
         ],
-        profileKey: 'gender', optional: true
+        // Not skippable: gender counts towards 100%, which Easy Apply needs (Padam, 22 Nov 2026).
+        profileKey: 'gender', optional: false
     }
 };
 
@@ -1618,6 +1619,8 @@ const WZ = (() => {
             goTo('prefs', 'forward');
         } else if (phase === 'prefs') {
             collectPrefAnswer();
+            // Continue must not skip gender: Easy Apply needs it.
+            if (st.prefQueue[st.prefIdx] === 'gender' && !st.answers.gender) { showToast('Please select your gender.', 'warning'); return; }
             advancePref('collected');
         } else if (phase === 'missing') {
             const field = st.missingQueue[st.missingIdx];
