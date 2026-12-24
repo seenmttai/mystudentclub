@@ -1,0 +1,2331 @@
+{
+  "title": "Interview Syllabus Tracker",
+  "subtitle": "Every topic that shows up in CA fresher interviews — mapped to your Day 6 booklets, with zero exam clutter.",
+  "ca_resource_url": "https://www.mystudentclub.com/ca-resource",
+  "ca_resource_title": "Practising for a specific company?",
+  "ca_resource_body": "Open MSC's free CA Resource library for real company-specific interview questions shared by newly qualified CAs.",
+  "xlsx_filename": "interview-syllabus-tracker.xlsx",
+  "stats": {
+    "total_topics": 259,
+    "core_topics": 54,
+    "domain_topics": 205,
+    "domains_count": 18,
+    "night_before_count": 150
+  },
+  "core_sections": [
+    {
+      "id": "core-hr",
+      "kind": "core",
+      "title": "HR, Screening and Your Story",
+      "subtitle": "Asked in every interview, before a single technical question.",
+      "booklet": "HR Interview Booklet",
+      "topics": [
+        {
+          "id": "hr-01",
+          "title": "60-second and 2-minute Tell Me About Yourself",
+          "ask": "Walk me through your profile: articleship, key clients, why this role.",
+          "priority": "high",
+          "booklet": "Introduce Yourself",
+          "night_before": true
+        },
+        {
+          "id": "hr-02",
+          "title": "Defending your articleship clients and role",
+          "ask": "What exactly did you handle on client X, and what finding did you raise?",
+          "priority": "high",
+          "booklet": "HR Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "hr-03",
+          "title": "Explaining attempts, breaks, or a small firm calmly",
+          "ask": "Why did Final take extra attempts, and what changed in the attempt you cleared?",
+          "priority": "high",
+          "booklet": "HR Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "hr-04",
+          "title": "First 5-minute HR screening call answers",
+          "ask": "Location, notice or joining date, attempts, articleship work, and expected CTC.",
+          "priority": "high",
+          "booklet": "The First HR Call",
+          "night_before": true
+        },
+        {
+          "id": "hr-05",
+          "title": "Expected CTC and negotiation boundaries",
+          "ask": "What salary are you expecting? Are you open to our standard fresher band?",
+          "priority": "high",
+          "booklet": "The First HR Call",
+          "night_before": true
+        },
+        {
+          "id": "hr-06",
+          "title": "Why this domain and why not another CA track",
+          "ask": "You did audit in articleship; why do you want to move into this desk now?",
+          "priority": "high",
+          "booklet": "HR Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "hr-07",
+          "title": "Why this company (15-minute pre-interview research)",
+          "ask": "What do you know about our business model, recent results, or this team?",
+          "priority": "high",
+          "booklet": "HR Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "hr-08",
+          "title": "Six ready STAR stories from articleship",
+          "ask": "A mistake fixed, a tight deadline met, a tough client handled, a team conflict.",
+          "priority": "high",
+          "booklet": "HR Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "hr-09",
+          "title": "Strengths and one real, fixed weakness",
+          "ask": "Give a strength backed by an example and a weakness you actively fixed.",
+          "priority": "medium",
+          "booklet": "HR Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "hr-10",
+          "title": "Handling pressure probes: bond, relocation, long hours",
+          "ask": "Are you comfortable with late busy-season hours or moving cities on short notice?",
+          "priority": "high",
+          "booklet": "HR Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "hr-11",
+          "title": "Why should we hire you over another newly qualified CA",
+          "ask": "What makes you useful in the first 90 days on this desk?",
+          "priority": "medium",
+          "booklet": "HR Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "hr-12",
+          "title": "Five-year career plan without sounding vague",
+          "ask": "Where do you see yourself in three to five years if you join us?",
+          "priority": "medium",
+          "booklet": "HR Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "hr-13",
+          "title": "Three sharp questions to ask the interviewer",
+          "ask": "Role ramp-up, team structure, and what separates a great first-year hire.",
+          "priority": "medium",
+          "booklet": "HR Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "hr-14",
+          "title": "Post-interview follow-up note and debrief habit",
+          "ask": "Logging questions asked within 30 minutes and sending a crisp thank-you mail.",
+          "priority": "medium",
+          "booklet": "HR Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "core-acct",
+      "kind": "core",
+      "title": "Accounting, Journal Entries and Ind AS",
+      "subtitle": "Every panel tests accounting depth, even for finance, tax, or banking roles.",
+      "booklet": "Accounting and Ind AS Interview Booklet",
+      "topics": [
+        {
+          "id": "ac-01",
+          "title": "Three-statement linkages (P&L, Balance Sheet, Cash Flow)",
+          "ask": "Walk through how ₹10 lakh extra depreciation affects all three statements.",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ac-02",
+          "title": "Core journal entries: accruals, prepayments, deferred revenue",
+          "ask": "Pass entries for advance received, unearned revenue, and accrued expenses.",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ac-03",
+          "title": "Ind AS 115: 5-step revenue model and point-in-time vs over-time",
+          "ask": "When do you recognise revenue on bundled contracts or variable consideration?",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ac-04",
+          "title": "Ind AS 115: Principal vs Agent (gross vs net revenue)",
+          "ask": "How does a marketplace or travel portal decide gross GMV vs net commission?",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ac-05",
+          "title": "Ind AS 116: Single lessee model, ROU asset and lease liability",
+          "ask": "Pass day-1 and year-1 entries for a 5-year office lease; EBITDA impact.",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ac-06",
+          "title": "Ind AS 109: Classification of financial assets and ECL",
+          "ask": "Amortised cost vs FVOCI vs FVTPL, plus simplified vs general ECL.",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ac-07",
+          "title": "Ind AS 12: Deferred tax assets and liabilities (Balance Sheet approach)",
+          "ask": "When does DTA arise, and when do you stop recognising DTA on losses?",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ac-08",
+          "title": "Ind AS 16 and Ind AS 36: PPE, component accounting and impairment",
+          "ask": "How is recoverable amount computed (VIU vs FVLCD) and CGU impairment allocated?",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ac-09",
+          "title": "Ind AS 37: Provisions, contingent liabilities and onerous contracts",
+          "ask": "Present obligation vs possible obligation; when do you disclose vs provide?",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ac-10",
+          "title": "Ind AS 2: Inventory valuation and NRV write-downs",
+          "ask": "Fixed overhead allocation at low capacity; NRV of raw material when FG is profitable.",
+          "priority": "medium",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ac-11",
+          "title": "Ind AS 7: Cash flow classification (Operating, Investing, Financing)",
+          "ask": "Where do interest paid, dividend received, and lease principal sit for a non-finance entity?",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ac-12",
+          "title": "Ind AS 19: Employee benefits and actuarial gains/losses",
+          "ask": "Defined benefit vs defined contribution; why remeasurements go to OCI.",
+          "priority": "medium",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ac-13",
+          "title": "Ind AS 103 and Ind AS 110: Control, goodwill and NCI",
+          "ask": "How is goodwill or bargain purchase computed, and how does NCI work?",
+          "priority": "medium",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ac-14",
+          "title": "Ind AS 21 and Ind AS 23: Forex monetary items and borrowing costs",
+          "ask": "Monetary vs non-monetary translation; capitalisation start and suspension.",
+          "priority": "medium",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ac-15",
+          "title": "Ind AS 33: Basic and diluted EPS (anti-dilutive check)",
+          "ask": "How do ESOPs or convertible debentures dilute EPS?",
+          "priority": "medium",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ac-16",
+          "title": "Top 8 AS vs Ind AS differences interviewers ask",
+          "ask": "Leases, financial instruments, proposed dividend, discounting of provisions, goodwill.",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ac-17",
+          "title": "Schedule III Division II: Trade receivables and payables ageing",
+          "ask": "Ageing buckets from due date, MSME split, disputed vs undisputed disclosures.",
+          "priority": "medium",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ac-18",
+          "title": "Core financial ratios and what movement signals",
+          "ask": "Current ratio, quick ratio, D/E, DSCR, ROE DuPont split, CCC (DIO+DSO-DPO).",
+          "priority": "high",
+          "booklet": "Accounting and Ind AS Interview Booklet",
+          "night_before": true
+        }
+      ]
+    },
+    {
+      "id": "core-amend",
+      "kind": "core",
+      "title": "Recent Amendments (2025–2026 Law)",
+      "subtitle": "Almost every panel asks 'What changed recently?' Know the date first.",
+      "booklet": "Amendments for Interviews",
+      "topics": [
+        {
+          "id": "am-01",
+          "title": "Income-tax Act, 2025 overview (effective 1 April 2026)",
+          "ask": "536 sections vs 819 in 1961 Act; simplified tables; no new tax imposed.",
+          "priority": "high",
+          "booklet": "Amendments for Interviews",
+          "night_before": true
+        },
+        {
+          "id": "am-02",
+          "title": "Tax Year replacing Previous Year and Assessment Year",
+          "ask": "Tax year 2026-27 applies from 1 Apr 2026; FY 2025-26 remains AY 2026-27 under 1961 Act.",
+          "priority": "high",
+          "booklet": "Amendments for Interviews",
+          "night_before": true
+        },
+        {
+          "id": "am-03",
+          "title": "Top 12 Old-to-New section mappings to quote together",
+          "ask": "Sec 393 TDS (194 series), Sec 63 Tax Audit (44AB), Sec 37(g) MSME (43B(h)), Sec 202 Default Regime (115BAC).",
+          "priority": "high",
+          "booklet": "Amendments for Interviews",
+          "night_before": true
+        },
+        {
+          "id": "am-04",
+          "title": "Finance Act 2026: Individual new regime slabs and MAT at 14%",
+          "ask": "Default slab up to ₹4L nil; MAT reduced to 14% under Sec 206 (old 115JB) with credit rules.",
+          "priority": "high",
+          "booklet": "Amendments for Interviews",
+          "night_before": true
+        },
+        {
+          "id": "am-05",
+          "title": "Tax Audit and TP report late filing: fee instead of penalty",
+          "ask": "Sec 428 fee of ₹75,000 / ₹1,50,000 for tax audit delay and ₹50,000 / ₹1,00,000 for TP report.",
+          "priority": "medium",
+          "booklet": "Amendments for Interviews",
+          "night_before": false
+        },
+        {
+          "id": "am-06",
+          "title": "MSME revised thresholds (from 1 April 2025) and Sec 37(g)/43B(h)",
+          "ask": "Micro up to ₹2.5 Cr inv / ₹10 Cr turnover; Small up to ₹25 Cr / ₹100 Cr; 15/45 day payment rule.",
+          "priority": "high",
+          "booklet": "Amendments for Interviews",
+          "night_before": true
+        },
+        {
+          "id": "am-07",
+          "title": "GST Invoice Management System (IMS) and GSTR-2B impact",
+          "ask": "Accept, reject, or keep pending supplier invoices; auto-acceptance rule and ITC lock.",
+          "priority": "high",
+          "booklet": "Amendments for Interviews",
+          "night_before": true
+        },
+        {
+          "id": "am-08",
+          "title": "E-invoicing 30-day reporting cap for ₹10 Cr+ turnover",
+          "ask": "Cannot report e-invoice, credit note, or debit note on IRP after 30 days from 1 Apr 2025.",
+          "priority": "high",
+          "booklet": "Amendments for Interviews",
+          "night_before": false
+        },
+        {
+          "id": "am-09",
+          "title": "Audit Trail (Rule 11(g)) and CARO 2020 hot reporting clauses",
+          "ask": "Daily edit-log preservation, Clause 3(ii) working capital statements vs books, Clause 3(xi) fraud.",
+          "priority": "high",
+          "booklet": "Amendments for Interviews",
+          "night_before": true
+        },
+        {
+          "id": "am-10",
+          "title": "Ind AS 116 Sale and Leaseback amendment (para 102A)",
+          "ask": "Seller-lessee measures lease liability so no gain or loss is booked on retained ROU.",
+          "priority": "medium",
+          "booklet": "Amendments for Interviews",
+          "night_before": false
+        },
+        {
+          "id": "am-11",
+          "title": "RBI policy corridor, SMA-0/1/2 and 90-day NPA clock",
+          "ask": "Repo rate, SDF (-25 bps), MSF (+25 bps), day-end SMA classification to NPA.",
+          "priority": "medium",
+          "booklet": "Amendments for Interviews",
+          "night_before": false
+        },
+        {
+          "id": "am-12",
+          "title": "How to answer an amendment you have not read",
+          "ask": "Honest 2-line answer: state what you know, avoid guessing, offer to verify.",
+          "priority": "medium",
+          "booklet": "Amendments for Interviews",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "core-ca",
+      "kind": "core",
+      "title": "Current Affairs, Budget and Interview Readiness",
+      "subtitle": "Shows commercial awareness beyond textbooks.",
+      "booklet": "HR Interview Booklet",
+      "topics": [
+        {
+          "id": "ca-01",
+          "title": "Union Budget 2026 headline macro numbers",
+          "ask": "Fiscal deficit path, capex push, direct and indirect tax policy signals.",
+          "priority": "high",
+          "booklet": "Amendments for Interviews",
+          "night_before": true
+        },
+        {
+          "id": "ca-02",
+          "title": "India GDP growth, CPI inflation and RBI monetary stance",
+          "ask": "How repo changes flow through to corporate borrowing cost and bank NIMs.",
+          "priority": "high",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ca-03",
+          "title": "Reading a company's Annual Report in 15 minutes",
+          "ask": "MD&A, revenue mix, EBITDA margin, cash from operations vs PAT, contingent liabilities.",
+          "priority": "high",
+          "booklet": "HR Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ca-04",
+          "title": "Recent corporate governance or audit headlines in India",
+          "ask": "Pick one clean case (related-party issues, revenue inflation, or NFRA order) and give a balanced view.",
+          "priority": "medium",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ca-05",
+          "title": "AI and automation in finance: sensible CA viewpoint",
+          "ask": "AI handles reconciliation and first drafts; CA owns judgement, controls, and client sign-off.",
+          "priority": "medium",
+          "booklet": "HR Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ca-06",
+          "title": "ICAI Campus vs Off-Campus realities and pay floors",
+          "ask": "Day Premier to Day 4 structure, 4 consents rule, and how to handle multiple interviews.",
+          "priority": "medium",
+          "booklet": "HR Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ca-07",
+          "title": "Excel speed and live-test readiness",
+          "ask": "XLOOKUP, SUMIFS, Pivot Tables, INDEX-MATCH, reconciliation checks without mouse lag.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ca-08",
+          "title": "Guesstimate and mini-case structure (3-minute drill)",
+          "ask": "Clarify scope, break top-down or bottom-up cleanly, sanity-check the final figure.",
+          "priority": "medium",
+          "booklet": "Case Book",
+          "night_before": false
+        },
+        {
+          "id": "ca-09",
+          "title": "Explaining capital markets, Nifty valuation and interest-rate cycle",
+          "ask": "How bond yields, earnings growth, and FII/DII flows move equity valuations.",
+          "priority": "medium",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ca-10",
+          "title": "Handling group discussions and extempore rounds calmly",
+          "ask": "Opening cleanly, anchoring with 2 numbers, summarising without talking over peers.",
+          "priority": "medium",
+          "booklet": "HR Interview Booklet",
+          "night_before": false
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "id": "sa",
+      "name": "Statutory Audit",
+      "short": "SA",
+      "group": "Assurance",
+      "primary_booklet": "Statutory Audit Interview Booklet",
+      "topics": [
+        {
+          "id": "sa-01",
+          "title": "Risk-based audit flow: Planning, Risk Assessment, Execution, Reporting",
+          "ask": "Walk through an audit from engagement letter to signed report.",
+          "priority": "high",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "sa-02",
+          "title": "Materiality (SA 320): Overall, Performance, and Clearly Trivial",
+          "ask": "Which benchmark do you pick for a profit-making vs loss-making company?",
+          "priority": "high",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "sa-03",
+          "title": "Assertions for P&L and Balance Sheet items",
+          "ask": "Completeness vs Occurrence vs Cut-off; Existence vs Rights vs Valuation.",
+          "priority": "high",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "sa-04",
+          "title": "Revenue audit: cut-off testing, 3-way match, and fraud risk (SA 240)",
+          "ask": "How do you test year-end sales pushed on 30–31 March?",
+          "priority": "high",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "sa-05",
+          "title": "Trade receivables: external confirmations (SA 505) and ECL testing",
+          "ask": "What alternative procedures do you run when a debtor does not reply?",
+          "priority": "high",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "sa-06",
+          "title": "Inventory physical verification (SA 501) and rollback/roll-forward",
+          "ask": "What if you could not attend count on 31 March?",
+          "priority": "high",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "sa-07",
+          "title": "Trade payables: search for unrecorded liabilities (SURL)",
+          "ask": "How do you test post-year-end bank payments and GRNs for completeness?",
+          "priority": "high",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "sa-08",
+          "title": "Bank & Cash: BRS testing, cut-off cheques, and bank confirmations",
+          "ask": "Red flags inside a BRS (stale cheques, unrecorded charges).",
+          "priority": "medium",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "sa-09",
+          "title": "Audit sampling (SA 530) and evaluating misstatements (SA 450)",
+          "ask": "Projected vs factual misstatements; when do you modify the opinion?",
+          "priority": "high",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "sa-10",
+          "title": "Audit opinions (SA 700, 705, 706): Qualified, Adverse, Disclaiming an Opinion, EOM",
+          "ask": "Difference between Qualified opinion and Emphasis of Matter.",
+          "priority": "high",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "sa-11",
+          "title": "CARO 2020 key clauses and Sec 143(12) fraud reporting",
+          "ask": "Inventory vs bank statement reporting (3(ii)(b)), statutory dues (3(vii)), fraud thresholds.",
+          "priority": "high",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "sa-12",
+          "title": "IFC over Financial Reporting (ICFR) and Audit Trail Rule 11(g)",
+          "ask": "Walkthrough, Test of Design (TOD) vs Test of Operating Effectiveness (TOE).",
+          "priority": "high",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "sa-13",
+          "title": "US GAAP / IFRS nuances for Big 4 Global Delivery Centres (USI/GDS/AC/KGS)",
+          "ask": "PCAOB standards, LIFO vs FIFO, R&D capitalisation, SOX 404 integrated audit.",
+          "priority": "medium",
+          "booklet": "Statutory Audit Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "ia",
+      "name": "Internal Audit",
+      "short": "IA",
+      "group": "Assurance",
+      "primary_booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+      "topics": [
+        {
+          "id": "ia-01",
+          "title": "Internal Audit vs Statutory Audit vs Concurrent Audit",
+          "ask": "Scope, reporting line (Audit Committee), focus on processes and business leakage.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ia-02",
+          "title": "Risk and Control Matrix (RCM) design from scratch",
+          "ask": "Process → Sub-process → Risk → Control → Preventive/Detective → Automated/Manual.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ia-03",
+          "title": "Procure-to-Pay (P2P) end-to-end audit and red flags",
+          "ask": "Vendor onboarding, split POs, 3-way match, duplicate invoices, ghost vendors.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ia-04",
+          "title": "Order-to-Cash (O2C) audit: credit limits, billing, collections",
+          "ask": "Unauthorised discounts, credit note misuse, channel stuffing, overdue ageing.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ia-05",
+          "title": "Inventory and plant/warehouse process audit",
+          "ask": "Scrap sales leakage, BOM variance, slow-moving stock, gate-pass controls.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ia-06",
+          "title": "Payroll and HR controls audit",
+          "ask": "Ghost employees, overtime spikes, full-and-final settlement, access revocation.",
+          "priority": "medium",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ia-07",
+          "title": "Drafting a crisp audit observation (5 C's framework)",
+          "ask": "Condition, Criteria, Cause, Consequence (quantified), Corrective Action Plan.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ia-08",
+          "title": "IFC testing: Walkthrough, TOD, TOE, and deficiency grading",
+          "ask": "Control deficiency vs Significant deficiency vs Material weakness.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ia-09",
+          "title": "Audit sampling and data analytics in Internal Audit",
+          "ask": "100% population testing using Excel/SQL: weekend entries, round sums, Benford check.",
+          "priority": "medium",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ia-10",
+          "title": "Section 138 of Companies Act, 2013: Internal Audit applicability",
+          "ask": "Listed, unlisted public (₹50 Cr cap / ₹200 Cr turnover), private (₹200 Cr turnover / ₹100 Cr loans).",
+          "priority": "medium",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ia-11",
+          "title": "Handling auditee pushback during closing meetings",
+          "ask": "How you substantiate an observation with evidence when a plant head disagrees.",
+          "priority": "medium",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "ra",
+      "name": "Risk Advisory and IT Audit",
+      "short": "Risk and IT Audit",
+      "group": "Assurance",
+      "primary_booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+      "topics": [
+        {
+          "id": "ra-01",
+          "title": "SOX 404 overview and PCAOB AS 2201 top-down approach",
+          "ask": "Scoping significant accounts, entity-level controls, process controls, ITGCs.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ra-02",
+          "title": "IT General Controls (ITGC): all 4 pillars",
+          "ask": "Access Security, Change Management, Computer Operations, Program Development.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ra-03",
+          "title": "User Access Management: Provisioning, Termination, Periodic Reviews",
+          "ask": "Testing timely revocation for leavers and privileged/super-user access logs.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ra-04",
+          "title": "Change Management controls in ERP/apps",
+          "ask": "Ticket approval, UAT sign-off, Segregation of Duties between developer and migrator.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ra-05",
+          "title": "IT Application Controls (ITAC) and IPE / EUC testing",
+          "ask": "Automated 3-way match, system-calculated fields, and testing Information Produced by Entity (IPE).",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ra-06",
+          "title": "SOC 1 vs SOC 2 and Type 1 vs Type 2 reports",
+          "ask": "How to read a vendor SOC 1 report, CUECs, and bridge letters.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ra-07",
+          "title": "Segregation of Duties (SoD) conflicts in SAP/Oracle",
+          "ask": "Classic toxic pairs: Create Vendor + Post Payment; Maintain Master + Approve PO.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ra-08",
+          "title": "ITGC deficiency remediation and compensating controls",
+          "ask": "What happens to automated controls if Change Management fails?",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ra-09",
+          "title": "Enterprise Risk Management (ERM) and COSO / ISO 31000 basics",
+          "ask": "Inherent risk vs Residual risk, risk appetite, heat maps.",
+          "priority": "medium",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ra-10",
+          "title": "Cybersecurity, DPDP Act and third-party vendor risk basics",
+          "ask": "What a risk consultant checks in vendor risk assessments and data privacy.",
+          "priority": "medium",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ra-11",
+          "title": "Sample sizes for daily, weekly, monthly, and annual controls",
+          "ask": "Standard Big 4 frequency-based sample sizes (1, 2–5, 15, 25–40).",
+          "priority": "medium",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "fo",
+      "name": "Forensic",
+      "short": "Forensic",
+      "group": "Assurance",
+      "primary_booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+      "topics": [
+        {
+          "id": "fo-01",
+          "title": "Fraud Triangle and Fraud Diamond in Indian corporate cases",
+          "ask": "Pressure, Opportunity, Rationalisation, and Capability with a real example.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fo-02",
+          "title": "Financial statement fraud vs Asset misappropriation vs Bribery",
+          "ask": "Revenue inflation, channel stuffing, ghost vendors, kickbacks.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fo-03",
+          "title": "Ledger and bank statement red-flag analytics",
+          "ask": "Round-sum transactions, split invoices below approval threshold, same-day in-out entries.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fo-04",
+          "title": "Benford's Law and anomaly detection basics",
+          "ask": "Where Benford's Law applies (naturally occurring invoices) and where it fails (fixed prices).",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fo-05",
+          "title": "Forensic investigation workflow and chain of custody",
+          "ask": "Scoping, data preservation, digital imaging, review, interviews, report writing.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fo-06",
+          "title": "Fact-finding interviews vs hostile interrogations",
+          "ask": "Open-ended funnel questioning, letting silence work, never accusing without proof.",
+          "priority": "medium",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fo-07",
+          "title": "Forensic vs Statutory Audit: scope, materiality, and evidence",
+          "ask": "Zero materiality mindset, court-admissible documentation, professional scepticism.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fo-08",
+          "title": "IBC Section 43/45/50/66 PUFE transaction audits",
+          "ask": "Preferential, Undervalued, Extortionate, and Fraudulent trading reviews.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fo-09",
+          "title": "Anti-Bribery and Corruption (ABAC), FCPA and Prevention of Corruption Act",
+          "ask": "Facilitation payments, third-party intermediary due diligence, gifts & hospitality.",
+          "priority": "medium",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fo-10",
+          "title": "Shell company and connected-party identification",
+          "ask": "Common directors, shared addresses, newly incorporated vendors with high billing.",
+          "priority": "high",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fo-11",
+          "title": "Sec 143(12) fraud reporting and RBI Red Flagged Account (RFA) rules",
+          "ask": "Reporting timelines and forensic audit triggers in banking.",
+          "priority": "medium",
+          "booklet": "Internal Audit, Risk and Forensic Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "dt",
+      "name": "Direct Tax",
+      "short": "DT",
+      "group": "Tax",
+      "primary_booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+      "topics": [
+        {
+          "id": "dt-01",
+          "title": "Corporate tax computation: Book Profit to Total Income (both Acts)",
+          "ask": "Add-backs, depreciation difference, ICDS adjustments, set-off of losses.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "dt-02",
+          "title": "Income-tax Act, 2025 key sections alongside 1961 Act equivalents",
+          "ask": "Sec 3 Tax Year, Sec 34 General Deduction (37), Sec 35 TDS Disallowance (40(a)), Sec 37 Payment Basis (43B).",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "dt-03",
+          "title": "TDS table under Sec 393 (old 194C, 194J, 194I, 194H, 194Q, 195)",
+          "ask": "Rates, thresholds, 194C vs 194J distinction, lower deduction certificate.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "dt-04",
+          "title": "Disallowance on TDS default (Sec 35 / old 40(a)(ia) & 40(a)(i))",
+          "ask": "30% resident vs 100% non-resident disallowance, proviso relief on payee filing.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "dt-05",
+          "title": "Sec 37(g) / old 43B(h) MSME payment disallowance",
+          "ask": "15/45 day limit, Micro & Small only, manufacturer/service vs trader distinction.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "dt-06",
+          "title": "Corporate tax regimes: 22% (old 115BAA) vs normal vs MAT 14% (Sec 206)",
+          "ask": "When a company opts into 22% concessional regime; MAT credit rules from TY 2026-27.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "dt-07",
+          "title": "Capital Gains: STCG vs LTCG holding periods, rates, and exemptions",
+          "ask": "Listed equity, unlisted shares, immovable property, indexation changes.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "dt-08",
+          "title": "Tax Audit (Sec 63 / old 44AB) and critical Form 3CD clauses",
+          "ask": "Clauses 16, 21, 22 (MSME), 26 (43B), 34 (TDS), 44 (GST breakup).",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "dt-09",
+          "title": "Set-off and carry-forward of business losses and unabsorbed depreciation",
+          "ask": "8-year limit vs indefinite carry-forward; Sec 79 change in shareholding rule.",
+          "priority": "medium",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "dt-10",
+          "title": "Assessments, reassessment, and appeals workflow",
+          "ask": "Intimation 143(1), scrutiny 143(3), faceless appeals CIT(A), ITAT, DRP.",
+          "priority": "medium",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "dt-11",
+          "title": "Advance tax instalments and interest (234A, 234B, 234C / 2025 equivalents)",
+          "ask": "15%, 45%, 75%, 100% dates and common triggers of 234B/C interest.",
+          "priority": "medium",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "dt-12",
+          "title": "Withholding on payments to non-residents (Sec 393(2) / old 195) & DTAA",
+          "ask": "TRC, Form 10F, PE check, beneficial tax rate between Act and Treaty.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "tp",
+      "name": "Transfer Pricing",
+      "short": "TP",
+      "group": "Tax",
+      "primary_booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+      "topics": [
+        {
+          "id": "tp-01",
+          "title": "Arm's Length Principle (ALP) and Associated Enterprises (AE) definition",
+          "ask": "Direct/indirect control, >26% voting power, >51% loan, >90% raw material dependency.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "tp-02",
+          "title": "International Transactions and Specified Domestic Transactions (SDT)",
+          "ask": "Tangible goods, IT/ITeS services, royalties, corporate guarantees, receivables.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "tp-03",
+          "title": "FAR Analysis (Functions, Assets, Risks) and entity characterisation",
+          "ask": "Captive contract service provider vs full-fledged entrepreneur; tested party choice.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "tp-04",
+          "title": "Six TP methods and when to choose each",
+          "ask": "CUP, RPM, CPM, TNMM, PSM, Other Method — why TNMM dominates Indian IT/GCC files.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "tp-05",
+          "title": "Profit Level Indicators (PLIs): OP/OC, OP/OR, Berry Ratio, ROA",
+          "ask": "Why OP/OC fits cost-plus captives while OP/OR fits distributors.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "tp-06",
+          "title": "Benchmarking study: qualitative & quantitative filters + 35th–65th range",
+          "ask": "Prowess/Capitaline filters (RPT <25%, export >75%, persistent losses), interquartile range.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "tp-07",
+          "title": "Three-tier TP documentation: Local File, Master File, CbCR",
+          "ask": "Thresholds, filing deadlines, and Form 3CEB / Accountant's Report under Sec 172 (old 92E).",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "tp-08",
+          "title": "Secondary adjustment and repatriation of excess money",
+          "ask": "When adjustment exceeds ₹1 Cr; deemed loan vs one-time additional tax option.",
+          "priority": "medium",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "tp-09",
+          "title": "Safe Harbour Rules and Advance Pricing Agreements (APA)",
+          "ask": "Unilateral vs bilateral APA, rollback for 4 years, certainty vs compliance cost.",
+          "priority": "medium",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "tp-10",
+          "title": "TP adjustments: working capital adjustment and capacity utilisation",
+          "ask": "How receivables/payables differences distort comparable margins.",
+          "priority": "medium",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "tp-11",
+          "title": "TPO audit, DRP route vs CIT(A), and OECD Pillar Two basics",
+          "ask": "Dispute timeline after TPO order and 15% global minimum tax awareness.",
+          "priority": "medium",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "mt",
+      "name": "M&A and International Tax",
+      "short": "M&A Tax",
+      "group": "Tax",
+      "primary_booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+      "topics": [
+        {
+          "id": "mt-01",
+          "title": "Merger vs Demerger vs Slump Sale vs Share Sale vs Asset Sale",
+          "ask": "Tax neutrality conditions, stamp duty, loss carry-forward, and GST impact.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "mt-02",
+          "title": "Slump Sale (Sec 77 / old 50B): Net Worth and FMV computation",
+          "ask": "Rule 11UAE higher of FMV1/FMV2, 36-month LTCG period, no revaluation uplift.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "mt-03",
+          "title": "Tax-neutral Amalgamation and Demerger conditions",
+          "ask": "100% asset/liability transfer, 75% shareholder continuity, Sec 72A loss carry-forward.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "mt-04",
+          "title": "Permanent Establishment (PE): Fixed Place, Agency, Service, Virtual",
+          "ask": "When a foreign company creates a taxable presence in India under DTAA Art. 5.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "mt-05",
+          "title": "DTAA structure: Residency (Art. 4), Business Profits (Art. 7), FTS/Royalty (Art. 12)",
+          "ask": "Make Available clause in US/UK/Singapore treaties vs broad FTS treaties.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "mt-06",
+          "title": "Capital Gains under Treaties and Indirect Transfer rules (Vodafone)",
+          "ask": "Substantial value test (>50% assets in India & >₹10 Cr), Mauritius/Singapore grandfathering.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "mt-07",
+          "title": "GAAR and MLI Principal Purpose Test (PPT)",
+          "ask": "Commercial substance test vs tax-driven structures; ₹3 Cr GAAR threshold.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "mt-08",
+          "title": "Tax Due Diligence (Buy-side vs Sell-side) red flags",
+          "ask": "Pending litigations, unresolved TDS defaults, 56(2)(x) share issue gaps, indemnity vs escrow.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "mt-09",
+          "title": "FEMA ODI / FDI pricing guidelines and NCLT process basics",
+          "ask": "Valuation certificate rules for share issue/transfer with non-residents.",
+          "priority": "medium",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "mt-10",
+          "title": "Section 56(2)(x) / gift tax and buyback taxation changes",
+          "ask": "Buyback taxed as dividend in shareholders' hands; cost treated as capital loss.",
+          "priority": "high",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "mt-11",
+          "title": "Thin capitalisation (old 94B) and POEM basics",
+          "ask": "30% EBITDA cap on AE interest; Place of Effective Management triggers.",
+          "priority": "medium",
+          "booklet": "Direct Tax, Transfer Pricing and M&A Tax Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "gst",
+      "name": "GST and Indirect Tax",
+      "short": "GST",
+      "group": "Tax",
+      "primary_booklet": "GST and Indirect Tax Interview Booklet",
+      "topics": [
+        {
+          "id": "gst-01",
+          "title": "Supply (Sec 7), Composite vs Mixed Supply, and Schedule I/II/III",
+          "ask": "Free supplies to distinct persons (branch transfers), employee perquisites, rate determination.",
+          "priority": "high",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "gst-02",
+          "title": "Time of Supply and Place of Supply (Goods & Services)",
+          "ask": "B2B vs B2C location rules, immovable property, intermediary services, export conditions.",
+          "priority": "high",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "gst-03",
+          "title": "Input Tax Credit (Sec 16) conditions and GSTR-2B + IMS matching",
+          "ask": "180-day payment rule, goods received, supplier GSTR-1 filing, Sec 16(4) time limit.",
+          "priority": "high",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "gst-04",
+          "title": "Blocked Credit under Section 17(5)",
+          "ask": "Motor vehicles, food/catering, works contract for immovable property, CSR, lost/stolen goods.",
+          "priority": "high",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "gst-05",
+          "title": "Rule 42 and Rule 43 common ITC reversal",
+          "ask": "Step-by-step common credit C2, exempt-turnover reversal (E/F), and 5% non-business reversal.",
+          "priority": "high",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "gst-06",
+          "title": "Reverse Charge Mechanism (RCM) under Sec 9(3)",
+          "ask": "GTA, legal services, sponsorship, director's sitting fees, import of services.",
+          "priority": "high",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "gst-07",
+          "title": "Valuation (Sec 15) and Related Party / Cross-charge vs ISD",
+          "ask": "Mandatory ISD from April 2025 for common third-party input services across GSTINs.",
+          "priority": "high",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "gst-08",
+          "title": "GSTR-1, GSTR-2B, GSTR-3B, GSTR-9 & 9C reconciliations",
+          "ask": "How to reconcile books turnover vs GSTR-1 vs 3B and ITC vs 2B.",
+          "priority": "high",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "gst-09",
+          "title": "E-Invoicing (₹5 Cr threshold, 30-day cap for ₹10 Cr+) and E-Way Bill",
+          "ask": "IRN generation, QR code, ₹50,000 movement threshold, validity periods.",
+          "priority": "medium",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "gst-10",
+          "title": "Exports & Refunds: LUT vs IGST paid and Inverted Duty Structure",
+          "ask": "Rule 89(4) and Rule 89(5) refund formulas, zero-rated vs exempt supply difference.",
+          "priority": "high",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "gst-11",
+          "title": "Notices, Adjudication and Litigation (Sec 73, 74, 74A)",
+          "ask": "Unified Sec 74A for FY 2024-25 onwards, ASMT-10 reply, pre-deposit for appeal.",
+          "priority": "high",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "gst-12",
+          "title": "Customs basics: Assessable value, BCD/SWS/IGST, RoDTEP & Advance Authorisation",
+          "ask": "CIF valuation, HSN classification, and duty drawback schemes.",
+          "priority": "medium",
+          "booklet": "GST and Indirect Tax Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "fr",
+      "name": "Financial Reporting and Controllership",
+      "short": "Reporting",
+      "group": "Finance",
+      "primary_booklet": "Reporting, Controllership and FP&A Interview Booklet",
+      "topics": [
+        {
+          "id": "fr-01",
+          "title": "Month-end close calendar (Day -2 to Day +5) end to end",
+          "ask": "Sub-ledger cut-off, accruals, prepaids, depreciation, BRS, intercompany, flux review.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fr-02",
+          "title": "Balance Sheet reconciliations and clearing aged open items",
+          "ask": "GR/IR clearing account, suspense accounts, vendor/customer sub-ledger vs GL.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fr-03",
+          "title": "R2R (Record-to-Report) process in GCCs and shared services",
+          "ask": "Journal entry controls, maker-checker, SLA turnaround, blackline/reconciliation tools.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fr-04",
+          "title": "Intercompany accounting, eliminations and consolidation",
+          "ask": "Unrealised profit in inventory, intercompany mismatch, FX translation reserve (FCTR).",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fr-05",
+          "title": "Revenue recognition and Ind AS 115 / ASC 606 close adjustments",
+          "ask": "Unbilled revenue, deferred revenue waterfall, contract asset vs receivable.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fr-06",
+          "title": "Lease accounting (Ind AS 116) schedule maintenance & modifications",
+          "ask": "Lease remeasurement on escalation or term change, lease vs non-lease components.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fr-07",
+          "title": "Fixed asset capitalisation, CWIP ageing and component depreciation",
+          "ask": "Revenue vs capital expenditure judgement, asset retirement, physical verification.",
+          "priority": "medium",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fr-08",
+          "title": "Handling statutory auditor queries and PBC schedule readiness",
+          "ask": "How you prepare tie-outs, ageing, and Ind AS memos before audit fieldwork.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fr-09",
+          "title": "Cash flow statement preparation (Indirect method) and anomalies",
+          "ask": "Handling non-cash FX revaluation, capex creditors, and working capital deltas.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fr-10",
+          "title": "Standard costing, variance analysis and plant finance basics",
+          "ask": "Material price/usage variance, overhead absorption, contribution per unit.",
+          "priority": "medium",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fr-11",
+          "title": "Deferred tax computation and effective tax rate (ETR) reconciliation",
+          "ask": "Reconciling statutory rate (25.17%) to actual ETR for Schedule III disclosure.",
+          "priority": "medium",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fr-12",
+          "title": "Accounting advisory (FAAS/CMAAS): GAAP conversion & technical memos",
+          "ask": "Structuring an accounting position paper (Issue, Facts, Guidance, Conclusion).",
+          "priority": "medium",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "fpa",
+      "name": "FP&A and Business Finance",
+      "short": "FP&A",
+      "group": "Finance",
+      "primary_booklet": "Reporting, Controllership and FP&A Interview Booklet",
+      "topics": [
+        {
+          "id": "fpa-01",
+          "title": "Budget vs Forecast vs Rolling Forecast vs Long-Range Plan",
+          "ask": "When a company locks annual budget vs updates quarterly rolling forecast.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fpa-02",
+          "title": "Revenue and Margin Variance Bridge (Price, Volume, Mix, FX)",
+          "ask": "Diagnose why gross margin fell ₹4 Cr when revenue rose 8%.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fpa-03",
+          "title": "Monthly MIS pack: P&L, KPIs, and CFO commentary",
+          "ask": "Moving from 'what changed' to 'why it changed and what action is needed'.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fpa-04",
+          "title": "Unit Economics: Contribution Margin, CAC, LTV, Payback Period",
+          "ask": "CM1, CM2, CM3 in consumer/e-commerce/SaaS and breakeven order value.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fpa-05",
+          "title": "Working Capital & 13-week Cash Flow Forecasting",
+          "ask": "DIO, DSO, DPO levers; why a profitable fast-growing business runs out of cash.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fpa-06",
+          "title": "Capex appraisal: NPV, IRR, Payback, Sensitivity Analysis",
+          "ask": "Evaluating a new plant or store rollout; hurdle rate vs WACC; sunk costs.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fpa-07",
+          "title": "Zero-Based Budgeting (ZBB) vs Incremental vs Driver-Based Budgeting",
+          "ask": "Linking headcount, store count, or tonnage drivers directly to costs.",
+          "priority": "medium",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fpa-08",
+          "title": "Fixed vs Variable cost behaviour and fixed-cost sensitivity",
+          "ask": "How high fixed costs amplify EBITDA gains and losses on volume swings.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fpa-09",
+          "title": "Business Partnering with Sales, Supply Chain, and Marketing",
+          "ask": "How you challenge a sales head's discount scheme with data, not friction.",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fpa-10",
+          "title": "Pricing and discounting profitability math",
+          "ask": "If gross margin is 25%, how much extra volume is needed to offset a 5% price cut?",
+          "priority": "high",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fpa-11",
+          "title": "SaaS / Consumer metrics: ARR, NRR, Churn, Same-Store Sales Growth (SSSG)",
+          "ask": "Reading cohort retention and separating store-opening growth from true SSSG.",
+          "priority": "medium",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fpa-12",
+          "title": "Excel & BI storytelling (Power BI, Pivot, Scenario Manager)",
+          "ask": "Structuring dynamic driver tabs cleanly with zero hardcoded numbers.",
+          "priority": "medium",
+          "booklet": "Reporting, Controllership and FP&A Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "cr",
+      "name": "Banking, Credit and Treasury",
+      "short": "Credit",
+      "group": "Finance",
+      "primary_booklet": "Banking, Credit and Treasury Interview Booklet",
+      "topics": [
+        {
+          "id": "cr-01",
+          "title": "End-to-end Credit Appraisal Memo (CAM) and the 5 C's of Credit",
+          "ask": "Character, Capacity, Capital, Collateral, Conditions — what breaks a deal first.",
+          "priority": "high",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "cr-02",
+          "title": "Working Capital Assessment: MPBF (Tandon Method II) & Turnover Method",
+          "ask": "75% of Current Assets minus Other Current Liabilities; Nayak Committee 20% turnover.",
+          "priority": "high",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "cr-03",
+          "title": "Drawing Power (DP) computation from Stock & Book Debt statement",
+          "ask": "Paid stocks (Inventory minus Creditors), debtor ageing cap (90/120 days), margin %.",
+          "priority": "high",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "cr-04",
+          "title": "Term Loan ratios: DSCR, ICR, TOL/TNW, FACR, Debt/EBITDA",
+          "ask": "Why DSCR >= 1.25x matters more than net profit margin for a term lender.",
+          "priority": "high",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "cr-05",
+          "title": "Fund-based vs Non-Fund-based limits (CC, OD, WCDL, LC, BG)",
+          "ask": "When a borrower needs a Letter of Credit or Bank Guarantee; devolvement risk.",
+          "priority": "high",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "cr-06",
+          "title": "Bank statement & GST/ITR triangulation for fraud/conduct checks",
+          "ask": "Cheque bounces, circular transactions, peak CC utilisation, GST turnover vs bank credits.",
+          "priority": "high",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "cr-07",
+          "title": "RBI IRAC norms: SMA-0/1/2, 90-day NPA rule, and Provisioning",
+          "ask": "Standard, Substandard (15%/25%), Doubtful (25%/40%/100%), Loss provisioning.",
+          "priority": "high",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "cr-08",
+          "title": "Bank financial analysis: NIM, CASA, GNPA/NNPA, PCR, CRAR (Basel III)",
+          "ask": "How to read a bank or NBFC balance sheet differently from a manufacturing firm.",
+          "priority": "high",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "cr-09",
+          "title": "Security creation: Hypothecation, Pledge, Mortgage, Lien & CERSAI",
+          "ask": "Primary vs collateral security; pari-passu vs exclusive charge.",
+          "priority": "medium",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "cr-10",
+          "title": "Credit Ratings (CRISIL/ICRA/CARE): Business, Financial & Management Risk",
+          "ask": "AAA to D scale, rating watch, liquidity backup, and parent support.",
+          "priority": "medium",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "cr-11",
+          "title": "Corporate Treasury: Cash management, ALM, Forex hedging (Forwards/Options)",
+          "ask": "Natural hedge vs forward cover, MTM accounting, liquidity buffer investment.",
+          "priority": "high",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "cr-12",
+          "title": "Debt covenants and Early Warning Signals (EWS)",
+          "ask": "Financial vs affirmative vs negative covenants; catching diversion of funds early.",
+          "priority": "medium",
+          "booklet": "Banking, Credit and Treasury Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "fdd",
+      "name": "Financial Due Diligence",
+      "short": "FDD",
+      "group": "Deals and markets",
+      "primary_booklet": "FDD and Valuation Interview Booklet",
+      "topics": [
+        {
+          "id": "fdd-01",
+          "title": "FDD vs Statutory Audit: purpose, lens, and buyer focus",
+          "ask": "Historic compliance vs sustainable earnings, cash conversion, and deal price adjustments.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fdd-02",
+          "title": "Quality of Earnings (QoE): Normalised / Adjusted EBITDA bridge",
+          "ask": "Non-recurring items, out-of-period entries, run-rate adjustments, related-party pricing.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fdd-03",
+          "title": "Net Debt and Debt-Like Items (the 15 classic items)",
+          "ask": "Unfunded gratuity, tax litigations, capex creditors, deferred revenue, trapped cash, leases.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fdd-04",
+          "title": "Net Working Capital (NWC) Peg and Cash-Free Debt-Free (CFDF) mechanics",
+          "ask": "Why a peg exists, LTM average vs seasonal target, dollar-for-dollar closing adjustment.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fdd-05",
+          "title": "Locked Box vs Completion Accounts pricing mechanisms",
+          "ask": "Leakage vs permitted leakage; when sellers push for Locked Box.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fdd-06",
+          "title": "Revenue quality analysis: Price-Volume-Mix, cohort churn, concentration",
+          "ask": "Top-10 customer concentration, bill-and-hold red flags, backlog sustainability.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fdd-07",
+          "title": "EBITDA-to-Cash conversion and maintenance vs growth capex",
+          "ask": "Why high EBITDA with rising DSO or capitalised opex is a valuation trap.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fdd-08",
+          "title": "Buy-side FDD vs Vendor Due Diligence (VDD / Sell-side)",
+          "ask": "How framing, access, and diligence depth shift between buyer and seller mandates.",
+          "priority": "medium",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fdd-09",
+          "title": "Databook structure and tying Trial Balance to Management MIS",
+          "ask": "Building monthly P&L/BS/NWC tabs and reconciling audited vs unaudited periods.",
+          "priority": "medium",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fdd-10",
+          "title": "Ind AS 116 lease treatment in FDD (pre- vs post-Ind AS 116 EBITDA)",
+          "ask": "Keeping EV multiple and Net Debt consistent so lease liabilities are not double-counted.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fdd-11",
+          "title": "Proof of Cash and post-balance-sheet trading review",
+          "ask": "Validating reported sales/collections against bank statements and latest YTD run-rate.",
+          "priority": "medium",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "val",
+      "name": "Valuation",
+      "short": "Valuation",
+      "group": "Deals and markets",
+      "primary_booklet": "FDD and Valuation Interview Booklet",
+      "topics": [
+        {
+          "id": "val-01",
+          "title": "Three valuation approaches: Income (DCF), Market (Comps), Cost (NAV)",
+          "ask": "When each approach fits best — startup vs mature FMCG vs real estate/bank.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "val-02",
+          "title": "Free Cash Flow to Firm (FCFF) vs Free Cash Flow to Equity (FCFE)",
+          "ask": "Exact formulas starting from EBIT(1-t) or PAT; matching cash flow to discount rate.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "val-03",
+          "title": "WACC and CAPM: Beta un-levering/re-levering, ERP, Size & CSRP",
+          "ask": "Hamada equation, market-value weights, Indian 10-year G-Sec risk-free rate.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "val-04",
+          "title": "Terminal Value: Gordon Growth vs Exit Multiple + sanity checks",
+          "ask": "Why perpetual g cannot exceed long-term nominal GDP; mid-year convention.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "val-05",
+          "title": "Enterprise Value vs Equity Value bridge",
+          "ask": "EV = MCap + Debt + Pref + MI - Cash; keeping numerator and denominator consistent.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "val-06",
+          "title": "Trading Comps vs Precedent Transactions (Control Premium, DLOM)",
+          "ask": "EV/EBITDA, EV/Revenue, P/E, P/B; why transaction multiples sit higher than trading.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "val-07",
+          "title": "Regulatory valuations in India: FEMA, Income-tax (Rule 11UA), Companies Act",
+          "ask": "Internationally accepted pricing methodology (DCF) for non-resident share issues.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "val-08",
+          "title": "Financial reporting valuations: Purchase Price Allocation (Ind AS 103)",
+          "ask": "Identifying intangibles (brand, customer relationships), MEEM, Relief from Royalty.",
+          "priority": "high",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "val-09",
+          "title": "ESOP Valuation (Black-Scholes & Binomial) and Impairment (Ind AS 36)",
+          "ask": "Five Black-Scholes inputs and impact of volatility/vesting period on option value.",
+          "priority": "medium",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "val-10",
+          "title": "Valuing banks/NBFCs (P/B, Excess Return) and loss-making startups",
+          "ask": "Why EV/EBITDA fails for banks and how revenue/GMV multiples + unit economics work.",
+          "priority": "medium",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "val-11",
+          "title": "Circularity, Football Field chart, and Sensitivity tables",
+          "ask": "Presenting a valuation range across WACC and terminal growth, not one false-precision number.",
+          "priority": "medium",
+          "booklet": "FDD and Valuation Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "ib",
+      "name": "Investment Banking",
+      "short": "IB",
+      "group": "Deals and markets",
+      "primary_booklet": "Investment Banking and Equity Research Interview Booklet",
+      "topics": [
+        {
+          "id": "ib-01",
+          "title": "End-to-end M&A sell-side & buy-side deal process in India",
+          "ask": "Pitch → Teaser → NDA → IM → Indicative Bids → VDR/DD → SPA → Closing.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ib-02",
+          "title": "Enterprise Value, Equity Value, and Fully Diluted Shares (Treasury Stock Method)",
+          "ask": "Computing diluted share count from in-the-money ESOPs and convertible instruments.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ib-03",
+          "title": "DCF walkthrough aloud in 90 seconds",
+          "ask": "Explicit period FCFF, WACC, Terminal Value, discounting to EV, bridge to Equity.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ib-04",
+          "title": "Comparable Company Analysis & Precedent Transactions",
+          "ask": "Calendarisation, LTM vs NTM multiples, stripping one-offs for apples-to-apples comps.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ib-05",
+          "title": "M&A Accretion / Dilution analysis (Stock vs Cash vs Debt)",
+          "ask": "Rule of thumb: Acquirer P/E vs Target P/E in all-stock; synergy breakeven.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ib-06",
+          "title": "LBO basics: What makes a good LBO candidate and 3 value drivers",
+          "ask": "Stable cash flows, deleveraging, EBITDA growth, multiple expansion, IRR vs MOIC.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ib-07",
+          "title": "Equity Capital Markets (IPO/QIP/OFS) and Debt Capital Markets basics",
+          "ask": "DRHP, book building, anchor book, primary issue vs OFS, SEBI ICDR basics.",
+          "priority": "medium",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ib-08",
+          "title": "Three-statement financial modelling & circularity fixes",
+          "ask": "Linking debt schedule interest, cash sweep, balance sheet check = 0.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ib-09",
+          "title": "Walking through one recent Indian M&A or PE deal",
+          "ask": "Strategic rationale, valuation multiple paid, funding mix, and integration risks.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "ib-10",
+          "title": "Goodwill creation, asset write-up and DTL in M&A accounting",
+          "ask": "Purchase price minus book equity minus fair-value step-up plus resulting DTL.",
+          "priority": "medium",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "ib-11",
+          "title": "Why IB / Corporate Finance and handling long-hours reality",
+          "ask": "Honest motivation backed by modelling proof of work, not glamour talk.",
+          "priority": "medium",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "er",
+      "name": "Equity Research",
+      "short": "ER",
+      "group": "Deals and markets",
+      "primary_booklet": "Investment Banking and Equity Research Interview Booklet",
+      "topics": [
+        {
+          "id": "er-01",
+          "title": "Pitch a Stock (Long or Short) in 3 minutes",
+          "ask": "Business model, thesis (2–3 drivers), valuation vs peers, key catalysts, and downside risks.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "er-02",
+          "title": "Reading an Indian Annual Report & Earnings Call Transcript",
+          "ask": "Identifying growth drivers, management guidance track record, and governance red flags.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "er-03",
+          "title": "Sector KPIs across 5 major Indian sectors",
+          "ask": "Banks (NIM/ROA), FMCG (volume/distribution), IT (TCV/attrition), Auto (ASP/mix), Pharma (ANDA/USFDA).",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "er-04",
+          "title": "Forensic accounting red flags in listed Indian companies",
+          "ask": "CFO/EBITDA < 70%, rising receivables vs revenue, frequent auditor changes, related-party loans.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "er-05",
+          "title": "ROCE, ROIC, ROE DuPont breakdown and Reinvestment Rate",
+          "ask": "Why high ROCE + high reinvestment runway drives long-term compounding.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "er-06",
+          "title": "Valuation multiples: Forward P/E, PEG, EV/EBITDA, P/B vs ROE",
+          "ask": "Why a 40x P/E stock can be cheaper than a 12x P/E cyclical at peak margin.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "er-07",
+          "title": "Quarterly earnings update & consensus beat/miss analysis",
+          "ask": "Comparing actual revenue/EBITDA/PAT against street estimates and revising target price.",
+          "priority": "high",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "er-08",
+          "title": "Porter's Five Forces & Economic Moat assessment",
+          "ask": "Switching costs, network effects, brand pricing power, cost advantage.",
+          "priority": "medium",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "er-09",
+          "title": "Macro links to Indian equity markets",
+          "ask": "US Fed rates, FII/DII flows, crude oil impact on CAD/OMCs/paints, rupee depreciation.",
+          "priority": "medium",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "er-10",
+          "title": "Sell-side vs Buy-side vs Research KPO roles for CA freshers",
+          "ask": "Day-to-day differences, coverage depth, and realistic fresher entry doors.",
+          "priority": "medium",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "er-11",
+          "title": "Building an initiating-coverage model from scratch",
+          "ask": "Historical 5-year financials, revenue driver build-up, margin assumptions, valuation summary.",
+          "priority": "medium",
+          "booklet": "Investment Banking and Equity Research Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "fa",
+      "name": "Fund Accounting",
+      "short": "Fund Accounting",
+      "group": "Deals and markets",
+      "primary_booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+      "topics": [
+        {
+          "id": "fa-01",
+          "title": "NAV (Net Asset Value) formula and end-to-end daily calculation",
+          "ask": "(Total Assets - Total Liabilities) / Total Outstanding Units; accrual of income & expenses.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fa-02",
+          "title": "Fund types: Mutual Funds, Hedge Funds, Private Equity / AIF, FoF",
+          "ask": "Open-ended vs closed-ended, liquidity frequency, valuation cadence.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fa-03",
+          "title": "Capital Calls, Distributions, Commitment, and PE Waterfall",
+          "ask": "Return of capital, preferred return (hurdle rate), GP catch-up, carried interest (80/20).",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fa-04",
+          "title": "Management Fee, Performance Fee, High Water Mark & Hurdle Rate",
+          "ask": "Computing incentive fee with HWM and equalisation / series accounting basics.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fa-05",
+          "title": "Trade lifecycle: Trade Date vs Settlement Date, Cash & Position Recs",
+          "ask": "3-way reconciliation (Fund Admin vs Prime Broker vs Custodian) and break resolution.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fa-06",
+          "title": "Corporate Actions and NAV impact",
+          "ask": "Dividends (ex-date accrual), stock splits, bonus, rights issue, mergers, spin-offs.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fa-07",
+          "title": "Financial instruments: Equities, Bonds (clean vs dirty price), Swaps, Options",
+          "ask": "Accrued interest on bonds, MTM valuation, realised vs unrealised P&L.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fa-08",
+          "title": "Product Control at Global Bank GCCs (GS, JPM, MS, Barclays, HSBC)",
+          "ask": "Daily P&L attribution (clean vs dirty P&L), Independent Price Verification (IPV), Greeks basics.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "fa-09",
+          "title": "Fair Value Hierarchy (Level 1, Level 2, Level 3) under IFRS 13 / ASC 820",
+          "ask": "Quoted prices vs observable inputs vs illiquid PE/credit valuations.",
+          "priority": "medium",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fa-10",
+          "title": "Master-Feeder structures, Side Pockets, and Investor Statements",
+          "ask": "Partner capital allocation (PCAP), IRR, TVPI, DPI, RVPI metrics for PE funds.",
+          "priority": "medium",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "fa-11",
+          "title": "Expense accruals, Total Expense Ratio (TER), and NAV error handling",
+          "ask": "Materiality thresholds for NAV restatement and investor compensation.",
+          "priority": "medium",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "mc",
+      "name": "Management Consulting",
+      "short": "Consulting",
+      "group": "Consulting",
+      "primary_booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+      "topics": [
+        {
+          "id": "mc-01",
+          "title": "Structured problem solving: MECE Principle and Issue Trees",
+          "ask": "Breaking a vague problem cleanly without overlap or gaps before asking for data.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "mc-02",
+          "title": "Profitability Case Framework (Revenue vs Cost + Mix)",
+          "ask": "Isolating Price × Volume × Mix vs Fixed & Variable costs in 2 minutes.",
+          "priority": "high",
+          "booklet": "Case Book",
+          "night_before": true
+        },
+        {
+          "id": "mc-03",
+          "title": "Market Entry & Growth Case Framework",
+          "ask": "Market attractiveness, competitors, capabilities, financial viability, entry mode.",
+          "priority": "high",
+          "booklet": "Case Book",
+          "night_before": true
+        },
+        {
+          "id": "mc-04",
+          "title": "Indian Guesstimates: Top-down, Bottom-up, and Sanity Benchmarks",
+          "ask": "Key India anchors: 145 Cr population, ~32 Cr households, 35% urban, metro sizes.",
+          "priority": "high",
+          "booklet": "Case Book",
+          "night_before": true
+        },
+        {
+          "id": "mc-05",
+          "title": "Pricing & M&A / Commercial Due Diligence cases",
+          "ask": "Cost-plus vs Value-based vs Competitor pricing; strategic fit + synergy valuation.",
+          "priority": "high",
+          "booklet": "Case Book",
+          "night_before": false
+        },
+        {
+          "id": "mc-06",
+          "title": "Finance Transformation & CFO Advisory (Big 4 / Accenture Consulting)",
+          "ask": "Shared service setup, close acceleration, ERP finance blueprint, working capital optimisation.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "mc-07",
+          "title": "Mental math & data chart interpretation under time pressure",
+          "ask": "Fast % changes, CAGR intuition, reading stacked bars/waterfall charts aloud.",
+          "priority": "high",
+          "booklet": "Case Book",
+          "night_before": true
+        },
+        {
+          "id": "mc-08",
+          "title": "Pyramid Principle & 30-second Executive Synthesis",
+          "ask": "Lead with recommendation first, backed by 3 numbered reasons and quantified impact + risks.",
+          "priority": "high",
+          "booklet": "Case Book",
+          "night_before": true
+        },
+        {
+          "id": "mc-09",
+          "title": "PEI (Personal Experience Interview) / Leadership impact stories",
+          "ask": "Driving change without authority, resolving senior resistance, quantifying impact.",
+          "priority": "high",
+          "booklet": "HR Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "mc-10",
+          "title": "Operations & Supply Chain turnaround basics",
+          "ask": "Bottleneck analysis, capacity utilisation, inventory turnover, outsourcing trade-offs.",
+          "priority": "medium",
+          "booklet": "Case Book",
+          "night_before": false
+        },
+        {
+          "id": "mc-11",
+          "title": "Handling curveball pushback in a live case",
+          "ask": "Staying calm when the interviewer rejects your first hypothesis; pivoting with structure.",
+          "priority": "medium",
+          "booklet": "Case Book",
+          "night_before": false
+        }
+      ]
+    },
+    {
+      "id": "erp",
+      "name": "SAP and ERP Consulting",
+      "short": "ERP",
+      "group": "Consulting",
+      "primary_booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+      "topics": [
+        {
+          "id": "erp-01",
+          "title": "ERP Implementation Lifecycle (SAP Activate: Discover to Run)",
+          "ask": "Fit-to-standard workshops, BluePrinting, Configuration, SIT, UAT, Cutover, Hypercare.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "erp-02",
+          "title": "SAP FICO Enterprise Structure",
+          "ask": "Client → Operating Concern → Controlling Area → Company Code → Plant / Profit Centre.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "erp-03",
+          "title": "P2P (FI-MM integration) accounting entries and OBYC automatic posting",
+          "ask": "PO → MIGO (GR/IR Dr/Cr) → MIRO (Vendor invoice) → F110 Automatic Payment Program.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "erp-04",
+          "title": "O2C (FI-SD integration) accounting entries and VKOA",
+          "ask": "Sales Order → PGI (COGS/Inventory) → VF01 Billing (Customer/Revenue) → F-28 Receipt.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "erp-05",
+          "title": "SAP S/4HANA core shifts vs ECC (ACDOCA Universal Journal)",
+          "ask": "Single source of truth combining FI & CO, Business Partner (BP), Fiori apps, live reporting.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "erp-06",
+          "title": "General Ledger, Chart of Accounts, Posting Periods & Document Splitting",
+          "ask": "Document types (KR, DR, SA, KZ), posting keys, open-item management, parallel ledgers.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "erp-07",
+          "title": "Asset Accounting (FI-AA) and Controlling (CO) basics",
+          "ask": "Depreciation areas (Book vs Tax), Cost Centres, Profit Centres, Internal Orders, COPA.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "erp-08",
+          "title": "Functional Consultant role vs Technical (ABAP) vs Basis vs End-User",
+          "ask": "Writing a Functional Specification (FS), fit-gap analysis, coordinating with ABAPers.",
+          "priority": "high",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": true
+        },
+        {
+          "id": "erp-09",
+          "title": "GST, TDS (Extended Withholding Tax) & E-Invoicing setup in SAP",
+          "ask": "Tax codes, condition records, CIN/DRC compliance for Indian implementations.",
+          "priority": "medium",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "erp-10",
+          "title": "Data migration (LTMC/BODS), Cutover & Trial Balance reconciliation",
+          "ask": "Open AP/AR, Asset legacy upload, initial inventory upload, validating zero variance.",
+          "priority": "medium",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": false
+        },
+        {
+          "id": "erp-11",
+          "title": "Oracle Fusion / Workday / Dynamics 365 awareness + Why ERP for a CA",
+          "ask": "Bridging accounting law with business software design; strong communication over coding.",
+          "priority": "medium",
+          "booklet": "Fund Accounting, Consulting and ERP Interview Booklet",
+          "night_before": false
+        }
+      ]
+    }
+  ],
+  "interview_day_checklist": [
+    {
+      "id": "id-01",
+      "text": "Print 4 clean copies of your latest one-page CV (plus ICAI Campus photo ID if sitting campus)."
+    },
+    {
+      "id": "id-02",
+      "text": "Rehearse your 60-second and 2-minute Tell Me About Yourself aloud twice — no reading off a page."
+    },
+    {
+      "id": "id-03",
+      "text": "Review your top 3 articleship clients: turnover, industry, your work, one finding, one control tested."
+    },
+    {
+      "id": "id-04",
+      "text": "Refresh the 15-minute company brief: latest annual report headline, business segments, recent news."
+    },
+    {
+      "id": "id-05",
+      "text": "Do a 10-minute rapid drill on recent amendments (Income-tax Act 2025 section pairs, GST IMS, Ind AS 116)."
+    },
+    {
+      "id": "id-06",
+      "text": "Check camera, mic, lighting, Wi-Fi hotspot backup, and quiet room 20 minutes early for virtual rounds."
+    },
+    {
+      "id": "id-07",
+      "text": "Keep a plain notepad, pen, and basic calculator on your desk for mini-cases or numeric drills."
+    },
+    {
+      "id": "id-08",
+      "text": "Confirm your expected CTC phrasing and relocation / notice answer so you never hesitate."
+    },
+    {
+      "id": "id-09",
+      "text": "Prepare 2 sharp questions for the interviewer about the role's first 90 days and team structure."
+    },
+    {
+      "id": "id-10",
+      "text": "Within 30 minutes after the interview, log every question asked so your next round is sharper."
+    }
+  ]
+}

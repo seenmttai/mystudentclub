@@ -1,6 +1,7 @@
 import { getDaysAgo } from './date-utils.js';
-import { assessmentGate } from './apply-assessment.js';
-import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
+import { assessmentGate, stoppedByCriteria } from './apply-assessment.js';
+import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
+import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 
 async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) {
     if (!currentSession) {
@@ -39,7 +40,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
 
     } catch (error) {
         console.error("AI Apply Failed:", error);
-        showToast("Server busy, reverting to simple apply", "error");
+        showToast(aiApplyFailMessage(error), "error");
 
         const rawLink = job['Application ID'];
         const emailMatch = rawLink.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
@@ -377,7 +378,7 @@ function checkConnectLink(job) {
 async function recordApplication(job, btnElement) {
     if (!currentSession) return true; // Allow default navigation if not logged in
     if (!(await assessmentGate({ table: job.source_table || state.portalType, job, supabaseClient, session: currentSession }))) {
-        showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
+        if (!stoppedByCriteria()) showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
         return false;
     }
 
@@ -548,9 +549,13 @@ function showModal(job) {
         if (modalExternalApplyBtn) {
             modalExternalApplyBtn.addEventListener('click', async (e) => {
                 e.preventDefault(); // Prevent default navigation initially
-                const shouldProceed = await recordApplication(job, e.currentTarget);
+                const button = e.currentTarget;
+                // A 2nd/3rd link the browser held back: this tap only opens it.
+                if (openQueuedApplyLink(button)) return;
+                const shouldProceed = await recordApplication(job, button);
                 if (shouldProceed) {
-                    window.open(applyLink, '_blank'); // Open external link
+                    // Several comma-separated links: each opens in its own tab.
+                    openApplyLinks(job['Application ID'], applyLink, button);
                 }
             });
         }
@@ -1189,9 +1194,7 @@ async function handleApplyClick(job, buttonElement, isAiApply = false) {
         buttonElement.disabled = true;
 
         try {
-            const profileData = JSON.parse(localStorage.getItem('userProfileData') || '{}');
-            const cvImages = JSON.parse(localStorage.getItem('userCVImages') || '[]');
-            const emailBody = await generateEmailBody(profileData, cvImages, job);
+            const emailBody = await generateEmailBody(job, job.source_table || state.portalType, supabaseClient, currentSession?.user);
             openMailtoLink(constructMailto(job, emailBody));
         } catch (e) {
             const fallbackBody = generateFallbackEmail(job);
@@ -1303,7 +1306,11 @@ function openMailtoLink(mailtoUrl) {
 
 function getApplicationLink(id, companyName = 'the company') {
     if (!id) return '#';
-    const trimmedId = id.trim();
+    let trimmedId = id.trim();
+    // Several comma-separated links: the button's own link is the first one
+    // (openApplyLinks opens all of them on tap).
+    const firstPart = trimmedId.split(/,\s*(?=https?:\/\/)/i)[0].trim();
+    if (trimmedId.includes(',') && /^https?:\/\//i.test(firstPart)) trimmedId = firstPart;
     if (trimmedId.startsWith('http')) {
         try {
             new URL(trimmedId);

@@ -144,12 +144,13 @@
         return design ? `Design ${design.number} · ${design.name}` : null;
     }
 
-    /** The CV a firm receives carries no programme header or footer (decision 2); the preview keeps them. */
-    function exportHtml(doc) {
-        if (!doc || !doc.documentElement || !doc.querySelector('[data-msc-program-brand]')) return null;
-        const copy = doc.documentElement.cloneNode(true);
-        copy.querySelectorAll('[data-msc-program-brand]').forEach(el => el.remove());
-        return copy.outerHTML;
+    /**
+     * The CV a firm receives carries no programme header or footer (decision 2); the preview keeps them. The export
+     * Worker draws the template itself from this data, so the data says so (cv-common.js renderArticleshipBranding).
+     */
+    function exportData(data) {
+        if (data) data.omitProgramBrand = true;
+        return data;
     }
 
     // ---------- applying things to the CV ----------
@@ -727,7 +728,7 @@
         previewSource,
         theme,
         layoutName,
-        exportHtml,
+        exportData,
         renderTemplateCards,
         onChange: () => { if (state.host && isActive()) scheduleRender(); },
         // For tests and debugging only.

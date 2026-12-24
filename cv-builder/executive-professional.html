@@ -679,7 +679,7 @@
         </div>
     </div>
 
-    <script src="cv-common.js"></script>
+    <script src="cv-common.js?v=20261223-group-heading"></script>
     <script>
         const originalRenderCV = window.renderCV;
         window.renderCV = function (data) {
@@ -761,7 +761,7 @@
 
         /* ── Helpers ─────────────────────────────────────────────────────────── */
         function esc(s) {
-            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         /* ── Capture raw data so template can repair what cv-common.js might miss */
@@ -771,10 +771,11 @@
         var _lastArticleship = false;
         window.addEventListener('message', function (ev) {
             try {
-                var d = (typeof ev.data === 'string') ? JSON.parse(ev.data) : ev.data;
-                if (!d) return;
-                // The app posts { type:'update-cv', payload:{...} } — unwrap it.
-                if (d.type === 'update-cv' && d.payload) d = d.payload;
+                // Only the builder's { type:'update-cv', payload } object: cv-common.js has already origin-checked and
+                // sanitised that payload in place. Strings and other shapes skip the sanitiser, so they are ignored.
+                var d = ev.data;
+                if (!d || typeof d !== 'object' || d.type !== 'update-cv' || !d.payload || typeof d.payload !== 'object') return;
+                d = d.payload;
                 if (Array.isArray(d.certifications)) _lastCerts = d.certifications;
                 if (Array.isArray(d.customSections)) _lastCustomSections = d.customSections;
                 if (d.personal) {

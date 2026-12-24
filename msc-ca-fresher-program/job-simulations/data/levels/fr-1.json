@@ -1,0 +1,854 @@
+{
+  "id": "fr-1",
+  "domain": "fr",
+  "number": 1,
+  "title": "Month-end close",
+  "minutes": 70,
+  "learn": [
+    "How to classify accruals, prepaids, GRNI and bank entries",
+    "How to reconcile book bank balance to bank statement",
+    "How to tie a PPE roll-forward and write flux comments"
+  ],
+  "do": [
+    "Classify eight November month-end close journal entries",
+    "Complete the Satpura Bank BRS and PPE roll-forward",
+    "Draft the WD5 close sign-off and flux commentary"
+  ],
+  "case": {
+    "role": "Finance & controllership associate, Kaapi Kala Roasters (a simulation)",
+    "client": "Kaapi Kala Roasters Private Limited (in-house finance team, Baner, Pune)",
+    "team": "Chinmay Kamat (Head of Finance), Sanket Pawar (Accounts Executive)",
+    "goal": "Close November 2029 books by Working Day 5 with reconciled bank, PPE roll-forward and flux comments",
+    "period": "Month ended 30 November 2029 (FY 2029–30, close week 3–7 Dec 2029, Accounting Standards in force today)",
+    "where": "Kaapi Kala House, Baner, Pune"
+  },
+  "brief": {
+    "from": "chinmay",
+    "time": "9:00 am",
+    "messages": [
+      "Close is Working Day 5 so the founders’ pack goes out on Day 7. Sanket posted fast and narrated little, so verify every one of the ten close entries.",
+      "Tie Satpura Bank to the rupee, check the Kalyani Nagar PPE roll-forward and draft the flux comments."
+    ]
+  },
+  "documents": [
+    {
+      "id": "memo-close",
+      "type": "letter",
+      "style": "memo",
+      "title": "November 2029 month-end close checklist & rules",
+      "tab": "Close memo",
+      "letterhead": "Kaapi Kala Roasters Private Limited · Finance",
+      "from": "chinmay",
+      "to": "sanket",
+      "date": "03-12-2029",
+      "ref": "KKR/FIN/29-30/CL-11",
+      "subject": "November 2029 close calendar, accruals, BRS and PPE roll-forward",
+      "body": [
+        "This simulation is set in November 2029 (FY 2029–30 close week 3–7 December 2029) and worked on Accounting Standards in force today.",
+        "## Close calendar & policy",
+        "- Books close by Working Day 5 (7 December); founders’ pack goes out on Working Day 7.",
+        "- Flux rule: Any ledger moving more than 10% AND ₹1,00,000 vs October or budget requires a one-line operational explanation.",
+        "- Kalyani Nagar cafe fit-out (₹58,60,800) opened on 18 November 2029 and is capitalised and depreciated from that date.",
+        "## Bank reconciliation rule",
+        "- Items already on the November bank statement that belong to November (bank charges ₹7,316 and sweep interest ₹41,250) are posted as November close entries before striking the closed book balance.",
+        "- Timing items (unpresented cheques, card settlements, Friday evening cash deposit) and the two late-cut-off book items entered on 1 December (B2B NEFT ₹1,68,000 and bounced caterer cheque ₹46,500) stay on the 30 November BRS."
+      ],
+      "sign": {
+        "name": "Chinmay Kamat",
+        "role": "Head of Finance, Kaapi Kala Roasters"
+      }
+    },
+    {
+      "id": "tbl-je",
+      "type": "table",
+      "style": "register",
+      "title": "November 2029 month-end close adjustments pack (ten entries)",
+      "tab": "Close entries",
+      "company": {
+        "name": "Kaapi Kala Roasters Private Limited"
+      },
+      "subtitle": "Prepared by Sanket Pawar for close review (₹)",
+      "check": false,
+      "columns": [
+        {
+          "key": "code",
+          "label": "Ref",
+          "mono": true
+        },
+        {
+          "key": "what",
+          "label": "Description & support",
+          "wrap": true
+        },
+        {
+          "key": "dr",
+          "label": "Debit Ledger"
+        },
+        {
+          "key": "cr",
+          "label": "Credit Ledger"
+        },
+        {
+          "key": "amt",
+          "label": "Amount (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "_id": "c1",
+          "code": "JE-1",
+          "what": "November electricity from 30 Nov meter readings; bills awaited",
+          "dr": "Electricity and water",
+          "cr": "Accrued expenses",
+          "amt": 318400
+        },
+        {
+          "_id": "c2",
+          "code": "JE-2",
+          "what": "Aggregator commission on last week of Nov orders, settled Dec",
+          "dr": "Aggregator commission",
+          "cr": "Accrued expenses",
+          "amt": 246800
+        },
+        {
+          "_id": "c3",
+          "code": "JE-3",
+          "what": "One month of ₹4,32,000 annual insurance paid 3 Oct",
+          "dr": "Insurance",
+          "cr": "Prepaid expenses",
+          "amt": 36000
+        },
+        {
+          "_id": "c4",
+          "code": "JE-4",
+          "what": "November share of ₹5,76,000 annual POS licence from 1 Jul",
+          "dr": "Technology subscriptions",
+          "cr": "Prepaid expenses",
+          "amt": 48000
+        },
+        {
+          "_id": "c5",
+          "code": "JE-5",
+          "what": "November depreciation across five asset classes",
+          "dr": "Depreciation",
+          "cr": "Property, plant and equipment",
+          "amt": 2009700
+        },
+        {
+          "_id": "c6",
+          "code": "JE-6",
+          "what": "Bank charges & card-machine rentals debited by Satpura Bank",
+          "dr": "Bank charges",
+          "cr": "Satpura Bank – current a/c",
+          "amt": 7316
+        },
+        {
+          "_id": "c7",
+          "code": "JE-7",
+          "what": "Green coffee received 29–30 Nov from two estates, bills awaited",
+          "dr": "Inventories",
+          "cr": "Trade payables – others (GRNI)",
+          "amt": 684000
+        },
+        {
+          "_id": "c8",
+          "code": "JE-8",
+          "what": "Marketing agency November retainer; invoice dated 2 December",
+          "dr": "Marketing and brand",
+          "cr": "Accrued expenses",
+          "amt": 275000
+        },
+        {
+          "_id": "c9",
+          "code": "JE-9",
+          "what": "Monthly gratuity (₹1,41,666) & leave (₹58,334) actuarial accrual",
+          "dr": "Gratuity and leave",
+          "cr": "Provisions (gratuity & leave)",
+          "amt": 200000
+        },
+        {
+          "_id": "c10",
+          "code": "JE-10",
+          "what": "Sweep deposit interest credited by Satpura Bank on 30 Nov",
+          "dr": "Satpura Bank – current a/c",
+          "cr": "Interest income",
+          "amt": 41250
+        }
+      ]
+    },
+    {
+      "id": "tbl-bank",
+      "type": "table",
+      "style": "bank",
+      "brand": "Satpura Bank Ltd · Baner Branch, Pune",
+      "docName": "Reconciliation Support · 30 November 2029",
+      "title": "Satpura Bank current account reconciliation details",
+      "tab": "Bank reco data",
+      "meta": [
+        {
+          "label": "Account Holder",
+          "value": "Kaapi Kala Roasters Private Limited"
+        },
+        {
+          "label": "As on",
+          "value": "30-11-2029"
+        }
+      ],
+      "check": false,
+      "columns": [
+        {
+          "key": "item",
+          "label": "Particulars",
+          "wrap": true
+        },
+        {
+          "key": "dir",
+          "label": "Effect on Book -> Bank"
+        },
+        {
+          "key": "amt",
+          "label": "Amount (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "item": "Balance per books BEFORE close entries JE-6 & JE-10",
+          "dir": "Opening base",
+          "amt": 66735472
+        },
+        {
+          "item": "Add: Sweep interest credited by bank (JE-10)",
+          "dir": "Book entry (+)",
+          "amt": 41250
+        },
+        {
+          "item": "Less: Bank charges & EDC rentals debited by bank (JE-6)",
+          "dir": "Book entry (−)",
+          "amt": -7316
+        },
+        {
+          "item": "Cheques issued to vendors, not yet presented (three)",
+          "dir": "Add to book bal.",
+          "amt": 286400
+        },
+        {
+          "item": "Card settlements of 29–30 Nov, credited Mon 3 Dec",
+          "dir": "Less from book bal.",
+          "amt": -512750
+        },
+        {
+          "item": "Cash deposited Fri evening 30 Nov, credited 1 Dec",
+          "dir": "Less from book bal.",
+          "amt": -94300
+        },
+        {
+          "item": "NEFT from B2B customer on 30 Nov, entered in books 1 Dec",
+          "dir": "Add to book bal.",
+          "amt": 168000
+        },
+        {
+          "item": "Caterer cheque returned unpaid 29 Nov, reversed 1 Dec",
+          "dir": "Less from book bal.",
+          "amt": -46500
+        }
+      ],
+      "notes": [
+        "Closing balance shown on Satpura Bank statement as on 30 November 2029: ₹6,65,70,256."
+      ]
+    },
+    {
+      "id": "tbl-fa",
+      "type": "table",
+      "style": "sheet",
+      "title": "Fixed-asset roll-forward · November 2029",
+      "tab": "PPE roll-forward",
+      "sheetName": "PPE_Nov29",
+      "formula": "=B2+C2-D2",
+      "columns": [
+        {
+          "key": "cls",
+          "label": "Asset class"
+        },
+        {
+          "key": "open",
+          "label": "Opening Net (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "add",
+          "label": "Additions (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "dep",
+          "label": "Nov Dep (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "close",
+          "label": "Closing Net (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "cls": "Cafe fit-outs and leasehold improvements",
+          "open": 63864100,
+          "add": 5860800,
+          "dep": 1004850,
+          "close": 68720050
+        },
+        {
+          "cls": "Roasting and brewing equipment",
+          "open": 43038850,
+          "add": 1628000,
+          "dep": 482328,
+          "close": 44184522
+        },
+        {
+          "cls": "Furniture",
+          "open": 12495150,
+          "add": 651200,
+          "dep": 160776,
+          "close": 12985574
+        },
+        {
+          "cls": "Computers and point-of-sale",
+          "open": 8330100,
+          "add": 0,
+          "dep": 241164,
+          "close": 8088936
+        },
+        {
+          "cls": "Vehicles",
+          "open": 11106800,
+          "add": 0,
+          "dep": 120582,
+          "close": 10986218
+        },
+        {
+          "_class": "total",
+          "cls": "Total PPE (Net)",
+          "open": 138835000,
+          "add": 8140000,
+          "dep": 2009700,
+          "close": 144965300
+        }
+      ],
+      "notes": [
+        "November 2029 net block roll-forward (₹) · Additions include Kalyani Nagar cafe fit-out (₹58,60,800), brewing equipment (₹16,28,000) and furniture (₹6,51,200)."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Classify eight month-end close entries and verify their mechanics",
+      "prompt": "Review eight of Sanket’s November close entries. Identify the exact accounting category for each entry before approving it for posting.",
+      "hints": [
+        "Prepaid amortisations release an earlier cash payment to P&L; accruals recognise November expenses whose invoices arrive or settle in December."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "memo-close",
+        "tbl-je"
+      ],
+      "fields": [
+        {
+          "id": "cat",
+          "kind": "choice",
+          "label": "Close entry type",
+          "gate": true,
+          "options": [
+            {
+              "id": "accrual",
+              "label": "Expense accrual"
+            },
+            {
+              "id": "prepaid",
+              "label": "Prepaid amortisation"
+            },
+            {
+              "id": "grni",
+              "label": "Inventory cut-off (GRNI)"
+            },
+            {
+              "id": "bank",
+              "label": "Bank book entry"
+            },
+            {
+              "id": "dep",
+              "label": "Depreciation / provision"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "f1",
+          "label": "JE-1 · November electricity meter readings (₹3,18,400)",
+          "short": "JE-1 Elec",
+          "docRow": {
+            "tbl-je": "c1"
+          },
+          "answer": {
+            "cat": "accrual"
+          },
+          "note": "Electricity consumed in November without bills yet must be accrued (Dr Electricity, Cr Accrued expenses)."
+        },
+        {
+          "id": "f2",
+          "label": "JE-2 · Last week aggregator commission (₹2,46,800)",
+          "short": "JE-2 Agg",
+          "docRow": {
+            "tbl-je": "c2"
+          },
+          "answer": {
+            "cat": "accrual"
+          },
+          "note": "Commission on November orders settled in December is a classic matching-principle expense accrual."
+        },
+        {
+          "id": "f3",
+          "label": "JE-3 · Annual insurance 1/12th share (₹36,000)",
+          "short": "JE-3 Ins",
+          "docRow": {
+            "tbl-je": "c3"
+          },
+          "answer": {
+            "cat": "prepaid"
+          },
+          "note": "₹4,32,000 paid 3 October ÷ 12 = ₹36,000 amortised from Prepaid expenses to Insurance."
+        },
+        {
+          "id": "f4",
+          "label": "JE-4 · Annual POS licence 1/12th share (₹48,000)",
+          "short": "JE-4 POS",
+          "docRow": {
+            "tbl-je": "c4"
+          },
+          "answer": {
+            "cat": "prepaid"
+          },
+          "note": "₹5,76,000 annual POS subscription ÷ 12 = ₹48,000 amortised from Prepaid expenses."
+        },
+        {
+          "id": "f5",
+          "label": "JE-5 · Monthly PPE depreciation (₹20,09,700)",
+          "short": "JE-5 Dep",
+          "docRow": {
+            "tbl-je": "c5"
+          },
+          "answer": {
+            "cat": "dep"
+          },
+          "note": "Ties directly to the five-class fixed-asset roll-forward schedule."
+        },
+        {
+          "id": "f6",
+          "label": "JE-6 · Satpura Bank charges & EDC rental (₹7,316)",
+          "short": "JE-6 Bank",
+          "docRow": {
+            "tbl-je": "c6"
+          },
+          "answer": {
+            "cat": "bank"
+          },
+          "note": "Bank debit appearing on the November bank statement that must be booked before closing the bank ledger."
+        },
+        {
+          "id": "f7",
+          "label": "JE-7 · Estate green coffee received 29–30 Nov (₹6,84,000)",
+          "short": "JE-7 GRNI",
+          "docRow": {
+            "tbl-je": "c7"
+          },
+          "answer": {
+            "cat": "grni"
+          },
+          "note": "Goods received before month-end with invoice awaited: Dr Inventories, Cr Trade payables (GRNI)."
+        },
+        {
+          "id": "f8",
+          "label": "JE-8 · Marketing retainer invoice dated 2 Dec (₹2,75,000)",
+          "short": "JE-8 Mktg",
+          "docRow": {
+            "tbl-je": "c8"
+          },
+          "answer": {
+            "cat": "accrual"
+          },
+          "note": "Retainer covers November services; the 2 December invoice date does not push the expense into December."
+        }
+      ],
+      "weight": 4
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Complete the bank reconciliation and fixed-asset roll-forward",
+      "prompt": "Compute the post-close book bank balance, net BRS reconciling items, bank statement tie-out and total November PPE additions and closing net block (₹).",
+      "hints": [
+        "Post-close book balance = ₹6,67,35,472 + ₹41,250 − ₹7,316 = ₹6,67,69,406.",
+        "Net BRS items = +2,86,400 − 5,12,750 − 94,300 + 1,68,000 − 46,500 = −₹1,99,150."
+      ],
+      "docs": [
+        "tbl-bank",
+        "tbl-fa"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "Close schedule line"
+        },
+        {
+          "key": "amt",
+          "label": "Amount (₹)",
+          "format": "inr0",
+          "signed": true
+        }
+      ],
+      "rows": [
+        {
+          "id": "bk_close",
+          "cells": {
+            "line": "Satpura Bank balance per books AFTER close entries (JE-6 & JE-10)",
+            "amt": {
+              "input": true,
+              "answer": 66769406,
+              "tolerance": 0,
+              "working": "6,67,35,472 + 41,250 − 7,316"
+            }
+          }
+        },
+        {
+          "id": "brs_net",
+          "cells": {
+            "line": "Net reconciling items (Book -> Bank, signed)",
+            "amt": {
+              "input": true,
+              "answer": -199150,
+              "tolerance": 0,
+              "working": "+2,86,400 − 5,12,750 − 94,300 + 1,68,000 − 46,500"
+            }
+          }
+        },
+        {
+          "id": "bk_stmt",
+          "cells": {
+            "line": "Reconciled balance per Satpura Bank statement (30 Nov)",
+            "amt": {
+              "input": true,
+              "answer": 66570256,
+              "tolerance": 0,
+              "follow": "{bk_close.amt} + {brs_net.amt}",
+              "working": "6,67,69,406 − 1,99,150 = 6,65,70,256"
+            }
+          }
+        },
+        {
+          "id": "fa_add",
+          "cells": {
+            "line": "Total November PPE additions (all five classes)",
+            "amt": {
+              "input": true,
+              "answer": 8140000,
+              "tolerance": 0,
+              "working": "58,60,800 + 16,28,000 + 6,51,200"
+            }
+          }
+        },
+        {
+          "id": "fa_close",
+          "cells": {
+            "line": "Closing Net PPE block at 30 November 2029",
+            "amt": {
+              "input": true,
+              "answer": 144965300,
+              "tolerance": 0,
+              "follow": "138835000 + {fa_add.amt} - 2009700",
+              "working": "13,88,35,000 + 81,40,000 − 20,09,700"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "bk_stmt.amt": "Ties to the rupee with Satpura Bank’s 30 November statement balance of ₹6,65,70,256.",
+        "fa_close.amt": "Ties to the post-close trial balance PPE net block (₹14,49,65,300)."
+      },
+      "weight": 6
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Cut-off, capitalisation and BRS review calls",
+      "prompt": "Answer Chinmay Kamat’s three controllership checks before locking the November ledger.",
+      "hints": [
+        "Apply accrual cut-off, AS 10 ready-to-use capitalisation date and BRS cut-off rules."
+      ],
+      "docs": [
+        "memo-close",
+        "tbl-je",
+        "tbl-bank"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why the 2 December retainer invoice belongs in November",
+          "text": "The marketing agency’s ₹2,75,000 invoice is dated 2 December 2029. Why do we book it in November?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because the service was rendered during November; accrual accounting matches expense to the service period, not invoice date",
+              "correct": true,
+              "why": "Retainer services were consumed in November; leaving it out understates November marketing spend by ₹2.75 lakh."
+            },
+            {
+              "id": "b",
+              "text": "Because all invoices dated before the 5th of next month go into the prior month",
+              "why": "Only services or deliveries belonging to November accrue in November, not every early-December invoice."
+            },
+            {
+              "id": "c",
+              "text": "To reduce November income-tax immediately",
+              "why": "Month-end close follows accrual accounting standards, not tax timing."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Depreciation start date for Kalyani Nagar cafe fit-out",
+          "text": "Kalyani Nagar cafe opened on 18 November 2029. When does depreciation on its ₹58,60,800 fit-out begin?",
+          "options": [
+            {
+              "id": "a",
+              "text": "1 December 2029, the start of the first full operating calendar month under AS 10",
+              "why": "AS 10 begins depreciation when the asset is available for use, not next month."
+            },
+            {
+              "id": "b",
+              "text": "18 November 2029, when the fit-out was put to use",
+              "correct": true,
+              "why": "Under AS 10, depreciation starts when the asset is in the location and condition necessary for operating as intended."
+            },
+            {
+              "id": "c",
+              "text": "1 April 2029, the start of the financial year",
+              "why": "An asset cannot be depreciated before it is ready for use."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Handling the 30 Nov NEFT and bounced cheque on BRS",
+          "text": "The ₹1,68,000 B2B NEFT (30 Nov) and ₹46,500 bounced cheque (29 Nov) were booked on 1 December. Why do they appear on the 30 November BRS?",
+          "options": [
+            {
+              "id": "a",
+              "text": "They should be deleted from the BRS because they are small",
+              "why": "Omitting ₹2.14 lakh of items breaks the bank tie-out."
+            },
+            {
+              "id": "b",
+              "text": "Because the bank reflected them in November while the books recorded them on 1 December, so they bridge the 30 November balances and clear on 1 December",
+              "correct": true,
+              "why": "Keeping them explicitly on the 30 November BRS proves completeness while tracking their 1 December clearing entry."
+            },
+            {
+              "id": "c",
+              "text": "Because Satpura Bank made a posting error",
+              "why": "The bank entries are genuine; the timing difference is simply on the books’ 1 December posting date."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the month-end close sign-off and flux note",
+      "prompt": "Assemble the concise month-end sign-off memo for Chinmay Kamat ahead of the Working Day 7 founders’ pack.",
+      "hints": [
+        "Confirm all 10 entries, the zero-variance bank tie-out, PPE roll-forward and key November flux drivers."
+      ],
+      "docs": [
+        "memo-close",
+        "tbl-bank",
+        "tbl-fa"
+      ],
+      "slots": [
+        {
+          "id": "stat",
+          "label": "Close completion status",
+          "options": [
+            {
+              "id": "a",
+              "text": "The November 2029 month-end close is complete on Working Day 5 with all ten accrual, prepaid, GRNI, depreciation and bank entries posted and tied to the post-close trial balance.",
+              "correct": true,
+              "why": "Clear, deadline-focused controllership sign-off."
+            },
+            {
+              "id": "b",
+              "text": "Most November entries are posted, and we will book electricity and marketing once vendor bills arrive.",
+              "why": "Skipping accruals breaks month-end close completeness."
+            }
+          ]
+        },
+        {
+          "id": "brs",
+          "label": "Bank reconciliation sign-off",
+          "options": [
+            {
+              "id": "a",
+              "text": "Satpura Bank current account reconciles with zero unexplained variance: post-close book balance ₹6,67,69,406 less net reconciling items of ₹1,99,150 equals the ₹6,65,70,256 bank statement.",
+              "correct": true,
+              "why": "Exact rupees and explicit confirmation of zero unexplained break."
+            },
+            {
+              "id": "b",
+              "text": "Bank balance is ₹1.99 lakh off from books due to uninvestigated differences.",
+              "why": "All five items totalling −₹1,99,150 are identified and reconciled."
+            }
+          ]
+        },
+        {
+          "id": "ppe",
+          "label": "Fixed-asset roll-forward",
+          "options": [
+            {
+              "id": "a",
+              "text": "Net PPE closed at ₹14,49,65,300 after ₹81,40,000 of additions (led by Kalyani Nagar cafe fit-out ₹58,60,800 capitalised 18 November) and ₹20,09,700 monthly depreciation.",
+              "correct": true,
+              "why": "Ties additions, capitalisation date, depreciation and closing net block."
+            },
+            {
+              "id": "b",
+              "text": "Kalyani Nagar cafe costs were expensed under repairs until December.",
+              "why": "Leasehold cafe fit-outs of ₹58.61 lakh are capital assets, not repairs."
+            }
+          ]
+        },
+        {
+          "id": "flux",
+          "label": "Key flux commentary (>10% & >₹1 lakh)",
+          "options": [
+            {
+              "id": "a",
+              "text": "Three items cleared the flux threshold: depreciation rose with Kalyani Nagar capitalisation, inventories rose on ₹6.84 lakh month-end estate GRNI, and marketing included the ₹2.75 lakh accrued November retainer.",
+              "correct": true,
+              "why": "Explains every material balance-sheet and P&L movement with concrete operational drivers."
+            },
+            {
+              "id": "b",
+              "text": "All variances are minor timing differences and require no comment.",
+              "why": "Never dismiss material movements as timing differences without operational reasons."
+            }
+          ]
+        }
+      ],
+      "template": "{stat}\n\n{brs}\n\n{ppe}\n\n{flux}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "chinmay",
+    "text": "Re-check the close pack. Remember: JE-6 and JE-10 update the book bank balance first, then the five reconciling items bridge to the ₹6,65,70,256 statement balance."
+  },
+  "wrapPartial": {
+    "from": "chinmay",
+    "text": "Close is nearly locked, though check the bank book entries vs BRS timing items and the PPE closing block before we hand the ledger to Sana."
+  },
+  "wrap": {
+    "from": "chinmay",
+    "text": "Clean Working Day 5 close. Bank ties to ₹6,65,70,256 with zero break, PPE closes at ₹14.50 crore with Kalyani Nagar properly capitalised, and Sana can pull the MIS straight from this ledger."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.6,
+      "note": "Classify more month-end close entries accurately before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Reconcile the bank statement and PPE roll-forward accurately, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "All ten November close entries tie cleanly: Satpura Bank reconciles from ₹6,67,69,406 post-close books to ₹6,65,70,256 statement (−₹1,99,150 net items), and Net PPE closes at ₹14,49,65,300.",
+    "blocks": [
+      {
+        "type": "list",
+        "label": "WD5 Close Checklist Sign-off",
+        "items": [
+          "Accruals booked: electricity ₹3,18,400, aggregator ₹2,46,800, marketing retainer ₹2,75,000, gratuity/leave ₹2,00,000.",
+          "Prepaids amortised: insurance ₹36,000, POS licence ₹48,000; GRNI booked: ₹6,84,000.",
+          "BRS reconciled to ₹6,65,70,256; PPE rolled forward to ₹14,49,65,300."
+        ]
+      },
+      {
+        "type": "note",
+        "from": "meghna",
+        "text": "Good to see Kalyani Nagar capitalised from 18 November and clear reasons on the marketing retainer. Ready for Sana’s MIS review."
+      }
+    ]
+  },
+  "principles": [
+    "Book bank charges and interest appearing on the statement before reconciling timing items.",
+    "Accrue services and goods received in the month regardless of an early-next-month invoice date.",
+    "Every material close movement needs a plain operational flux comment tied to ledger numbers."
+  ],
+  "earned": {
+    "clause": "prepared month-end close schedules in a financial reporting simulation; tested {entries} adjusting journal entries, reconciled Satpura Bank to {bank_bal} and reconciled closing net PPE to {ppe_bal}",
+    "counts": {
+      "entries": {
+        "kind": "items",
+        "task": "t1",
+        "answered": "gate"
+      },
+      "bank_bal": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "bk_stmt",
+        "col": "amt",
+        "format": "inr0"
+      },
+      "ppe_bal": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "fa_close",
+        "col": "amt",
+        "format": "inr0"
+      }
+    },
+    "fallback": "prepared month-end close schedules, tested {entries} adjusting entries and reconciled bank and fixed-asset balances in a financial reporting simulation"
+  },
+  "interview": [
+    {
+      "q": "Walk me through your month-end close checklist from trial balance to sign-off.",
+      "checking": "whether you follow a disciplined close order: accruals, prepaids, GRNI, bank book entries, BRS, PPE roll-forward and flux",
+      "outline": [
+        "I verified {entries} close entries covering accruals, prepaids, GRNI, depreciation and bank items.",
+        "I posted bank charges and interest first, then bridged post-close books to the bank statement.",
+        "I rolled forward net PPE across additions and depreciation and wrote operational flux comments."
+      ]
+    },
+    {
+      "q": "How do you decide whether an item goes into a closing journal entry or stays on the bank reconciliation?",
+      "checking": "whether you distinguish unrecorded bank transactions from timing items and cut-off entries",
+      "outline": [
+        "Bank charges and deposit interest already on the statement are booked immediately in the month.",
+        "Unpresented cheques, in-transit card settlements and late cash deposits remain as BRS timing items.",
+        "Items already posted on Day 1 of next month stay on the BRS and clear next day."
+      ]
+    }
+  ]
+}

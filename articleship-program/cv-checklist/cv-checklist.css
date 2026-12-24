@@ -216,7 +216,7 @@
 }
 .cvc-add-select:focus-visible { outline: 3px solid color-mix(in srgb, var(--ap-primary) 40%, transparent); outline-offset: 2px; }
 
-/* Closing card: CV Reviewer, then the personal review */
+/* Closing card: CV Reviewer, then an optional review link */
 .cvc-end { margin-top: 12px; }
 .cvc-end-card {
     padding: 16px;
@@ -239,7 +239,7 @@
 .cvc-end-card { scroll-margin-top: 80px; }
 .cvc-end-card:focus { outline: none; }
 .cvc-end-card.cvc-flash { animation: cvc-flash 1.4s ease; }
-/* The one question for the personal review, typed here so the message never goes bare */
+/* The one question for a WhatsApp review link, typed here so the message never goes bare */
 .cvc-ask { display: grid; gap: 4px; margin: 6px 0 0; }
 .cvc-ask-label { font-size: 14px; font-weight: 600; color: var(--ap-navy); }
 .cvc-ask-field {

@@ -9,8 +9,8 @@
 })(typeof self !== 'undefined' ? self : this, function (E) {
   'use strict';
 
-  var TOOL = 'work-simulation';
-  var KEYS = {
+  var TOOL_A = 'work-simulation';
+  var KEYS_A = {
     state: 'msc-articleship:work-simulation',
     domain: 'msc-articleship:my-domain',
     cv: 'cv_maker_data',
@@ -33,7 +33,6 @@
       .replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
       .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/\s+/g, ' ').trim();
   }
-  function validDomain(id) { return typeof id === 'string' && DOMAIN_IDS.indexOf(id) >= 0 ? id : null; }
 
   // Promise wrapper for a sync-or-async call that may throw; rejects after `ms` when it never settles
   function attempt(fn, ms) {
@@ -117,8 +116,16 @@
     return { status: status, value: JSON.stringify(data) };
   }
 
+  /* An edition (row 1.4, CA Fresher Program) brings its own keys, tool id and domain ids:
+     opts.edition = { tool, keys: { state, domain, queue }, domainIds: [...] }. Without it, the Articleship Program's. */
   function createStore(opts) {
     opts = opts || {};
+    var ed = opts.edition && typeof opts.edition === 'object' ? opts.edition : null;
+    var TOOL = ed && typeof ed.tool === 'string' ? ed.tool : TOOL_A;
+    var KEYS = ed && ed.keys ? { state: ed.keys.state, domain: ed.keys.domain, cv: KEYS_A.cv, queue: ed.keys.queue } : KEYS_A;
+    var IDS = ed && Array.isArray(ed.domainIds) ? ed.domainIds : DOMAIN_IDS;
+    var SOURCE = ed && typeof ed.source === 'string' ? ed.source : 'work-simulation';
+    function validDomain(id) { return typeof id === 'string' && IDS.indexOf(id) >= 0 ? id : null; }
     var g = opts.global || (typeof window !== 'undefined' ? window : {});
     var now = opts.now || function () { return Date.now(); };
     var remoteDelay = typeof opts.remoteDelay === 'number' ? opts.remoteDelay : 1500;
@@ -264,8 +271,10 @@
     }
     // { domain, cvName, line } -> Promise<{ hook, cv, queued }>
     function addCvLine(args) {
-      var entry = { source: 'work-simulation', domain: args.domain, cvName: args.cvName, line: args.line, at: now() };
+      var entry = { source: SOURCE, domain: args.domain, cvName: args.cvName, line: args.line, at: now() };
       var queued = { source: entry.source, domain: entry.domain, line: entry.line, at: entry.at };
+      // an edition's CV Builder may want more of the line (CA Fresher Program: its title, the clause, the month)
+      if (args.extra && typeof args.extra === 'object') Object.keys(args.extra).forEach(function (k) { if (!(k in queued)) { queued[k] = args.extra[k]; entry[k] = args.extra[k]; } });
       // MSC site: the line goes to the Articleship CV only (the CV Builder's Articleship mode reads the account queue and
       // this device's queue when it opens). It is never written into cv_maker_data, the student's normal CV.
       var q = queueImport(queued);
@@ -291,7 +300,7 @@
   }
 
   return {
-    KEYS: KEYS, TOOL: TOOL, LIMIT: LIMIT, DOMAIN_IDS: DOMAIN_IDS,
+    KEYS: KEYS_A, TOOL: TOOL_A, LIMIT: LIMIT, DOMAIN_IDS: DOMAIN_IDS,
     createStore: createStore, fitState: fitState, sizeOf: sizeOf, upsertCertification: upsertCertification,
     plain: plain
   };

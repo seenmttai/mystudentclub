@@ -1,4 +1,5 @@
-/* MSC Articleship Program · Work Simulation UI (browser only): hash router and screens.
+/* MSC Articleship Program · Work Simulation UI (browser only): hash router and screens. Also the CA Fresher Program's
+   Job Simulations, through window.MSCWSEdition and the catalogue's `edition` (row 1.4).
    Needs ws-engine.js, ws-docs.js and ws-store.js loaded first. */
 (function () {
   'use strict';
@@ -6,12 +7,21 @@
   var root = document.getElementById('app');
   var live = document.getElementById('ws-live');
   var esc = D.esc;
-  var PREVIEW = /(?:^|[?&])preview=1(?:&|$)/.test(location.search);
+  // ?preview=1 shows unpublished levels (a builder's and a judge's check). The CA Fresher Program honours it only on a
+  // test host (this Mac, a Cloudflare preview), so a student never opens a level that is not published.
+  var PREVIEW = /(?:^|[?&])preview=1(?:&|$)/.test(location.search) &&
+    (!window.MSCWSEdition || /^(localhost|127\.0\.0\.1)$|\.pages\.dev$/.test(location.hostname));
   var HTML = document.documentElement;
   var CV_BUILDER = HTML.getAttribute('data-cv-builder') || '/cv-builder/?stage=articleship';
   var LOGIN_URL = HTML.getAttribute('data-login-url') || '/learning-management-system/';
   var JOIN_URL = HTML.getAttribute('data-join-url') || '/learning-management-system/';
-  var COURSE = 'msc-articleship-program';
+  // An edition (row 1.4, the CA Fresher Program's Job Simulations) sets window.MSCWSEdition before this file loads:
+  // { id, name, programme, course, store: { tool, keys, domainIds, source },
+  //   issueRecord(levelId, name), recordUrl(id), profileName() }. Without it, the Articleship Program's Work Simulation.
+  var ED = window.MSCWSEdition && typeof window.MSCWSEdition === 'object' ? window.MSCWSEdition : null;
+  var APP_NAME = ED && ED.name ? ED.name : 'Work Simulation';
+  var PROGRAMME = ED && ED.programme ? ED.programme : 'MSC Articleship Program';
+  var COURSE = ED && ED.course ? ED.course : 'msc-articleship-program';
   var DESKTOP = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : { matches: false };
 
   /* Tool text in Padam's voice and the house style (curly quotes, no exclamation marks). */
@@ -180,7 +190,11 @@
   function domain(id) { return E.domainById(app.cat, id); }
   function meta(id) { return E.levelMeta(app.cat, id); }
   function visible(metaRow) { return !!metaRow && (PREVIEW || metaRow.published); }
-  function display(metaRow) { return E.levelDisplay(domain(metaRow.domain), metaRow); }
+  // the CA Fresher Program's levels say their level: "Statutory Audit · Level 1 · Revenue: test of details and cut-off"
+  function display(metaRow) {
+    if (E.levelLines(app.cat)) { var dd = domain(metaRow.domain); return (dd ? dd.name + ' · ' : '') + 'Level\u00a0' + metaRow.number + ' · ' + metaRow.title; }
+    return E.levelDisplay(domain(metaRow.domain), metaRow);
+  }
   function people() {
     var w = app.world || {}, out = {};
     var list = Array.isArray(w.people) ? w.people : (w.people && typeof w.people === 'object' ? Object.keys(w.people).map(function (k) { var p = w.people[k]; if (p && !p.id) p.id = k; return p; }) : []);
@@ -344,7 +358,7 @@
   function render(isNav) {
     closeSheet(true);
     if (app.gated) { root.innerHTML = gateScreen(); return; }
-    if (!app.cat) { root.innerHTML = '<div class="loading">Opening Work Simulation…</div>'; return; }
+    if (!app.cat) { root.innerHTML = '<div class="loading">Opening ' + esc(APP_NAME) + '…</div>'; return; }
     var r = app.route, html;
     try {
       if (r.name === 'home') html = homeScreen();
@@ -670,27 +684,33 @@
     var link = el.parentNode;
     if (link) link.setAttribute('aria-label', 'My CV lines, ' + n + ' ' + plural(n, 'line', 'lines'));
   }
-  function setTitle(t) { document.title = (t ? t + ' | ' : '') + 'Work Simulation | MSC Articleship Program'; }
+  function setTitle(t) { document.title = (t ? t + ' | ' : '') + APP_NAME + ' | ' + PROGRAMME; }
 
   /* ------------------------------------------------------------------ common screens */
   function notFound() {
     setTitle('');
-    return '<div class="page"><div class="card err"><h1 class="screen-title" data-focus>This page is not here</h1><p>It may have moved.</p><a class="btn btn-primary" href="#/">Back to Work Simulation</a></div></div>';
+    return '<div class="page"><div class="card err"><h1 class="screen-title" data-focus>This page is not here</h1><p>It may have moved.</p><a class="btn btn-primary" href="#/">Back to ' + esc(APP_NAME) + '</a></div></div>';
   }
   function errorScreen() {
     setTitle('');
-    return '<div class="page"><div class="card err"><h1 class="screen-title" data-focus>This did not open</h1><p>Check your connection and try again.</p><a class="btn btn-primary" href="#/">Back to Work Simulation</a></div></div>';
+    return '<div class="page"><div class="card err"><h1 class="screen-title" data-focus>This did not open</h1><p>Check your connection and try again.</p><a class="btn btn-primary" href="#/">Back to ' + esc(APP_NAME) + '</a></div></div>';
   }
   function gateScreen() {
     setTitle('');
-    return '<div class="page"><div class="card gate">' + doodle('briefcase') + '<h1 class="screen-title" data-focus>Part of the MSC Articleship Program</h1>' +
-      '<p class="lead">Log in with the account you joined with to open Work Simulation.</p><div class="btn-row" style="justify-content:center">' +
+    return '<div class="page"><div class="card gate">' + doodle('briefcase') + '<h1 class="screen-title" data-focus>Part of the ' + esc(PROGRAMME) + '</h1>' +
+      '<p class="lead">Log in with the account you joined with to open ' + esc(APP_NAME) + '.</p><div class="btn-row" style="justify-content:center">' +
       '<a class="btn btn-primary" href="' + esc(LOGIN_URL) + '">Log in</a><a class="btn btn-secondary" href="' + esc(JOIN_URL) + '">Join</a></div></div></div>';
   }
 
   /* ------------------------------------------------------------------ home */
   function domainOrder() {
     var first = {};
+    if (E.levelLines(app.cat)) {
+      // CA Fresher Program: the programme's domain order, my domain first
+      var vis = {}; E.visibleLevels(app.cat, PREVIEW).forEach(function (l) { vis[l.domain] = true; });
+      var ds = (app.cat.domains || []).filter(function (d) { return vis[d.id]; });
+      return ds.filter(function (d) { return d.id === app.myDomain; }).concat(ds.filter(function (d) { return d.id !== app.myDomain; }));
+    }
     E.visibleLevels(app.cat, PREVIEW).forEach(function (l) { if (first[l.domain] === undefined) first[l.domain] = l.order; });
     return (app.cat.domains || []).filter(function (d) { return first[d.id] !== undefined; }).sort(function (a, b) {
       if (a.id === app.myDomain) return -1;
@@ -731,6 +751,7 @@
         '<a class="btn btn-primary btn-block" href="#/cv">My CV lines' + SVG.next + '</a></section>';
     }
     var cards = domainOrder().map(function (d) {
+      if (E.levelLines(app.cat)) return levelCard(d);
       var pr = E.domainProgress(app.cat, app.state, d.id, PREVIEW);
       var mine = d.id === app.myDomain;
       return '<a class="dcard' + (mine ? ' mine' : '') + '" href="#/d/' + esc(d.id) + '">' + (mine ? '<span class="mine-tag">My domain</span>' : '') +
@@ -740,10 +761,22 @@
         (pr.stars ? '<span class="d-stars" role="img" aria-label="' + pr.stars + ' ' + plural(pr.stars, 'star', 'stars') + '">' + starIcon() + pr.stars + '</span>' : '') +
         (pr.closed ? '<span class="closed-mini">File closed</span>' : '') + '</span>' + '<span class="chev">' + SVG.chev + '</span></a>';
     }).join('');
-    return '<div class="page wide"><section class="hero"><h1 class="vh">Work Simulation</h1>' +
+    return '<div class="page wide"><section class="hero"><h1 class="vh">' + esc(APP_NAME) + '</h1>' +
       '<p class="quote">' + esc(COPY.padam) + '</p><p class="quote-by">' + esc(COPY.padamBy) + '</p></section>' +
       '<div class="mydomain"><label for="my-domain">My domain</label><select id="my-domain" class="select" data-bind="my-domain">' + opts + '</select></div>' +
       nextCard + (cards ? '<h2 class="section-title">Domains</h2><div class="domain-grid">' + cards + '</div>' : '') + '</div>';
+  }
+
+  // CA Fresher Program: a domain's card names each level with its time and the stars earned (the hub's one list)
+  function levelCard(d) {
+    var mine = d.id === app.myDomain;
+    var rows = E.domainLevels(app.cat, d.id, PREVIEW).map(function (l) {
+      var st = ls(l.id), state = E.passed(st) ? 'Passed' : E.inProgress(st) ? 'In progress' : st && st.attempts ? 'Try again' : '';
+      return '<span class="lv-row"><span class="lv-n">Level ' + l.number + '</span><span class="lv-min">' + (l.minutes ? l.minutes + ' min' : '') + '</span>' +
+        (st && st.best && st.best.stars ? stars(st.best.stars) : '') + (state ? '<span class="lv-st">' + esc(state) + '</span>' : '') + '</span>';
+    }).join('');
+    return '<a class="dcard lv-card' + (mine ? ' mine' : '') + '" href="#/d/' + esc(d.id) + '">' + (mine ? '<span class="mine-tag">My domain</span>' : '') +
+      doodle(d.icon) + '<span class="d-name">' + esc(d.name) + '</span><span class="lv-rows">' + rows + '</span><span class="chev">' + SVG.chev + '</span></a>';
   }
 
   /* ------------------------------------------------------------------ domain */
@@ -767,7 +800,7 @@
         stages[st].push({ done: done, title: t.title, n: l.number });
       });
     });
-    var map = '<div class="stage-map workpaper" role="group" aria-label="Engagement map"><div class="stage-row">' + E.STAGES.map(function (s) {
+    var map = E.levelLines(app.cat) ? '' : '<div class="stage-map workpaper" role="group" aria-label="Engagement map"><div class="stage-row">' + E.STAGES.map(function (s) {
       var ts = stages[s], dn = ts.filter(function (x) { return x.done; }).length;
       // consistency pass round 1 (P04): a stage the domain has no task in reads as not part of this file, never as open work
       var cls = !ts.length ? 'none' : dn === ts.length ? 'done' : dn ? 'part' : '';
@@ -781,7 +814,7 @@
       if (E.passed(st)) chip = '<span class="chip passed">Passed</span>';
       else if (E.inProgress(st)) chip = '<span class="chip progress">In progress</span>';
       else if (st && st.attempts) chip = '<span class="chip retry">Try again</span>';
-      return '<li><a class="lrow" href="#/l/' + esc(l.id) + '"><span class="num" aria-hidden="true">' + l.number + '</span><span class="t">' + escTitle(l.title) + '</span>' +
+      return '<li><a class="lrow" href="#/l/' + esc(l.id) + '"><span class="num" aria-hidden="true">' + l.number + '</span><span class="t">' + (E.levelLines(app.cat) ? '<span class="vh">Level ' + l.number + ': </span>' : '') + escTitle(l.title) + '</span>' +
         '<span class="m"><span>' + (l.minutes ? l.minutes + ' min' : '') + '</span>' + (st && st.best ? stars(st.best.stars) : '') + '</span>' +
         '<span class="end">' + chip + '</span></a></li>';
     }).join('');
@@ -968,7 +1001,7 @@
       action = (st && st.best ? review : '') + '<button class="btn btn-primary grow" data-act="start">Start' + SVG.next + '</button>';
     }
     var html = '<div class="page">' + crumb('#/d/' + esc(m.domain), d ? d.name : 'Back') +
-      '<div><span class="tape">' + esc((d ? d.short || d.name : '') + ' ' + m.number) + '</span></div>' +
+      '<div><span class="tape">' + esc(E.levelLines(app.cat) ? 'Level ' + m.number : (d ? d.short || d.name : '') + ' ' + m.number) + '</span></div>' +
       '<h1 class="screen-title" data-focus>' + escTitle(lv.title || m.title) + '</h1>' +
       '<div class="intro-meta"><span>' + esc((lv.minutes || m.minutes) + ' min') + '</span><span>' + nTasks + ' ' + plural(nTasks, 'task', 'tasks') + '</span>' +
       (st && st.best ? stars(st.best.stars) + (st.best.passed ? '<span class="chip passed">Passed</span>' : '') : '') + '</div>' +
@@ -2556,8 +2589,7 @@
 
   /* ------------------------------------------------------------------ done: the line, CV, interview, second rep */
   function lineFor(lv, m, best) {
-    var d = domain(m.domain);
-    return d && best && best.clause ? E.buildLine(d.cvName, best.month, best.clause) : null;
+    return E.levelLine(app.cat, m, best);
   }
   // addLine: the domain line Add to my CV writes; copyLine: what Copy copies (the same domain line on every screen)
   function cvButtons(domainId, addLine, copyLine, key) {
@@ -2594,9 +2626,46 @@
       // for-1 round 3 (editor optional): a domain with one level offers no second level to pick ("or your best two" read
       // oddly under forensic's only line); the rule is said for that domain instead
       '<p class="rule-line">' + (E.domainLevels(app.cat, m.domain, PREVIEW).length === 1 ? esc(COPY.oneLineSolo.replace('{d}', d.short || d.name)) : esc(COPY.oneLine)) + '<a href="#/cv">My CV lines</a>.</p>' +
+      recordSection(lv, m, best) +
       (qa ? '<h2 class="section-title">They will ask you</h2>' + qa : '') + secondRep(d) +
       '<div class="btn-row" style="margin-top:22px"><a class="btn btn-secondary" href="#/l/' + esc(lv.id) + '/sample">' + SVG.print + 'Print work sample</a>' +
       (nxt ? '<a class="btn btn-primary" href="#/l/' + esc(nxt.id) + '">Next level' + SVG.next + '</a>' : '<a class="btn btn-primary" href="#/cv">My CV lines' + SVG.next + '</a>') + '</div></section>';
+  }
+
+  /* ------------------------------------------------------------------ completion record (CA Fresher Program) */
+  function recordOf(levelId) { var r = app.state.records && app.state.records[levelId]; return r && r.id ? r : null; }
+  function recordUrl(id) { return ED && typeof ED.recordUrl === 'function' ? ED.recordUrl(id) : ''; }
+  function recordSection(lv, m, best) {
+    if (!ED || typeof ED.issueRecord !== 'function' || !best || !best.passed) return '';
+    var rec = recordOf(lv.id), C = COPY;
+    if (rec) {
+      var url = recordUrl(rec.id);
+      return '<section class="card record" id="record" aria-labelledby="rec-t"><h2 class="section-title" id="rec-t">' + esc(C.recordTitle) + '</h2>' +
+        '<p class="meta">' + esc(C.recordSays) + '</p><p class="rec-url"><a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(url.replace(/^https?:\/\//, '')) + '</a></p>' +
+        '<div class="btn-row"><button class="btn btn-secondary" data-act="copy" data-key="rec:' + esc(lv.id) + '" data-text="' + esc(url) + '">' + SVG.copy + (app.ui.copied === 'rec:' + lv.id ? 'Copied' : 'Copy link') + '</button>' +
+        '<a class="btn btn-secondary" href="' + esc(url) + '" target="_blank" rel="noopener">Open' + SVG.next + '</a></div></section>';
+    }
+    var name = app.ui.recName !== undefined ? app.ui.recName : (app.state.sampleName || app.profileName || '');
+    var busy = app.ui.recBusy === lv.id;
+    return '<section class="card record" id="record" aria-labelledby="rec-t"><h2 class="section-title" id="rec-t">' + esc(C.recordTitle) + '</h2>' +
+      '<p class="meta">' + esc(C.recordAsk) + '</p><div class="name-row"><label class="f-label" for="rec-name">' + esc(C.recordName) + '</label>' +
+      '<input id="rec-name" type="text" maxlength="60" autocomplete="name" placeholder="Your name" value="' + esc(name) + '" data-bind="rec-name"></div>' +
+      '<button class="btn btn-primary" data-act="make-record" data-level="' + esc(lv.id) + '"' + (busy ? ' disabled' : '') + '>' + esc(busy ? C.recordBusy : C.recordMake) + '</button></section>';
+  }
+  function makeRecord(levelId) {
+    var name = String(app.ui.recName !== undefined ? app.ui.recName : (app.state.sampleName || app.profileName || '')).replace(/\s+/g, ' ').trim();
+    if (!/^[\p{L}][\p{L}\p{M} .'’-]{1,58}[\p{L}.]$/u.test(name)) { showToast(COPY.recordBadName); var inp = $('#rec-name'); if (inp) inp.focus(); return; }
+    app.ui.recBusy = levelId; softRender();
+    Promise.resolve().then(function () { return ED.issueRecord(levelId, name); }).then(function (r) {
+      app.ui.recBusy = null;
+      if (!r || typeof r.id !== 'string') throw new Error('no record');
+      var s = E.normalizeState(JSON.parse(JSON.stringify(app.state)));
+      s.records = s.records || {};
+      s.records[levelId] = { id: r.id, name: name, on: String(r.on || ''), at: Date.now() };
+      s.updatedAt = Date.now();
+      commit(s, { now: true });
+      softRender(); announce(COPY.recordDone); showToast(COPY.recordDone);
+    }).catch(function () { app.ui.recBusy = null; softRender(); announce(COPY.recordFail); showToast(COPY.recordFail); });
   }
 
   /* ------------------------------------------------------------------ My CV lines */
@@ -2608,7 +2677,7 @@
     var list = cvDomains();
     if (!list.length) {
       var nxt = E.nextLevel(app.cat, app.state, app.myDomain, PREVIEW);
-      return '<div class="page">' + crumb('#/', 'Work Simulation') + '<h1 class="screen-title" data-focus>My CV lines</h1><div class="card empty"><p>Pass a level and its CV line appears here, with your own numbers in it.</p>' +
+      return '<div class="page">' + crumb('#/', APP_NAME) + '<h1 class="screen-title" data-focus>My CV lines</h1><div class="card empty"><p>Pass a level and its CV line appears here, with your own numbers in it.</p>' +
         (nxt ? '<a class="btn btn-primary" href="#/l/' + esc(nxt.id) + '">' + (ls(nxt.id) && ls(nxt.id).attempts ? 'Try again: ' : 'Start ') + esc(display(nxt)) + '</a>' : '') + '</div></div>';
     }
     var cards = list.map(function (d) {
@@ -2622,10 +2691,10 @@
           '<span class="o-text"><b>' + escTitle(x.meta.number + ' · ' + x.meta.title) + '</b><br><span class="meta">' + esc(x.best.month || '') + '</span> ' + stars(x.best.stars) + '</span></label>';
       }).join('');
       return '<section class="card cvcard" aria-labelledby="cv-' + esc(d.id) + '"><div class="cv-top">' + doodle(d.icon) + '<h2 id="cv-' + esc(d.id) + '">' + esc(d.name) + '</h2></div>' +
-        (passed.length > 1 ? '<p class="pick-note">' + esc(COPY.pickNote) + '</p><div class="opts cv-picks">' + rows + '</div>' : '') +
+        (passed.length > 1 && !E.levelLines(app.cat) ? '<p class="pick-note">' + esc(COPY.pickNote) + '</p><div class="opts cv-picks">' + rows + '</div>' : '') +
         (line ? '<div class="sticky"><p class="line-text">' + escLine(line) + '</p></div>' + cvButtons(d.id, line, line, 'cv:' + d.id) : '') + '</section>';
     }).join('');
-    return '<div class="page">' + crumb('#/', 'Work Simulation') + '<h1 class="screen-title" data-focus>My CV lines</h1><p class="lead">' + esc(COPY.cvRule) + '</p>' + cards + '</div>';
+    return '<div class="page">' + crumb('#/', APP_NAME) + '<h1 class="screen-title" data-focus>My CV lines</h1><p class="lead">' + esc(COPY.cvRule) + '</p>' + cards + '</div>';
   }
 
   /* ------------------------------------------------------------------ work sample (one A4 page) */
@@ -2638,18 +2707,20 @@
     if (!data) { var to = reviewData(lv) ? '#/l/' + lv.id + '/review' : '#/l/' + lv.id; setTimeout(function () { go(to, true); }, 0); return null; }
     setTitle('Work sample · ' + display(m));
     var d = domain(m.domain), res = data.res, answers = data.answers;
-    var line = res.passed && res.clause ? E.buildLine(d.cvName, res.month, res.clause) : null;
+    var line = res.passed && res.clause ? E.levelLine(app.cat, m, res) : null;
+    var rec = recordOf(lv.id);
     var c = lv.case || {};
     var name = app.state.sampleName || '';
     var tasks = (lv.tasks || []).map(function (t, i) { return '<h2>Task ' + (i + 1) + ' · ' + escTitle(t.title) + ' <span style="font-weight:600;color:#5B6474">(' + esc(t.stage || '') + ')</span></h2>' + sampleTask(lv, t, answers[t.id]); }).join('');
     // the logo file's own SVG is inlined once fetched (it prints in every engine; an <img> SVG can drop out of a
     // headless print), else the same file as an image
     var logo = app.logoSvg ? '<span class="sh-logo" role="img" aria-label="My Student Club">' + app.logoSvg + '</span>' : '<img src="img/logo/msc-logo-horizontal-colour.svg" alt="My Student Club">';
-    var sheet = '<div class="sheet" id="sheet"><div class="sh-head">' + logo + '<div class="sh-t">MSC Articleship Program | Work Simulation work sample</div></div>' +
+    var sheet = '<div class="sheet" id="sheet"><div class="sh-head">' + logo + '<div class="sh-t">' + esc(PROGRAMME) + ' | ' + esc(ED ? 'Job Simulation' : 'Work Simulation') + ' work sample</div></div>' +
       '<h1>' + escTitle(display(m)) + '</h1><div class="sh-meta"><span><b>Client (fictional):</b> ' + esc(String(c.client || '').split(', ')[0]) + '</span>' + (c.period ? '<span><b>Period:</b> ' + escText(c.period) + '</span>' : '') +
       '<span class="sh-by"><b>Prepared by:</b> ' + (name ? esc(name) : '______________________') + '</span><span><b>Month:</b> ' + esc(res.month || E.monthLabel(res.at || Date.now())) + '</span>' +
       '<span><b>Auto-checked:</b> ' + E.pctShown(res.accuracy) + '% right</span></div>' + tasks +
       (line ? '<div class="sh-line"><span class="k">CV line earned</span>' + escLine(line) + '</div>' : '') +
+      (rec ? '<div class="sh-line sh-rec"><span class="k">Completion record</span>' + esc(recordUrl(rec.id).replace(/^https?:\/\//, '')) + '</div>' : '') +
       '<div class="sh-foot"><span>CA Padam Bhansali | My Student Club</span><span>mystudentclub.com</span></div></div>';
     return '<div class="page sample-page">' + crumb('#/l/' + esc(lv.id) + '/review', 'Review') + '<h1 class="screen-title" data-focus>Work sample</h1>' +
       '<div class="sample-tools"><div class="name-row"><label class="f-label" for="sample-name">Prepared by</label><input id="sample-name" type="text" maxlength="60" autocomplete="name" placeholder="Your name" value="' + esc(name) + '" data-bind="sample-name"></div>' +
@@ -3137,7 +3208,18 @@
     var line = E.domainLine(app.cat, app.state, domainId, PREVIEW);
     if (!line) return;
     app.ui.adding = domainId; softRender();
-    app.store.addCvLine({ domain: domainId, cvName: d.cvName, line: line }).then(function (res) {
+    var args = { domain: domainId, cvName: d.cvName, line: line };
+    if (E.levelLines(app.cat)) {
+      // the CA Fresher Program's CV Builder takes the title, the clause and the month apart (its "Projects and Job
+      // Simulations" entry), and the full line for anything that shows it whole
+      var pick = E.cvPicks(app.cat, app.state, domainId, PREVIEW)[0], pm = pick ? meta(pick) : null, pb = pick ? (ls(pick) || {}).best : null;
+      if (pm && pb && pb.clause) {
+        var rec = recordOf(pick);
+        args = { domain: domainId, cvName: d.cvName, line: E.capFirst(String(pb.clause).replace(/[\s.]+$/, '')) + '.',
+          extra: { title: d.cvName + ', Level ' + pm.number, month: pb.month, full: line, level: pick, verify: rec ? recordUrl(rec.id) : undefined } };
+      }
+    }
+    app.store.addCvLine(args).then(function (res) {
       app.ui.adding = null;
       // consistency pass round 1 (I03): the line counts as added only when a site hook took it or cv_maker_data was
       // written; a CV that cannot be read (skipped) or a write that failed (storage full or blocked) keeps the Add
@@ -3340,6 +3422,7 @@
         copyText(text).then(function () { app.ui.copied = ck; softRender(); announce('Copied'); setTimeout(function () { if (app.ui.copied === ck) { app.ui.copied = null; softRender(); } }, 2000); }, function () { showToast('Select the line and copy it'); });
         break;
       case 'add-cv': addCv(b.getAttribute('data-domain')); break;
+      case 'make-record': makeRecord(b.getAttribute('data-level')); break;
       case 'sx': pageTable(b); break;
       case 'to-fields':
         var fp = $('#fields');
@@ -3372,6 +3455,7 @@
       app.store.setDomain(app.myDomain);
       softRender(); return;
     }
+    if (el.getAttribute('data-bind') === 'rec-name') { app.ui.recName = el.value.slice(0, 60); return; }
     if (el.getAttribute('data-bind') === 'sample-name') {
       var s = E.normalizeState(JSON.parse(JSON.stringify(app.state)));
       s.sampleName = el.value.slice(0, 60); s.updatedAt = Date.now();
@@ -3605,7 +3689,10 @@
   function boot() {
     dropServiceWorkers();
     loadLogo();
-    app.store = S.createStore({ global: window });
+    app.store = S.createStore(ED && ED.store ? { global: window, edition: ED.store } : { global: window });
+    if (ED && typeof ED.profileName === 'function') {
+      Promise.resolve().then(function () { return ED.profileName(); }).then(function (n) { if (typeof n === 'string' && n.trim()) { app.profileName = n.trim().slice(0, 60); if (app.route.name === 'review') softRender(); } }, function () {});
+    }
     // the page's first history entry is marked, so a walk back past stale task entries (workScreen) stops there
     try { history.replaceState({ wsBoot: 1 }, '', location.href); } catch (e) { /* ignore */ }
     app.state = app.store.loadLocal();
@@ -3616,6 +3703,9 @@
     render(true);
     Promise.all([fetchJSON('data/catalogue.json'), fetchJSON('data/world.json').catch(function () { return {}; })]).then(function (res) {
       app.cat = res[0]; app.world = res[1] || {};
+      // an edition's own words (CA Fresher Program: the hero, the CV rule, the completion record) replace the defaults
+      var ec = E.editionOf(app.cat);
+      if (ec && ec.copy && typeof ec.copy === 'object') Object.keys(ec.copy).forEach(function (k) { if (typeof ec.copy[k] === 'string') COPY[k] = ec.copy[k]; });
       render(true);
       checkGate();
       app.store.onRemote(adoptRemote);

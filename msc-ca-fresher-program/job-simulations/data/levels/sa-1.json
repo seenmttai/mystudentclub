@@ -1,0 +1,1039 @@
+{
+  "id": "sa-1",
+  "domain": "sa",
+  "number": 1,
+  "title": "Revenue: test of details and cut-off",
+  "minutes": 70,
+  "learn": [
+    "Why dispatch evidence beats invoice dates on cut-off",
+    "How to compute materiality and clearly trivial thresholds",
+    "How to quantify a revenue reversal’s net PBT effect"
+  ],
+  "do": [
+    "Vouch six year-end sales invoices against dispatch papers",
+    "Compute materiality and the net cut-off adjustment",
+    "Write the revenue cut-off working-paper conclusion"
+  ],
+  "case": {
+    "role": "Audit associate, Assurance (a simulation)",
+    "client": "Agnika Appliances Limited, a listed appliance maker in Coimbatore",
+    "team": "Devyani Kelkar (AM), Anirudh Narasimhan (Senior Manager), Meher Daruwala (Partner)",
+    "goal": "Test year-end revenue cut-off, weigh misstatements against materiality and close the working paper",
+    "period": "Year ended 31 March 2030 (FY 2029–30, worked on standards in force today)",
+    "where": "Coimbatore plant audit room, final audit (8 to 26 April 2030)"
+  },
+  "brief": {
+    "from": "devyani",
+    "time": "9:15 am",
+    "messages": [
+      "Six year-end invoices are in the pack with their gate passes, GRNs and shipping papers. Show me the dispatch paper, not the invoice.",
+      "Work out materiality from draft PBT first, then check what the cut-off errors do to revenue and profit before Anirudh reviews."
+    ]
+  },
+  "documents": [
+    {
+      "id": "memo-plan",
+      "type": "letter",
+      "style": "memo",
+      "title": "Audit planning memo · Revenue & materiality",
+      "tab": "Planning memo",
+      "letterhead": "Gokarn Varadarajan & Co LLP · Assurance",
+      "from": "anirudh",
+      "to": "devyani",
+      "date": "08-04-2030",
+      "ref": "GV/AGN/29-30/PM-01",
+      "subject": "FY 2029–30 materiality and revenue cut-off scope",
+      "body": [
+        "This simulation is set in FY 2029–30 and worked on the law and standards in force today.",
+        "## Materiality policy (listed manufacturer)",
+        "- Benchmark: Draft profit before tax of ₹23,421 lakh (₹234.21 crore).",
+        "- Overall materiality: 5% of draft profit before tax, rounded down to the nearest ₹10 lakh.",
+        "- Performance materiality: 75% of overall materiality, rounded down to the nearest ₹10 lakh.",
+        "- Clearly trivial threshold: 5% of overall materiality, rounded to the nearest ₹1 lakh.",
+        "## Agnika Appliances revenue recognition policy (Ind AS 115)",
+        "- General trade dealers (ex-works): control passes when goods leave the factory gate against an outbound gate pass.",
+        "- Modern trade chains: control passes on physical delivery at the buyer’s distribution centre.",
+        "- E-commerce marketplaces: control passes when the marketplace warehouse issues its goods-received note.",
+        "- FOB exports: control passes when goods are loaded on board, evidenced by the bill of lading date.",
+        "## Cost of goods sold on cut-off reversals",
+        "If a sale is reversed out of FY 2029–30, restore finished goods inventory at cost: ₹131 lakh for mixer-grinders (CBE/2930/118842), ₹98 lakh for induction cooktops (HSR/2930/064417), and ₹72 lakh for wet grinders (EXP/2930/002306). Domestic GST already deposited moves to balances with government authorities."
+      ],
+      "sign": {
+        "name": "Anirudh Narasimhan",
+        "role": "Senior Manager, Assurance"
+      }
+    },
+    {
+      "id": "reg-sales",
+      "type": "table",
+      "style": "register",
+      "title": "Sampled year-end sales register · 29–30 March 2030",
+      "tab": "Sales register",
+      "company": {
+        "name": "Agnika Appliances Limited",
+        "address": "Agnika House, 114 Avinashi Road, Peelamedu, Coimbatore 641004, Tamil Nadu"
+      },
+      "subtitle": "Extract of six sampled invoices near 31 March 2030 (₹ lakh)",
+      "period": "29-Mar-2030 to 30-Mar-2030",
+      "columns": [
+        {
+          "key": "inv",
+          "label": "Invoice No.",
+          "mono": true
+        },
+        {
+          "key": "date",
+          "label": "Inv. Date",
+          "format": "date"
+        },
+        {
+          "key": "customer",
+          "label": "Customer"
+        },
+        {
+          "key": "channel",
+          "label": "Channel / Terms"
+        },
+        {
+          "key": "taxable",
+          "label": "Taxable (₹ lakh)",
+          "format": "num"
+        },
+        {
+          "key": "gst",
+          "label": "GST (₹ lakh)",
+          "format": "num"
+        },
+        {
+          "key": "total",
+          "label": "Total (₹ lakh)",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "_id": "s1",
+          "inv": "CBE/2930/118906",
+          "date": "30-03-2030",
+          "customer": "Gandhipuram Kitchen Mart",
+          "channel": "General trade · Ex-works",
+          "taxable": 42,
+          "gst": 7.56,
+          "total": 49.56
+        },
+        {
+          "_id": "s2",
+          "inv": "CBE/2930/118842",
+          "date": "30-03-2030",
+          "customer": "Bazaarpeth Online Services Private Limited",
+          "channel": "E-commerce · Warehouse GRN",
+          "taxable": 200,
+          "gst": 36.0,
+          "total": 236.0
+        },
+        {
+          "_id": "s3",
+          "inv": "HSR/2930/064431",
+          "date": "30-03-2030",
+          "customer": "Anna Salai Appliance Traders",
+          "channel": "General trade · Ex-works",
+          "taxable": 38,
+          "gst": 6.84,
+          "total": 44.84
+        },
+        {
+          "_id": "s4",
+          "inv": "HSR/2930/064417",
+          "date": "30-03-2030",
+          "customer": "Navaratna Hypermarkets Limited",
+          "channel": "Modern trade · Buyer DC",
+          "taxable": 150,
+          "gst": 27.0,
+          "total": 177.0
+        },
+        {
+          "_id": "s5",
+          "inv": "BDI/2930/041277",
+          "date": "30-03-2030",
+          "customer": "Chickpet Home Needs Agencies",
+          "channel": "General trade · Ex-works",
+          "taxable": 30,
+          "gst": 1.5,
+          "total": 31.5
+        },
+        {
+          "_id": "s6",
+          "inv": "EXP/2930/002306",
+          "date": "29-03-2030",
+          "customer": "Al Yasmeen Home Trading LLC",
+          "channel": "Export · FOB Chennai",
+          "taxable": 110,
+          "gst": 0.0,
+          "total": 110.0
+        },
+        {
+          "_class": "total",
+          "inv": "Sample total",
+          "date": "",
+          "customer": "",
+          "channel": "",
+          "taxable": 570,
+          "gst": 78.9,
+          "total": 648.9
+        }
+      ],
+      "notes": [
+        "All six invoices are booked in FY 2029–30 revenue in the draft trial balance.",
+        "Cookware (BDI/2930/041277) carries 5% GST; mixer-grinders and induction cooktops carry 18% GST; exports under LUT carry nil GST."
+      ]
+    },
+    {
+      "id": "card-s1",
+      "type": "card",
+      "style": "slip",
+      "title": "CBE/2930/118906 · Dispatch & gate pass",
+      "tab": "Dispatch",
+      "issuer": "Agnika Appliances Limited · Coimbatore Plant",
+      "number": "GP-CBE-2930-9841",
+      "fields": [
+        {
+          "label": "Invoice",
+          "value": "CBE/2930/118906 dated 30-03-2030 (last invoice of CBE series in FY 2029–30)"
+        },
+        {
+          "label": "Customer",
+          "value": "Gandhipuram Kitchen Mart, Coimbatore (GSTIN 33XCKFG1693Z1ZK)"
+        },
+        {
+          "label": "Contract terms",
+          "value": "Ex-works Coimbatore factory gate; 45 days credit"
+        },
+        {
+          "label": "Goods & value",
+          "value": "Mixer-grinders · Taxable ₹42.00 lakh · CGST/SGST ₹7.56 lakh · Total ₹49.56 lakh"
+        },
+        {
+          "label": "Gate register",
+          "value": "Vehicle TN37 DQ 4182 cleared security gate at 18:40 on Saturday 30-03-2030"
+        },
+        {
+          "label": "E-way bill & LR",
+          "value": "Lorry receipt dated 30-03-2030; buyer’s transporter signed receipt at gate"
+        }
+      ]
+    },
+    {
+      "id": "card-s2",
+      "type": "card",
+      "style": "slip",
+      "title": "CBE/2930/118842 · Dispatch & marketplace GRN",
+      "tab": "Dispatch",
+      "issuer": "Agnika Appliances Limited · Coimbatore Plant",
+      "number": "GP-CBE-2930-9849",
+      "fields": [
+        {
+          "label": "Invoice",
+          "value": "CBE/2930/118842 dated 30-03-2030"
+        },
+        {
+          "label": "Customer",
+          "value": "Bazaarpeth Online Services Private Limited, Bengaluru (GSTIN 29UNSCB9656R1ZX)"
+        },
+        {
+          "label": "Contract terms",
+          "value": "Delivered at marketplace warehouse (Bhiwandi); title passes on warehouse GRN"
+        },
+        {
+          "label": "Goods & value",
+          "value": "Mixer-grinders · Taxable ₹200.00 lakh · IGST ₹36.00 lakh · Total ₹236.00 lakh"
+        },
+        {
+          "label": "Movement dates",
+          "value": "E-way bill 30-03-2030; truck left Coimbatore 31-03-2030"
+        },
+        {
+          "label": "Warehouse GRN",
+          "value": "Bazaarpeth Bhiwandi Hub GRN #BP-40182 dated 03-04-2030"
+        }
+      ],
+      "annotations": [
+        {
+          "kind": "hand",
+          "text": "GRN dated 3 April",
+          "color": "red",
+          "at": "bottom-right"
+        }
+      ]
+    },
+    {
+      "id": "card-s3",
+      "type": "card",
+      "style": "slip",
+      "title": "HSR/2930/064431 · Dispatch & gate pass",
+      "tab": "Dispatch",
+      "issuer": "Agnika Appliances Limited · Hosur Plant",
+      "number": "GP-HSR-2930-5519",
+      "fields": [
+        {
+          "label": "Invoice",
+          "value": "HSR/2930/064431 dated 30-03-2030 (last invoice of HSR series in FY 2029–30)"
+        },
+        {
+          "label": "Customer",
+          "value": "Anna Salai Appliance Traders, Chennai (GSTIN 33VQGFA6250Q1ZQ)"
+        },
+        {
+          "label": "Contract terms",
+          "value": "Ex-works Hosur factory gate; 45 days credit"
+        },
+        {
+          "label": "Goods & value",
+          "value": "Induction cooktops · Taxable ₹38.00 lakh · CGST/SGST ₹6.84 lakh · Total ₹44.84 lakh"
+        },
+        {
+          "label": "Gate register",
+          "value": "Vehicle TN70 M 8821 exited Hosur gate at 17:15 on 30-03-2030"
+        },
+        {
+          "label": "Delivery",
+          "value": "Reached dealer godown in Chennai on 01-04-2030"
+        }
+      ]
+    },
+    {
+      "id": "card-s4",
+      "type": "card",
+      "style": "slip",
+      "title": "HSR/2930/064417 · Dispatch & delivery proof",
+      "tab": "Dispatch",
+      "issuer": "Agnika Appliances Limited · Hosur Plant",
+      "number": "GP-HSR-3031-0014",
+      "fields": [
+        {
+          "label": "Invoice",
+          "value": "HSR/2930/064417 dated 30-03-2030"
+        },
+        {
+          "label": "Customer",
+          "value": "Navaratna Hypermarkets Limited, Bengaluru (GSTIN 29WBKCN6122D1ZU)"
+        },
+        {
+          "label": "Contract terms",
+          "value": "Modern trade · Delivered at buyer’s distribution centre"
+        },
+        {
+          "label": "Goods & value",
+          "value": "Induction cooktops · Taxable ₹150.00 lakh · IGST ₹27.00 lakh · Total ₹177.00 lakh"
+        },
+        {
+          "label": "Gate register",
+          "value": "Vehicle KA01 AG 7740 exited Hosur plant gate on 02-04-2030 at 09:20"
+        },
+        {
+          "label": "Proof of delivery",
+          "value": "Buyer’s Bengaluru DC stamped delivery challan on 03-04-2030"
+        }
+      ]
+    },
+    {
+      "id": "card-s5",
+      "type": "card",
+      "style": "slip",
+      "title": "BDI/2930/041277 · Dispatch & gate pass",
+      "tab": "Dispatch",
+      "issuer": "Agnika Appliances Limited · Baddi Plant",
+      "number": "GP-BDI-2930-3109",
+      "fields": [
+        {
+          "label": "Invoice",
+          "value": "BDI/2930/041277 dated 30-03-2030 (last invoice of BDI series in FY 2029–30)"
+        },
+        {
+          "label": "Customer",
+          "value": "Chickpet Home Needs Agencies, Bengaluru (GSTIN 29YJHFC3185N1ZP)"
+        },
+        {
+          "label": "Contract terms",
+          "value": "Ex-works Baddi factory gate; 45 days credit"
+        },
+        {
+          "label": "Goods & value",
+          "value": "Tri-ply cookware · Taxable ₹30.00 lakh · IGST ₹1.50 lakh · Total ₹31.50 lakh"
+        },
+        {
+          "label": "Gate register",
+          "value": "Vehicle HP12 K 6044 exited Baddi gate at 16:05 on 30-03-2030"
+        },
+        {
+          "label": "E-way bill & LR",
+          "value": "E-way bill active 30-03-2030; buyer assumed transit risk from factory gate"
+        }
+      ]
+    },
+    {
+      "id": "card-s6",
+      "type": "card",
+      "style": "slip",
+      "title": "EXP/2930/002306 · Export shipping pack",
+      "tab": "Export pack",
+      "issuer": "Agnika Appliances Limited · Exports (Coimbatore)",
+      "number": "BL-CHN-300404-819",
+      "fields": [
+        {
+          "label": "Invoice",
+          "value": "EXP/2930/002306 dated 29-03-2030"
+        },
+        {
+          "label": "Customer",
+          "value": "Al Yasmeen Home Trading LLC, Dubai, UAE (Export under LUT, nil GST)"
+        },
+        {
+          "label": "Contract terms",
+          "value": "FOB Chennai Port; 90 days credit"
+        },
+        {
+          "label": "Goods & value",
+          "value": "Wet grinders · Taxable ₹110.00 lakh · GST ₹0.00 lakh · Total ₹110.00 lakh"
+        },
+        {
+          "label": "Port milestones",
+          "value": "Container stuffed 29-03-2030; shipping bill filed 30-03-2030"
+        },
+        {
+          "label": "Bill of lading",
+          "value": "On-board Bill of Lading dated 04-04-2030 (vessel rolled over from 31 March)"
+        }
+      ]
+    },
+    {
+      "id": "mail-elango",
+      "type": "letter",
+      "style": "email",
+      "title": "Email from Elango Murugesan · March-end dispatches",
+      "tab": "Logistics mail",
+      "from": "elango",
+      "to": "devyani",
+      "date": "09-04-2030",
+      "subject": "Re: Year-end gate passes and vessel roll-over",
+      "body": [
+        "Devyani,",
+        "Confirming what our dispatch logs show for the last two days of March (31 March was a Sunday):",
+        "1. All three ex-works dealer trucks (CBE/2930/118906, HSR/2930/064431, BDI/2930/041277) cleared the plant gates on Saturday 30 March before 7 pm. Transit after the gate is on the dealer’s account.",
+        "2. For HSR/2930/064417, sales billed Navaratna on 30 March to close the monthly quota, but the Hosur dock was full and the lorry only moved out on 2 April.",
+        "3. For EXP/2930/002306, the feeder vessel at Chennai slipped four days, so the on-board bill of lading carries 4 April."
+      ],
+      "sign": {
+        "name": "Elango Murugesan",
+        "role": "Head, Logistics and Dispatch"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Vouch the year-end sales invoices for cut-off",
+      "prompt": "Check each of the six year-end invoices against the revenue policy and dispatch papers. Mark whether the sale belongs in FY 2029–30 or is a cut-off exception.",
+      "hints": [
+        "Match each invoice’s customer channel to the revenue policy in the planning memo before looking at the date.",
+        "Ex-works sales pass control at the factory gate; modern trade, e-commerce and FOB exports pass control later."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "memo-plan",
+        "reg-sales",
+        "mail-elango"
+      ],
+      "fields": [
+        {
+          "id": "verdict",
+          "kind": "choice",
+          "label": "Audit call",
+          "gate": true,
+          "options": [
+            {
+              "id": "ok",
+              "label": "Valid FY 2029–30 sale"
+            },
+            {
+              "id": "exception",
+              "label": "Cut-off exception"
+            }
+          ]
+        },
+        {
+          "id": "reason",
+          "kind": "choice",
+          "label": "Why is it an exception?",
+          "showIf": {
+            "verdict": "exception"
+          },
+          "options": [
+            {
+              "id": "ecom_grn",
+              "label": "Marketplace warehouse GRN issued in April",
+              "short": "e-commerce GRN"
+            },
+            {
+              "id": "dc_delivery",
+              "label": "Dispatched and delivered to modern-trade DC in April",
+              "short": "modern-trade DC"
+            },
+            {
+              "id": "fob_bl",
+              "label": "FOB export bill of lading dated in April",
+              "short": "FOB bill of lading"
+            }
+          ]
+        },
+        {
+          "id": "period",
+          "kind": "choice",
+          "label": "Period revenue belongs to",
+          "options": [
+            {
+              "id": "fy2930",
+              "label": "FY 2029–30"
+            },
+            {
+              "id": "fy3031",
+              "label": "FY 2030–31"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "i1",
+          "label": "CBE/2930/118906 · Gandhipuram Kitchen Mart",
+          "short": "CBE/118906",
+          "amount": 42,
+          "docs": [
+            "card-s1"
+          ],
+          "answer": {
+            "verdict": "ok",
+            "period": "fy2930"
+          },
+          "note": "Ex-works general-trade sale. Truck exited Coimbatore gate on 30 March, so control passed in FY 2029–30."
+        },
+        {
+          "id": "i2",
+          "label": "CBE/2930/118842 · Bazaarpeth Online Services",
+          "short": "CBE/118842",
+          "amount": 200,
+          "docs": [
+            "card-s2"
+          ],
+          "answer": {
+            "verdict": "exception",
+            "reason": "ecom_grn",
+            "period": "fy3031"
+          },
+          "note": "E-commerce sale where title passes on warehouse GRN. Bhiwandi hub issued GRN on 3 April, so ₹200 lakh belongs to FY 2030–31."
+        },
+        {
+          "id": "i3",
+          "label": "HSR/2930/064431 · Anna Salai Appliance Traders",
+          "short": "HSR/064431",
+          "amount": 38,
+          "docs": [
+            "card-s3"
+          ],
+          "answer": {
+            "verdict": "ok",
+            "period": "fy2930"
+          },
+          "note": "Ex-works dealer dispatch. Truck cleared Hosur gate on 30 March; reaching Chennai on 1 April does not defer an ex-works sale."
+        },
+        {
+          "id": "i4",
+          "label": "HSR/2930/064417 · Navaratna Hypermarkets",
+          "short": "HSR/064417",
+          "amount": 150,
+          "docs": [
+            "card-s4"
+          ],
+          "answer": {
+            "verdict": "exception",
+            "reason": "dc_delivery",
+            "period": "fy3031"
+          },
+          "note": "Modern-trade sale billed on 30 March, but lorry exited Hosur on 2 April and reached the DC on 3 April. Reverse ₹150 lakh."
+        },
+        {
+          "id": "i5",
+          "label": "BDI/2930/041277 · Chickpet Home Needs Agencies",
+          "short": "BDI/041277",
+          "amount": 30,
+          "docs": [
+            "card-s5"
+          ],
+          "answer": {
+            "verdict": "ok",
+            "period": "fy2930"
+          },
+          "note": "Ex-works Baddi dispatch cleared the factory gate on 30 March with buyer’s transit risk. Valid FY 2029–30 revenue."
+        },
+        {
+          "id": "i6",
+          "label": "EXP/2930/002306 · Al Yasmeen Home Trading",
+          "short": "EXP/002306",
+          "amount": 110,
+          "docs": [
+            "card-s6"
+          ],
+          "answer": {
+            "verdict": "exception",
+            "reason": "fob_bl",
+            "period": "fy3031"
+          },
+          "note": "FOB export transfers control on board the vessel. Bill of lading is dated 4 April after vessel roll-over; reverse ₹110 lakh."
+        }
+      ],
+      "weight": 5
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Review",
+      "title": "Compute materiality and the proposed cut-off adjustment",
+      "prompt": "Compute the firm’s materiality figures from draft profit before tax and summarise the net profit-before-tax impact of the cut-off exceptions (all figures in ₹ lakh).",
+      "hints": [
+        "Overall materiality is 5% of ₹23,421 lakh rounded down to ₹10 lakh; performance materiality is 75% of overall, rounded down to ₹10 lakh.",
+        "Net PBT impact equals restored inventory cost minus reversed revenue (enter a negative figure for a reduction in profit)."
+      ],
+      "docs": [
+        "memo-plan",
+        "reg-sales"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "Audit working line"
+        },
+        {
+          "key": "val",
+          "label": "Amount (₹ lakh)",
+          "format": "num",
+          "signed": true
+        }
+      ],
+      "rows": [
+        {
+          "id": "om",
+          "cells": {
+            "line": "Overall materiality (5% of draft PBT, rounded down to ₹10 lakh)",
+            "val": {
+              "input": true,
+              "answer": 1170,
+              "tolerance": 0,
+              "working": "5% × 23,421 = 1,171.05, rounded down to 1,170"
+            }
+          }
+        },
+        {
+          "id": "pm",
+          "cells": {
+            "line": "Performance materiality (75% of overall, rounded down to ₹10 lakh)",
+            "val": {
+              "input": true,
+              "answer": 870,
+              "tolerance": 0,
+              "working": "75% × 1,170 = 877.50, rounded down to 870"
+            }
+          }
+        },
+        {
+          "id": "ct",
+          "cells": {
+            "line": "Clearly trivial threshold (5% of overall, rounded to ₹1 lakh)",
+            "val": {
+              "input": true,
+              "answer": 59,
+              "tolerance": 0,
+              "working": "5% × 1,170 = 58.50, rounded to 59"
+            }
+          }
+        },
+        {
+          "id": "rev",
+          "cells": {
+            "line": "Total revenue to reverse out of FY 2029–30",
+            "val": {
+              "input": true,
+              "answer": 460,
+              "tolerance": 0,
+              "working": "200 + 150 + 110 = 460"
+            }
+          }
+        },
+        {
+          "id": "gst",
+          "cells": {
+            "line": "Domestic GST on reversed invoices (reclassified to govt. balances)",
+            "val": {
+              "input": true,
+              "answer": 63,
+              "tolerance": 0,
+              "working": "36 + 27 + 0 = 63"
+            }
+          }
+        },
+        {
+          "id": "cogs",
+          "cells": {
+            "line": "Cost of goods restored to closing finished goods",
+            "val": {
+              "input": true,
+              "answer": 301,
+              "tolerance": 0,
+              "working": "131 + 98 + 72 = 301"
+            }
+          }
+        },
+        {
+          "id": "pbt",
+          "cells": {
+            "line": "Net effect on FY 2029–30 profit before tax (signed)",
+            "val": {
+              "input": true,
+              "answer": -159,
+              "tolerance": 0,
+              "follow": "{cogs.val} - {rev.val}",
+              "working": "301 − 460 = −159 lakh"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "om.val": "5% of ₹23,421 lakh is ₹1,171.05 lakh; rounding down to the nearest ₹10 lakh gives ₹1,170 lakh.",
+        "pm.val": "75% of ₹1,170 lakh is ₹877.50 lakh; rounding down to ₹10 lakh gives ₹870 lakh.",
+        "pbt.val": "Reversing ₹460 lakh of revenue while restoring ₹301 lakh of inventory reduces profit before tax by ₹159 lakh."
+      },
+      "weight": 4
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Weigh the misstatements against materiality and revenue standards",
+      "prompt": "Answer the questions the engagement manager will ask when reviewing your cut-off working paper.",
+      "hints": [
+        "Compare both revenue impact (₹460 lakh) and profit impact (₹159 lakh) against clearly trivial (₹59 lakh) and performance materiality (₹870 lakh)."
+      ],
+      "docs": [
+        "memo-plan"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "How the misstatement compares with materiality",
+          "text": "The cut-off misstatement reduces revenue by ₹460 lakh and PBT by ₹159 lakh. How must it be treated under SA 450?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Ignore it because ₹159 lakh is below overall materiality of ₹1,170 lakh",
+              "why": "Any misstatement above clearly trivial (₹59 lakh) must be accumulated and requested for adjustment, not ignored."
+            },
+            {
+              "id": "b",
+              "text": "Accumulate it on the summary of misstatements and request management to adjust, as it exceeds clearly trivial (₹59 lakh)",
+              "correct": true,
+              "why": "Both ₹460 lakh (revenue) and ₹159 lakh (PBT) exceed clearly trivial (₹59 lakh), so the error must be accumulated and proposed for booking."
+            },
+            {
+              "id": "c",
+              "text": "Qualify the audit opinion immediately without discussing with management",
+              "why": "Auditors first ask management to adjust; also ₹159 lakh is below overall materiality on its own."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Why ex-works bills reaching dealers in April stay in March",
+          "text": "Why do the three ex-works invoices whose trucks reached dealers in April remain valid FY 2029–30 sales?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Control passed at the factory gate on 30 March",
+              "correct": true,
+              "why": "Under Ind AS 115 and ex-works terms, the performance obligation is satisfied when goods clear the factory gate."
+            },
+            {
+              "id": "b",
+              "text": "Tax invoice dates always govern revenue recognition cut-off under Ind AS 115",
+              "why": "Invoice dates never govern revenue recognition; transfer of control to the customer does."
+            },
+            {
+              "id": "c",
+              "text": "Their combined value is below performance materiality",
+              "why": "They are valid sales under Ind AS 115 regardless of materiality."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Why the FOB export belongs to next year",
+          "text": "On the export invoice, the container was stuffed on 29 March and the shipping bill was filed on 30 March. Why is it reversed?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Export revenue cannot be recognised until foreign currency is received",
+              "why": "Receipt of cash does not govern accrual revenue recognition under Ind AS 115."
+            },
+            {
+              "id": "b",
+              "text": "Zero-rated exports under LUT need an April e-way bill",
+              "why": "LUT status governs GST, not revenue cut-off."
+            },
+            {
+              "id": "c",
+              "text": "Under FOB terms, control passes when goods are loaded on board, evidenced by the 4 April bill of lading",
+              "correct": true,
+              "why": "Shipping bill filing precedes loading; on FOB exports, the on-board bill of lading date determines transfer of control."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Write the revenue cut-off audit conclusion",
+      "prompt": "Assemble the working-paper conclusion for Senior Manager Anirudh Narasimhan. Pick the precise line for each section.",
+      "hints": [
+        "A workpaper conclusion states the sample tested, the exact rupee error, materiality comparison and the proposed journal impact."
+      ],
+      "docs": [
+        "memo-plan",
+        "reg-sales"
+      ],
+      "slots": [
+        {
+          "id": "scope",
+          "label": "Procedure performed",
+          "options": [
+            {
+              "id": "a",
+              "text": "We vouched six year-end sales invoices totalling ₹570 lakh (taxable) across general trade, modern trade, e-commerce and exports to gate passes, warehouse GRNs and bills of lading.",
+              "correct": true,
+              "why": "States the sample size, taxable value, channels and corroborating dispatch evidence clearly."
+            },
+            {
+              "id": "b",
+              "text": "We reviewed all March sales invoices and spoke with the logistics team about year-end dispatches.",
+              "why": "Overstates the procedure (six sampled invoices, not all March invoices) and omits rupee values."
+            }
+          ]
+        },
+        {
+          "id": "finding",
+          "label": "Cut-off exceptions found",
+          "options": [
+            {
+              "id": "a",
+              "text": "All six invoices had dispatch delays into April and require reversal.",
+              "why": "Three ex-works dealer invoices cleared factory gates on 30 March and are valid March sales."
+            },
+            {
+              "id": "b",
+              "text": "Three invoices totalling ₹460 lakh of taxable revenue (₹523 lakh including GST) transferred control in April 2030 across e-commerce GRN, modern-trade delivery and FOB bill of lading.",
+              "correct": true,
+              "why": "Exact count, exact taxable and gross figures, and the exact three channels where control passed in April."
+            }
+          ]
+        },
+        {
+          "id": "mat",
+          "label": "Materiality evaluation",
+          "options": [
+            {
+              "id": "a",
+              "text": "The net PBT reduction of ₹159 lakh (after restoring ₹301 lakh of finished goods cost) exceeds our clearly trivial threshold of ₹59 lakh and is proposed for adjustment.",
+              "correct": true,
+              "why": "Links the exact net PBT effect to the clearly trivial threshold and states the required audit action."
+            },
+            {
+              "id": "b",
+              "text": "Because ₹159 lakh is below performance materiality of ₹870 lakh, no adjustment is requested from management.",
+              "why": "Errors above clearly trivial (₹59 lakh) are still accumulated and requested for adjustment under SA 450."
+            }
+          ]
+        },
+        {
+          "id": "entry",
+          "label": "Proposed adjustment",
+          "options": [
+            {
+              "id": "a",
+              "text": "Debit revenue ₹460 lakh, credit trade receivables ₹460 lakh, leaving GST and inventory unchanged.",
+              "why": "Omits the ₹63 lakh GST reclassification and ₹301 lakh inventory restoration."
+            },
+            {
+              "id": "b",
+              "text": "Reverse ₹460 lakh revenue and ₹523 lakh trade receivables, reclassify ₹63 lakh GST to government balances, and restore ₹301 lakh finished goods inventory.",
+              "correct": true,
+              "why": "Balances every debit and credit cleanly: Dr Revenue 460, Dr Govt balances 63, Dr Inventory 301; Cr Receivables 523, Cr COGS 301."
+            }
+          ]
+        }
+      ],
+      "template": "{scope}\n\n{finding}\n\n{mat} {entry}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "devyani",
+    "text": "Not ready for review yet. Read the Ind AS 115 policy by channel first, then match every invoice against its gate pass, GRN or bill of lading."
+  },
+  "wrapPartial": {
+    "from": "devyani",
+    "text": "The structure is there, though a few cut-off calls or figures still need tightening. Re-check the delivery terms before we place this before Anirudh."
+  },
+  "wrap": {
+    "from": "devyani",
+    "text": "Clean workpaper. References match the gate passes and shipping papers, and the ₹159 lakh PBT impact is tied to draft materiality. I have logged the file for Anirudh’s 6 am review."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.6,
+      "note": "Check more year-end invoices accurately against dispatch evidence before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Get more materiality and adjustment figures right, or following your figures, before passing."
+    }
+  ],
+  "model": {
+    "intro": "Three of the six year-end invoices transferred control in April 2030 (₹460 lakh revenue, −₹159 lakh PBT); the three ex-works dealer bills left the factory gate on 30 March and stay in FY 2029–30.",
+    "blocks": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "key": "inv",
+            "label": "Invoice",
+            "mono": true
+          },
+          {
+            "key": "why",
+            "label": "Cut-off issue"
+          },
+          {
+            "key": "rev",
+            "label": "Revenue (₹ lakh)",
+            "format": "num"
+          },
+          {
+            "key": "cost",
+            "label": "Cost (₹ lakh)",
+            "format": "num"
+          }
+        ],
+        "rows": [
+          {
+            "inv": "CBE/2930/118842",
+            "why": "E-commerce warehouse GRN dated 3 April",
+            "rev": 200,
+            "cost": 131
+          },
+          {
+            "inv": "HSR/2930/064417",
+            "why": "Modern-trade lorry exited 2 April, DC 3 April",
+            "rev": 150,
+            "cost": 98
+          },
+          {
+            "inv": "EXP/2930/002306",
+            "why": "FOB export bill of lading dated 4 April",
+            "rev": 110,
+            "cost": 72
+          },
+          {
+            "_class": "total",
+            "inv": "Total reversal",
+            "why": "Net PBT effect: −₹159 lakh",
+            "rev": 460,
+            "cost": 301
+          }
+        ]
+      },
+      {
+        "type": "note",
+        "from": "anirudh",
+        "text": "Good catch on the rolled-over vessel. What does it do to revenue? Down ₹460 lakh, PBT down ₹159 lakh; propose the adjustment to Revati."
+      }
+    ]
+  },
+  "principles": [
+    "Revenue cut-off turns on transfer of control under contract terms, never the invoice date.",
+    "Every misstatement above clearly trivial is accumulated and evaluated against performance and overall materiality.",
+    "A revenue cut-off reversal must also restore the related inventory cost so PBT is stated accurately."
+  ],
+  "earned": {
+    "clause": "tested {invs} year-end sales invoices against dispatch papers in a statutory audit simulation; identified {found} cut-off {found|error|errors} of ₹{rev_adj} lakh[[; computed net PBT impact of ₹{pbt_adj} lakh]]",
+    "counts": {
+      "invs": {
+        "kind": "items",
+        "task": "t1",
+        "answered": "gate"
+      },
+      "found": {
+        "kind": "itemsWhere",
+        "task": "t1",
+        "field": "verdict",
+        "equals": "exception",
+        "withRight": "reason"
+      },
+      "rev_adj": {
+        "kind": "sumItems",
+        "task": "t1",
+        "where": {
+          "field": "verdict",
+          "equals": "exception"
+        },
+        "withRight": "reason"
+      },
+      "pbt_adj": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "pbt",
+        "col": "val",
+        "abs": true
+      },
+      "om_val": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "om",
+        "col": "val"
+      }
+    },
+    "fallback": "tested {invs} year-end sales invoices against dispatch evidence and computed materiality thresholds in a statutory audit simulation for a listed appliance maker"
+  },
+  "interview": [
+    {
+      "q": "Walk me through how you tested year-end revenue cut-off under Ind AS 115.",
+      "checking": "whether you tie cut-off testing to transfer of control by channel rather than invoice date",
+      "outline": [
+        "I vouched {invs} year-end invoices across ex-works, modern trade, e-commerce and FOB exports.",
+        "[[I identified {found} April cut-off errors totalling ₹{rev_adj} lakh ]]where control passed after 31 March.",
+        "I kept 30 March ex-works dealer dispatches in March because risk passed at the gate."
+      ]
+    },
+    {
+      "q": "When you find a cut-off error, how do you decide whether to ask management to adjust it?",
+      "checking": "whether you apply SA 450 materiality thresholds and adjust both revenue and cost of sales",
+      "outline": [
+        "I quantify both revenue impact and net PBT impact after restoring closing inventory cost.",
+        "Any error above clearly trivial is accumulated on the summary of audit differences.",
+        "Here the ₹159 lakh PBT impact exceeded clearly trivial (₹59 lakh), so we proposed adjustment."
+      ]
+    }
+  ]
+}

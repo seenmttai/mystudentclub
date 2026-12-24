@@ -1,4 +1,4 @@
-/* MSC Articleship Program · Work Simulation engine (UMD, pure, no DOM).
+/* MSC Articleship Program (Work Simulation) and MSC CA Fresher Program (Job Simulations) · engine (UMD, pure, no DOM).
    Scoring, stars, counts, earned lines, Indian formatting and the state reducers.
    Browser: window.MSCWSEngine. Node: require('./ws-engine.js'). */
 (function (root, factory) {
@@ -940,8 +940,27 @@
     if (c === null && typeof e.fallback === 'string') c = renderTemplate(e.fallback, values, formats);
     return c === null ? null : stripEnd(c);
   }
-  function buildLine(cvName, month, clause) {
+  // Editions (row 1.4 of the CA Fresher Program): a catalogue may carry `edition` ({ id, lineFormat, issuer, … }).
+  // Without it (the Articleship Program's catalogue) every line reads as before. With lineFormat "level" (the CA Fresher
+  // Program's Job Simulations) a line is one level's: "<CV name>, Level N | <issuer> | <Mon YYYY>: <clause>".
+  function editionOf(cat) { return cat && isObj(cat.edition) && typeof cat.edition.id === 'string' ? cat.edition : null; }
+  function levelLines(cat) { var e = editionOf(cat); return !!e && e.lineFormat === 'level'; }
+  function lineOpts(cat, number) {
+    var e = editionOf(cat);
+    return e && e.lineFormat === 'level' ? { lineFormat: 'level', number: number, issuer: e.issuer || 'My Student Club' } : null;
+  }
+  // opts (optional): { lineFormat: 'level', number, issuer } from lineOpts; absent, the Articleship Program's line
+  function buildLine(cvName, month, clause, opts) {
+    if (opts && opts.lineFormat === 'level') {
+      return cvName + ', Level ' + opts.number + ' | ' + (opts.issuer || 'My Student Club') + ' | ' + month + ': ' + capFirst(stripEnd(clause));
+    }
     return cvName + ', MSC Articleship Program | ' + month + ': ' + capFirst(stripEnd(clause));
+  }
+  // one level's line as its edition writes it (the catalogue's level row `meta`, the level's stored best)
+  function levelLine(cat, meta, best) {
+    var d = meta ? domainById(cat, meta.domain) : null;
+    if (!d || !best || !best.clause) return null;
+    return buildLine(d.cvName, best.month, best.clause, lineOpts(cat, meta.number));
   }
   // entries: [{ clause, month, at }] (the picks, in the order they should read)
   function buildDomainLine(cvName, entries) {
@@ -951,7 +970,10 @@
     var clauses = entries.map(function (e, i) { return i === 0 ? capFirst(stripEnd(e.clause)) : stripEnd(e.clause); });
     return cvName + ', MSC Articleship Program | ' + latest.month + ': ' + clauses.join('; ');
   }
-  function linePrefix(cvName) { return cvName + ', MSC Articleship Program'; }
+  function linePrefix(cvName, opts) {
+    if (opts && opts.lineFormat === 'level') return cvName + ', Level ' + opts.number + ' | ' + (opts.issuer || 'My Student Club');
+    return cvName + ', MSC Articleship Program';
+  }
   function outlineLines(level, qIndex, values) {
     var q = (level.interview || [])[qIndex];
     if (!q) return [];
@@ -1042,6 +1064,16 @@
       });
     }
     if (typeof raw.sampleName === 'string') s.sampleName = raw.sampleName.slice(0, 80);
+    // completion records (CA Fresher Program): { <level id>: { id, name, on, at } }, kept only when there is one
+    if (isObj(raw.records)) {
+      var recs = {};
+      Object.keys(raw.records).forEach(function (id) {
+        var r = raw.records[id];
+        if (!isObj(r) || typeof r.id !== 'string' || !/^[a-z0-9]{6,32}$/.test(r.id)) return;
+        recs[id] = { id: r.id, name: typeof r.name === 'string' ? r.name.slice(0, 80) : '', on: typeof r.on === 'string' ? r.on.slice(0, 10) : '', at: isNum(r.at) ? r.at : 0 };
+      });
+      if (Object.keys(recs).length) s.records = recs;
+    }
     return s;
   }
   function mergeStates(a, b) {
@@ -1080,6 +1112,12 @@
     var other = newer === a ? b : a;
     if (newer.sampleName !== undefined) out.sampleName = newer.sampleName;
     else if (other.sampleName !== undefined) out.sampleName = other.sampleName;
+    if (a.records || b.records) {
+      out.records = {};
+      [a.records || {}, b.records || {}].forEach(function (rs) {
+        Object.keys(rs).forEach(function (id) { if (!out.records[id] || rs[id].at > out.records[id].at) out.records[id] = rs[id]; });
+      });
+    }
     return clone(out);
   }
   function levelState(state, id) { return (state && state.levels && state.levels[id]) || null; }
@@ -1259,6 +1297,12 @@
   }
   function cvPicks(cat, state, domainId, preview) {
     var list = passedInDomain(cat, state, domainId, preview);
+    // an edition with one line per level (CA Fresher Program): the domain's line is its highest level passed (Level 2
+    // once passed, else Level 1); the student picks nothing
+    if (levelLines(cat)) {
+      var top = list.slice().sort(function (a, b) { return b.meta.number - a.meta.number; })[0];
+      return top ? [top.id] : [];
+    }
     var entry = state && state.cv && state.cv[domainId];
     var ids = list.map(function (x) { return x.id; });
     var picks = entry && entry.chosen ? (entry.picks || []).filter(function (id) { return ids.indexOf(id) >= 0; }) : [];
@@ -1272,6 +1316,10 @@
     if (!d) return null;
     var list = passedInDomain(cat, state, domainId, preview);
     var picks = cvPicks(cat, state, domainId, preview);
+    if (levelLines(cat)) {
+      var one = list.filter(function (x) { return picks.indexOf(x.id) >= 0; })[0];
+      return one ? levelLine(cat, one.meta, one.best) : null;
+    }
     // the picks read in level order (as the work happens in the domain)
     var entries = list.filter(function (x) { return picks.indexOf(x.id) >= 0; })
       .sort(function (a, b) { return a.meta.number - b.meta.number; })
@@ -1303,6 +1351,7 @@
     findTask: findTask, findField: findField, findDoc: findDoc, countValue: countValue, computeCounts: computeCounts,
     countFormats: countFormats, renderTemplate: renderTemplate, renderClause: renderClause, buildLine: buildLine,
     buildDomainLine: buildDomainLine, linePrefix: linePrefix, outlineLines: outlineLines,
+    editionOf: editionOf, levelLines: levelLines, lineOpts: lineOpts, levelLine: levelLine,
     // progress
     taskProgress: taskProgress, unanswered: unanswered, nounFor: nounFor,
     // state
