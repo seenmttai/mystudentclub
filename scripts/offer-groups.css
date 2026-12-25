@@ -100,7 +100,7 @@ html[data-theme=dark] body.og-page {
 
 .og-row { display: flex; gap: 10px; align-items: center; }
 .og-row-end { justify-content: flex-end; flex-wrap: wrap; }
-.og-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid transparent; font: inherit; font-weight: 600; font-size: 0.97rem; text-decoration: none; cursor: pointer; }
+.og-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 10px; border: 1px solid transparent; font: inherit; font-weight: 600; font-size: 0.97rem; text-decoration: none; cursor: pointer; }
 .og-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .og-btn-primary { background: var(--og-brand); color: #fff; }
 .og-btn-primary:not(:disabled):hover { background: var(--og-brand-dark); }
