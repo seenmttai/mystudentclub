@@ -1,0 +1,666 @@
+{
+  "title": "Spoken English Test Practice",
+  "lede": "Built around the six-part spoken screening used by Big 4 delivery arms, global banks, and multinational finance teams. Record your own voice, play it back straight away, and score yourself on the four CEFR bands.",
+  "cefrGuide": [
+    {
+      "band": "C1",
+      "range": "18–20 / 20",
+      "versant": "69–80",
+      "label": "Client-ready & crisp",
+      "desc": "Smooth pace, rare hesitation, clean pronunciation of figures, and structured answers under pressure."
+    },
+    {
+      "band": "B2",
+      "range": "14–17 / 20",
+      "versant": "58–68",
+      "label": "Clear of typical GCC & Big 4 cut-offs",
+      "desc": "Clear, steady speech with minor pauses; handles unexpected workplace questions without losing grammar."
+    },
+    {
+      "band": "B1",
+      "range": "10–13 / 20",
+      "versant": "47–57",
+      "label": "Borderline — needs daily aloud drills",
+      "desc": "Understandable meaning, but frequent fillers, rushed endings, or dropped grammar hurt automated scoring."
+    },
+    {
+      "band": "A2",
+      "range": "4–9 / 20",
+      "versant": "Below 47",
+      "label": "Early stage — drill Parts A, B & C first",
+      "desc": "Heavy pauses or broken sentence builds. Spend 15 minutes a day reading finance prose aloud before retaking."
+    }
+  ],
+  "rubric": [
+    {
+      "key": "fluency",
+      "label": "Fluency & Pace",
+      "hint": "Steady speed (120–145 wpm), zero long silences, no 'umm / actually / like' loops."
+    },
+    {
+      "key": "pronunciation",
+      "label": "Pronunciation & Clarity",
+      "hint": "Clear word endings, distinct vowel sounds, crisp stress on numbers and dates."
+    },
+    {
+      "key": "grammar",
+      "label": "Grammar & Word Choice",
+      "hint": "Clean subject-verb agreement, right tenses, natural prepositions and articles."
+    },
+    {
+      "key": "structure",
+      "label": "Structure & Completeness",
+      "hint": "Every key fact or opinion point delivered cleanly before the timer hits zero."
+    }
+  ],
+  "parts": [
+    {
+      "id": "part-a",
+      "code": "Part A",
+      "name": "Reading Aloud",
+      "tagline": "Pace, clear endings, and crisp number pronunciation",
+      "speakSec": 14,
+      "prepSec": 0,
+      "mode": "read",
+      "instructions": "Read the sentence aloud at a calm, steady newsreader pace. Pause briefly at commas, pronounce every final '-ed' and '-s' cleanly, and speak numbers slowly.",
+      "items": [
+        {
+          "id": "ra-01",
+          "prompt": "The quarterly reconciliation for all twelve regional branches must reach the Mumbai controllership desk before four o'clock on Friday.",
+          "tip": "Pause lightly after 'branches' and land clearly on 'controllership' and 'Friday'.",
+          "model": "Read smoothly in two breath groups: 'The quarterly reconciliation for all twelve regional branches // must reach the Mumbai controllership desk before four o'clock on Friday.'"
+        },
+        {
+          "id": "ra-02",
+          "prompt": "Although raw material costs climbed by seven point four percent this quarter, tighter freight contracts protected our operating margin.",
+          "tip": "Stress 'Although' gently and say 'seven point four percent' without swallowing the 't' in 'point' or 'percent'.",
+          "model": "Keep a slight rising pitch on 'quarter' and a calm falling close on 'operating margin'."
+        },
+        {
+          "id": "ra-03",
+          "prompt": "Before approving any vendor payment above five lakh rupees, the treasury analyst verifies the purchase order and goods receipt note.",
+          "tip": "Articulate 'five lakh rupees' cleanly and do not rush 'verifies the purchase order'.",
+          "model": "Break cleanly after 'rupees' so the second clause sounds measured rather than breathless."
+        },
+        {
+          "id": "ra-04",
+          "prompt": "Our statutory auditors requested confirmation letters from the top twenty-five trade debtors representing sixty-eight percent of closing receivables.",
+          "tip": "Watch the cluster in 'requested' (re-ques-ted) and 'sixty-eight percent'.",
+          "model": "Keep 'statutory' three clean beats (stat-u-tory) and avoid rushing 'closing receivables'."
+        },
+        {
+          "id": "ra-05",
+          "prompt": "Because the new ERP ledger goes live on the first of April, legacy journal entries will be frozen after Wednesday evening.",
+          "tip": "Say 'E-R-P' as three distinct letters with tiny pauses, not blurred together.",
+          "model": "Pause lightly at 'April' and drop your tone steadily on 'Wednesday evening'."
+        },
+        {
+          "id": "ra-06",
+          "prompt": "Several manufacturing clients reported slower export collections during October, prompting banks to review their working capital limits.",
+          "tip": "Keep the '-ed' in 'reported' and the '-ing' in 'manufacturing' and 'prompting' sharp.",
+          "model": "Deliver 'prompting banks to review their working capital limits' in one steady breath."
+        },
+        {
+          "id": "ra-07",
+          "prompt": "Please upload the signed engagement letter and updated shareholding schedule to the secure client portal by noon tomorrow.",
+          "tip": "Give equal clarity to 'signed', 'updated', and 'shareholding'.",
+          "model": "Sound polite yet crisp — imagine briefing a manager on a live Zoom call."
+        },
+        {
+          "id": "ra-08",
+          "prompt": "Under the revised leasing rules, long-term office rentals appear on the balance sheet as right-of-use assets and lease liabilities.",
+          "tip": "Slow down slightly on 'right-of-use assets' so the hyphens do not tangle your tongue.",
+          "model": "Pause after 'rules' and distinguish 'assets' clearly from 'liabilities'."
+        },
+        {
+          "id": "ra-09",
+          "prompt": "While headline revenue expanded across every southern state, rising distributor discounts narrowed net realisation per unit.",
+          "tip": "Pronounce 'southern' as 'suh-thern' (not 'sow-thern') and hit 'realisation' evenly.",
+          "model": "Contrast 'expanded' with 'narrowed' using mild vocal emphasis."
+        },
+        {
+          "id": "ra-10",
+          "prompt": "Internal audit flagged three duplicate supplier profiles created without independent approval in the procurement master file.",
+          "tip": "Sound the 'd' in 'flagged' and 'created'; keep 'procurement' clean (pro-cure-ment).",
+          "model": "Speak with steady confidence — avoid speeding up on the final four words."
+        },
+        {
+          "id": "ra-11",
+          "prompt": "When comparing two acquisition targets, analysts look past reported profit and examine three-year operating cash conversion.",
+          "tip": "Avoid turning 'analysts' into 'analysis' — clearly close the '-sts' sound.",
+          "model": "Pause after 'targets' and emphasise 'reported profit' against 'operating cash conversion'."
+        },
+        {
+          "id": "ra-12",
+          "prompt": "Once the GST invoice register matches the auto-drafted credit statement, the tax associate prepares the monthly return summary.",
+          "tip": "Say 'G-S-T' cleanly and separate 'auto-drafted' with crisp consonants.",
+          "model": "Keep an even cadence from start to finish with zero trailing drop-off in volume."
+        }
+      ]
+    },
+    {
+      "id": "part-b",
+      "code": "Part B",
+      "name": "Repeat Sentence",
+      "tagline": "Listen once via audio, hold the meaning, repeat cleanly word-for-word",
+      "speakSec": 12,
+      "prepSec": 0,
+      "mode": "repeat",
+      "instructions": "Tap Play Audio to hear the sentence. The text stays hidden while you listen — repeat the exact sentence smoothly once the beep sounds, then reveal the script to compare.",
+      "items": [
+        {
+          "id": "rp-01",
+          "audioText": "The audit partner asked for the revised trial balance before lunch.",
+          "tip": "Chunk it into two thoughts: [The audit partner asked for] + [the revised trial balance before lunch].",
+          "model": "The audit partner asked for the revised trial balance before lunch."
+        },
+        {
+          "id": "rp-02",
+          "audioText": "All travel reimbursements require original receipts attached to the claim form.",
+          "tip": "Notice the plural 'receipts' and silent 'p' (re-seets).",
+          "model": "All travel reimbursements require original receipts attached to the claim form."
+        },
+        {
+          "id": "rp-03",
+          "audioText": "Our Pune branch closed its monthly books two days ahead of schedule.",
+          "tip": "Keep 'closed its' sharp so you do not drop the past tense.",
+          "model": "Our Pune branch closed its monthly books two days ahead of schedule."
+        },
+        {
+          "id": "rp-04",
+          "audioText": "We need to verify whether the supplier deposited the tax on time.",
+          "tip": "Hold the anchor verbs: 'verify', 'deposited', 'on time'.",
+          "model": "We need to verify whether the supplier deposited the tax on time."
+        },
+        {
+          "id": "rp-05",
+          "audioText": "Foreign exchange fluctuations reduced our export margin during the third quarter.",
+          "tip": "Watch the plurals: 'fluctuations' (plural) vs 'margin' (singular).",
+          "model": "Foreign exchange fluctuations reduced our export margin during the third quarter."
+        },
+        {
+          "id": "rp-06",
+          "audioText": "Please reschedule the client walkthrough for Tuesday morning at ten thirty.",
+          "tip": "Lock the day and time ('Tuesday morning at ten thirty') immediately as you hear it.",
+          "model": "Please reschedule the client walkthrough for Tuesday morning at ten thirty."
+        },
+        {
+          "id": "rp-07",
+          "audioText": "The board approved a new credit limit after reviewing the cash flow forecast.",
+          "tip": "Two clean halves: 'The board approved a new credit limit' + 'after reviewing the cash flow forecast'.",
+          "model": "The board approved a new credit limit after reviewing the cash flow forecast."
+        },
+        {
+          "id": "rp-08",
+          "audioText": "Two invoices from September are still missing from the purchase register.",
+          "tip": "Do not swap 'are still missing' into 'were missing' — mirror the exact tense.",
+          "model": "Two invoices from September are still missing from the purchase register."
+        },
+        {
+          "id": "rp-09",
+          "audioText": "She explained the deferred tax movement clearly to the finance committee.",
+          "tip": "Keep 'explained' in past tense and do not omit 'clearly'.",
+          "model": "She explained the deferred tax movement clearly to the finance committee."
+        },
+        {
+          "id": "rp-10",
+          "audioText": "Every new joiner completes a mandatory data privacy training in week one.",
+          "tip": "Watch singular verb agreement: 'Every new joiner completes'.",
+          "model": "Every new joiner completes a mandatory data privacy training in week one."
+        },
+        {
+          "id": "rp-11",
+          "audioText": "Inventory ageing shows slow-moving stock piling up at the western warehouse.",
+          "tip": "Keep the compound 'slow-moving stock' steady without stumbling.",
+          "model": "Inventory ageing shows slow-moving stock piling up at the western warehouse."
+        },
+        {
+          "id": "rp-12",
+          "audioText": "Could you share the updated variance sheet before our regional call begins?",
+          "tip": "Match the polite question intonation with a slight upward lift on 'begins?'.",
+          "model": "Could you share the updated variance sheet before our regional call begins?"
+        }
+      ]
+    },
+    {
+      "id": "part-c",
+      "code": "Part C",
+      "name": "Sentence Builds",
+      "tagline": "Rearrange three jumbled phrase chunks into one natural spoken sentence",
+      "speakSec": 12,
+      "prepSec": 0,
+      "mode": "build",
+      "instructions": "Listen to (or view) the three jumbled phrase chunks, mentally snap Subject → Verb → Object into order, and speak the complete sentence cleanly.",
+      "items": [
+        {
+          "id": "sb-01",
+          "chunks": [
+            "all intercompany balances",
+            "before the quarterly close",
+            "the finance team reconciled"
+          ],
+          "audioText": "all intercompany balances ... before the quarterly close ... the finance team reconciled",
+          "tip": "Start with the actor ('the finance team reconciled') and place the time phrase at the end (or opening).",
+          "model": "The finance team reconciled all intercompany balances before the quarterly close."
+        },
+        {
+          "id": "sb-02",
+          "chunks": [
+            "during the stock count",
+            "noticed a shortage",
+            "the senior auditor"
+          ],
+          "audioText": "during the stock count ... noticed a shortage ... the senior auditor",
+          "tip": "Subject first: 'The senior auditor' + verb 'noticed a shortage' + setting 'during the stock count'.",
+          "model": "The senior auditor noticed a shortage during the stock count."
+        },
+        {
+          "id": "sb-03",
+          "chunks": [
+            "the revised salary offer",
+            "after consulting her mentor",
+            "she accepted"
+          ],
+          "audioText": "the revised salary offer ... after consulting her mentor ... she accepted",
+          "tip": "Start with 'She accepted', follow with 'the revised salary offer', and close with 'after consulting her mentor'.",
+          "model": "She accepted the revised salary offer after consulting her mentor."
+        },
+        {
+          "id": "sb-04",
+          "chunks": [
+            "to lower borrowing costs",
+            "refinanced its term loan",
+            "the manufacturing firm"
+          ],
+          "audioText": "to lower borrowing costs ... refinanced its term loan ... the manufacturing firm",
+          "tip": "Actor ('The manufacturing firm') → action ('refinanced its term loan') → purpose ('to lower borrowing costs').",
+          "model": "The manufacturing firm refinanced its term loan to lower borrowing costs."
+        },
+        {
+          "id": "sb-05",
+          "chunks": [
+            "on the tax portal",
+            "our tax associate filed the quarterly return",
+            "well before the deadline"
+          ],
+          "audioText": "our tax associate filed the quarterly return ... on the tax portal ... well before the deadline",
+          "tip": "Place location ('on the tax portal') before time ('well before the deadline') for natural English rhythm.",
+          "model": "Our tax associate filed the quarterly return on the tax portal well before the deadline."
+        },
+        {
+          "id": "sb-06",
+          "chunks": [
+            "for the credit committee",
+            "a crisp five-slide memo",
+            "the analyst prepared"
+          ],
+          "audioText": "for the credit committee ... a crisp five-slide memo ... the analyst prepared",
+          "tip": "Subject + verb ('The analyst prepared') → direct object ('a crisp five-slide memo') → recipient ('for the credit committee').",
+          "model": "The analyst prepared a crisp five-slide memo for the credit committee."
+        },
+        {
+          "id": "sb-07",
+          "chunks": [
+            "across twelve retail outlets",
+            "higher electricity tariffs",
+            "squeezed store margins"
+          ],
+          "audioText": "across twelve retail outlets ... higher electricity tariffs ... squeezed store margins",
+          "tip": "Cause ('Higher electricity tariffs') → effect ('squeezed store margins') → scope ('across twelve retail outlets').",
+          "model": "Higher electricity tariffs squeezed store margins across twelve retail outlets."
+        },
+        {
+          "id": "sb-08",
+          "chunks": [
+            "must review every exception",
+            "before releasing vendor payouts",
+            "the treasury controller"
+          ],
+          "audioText": "must review every exception ... before releasing vendor payouts ... the treasury controller",
+          "tip": "Subject ('The treasury controller') → modal verb ('must review every exception') → condition ('before releasing vendor payouts').",
+          "model": "The treasury controller must review every exception before releasing vendor payouts."
+        },
+        {
+          "id": "sb-09",
+          "chunks": [
+            "because two confirmations arrived late",
+            "delayed the final sign-off",
+            "the engagement manager"
+          ],
+          "audioText": "because two confirmations arrived late ... delayed the final sign-off ... the engagement manager",
+          "tip": "Put 'The engagement manager delayed the final sign-off' first, followed by 'because two confirmations arrived late'.",
+          "model": "The engagement manager delayed the final sign-off because two confirmations arrived late."
+        },
+        {
+          "id": "sb-10",
+          "chunks": [
+            "faster than last financial year",
+            "grew eighteen percent",
+            "our enterprise software division"
+          ],
+          "audioText": "faster than last financial year ... grew eighteen percent ... our enterprise software division",
+          "tip": "Anchor on the subject 'Our enterprise software division' right away.",
+          "model": "Our enterprise software division grew eighteen percent, faster than last financial year."
+        }
+      ]
+    },
+    {
+      "id": "part-d",
+      "code": "Part D",
+      "name": "Short Answer Questions",
+      "tagline": "Quick 5-second factual & workplace logic answers — one crisp phrase",
+      "speakSec": 5,
+      "prepSec": 0,
+      "mode": "short",
+      "instructions": "Real Versant Part D gives you only a few seconds! Listen to or read the question and reply straight away with 1 to 4 crisp words — do not waste 3 seconds saying 'So basically I think...'.",
+      "items": [
+        {
+          "id": "sa-01",
+          "audioText": "If a company sells goods on thirty-day credit, does cash rise immediately or do trade receivables rise?",
+          "prompt": "If a company sells goods on 30-day credit, does cash rise immediately or do trade receivables rise?",
+          "tip": "Answer directly in two words — zero filler.",
+          "model": "Trade receivables rise."
+        },
+        {
+          "id": "sa-02",
+          "audioText": "In India, which month marks the start of a financial year: January or April?",
+          "prompt": "In India, which month marks the start of a financial year: January or April?",
+          "tip": "Say the single word clearly and stop.",
+          "model": "April."
+        },
+        {
+          "id": "sa-03",
+          "audioText": "Would you classify an annual statutory audit fee as an operating expense or a fixed asset?",
+          "prompt": "Would you classify an annual statutory audit fee as an operating expense or a fixed asset?",
+          "tip": "Give the exact classification cleanly.",
+          "model": "An operating expense."
+        },
+        {
+          "id": "sa-04",
+          "audioText": "If a factory's revenue stays flat while raw material costs increase, does its gross margin rise or fall?",
+          "prompt": "If a factory's revenue stays flat while raw material costs increase, does its gross margin rise or fall?",
+          "tip": "Fast logic — say 'It falls' or 'Fall'.",
+          "model": "It falls."
+        },
+        {
+          "id": "sa-05",
+          "audioText": "Which financial statement reports a company's assets and liabilities on a specific date?",
+          "prompt": "Which financial statement reports a company's assets and liabilities on a specific date?",
+          "tip": "Two clear words.",
+          "model": "The balance sheet."
+        },
+        {
+          "id": "sa-06",
+          "audioText": "When a company borrows money from a bank, is the loan recorded as an asset or a liability on the company's books?",
+          "prompt": "When a company borrows money from a bank, is the loan recorded as an asset or a liability on the company's books?",
+          "tip": "Watch perspective ('on the company's books', not the bank's).",
+          "model": "A liability."
+        },
+        {
+          "id": "sa-07",
+          "audioText": "If Monday is the tenth of the month, what date is Thursday of the same week?",
+          "prompt": "If Monday is the 10th of the month, what date is Thursday of the same week?",
+          "tip": "Add 3 quickly: 10 + 3 = 13.",
+          "model": "The thirteenth."
+        },
+        {
+          "id": "sa-08",
+          "audioText": "Does depreciation reduce a company's accounting profit or its cash balance directly?",
+          "prompt": "Does depreciation reduce a company's accounting profit or its cash balance directly?",
+          "tip": "Non-cash charge — say 'Accounting profit'.",
+          "model": "Accounting profit."
+        },
+        {
+          "id": "sa-09",
+          "audioText": "In a three-way purchase match, you check the invoice against the purchase order and what third document?",
+          "prompt": "In a three-way purchase match, you check the invoice against the purchase order and what third document?",
+          "tip": "Classic P2P audit check.",
+          "model": "The goods receipt note (GRN)."
+        },
+        {
+          "id": "sa-10",
+          "audioText": "If an exporter bills in US dollars and the Indian rupee weakens, does the exporter earn more rupees or fewer rupees?",
+          "prompt": "If an exporter bills in US dollars and the Indian rupee weakens, does the exporter earn more rupees or fewer rupees?",
+          "tip": "Weaker rupee = more rupees per dollar.",
+          "model": "More rupees."
+        },
+        {
+          "id": "sa-11",
+          "audioText": "Which comes higher up on a profit and loss statement: EBITDA or net profit after tax?",
+          "prompt": "Which comes higher up on a profit and loss statement: EBITDA or net profit after tax?",
+          "tip": "Say 'EBITDA' crisply.",
+          "model": "EBITDA."
+        },
+        {
+          "id": "sa-12",
+          "audioText": "If a meeting starts at two fifteen and lasts forty-five minutes, at what time does it end?",
+          "prompt": "If a meeting starts at 2:15 and lasts 45 minutes, at what time does it end?",
+          "tip": "Instant arithmetic — speak clearly.",
+          "model": "Three o'clock."
+        }
+      ]
+    },
+    {
+      "id": "part-e",
+      "code": "Part E",
+      "name": "Story Retell",
+      "tagline": "Listen to a 40-second workplace story, then retell it clearly in 30 seconds",
+      "speakSec": 30,
+      "prepSec": 5,
+      "mode": "retell",
+      "instructions": "Tap Play Story to listen once (script stays hidden). Focus on WHO, WHAT happened, WHY it mattered, and HOW it ended. When the 30-second clock starts, retell the story in your own clean sentences.",
+      "items": [
+        {
+          "id": "sr-01",
+          "title": "The Missing Warehouse Stock Sheets",
+          "audioText": "Rohan was assigned to observe the year-end inventory count at a paint factory near Pune. When he arrived at eight in the morning, the storekeeper handed him a pre-printed sheet that already had closing quantities typed in. Instead of signing it off, Rohan insisted on physically counting twenty high-value drums from the floor first. He discovered that four drums listed as full were actually empty and awaiting disposal. After escalating the issue to his manager, the plant controller wrote down the obsolete stock by six lakh rupees before finalising the accounts.",
+          "keyFacts": [
+            "Rohan attended a year-end stock count at a paint factory near Pune",
+            "Storekeeper offered a pre-filled quantity sheet instead of counting live",
+            "Rohan physically checked 20 high-value drums and found 4 empty ones",
+            "He escalated it and the controller booked a ₹6 lakh write-down"
+          ],
+          "tip": "Use clean past-tense sequence markers: 'First… Instead… He discovered… Finally…'.",
+          "model": "Rohan went to a paint factory near Pune for a year-end inventory count. The storekeeper gave him a sheet that already had closing quantities printed, so Rohan refused to sign blindly and physically checked twenty high-value drums. He found four drums marked as full were actually empty. After he flagged this to his manager, the plant controller wrote down six lakh rupees of obsolete stock before closing the books."
+        },
+        {
+          "id": "sr-02",
+          "title": "The Friday Afternoon GST Mismatch",
+          "audioText": "Two hours before the monthly GST filing deadline, Ananya noticed a twelve lakh rupee input credit mismatch in her client's purchase register. One major packaging vendor had entered the wrong state code while uploading six invoices. Rather than claiming the mismatched credit or panicking, Ananya called the vendor's accounts head immediately and asked them to issue a correction in the next cycle. She excluded the six disputed invoices from that month's claim, documented the reconciliation trail for the CFO, and prevented a future interest notice from the tax department.",
+          "keyFacts": [
+            "Ananya spotted a ₹12 lakh GST ITC mismatch 2 hours before the deadline",
+            "A packaging vendor had uploaded 6 invoices under the wrong state code",
+            "She called the vendor to fix it in the next cycle and excluded the 6 invoices now",
+            "She documented the trail for the CFO and prevented an interest notice"
+          ],
+          "tip": "Hit the number (₹12 lakh), the root cause (wrong state code), and the smart action (excluded now, documented trail).",
+          "model": "Just two hours before the monthly GST deadline, Ananya found a twelve lakh rupee input credit mismatch. A packaging supplier had uploaded six invoices under the wrong state code. Instead of taking risky credit, she called the vendor to correct it next month, held back those six invoices from the current return, and sent a clear reconciliation note to the CFO — saving the company from a future interest notice."
+        },
+        {
+          "id": "sr-03",
+          "title": "The Margin Drop Nobody Expected",
+          "audioText": "During a quarterly business review, a retail chain's sales head celebrated an eighteen percent jump in festive revenue. However, Karthik from the FP&A team noticed that store-level gross profit had barely moved. He broke the sales data down by product line and saw that almost all the growth came from heavily discounted electronics rather than high-margin accessories. Karthik presented a one-page margin bridge to the CFO showing the mix shift. As a result, leadership redesigned the next quarter's store incentives around gross profit instead of top-line sales.",
+          "keyFacts": [
+            "Sales grew 18% during the festive quarter, yet gross profit stayed flat",
+            "Karthik (FP&A) broke sales by product line and spotted a product-mix shift",
+            "Discounted electronics drove volume instead of high-margin accessories",
+            "His one-page margin bridge led leadership to tie incentives to gross profit"
+          ],
+          "tip": "Contrast the headline ('18% revenue jump') with the commercial insight ('flat gross profit due to mix shift').",
+          "model": "A retail chain celebrated an eighteen percent festive revenue jump, but Karthik in FP&A noticed gross profit had hardly grown. When he split revenue by category, he saw growth came mostly from heavily discounted electronics rather than high-margin accessories. He showed the CFO a crisp one-page margin bridge, and management shifted next quarter's store incentives from pure revenue to gross profit."
+        },
+        {
+          "id": "sr-04",
+          "title": "The Urgent Vendor Bank-Account Change",
+          "audioText": "On Monday morning, Meera in accounts payable received an urgent email supposedly from a regular logistics vendor asking her to route a twenty-eight lakh rupee payment to a new bank account. Something felt off because the sender's email domain was missing one letter. Instead of replying to that email, Meera pulled the vendor's original onboarding file and called their finance director on the verified office phone number. The director confirmed they had never changed bank details. Meera's quick callback stopped a major business email compromise fraud.",
+          "keyFacts": [
+            "Meera received an urgent email requesting ₹28 lakh to a new vendor bank account",
+            "She spotted a subtle one-letter difference in the sender's email domain",
+            "She verified via the original onboarding phone number instead of replying by email",
+            "The vendor confirmed it was fake, preventing a ₹28 lakh payment fraud"
+          ],
+          "tip": "Highlight the control lesson: out-of-band phone verification stopped the fraud.",
+          "model": "Meera in accounts payable got an urgent email asking to pay twenty-eight lakh rupees to a regular vendor's new bank account. Noticing a missing letter in the email domain, she did not reply to the mail. Instead, she called the vendor's finance director using the verified number from their onboarding file. They confirmed no bank change had been made, so Meera prevented a major payment fraud."
+        },
+        {
+          "id": "sr-05",
+          "title": "The Stretched Working Capital Line",
+          "audioText": "A mid-size auto-parts manufacturer approached a private bank to increase its cash credit limit by fifteen crore rupees. On paper, the company showed steady profits over three years. While preparing the credit note, Siddharth checked the receivables ageing and found that one financially stressed buyer accounted for forty percent of overdue dues beyond ninety days. Rather than rejecting the loan outright, Siddharth proposed approving half the limit upfront and releasing the rest only after the overdue receivables were collected. Both the credit committee and the borrower agreed.",
+          "keyFacts": [
+            "An auto-parts firm sought a ₹15 crore cash credit hike with steady 3-year profits",
+            "Siddharth's ageing check found one stressed customer held 40% of 90+ day overdues",
+            "He structured a staged sanction: half upfront, rest tied to overdue collections",
+            "Both the credit committee and client accepted the balanced structure"
+          ],
+          "tip": "Show balanced commercial judgement — he mitigated risk without blindly killing the deal.",
+          "model": "An auto-parts firm with steady profits asked a bank for a fifteen crore cash credit increase. While drafting the credit note, Siddharth checked debtor ageing and found one stressed buyer made up forty percent of receivables overdue past ninety days. Instead of rejecting the case outright, he recommended releasing half the limit now and the balance once those overdues came in, which both the committee and borrower accepted."
+        },
+        {
+          "id": "sr-06",
+          "title": "The Automated Close Saved Two Days",
+          "audioText": "Every month-end, Priya's controllership team spent two full nights manually matching bank statements against ERP cash ledgers across fourteen accounts. Errors kept creeping in because analysts worked while exhausted. During a quiet mid-month week, Priya built a clean Power Query template that pulled raw bank CSV exports, standardised narrations, and flagged only unmatched items automatically. At the very next close, reconciliation time dropped from sixteen hours to ninety minutes, letting the team finish reporting two days early with zero formula errors.",
+          "keyFacts": [
+            "Priya's team spent 16 hours across two nights reconciling 14 bank accounts manually",
+            "Fatigue caused recurring formula and matching errors",
+            "She built a Power Query template during a quiet week to auto-flag unmatched rows",
+            "Reconciliation fell to 90 minutes and month-end closed two days early cleanly"
+          ],
+          "tip": "Keep the before-and-after contrast crisp: 16 hours down to 90 minutes, 2 days early.",
+          "model": "Priya's team used to spend two late nights manually reconciling fourteen bank accounts, which led to tired mistakes. During a slower week, she built a Power Query template to import raw bank files and flag only unmatched entries automatically. The very next month, reconciliation dropped from sixteen hours to ninety minutes, allowing the team to close two days early without errors."
+        }
+      ]
+    },
+    {
+      "id": "part-f",
+      "code": "Part F",
+      "name": "Open Opinion / Workplace Prompt",
+      "tagline": "40-second structured spoken response using Point → Reason → Example → Close",
+      "speakSec": 40,
+      "prepSec": 15,
+      "mode": "opinion",
+      "instructions": "Take up to 15 seconds to pick ONE clear stand and two supporting points (Point → Reason → Example → Close), then speak continuously for 35–40 seconds without rushing or trailing off.",
+      "items": [
+        {
+          "id": "op-01",
+          "prompt": "Should newly qualified Chartered Accountants prioritise learning in their first job even if the starting salary is slightly lower?",
+          "prepCues": [
+            "Point: Take a clear stand upfront",
+            "Reason: Compounding value of core skills in years 2–4",
+            "Example: Strong controllership/audit base vs dead-end high-pay ops",
+            "Close: Tie back to a 3-year career view"
+          ],
+          "tip": "Avoid sitting on the fence for 20 seconds. State your stand in the very first sentence.",
+          "model": "Yes, in most cases a fresher should favour learning over a small gap in first-year pay, as long as the salary covers basic living costs cleanly. The reason is simple: your first two years define the technical depth and brand on your CV for the next decade. For instance, a CA who joins a hands-on FP&A or statutory audit role at eleven lakh often jumps much faster by year three than someone stuck doing repetitive data entry at thirteen lakh. Of course, family obligations matter, so look at both — yet when the choice is close, pick the steeper learning curve."
+        },
+        {
+          "id": "op-02",
+          "prompt": "Will AI tools reduce the need for junior finance professionals, or simply change what they spend their day doing?",
+          "prepCues": [
+            "Point: Change the work rather than erase the role",
+            "Reason: AI automates vouching/data cleaning, not commercial judgement",
+            "Example: Reviewing AI-flagged exceptions vs typing vouchers",
+            "Close: Freshers who pair accounting fundamentals with data tools win"
+          ],
+          "tip": "Give one concrete finance example (reconciliations, audit sampling, variance commentary).",
+          "model": "AI will change what junior finance professionals do rather than eliminate the role. Tools already automate repetitive invoice coding, bank matching, and first-draft variance summaries. However, software cannot sign off on judgement calls like revenue cut-off, credit risk, or explaining a margin dip to a plant head. For example, instead of spending ten hours ticking invoices manually, a fresher now reviews the two percent of anomalies flagged by the system and investigates why they happened. So CAs who combine strong accounting basics with data tools will remain in high demand."
+        },
+        {
+          "id": "op-03",
+          "prompt": "Do you prefer working in a hybrid setup or five days in the office during your first year after qualifying? Explain why.",
+          "prepCues": [
+            "Point: State your genuine preference calmly",
+            "Reason: On-floor learning, faster feedback loops, team rapport",
+            "Example: Quick 2-minute desk check vs waiting hours on chat",
+            "Close: Hybrid works well once core rhythms are built"
+          ],
+          "tip": "Interviewers love mature answers that acknowledge productivity on both sides.",
+          "model": "In my first year after qualifying, I prefer being in the office most days — ideally four to five days early on, then moving to hybrid. When you are new to an ERP system or an audit methodology, sitting next to your senior lets you resolve a small doubt in two minutes instead of waiting hours on chat. You also absorb how managers handle tough client calls just by being in the room. Once I own my deliverables independently, a hybrid schedule is great for deep focus work, but early on, physical presence accelerates learning."
+        },
+        {
+          "id": "op-04",
+          "prompt": "If you spot an accounting error made by a senior teammate two hours before a client deadline, how would you handle it?",
+          "prepCues": [
+            "Point: Verify the numbers first, then speak privately to the senior",
+            "Reason: Protects accuracy without embarrassing a colleague publicly",
+            "Example: Bring the corrected working alongside the issue",
+            "Close: Escalate calmly only if accuracy is still at risk"
+          ],
+          "tip": "Show maturity: double-check your own math first, go with a solution, keep ego out.",
+          "model": "First, I would double-check my own working for five minutes to be completely sure it is a real error and not a misunderstanding on my part. Next, I would speak to my senior privately — either at their desk or on a quick call — and walk them through the discrepancy along with a corrected draft so it is easy to fix quickly. Keeping it constructive protects both the client deliverable and team trust. Only if a material error remained unaddressed right before sign-off would I loop in the manager transparently."
+        },
+        {
+          "id": "op-05",
+          "prompt": "What matters more in a finance presentation to senior management: detailed spreadsheets or a short executive summary?",
+          "prepCues": [
+            "Point: Lead with a crisp summary, backed by airtight sheets in the appendix",
+            "Reason: Leaders decide fast and drill down only where numbers surprise them",
+            "Example: 3-bullet variance takeaway + full SKU table behind it",
+            "Close: Summary earns attention; backup earns trust"
+          ],
+          "tip": "Use the classic CFO rule: 'Summary up front, detail in backup'.",
+          "model": "Senior leaders need a crisp executive summary up front, supported by clean, detailed spreadsheets in the backup. A CFO or director rarely has time to hunt through fifteen tabs to find why working capital worsened; they want the headline movement and top three drivers in sixty seconds. For example, presenting a one-page revenue-to-EBITDA bridge lets leadership align on action immediately, while having the store-level Excel schedule ready answers any follow-up question on the spot. Clarity wins the room, and the underlying working earns credibility."
+        },
+        {
+          "id": "op-06",
+          "prompt": "Should companies focus more on growing revenue rapidly or protecting cash flow during uncertain economic periods?",
+          "prepCues": [
+            "Point: Protect cash flow and profitable growth first",
+            "Reason: Unprofitable growth funded by stretched credit breaks liquidity",
+            "Example: Expanding sales by giving 120-day credit to weak buyers",
+            "Close: Cash gives you survival today and options when the cycle recovers"
+          ],
+          "tip": "Keep it grounded like a CA — link growth directly to working capital.",
+          "model": "During uncertain periods, protecting cash flow must take priority over chasing headline revenue growth. Rapid sales growth looks impressive on the profit and loss statement, yet if it comes from heavy discounting or stretching credit to weak buyers, the company quickly runs short of liquidity. For example, a manufacturer that chases twenty percent growth on ninety-day receivables may struggle to pay suppliers when borrowing rates rise. Guarding operating cash flow keeps the balance sheet healthy so the business can capture market share cleanly when demand stabilises."
+        },
+        {
+          "id": "op-07",
+          "prompt": "Is specialising in one domain right after qualifying better than trying two or three different finance functions first?",
+          "prepCues": [
+            "Point: Pick a clear primary track early, with room for adjacent skills",
+            "Reason: Deep domain experience builds faster market value than scattered 6-month stints",
+            "Example: Starting in Audit or Controllership, then pivoting to FP&A or FDD",
+            "Close: Focus builds depth; smart adjacencies keep options open"
+          ],
+          "tip": "Sound practical and career-aware — show why random job-hopping hurts.",
+          "model": "Building depth in one core domain first is usually stronger than hopping across unrelated roles every few months. Employers value a candidate who genuinely understands one cycle end to end — whether that is statutory audit, direct tax, or financial reporting — rather than someone who touched four areas superficially. At the same time, choosing a broad foundation like controllership or audit keeps adjacent exits like FP&A or due diligence open after two years. So pick one clear lane with intent, master it, and then widen deliberately."
+        },
+        {
+          "id": "op-08",
+          "prompt": "How can a team maintain high accuracy when facing tight month-end or filing deadlines?",
+          "prepCues": [
+            "Point: Move checks earlier into the month and standardise checklists",
+            "Reason: Most errors happen during last-night panic, not lack of skill",
+            "Example: Mid-month reconciliations + maker-checker sign-off",
+            "Close: Predictable routines beat midnight heroics"
+          ],
+          "tip": "Mention two concrete habits: pre-close checklists and maker-checker review.",
+          "model": "The best way to protect accuracy under tight deadlines is to pull routine work earlier into the month instead of leaving everything for the final forty-eight hours. Most costly mistakes happen when tired analysts rush formulas late at night. For instance, reconciling intercompany entries and vendor statements by the twenty-fifth of the month, and using a short maker-checker checklist for high-value journals, strips out last-minute stress. Predictable process beats late-night heroics every single time."
+        },
+        {
+          "id": "op-09",
+          "prompt": "Does working in a Global Capability Centre offer the same long-term growth as working in an Indian corporate finance team?",
+          "prepCues": [
+            "Point: Both offer strong growth, with different trade-offs",
+            "Reason: GCCs give global scale, IFRS/US GAAP, structured hours; Indian corporates give full local P&L ownership",
+            "Example: Global bank valuation desk vs Indian listed FMCG plant finance",
+            "Close: Best fit depends on whether you want global specialisation or broad local ownership"
+          ],
+          "tip": "Balanced, sharp commercial contrast — shows real market awareness.",
+          "model": "Both paths offer strong careers, though they build slightly different strengths. Global Capability Centres give freshers early exposure to international reporting standards, large-scale ERP systems, global stakeholders, and generally more predictable work rhythms. Indian corporate finance teams, on the other hand, often hand you wider end-to-end ownership over local GST, direct tax, banking relationships, and plant operations earlier in your career. Neither is automatically superior — the smarter move is picking the environment whose skills match where you want to be in five years."
+        },
+        {
+          "id": "op-10",
+          "prompt": "What is one professional habit from your articleship that you believe every finance team benefits from?",
+          "prepCues": [
+            "Point: Documenting assumptions and leaving a clean audit trail",
+            "Reason: Any teammate can pick up your workbook six months later without guessing",
+            "Example: Labelling source tabs, linking cells instead of hardcoding",
+            "Close: Clean workbooks save hours during audits and leadership reviews"
+          ],
+          "tip": "Pick one concrete, believable habit (clean Excel trails, asking clarifying questions early, or double-checking totals).",
+          "model": "One habit from articleship that helps every finance team is leaving a clean, self-explanatory audit trail in every workbook. Whenever I build a reconciliation or tax schedule, I keep raw data untouched on one tab, avoid hardcoded plugs inside formulas, and write a two-line note explaining every manual adjustment. During peak reviews or six months later during statutory audit, anyone on the team can trace a number back to its source in thirty seconds. That discipline prevents rework and builds instant trust with managers."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+ "title": "Cover Letters",
+ "kicker": "Day 2 · Your CV",
+ "heading": "When a cover letter matters",
+ "lead": "By mail, the mail body is your cover letter. A separate letter is worth writing in four situations. In the other two, this is what I do.",
+ "labels": {
+  "view": "View",
+  "download": "Download Word",
+  "is": "The letter is:",
+  "do": "What I’d do:",
+  "copy": "Copy",
+  "copied": "Copied"
+ },
+ "situations": [
+  {
+   "where": "A portal or form with a cover-letter field",
+   "is": "A filter. The blank ones go first.",
+   "do": "Fill it every time, even when it says optional."
+  },
+  {
+   "where": "Consulting and strategy roles",
+   "is": "Your writing sample.",
+   "do": "Write a fresh one for that firm. Start from letter 9."
+  },
+  {
+   "where": "A cold approach to a CFO or a partner",
+   "is": "What a five-line mail cannot carry.",
+   "do": "A short mail, with the CV and the letter as two PDFs."
+  },
+  {
+   "where": "A post or JD that asks for one",
+   "is": "Part of the test.",
+   "do": "Send it their way: a PDF, or pasted in their box."
+  },
+  {
+   "before": "Otherwise",
+   "where": "Every other mail",
+   "is": "The second attachment.",
+   "do": "Attach your domain’s letter. The mail does the talking."
+  },
+  {
+   "where": "No field and no mail",
+   "is": "Nothing.",
+   "do": "No letter. Never paste it into your CV file."
+  }
+ ],
+ "story": {
+  "label": "My own story:",
+  "text": "When I was hunting myself, I applied on Goldman Sachs’ careers portal and left the optional cover letter empty. No reply. I applied again, this time with one. The call came the next day."
+ },
+ "paras": [
+  "Of the 16,000-odd CA fresher vacancies posted on MSC, fewer than one in five hundred asks for a cover letter. On our own hiring forms, four freshers in five leave the optional upload empty. The one who sends it stands out."
+ ],
+ "cards": [
+  {
+   "title": "Write your own",
+   "lead": "Three questions, then one ask: who are you, why you, why this company. Four short paragraphs, 250 words at most, one page.",
+   "steps": [
+    {
+     "label": "1 · Who you are and the role.",
+     "text": "CA Final month and attempt, your firm, the role and its job ID. Result awaited? Write “I appeared for CA Final, both groups, in November 2026.”"
+    },
+    {
+     "label": "2 · What you did.",
+     "text": "Two or three pieces of your own work, with counts and amounts. One finding beats ten duties."
+    },
+    {
+     "label": "3 · Why this company.",
+     "text": "One fact you can check, from the JD, the annual report or a press release. Then one line that ties it to move 2."
+    },
+    {
+     "label": "4 · The ask.",
+     "text": "Your joining date, your city if it matters, “My CV is attached”, a meeting."
+    }
+   ],
+   "copy": {
+    "label": "Using AI? It may shape your facts, never add to them.",
+    "text": "Write a one-page cover letter for [role] at [company], [city]: four short paragraphs, under 220 words, plain Indian English. Use only these facts: [CA Final month and attempt]; [firm, my work, my numbers]; [one fact about the company or the JD]; [joining date]. No adjectives about me. Do not add any skill, number or experience I have not given."
+   },
+   "sticky": {
+    "label": "Before it goes:",
+    "text": "Read it aloud. Same numbers and font as your CV. Search it for the last company’s name. Save it as its own PDF: Firstname_Lastname_Cover_Letter_Company.pdf"
+   }
+  }
+ ],
+ "listTitle": "The ten letters",
+ "listNote": "View shows the letter with my notes beside every paragraph. Download Word gives you the letter alone: put your own facts in every line. Result awaited? Write “appeared”, and change it the day the result is out. Yours isn’t here? Take the nearest and change para 2.",
+ "bucket": "fresher-program-resources",
+ "prefix": "fresher-program-v1/day-2/cover-letters/",
+ "catalogue": {
+  "label": "The letter in four moves, my AI brief and all ten letters in one file.",
+  "note": "12 pages, to read or print",
+  "file": "Cover Letters.pdf"
+ },
+ "closing": {
+  "label": "My pick:",
+  "text": "one letter per domain, ready as a PDF, for every mail. For the five or six companies you want most, rewrite para 3 for each. Hojayega."
+ },
+ "messages": {
+  "failed": "That file did not open. Check your connection and tap again."
+ },
+ "items": [
+  {
+   "n": 1,
+   "title": "Statutory Audit at a Big 4",
+   "tag": "Statutory Audit",
+   "use": "For the India audit practice of a Big 4 or a next-tier firm. Your proof: one large client, told well.",
+   "view": "pdf/cover-letter-01-statutory-audit-big-4.pdf",
+   "download": "docx/cover-letter-01-statutory-audit-big-4.docx",
+   "downloadName": "Cover Letter 01 - Statutory Audit at a Big 4.docx"
+  },
+  {
+   "n": 2,
+   "title": "Internal Audit and Risk",
+   "tag": "Internal Audit",
+   "use": "For a company’s internal audit team or a risk advisory practice. Your proof: findings, with amounts.",
+   "view": "pdf/cover-letter-02-internal-audit-and-risk.pdf",
+   "download": "docx/cover-letter-02-internal-audit-and-risk.docx",
+   "downloadName": "Cover Letter 02 - Internal Audit and Risk.docx"
+  },
+  {
+   "n": 3,
+   "title": "Direct Tax",
+   "tag": "Direct Tax",
+   "use": "For a tax practice or an in-house tax team. Your proof: volume, then one matter you can talk through.",
+   "view": "pdf/cover-letter-03-direct-tax.pdf",
+   "download": "docx/cover-letter-03-direct-tax.docx",
+   "downloadName": "Cover Letter 03 - Direct Tax.docx"
+  },
+  {
+   "n": 4,
+   "title": "GST and Indirect Tax",
+   "tag": "GST and Indirect Tax",
+   "use": "For a company’s GST team or an indirect tax practice. Your proof: reconciliations, refunds, notices.",
+   "view": "pdf/cover-letter-04-gst-and-indirect-tax.pdf",
+   "download": "docx/cover-letter-04-gst-and-indirect-tax.docx",
+   "downloadName": "Cover Letter 04 - GST and Indirect Tax.docx"
+  },
+  {
+   "n": 5,
+   "title": "FP&A in Industry",
+   "tag": "FP&A and Business Finance",
+   "use": "For FP&A and business finance roles in a company. Your proof: an analysis someone senior used.",
+   "view": "pdf/cover-letter-05-fpa-in-industry.pdf",
+   "download": "docx/cover-letter-05-fpa-in-industry.docx",
+   "downloadName": "Cover Letter 05 - FP&A in Industry.docx"
+  },
+  {
+   "n": 6,
+   "title": "Financial Due Diligence",
+   "tag": "Financial Due Diligence",
+   "use": "For transaction services teams and diligence boutiques. Your proof: schedules you built on a real deal.",
+   "view": "pdf/cover-letter-06-financial-due-diligence.pdf",
+   "download": "docx/cover-letter-06-financial-due-diligence.docx",
+   "downloadName": "Cover Letter 06 - Financial Due Diligence.docx"
+  },
+  {
+   "n": 7,
+   "title": "Bank Credit: HDFC Bank",
+   "tag": "Banking, Credit and Treasury",
+   "use": "For credit roles at banks and NBFCs, addressed to HDFC Bank. My order for a bank: the role, the accounts you saw, your tools, the ask.",
+   "view": "pdf/cover-letter-07-bank-credit-hdfc-bank.pdf",
+   "download": "docx/cover-letter-07-bank-credit-hdfc-bank.docx",
+   "downloadName": "Cover Letter 07 - Bank Credit - HDFC Bank.docx"
+  },
+  {
+   "n": 8,
+   "title": "GCC Finance: Goldman Sachs",
+   "tag": "Financial Reporting and Controllership",
+   "use": "For the careers portal of a global bank’s India centre or any GCC, addressed to Goldman Sachs. Here the cover-letter box is the first filter.",
+   "view": "pdf/cover-letter-08-gcc-finance-goldman-sachs.pdf",
+   "download": "docx/cover-letter-08-gcc-finance-goldman-sachs.docx",
+   "downloadName": "Cover Letter 08 - GCC Finance - Goldman Sachs.docx"
+  },
+  {
+   "n": 9,
+   "title": "Switching Domain",
+   "tag": "Any switch · Consulting",
+   "use": "For a role outside your articleship domain, and for every consulting role: there it is your writing sample.",
+   "view": "pdf/cover-letter-09-switching-domain.pdf",
+   "download": "docx/cover-letter-09-switching-domain.docx",
+   "downloadName": "Cover Letter 09 - Switching Domain.docx"
+  },
+  {
+   "n": 10,
+   "title": "Attempts or a Gap: Morgan Stanley",
+   "tag": "Financial Reporting and Controllership",
+   "use": "For a CV with more than one attempt, or a gap, addressed to Morgan Stanley. One true line in para 1, then straight to your work.",
+   "view": "pdf/cover-letter-10-attempts-or-a-gap-morgan-stanley.pdf",
+   "download": "docx/cover-letter-10-attempts-or-a-gap-morgan-stanley.docx",
+   "downloadName": "Cover Letter 10 - Attempts or a Gap - Morgan Stanley.docx"
+  }
+ ]
+}

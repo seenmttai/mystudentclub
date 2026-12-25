@@ -1,0 +1,793 @@
+{
+  "id": "erp-1",
+  "domain": "erp",
+  "number": 1,
+  "title": "Procure-to-pay fit-gap for a finance system",
+  "minutes": 70,
+  "learn": [
+    "How to classify ERP requirements into fit, configuration and gap",
+    "Why negative UAT test scripts prove financial controls work",
+    "How to cleanse open POs and tie GRNI balances at cut-over"
+  ],
+  "do": [
+    "Classify eight P2P workshop requirements in the fit-gap log",
+    "Reconcile 31 March open POs and GRNI migration balances",
+    "Order cut-over steps and draft the go-live readiness note"
+  ],
+  "case": {
+    "role": "Finance technology associate, Consulting (a simulation)",
+    "client": "Khamang Foods Private Limited, Ranjangaon, Pune (1 April ERP go-live)",
+    "team": "Pavithra Ramaswamy (ERP Manager), Mugdha Karve (Client Project Lead)",
+    "goal": "Complete P2P fit-gap classification, cleanse 31 March open PO/GRNI cut-over data and prepare go-live sign-off",
+    "period": "March 2030 pre-go-live (cut-over 31 March 2030, go-live 1 April 2030)",
+    "where": "Ranjangaon plant & Pune office"
+  },
+  "brief": {
+    "from": "pavithra",
+    "time": "9:30 am",
+    "messages": [
+      "Process maps before screens, and every gap needs an owner and a date. Never let anyone customise the cloud ERP to automate a legacy bad habit.",
+      "Mark all eight P2P requirements fit or gap, cleanse the 31 March open PO and GRNI extracts, and lock the cut-over sequence for Mugdha."
+    ]
+  },
+  "documents": [
+    {
+      "id": "memo-erp",
+      "type": "letter",
+      "style": "memo",
+      "title": "P2P Fit-Gap & 31 March Cut-Over Readiness Brief",
+      "tab": "ERP brief",
+      "letterhead": "Gokarn Varadarajan & Co LLP · Finance Technology",
+      "from": "pavithra",
+      "to": "mugdha",
+      "date": "18-03-2030",
+      "ref": "GV/KF/29-30/ERP-01",
+      "subject": "Khamang Foods Cloud ERP P2P Fit-Gap, UAT & 31 March Cut-Over",
+      "body": [
+        "This simulation is set in March 2030 (cut-over Sunday 31 March 2030, go-live Monday 1 April 2030) and worked on ERP implementation controls in force today.",
+        "## Transition scope",
+        "- Legacy setup: Tally Prime for GL/AP, manual Excel spreadsheets for POs, standalone stores module for GRNs, and paper three-way matching by AP every Friday.",
+        "- Target cloud ERP: Integrated P2P (Requisition -> PO Approval Workflow -> GRN -> Automated 3-Way Match & Account Determination -> Friday Payment Run) for 16 users (6 requesters, 4 approvers, 3 stores, 3 AP) and 29 active vendors (~145 POs/month).",
+        "## Fit-Gap classification rules",
+        "- Standard Fit: Out-of-the-box ERP feature works as-is with no custom code or business change.",
+        "- Configuration: Achieved using standard ERP setup tables (DOA release slabs, tolerance keys, account determination / GR-IR clearing GL, Udyam tax/MSME fields).",
+        "- Gap (Process Change / Customisation): Requires changing a legacy habit or building an approved extension with a named owner and target date."
+      ],
+      "sign": {
+        "name": "Pavithra Ramaswamy",
+        "role": "Manager, Finance Technology (ERP)"
+      }
+    },
+    {
+      "id": "tbl-fg",
+      "type": "table",
+      "style": "register",
+      "title": "P2P Requirements Workshop Log · Eight Business Requirements",
+      "tab": "Fit-gap log",
+      "company": {
+        "name": "Khamang Foods Private Limited"
+      },
+      "subtitle": "Collected from Kavita Lokhande, Nitin Bhosale, Jyoti Pingle & Ashwin Pradhan",
+      "columns": [
+        {
+          "key": "req",
+          "label": "Req ID",
+          "mono": true
+        },
+        {
+          "key": "owner",
+          "label": "Stakeholder"
+        },
+        {
+          "key": "desc",
+          "label": "Business Requirement & Standard ERP Capability",
+          "wrap": true
+        }
+      ],
+      "rows": [
+        {
+          "_id": "r1",
+          "req": "REQ-01",
+          "owner": "Ashwin (CFO)",
+          "desc": "Four-tier PO approval matrix (₹1L PM / ₹5L SC Head / ₹25L CFO / >₹25L MD). ERP provides standard value-based release workflow tables."
+        },
+        {
+          "_id": "r2",
+          "req": "REQ-02",
+          "owner": "Jyoti (AP Lead)",
+          "desc": "Block AP invoice posting when rate exceeds PO by >2% or qty exceeds GRN by >1%. ERP supports standard tolerance-key settings."
+        },
+        {
+          "_id": "r3",
+          "req": "REQ-03",
+          "owner": "Ashwin (CFO)",
+          "desc": "Require CFO workflow sign-off before any vendor bank-account change takes effect. ERP has built-in sensitive-field dual control."
+        },
+        {
+          "_id": "r4",
+          "req": "REQ-04",
+          "owner": "Kavita (SC Head)",
+          "desc": "Auto-post Dr Inventory / Cr GR-IR Clearing on GRN, clearing on invoice verification. ERP provides standard automated account determination (OBYC-style mapping)."
+        },
+        {
+          "_id": "r5",
+          "req": "REQ-05",
+          "owner": "Nitin (Purchase)",
+          "desc": "Allow Purchase Manager to keep raising retroactive POs dated after supplier invoices. ERP blocks invoice matching to a PO dated after the bill; conflicts with policy!"
+        },
+        {
+          "_id": "r6",
+          "req": "REQ-06",
+          "owner": "Jyoti (AP Lead)",
+          "desc": "Flag micro & small suppliers with Udyam number and run a 45-day ageing alert from GRN date. ERP has standard Udyam field and payment-terms alert configuration."
+        },
+        {
+          "_id": "r7",
+          "req": "REQ-07",
+          "owner": "Ramakant (Plant)",
+          "desc": "Allow Sunday emergency plant repairs below ₹10,000 without a PO via non-PO petty/direct invoice cap. Standard ERP requires a configured direct-expense cap + Plant Head approval."
+        },
+        {
+          "_id": "r8",
+          "req": "REQ-08",
+          "owner": "Deepak (Sales)",
+          "desc": "Integrate an older custom Excel macro that emails unformatted Friday payment advice to WhatsApp groups. Not supported in cloud ERP; replace with ERP’s standard PDF bank remittance email."
+        }
+      ]
+    },
+    {
+      "id": "tbl-cut-po",
+      "type": "table",
+      "style": "sheet",
+      "title": "Cut-over Extract · Open Purchase Orders at 31 March 2030",
+      "tab": "Open POs",
+      "sheetName": "OpenPOs",
+      "formula": "=SUM(E2:E7)",
+      "columns": [
+        {
+          "key": "po",
+          "label": "PO No.",
+          "mono": true
+        },
+        {
+          "key": "date",
+          "label": "PO Date"
+        },
+        {
+          "key": "item",
+          "label": "Material"
+        },
+        {
+          "key": "qopen",
+          "label": "Open Qty",
+          "format": "int"
+        },
+        {
+          "key": "val",
+          "label": "Open Value (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "status",
+          "label": "Status"
+        },
+        {
+          "key": "note",
+          "label": "Cut-over Review",
+          "wrap": true
+        }
+      ],
+      "rows": [
+        {
+          "po": "KF/PO/2930/3094",
+          "date": "31-08-2029",
+          "item": "Printed laminate roll, 40 micron",
+          "qopen": 3026,
+          "val": 702032,
+          "status": "not received",
+          "note": "Open for seven months; the supplier closed the line. Should be closed before migration, not carried over."
+        },
+        {
+          "po": "KF/PO/2930/3903",
+          "date": "25-02-2030",
+          "item": "Chilli powder",
+          "qopen": 685,
+          "val": 243860,
+          "status": "not received",
+          "note": "Active supplier delivery scheduled in April 2030"
+        },
+        {
+          "po": "KF/PO/2930/3909",
+          "date": "25-02-2030",
+          "item": "Potatoes and onions",
+          "qopen": 14065,
+          "val": 337560,
+          "status": "part received",
+          "note": "Active supplier delivery scheduled in April 2030"
+        },
+        {
+          "po": "KF/PO/2930/3912",
+          "date": "26-02-2030",
+          "item": "Printed laminate roll, 30 micron",
+          "qopen": 0,
+          "val": 0,
+          "status": "fully received, invoice awaited",
+          "note": "Active supplier delivery scheduled in April 2030"
+        },
+        {
+          "po": "KF/PO/2930/3913",
+          "date": "28-02-2030",
+          "item": "Besan, 50 kg bags",
+          "qopen": 18089,
+          "val": 1573743,
+          "status": "part received",
+          "note": "Active supplier delivery scheduled in April 2030"
+        },
+        {
+          "po": "Remaining 33 active open POs",
+          "date": "Mar 2030",
+          "item": "Raw materials, spices & packing (verified active)",
+          "qopen": null,
+          "val": 18068323,
+          "status": "active",
+          "note": "Confirmed open by Supply Chain"
+        },
+        {
+          "_class": "total",
+          "po": "Total legacy open POs (38)",
+          "date": "",
+          "item": "",
+          "qopen": null,
+          "val": 20925518,
+          "status": "",
+          "note": "Review stale PO KF/PO/2930/3094 before migration"
+        }
+      ],
+      "notes": [
+        "Legacy open PO book at 31 March 2030 = 38 orders worth ₹2,09,25,518. Stale PO KF/PO/2930/3094 (open 7 months; supplier closed line) must be closed, NOT migrated."
+      ]
+    },
+    {
+      "id": "tbl-cut-grni",
+      "type": "table",
+      "style": "sheet",
+      "title": "Cut-over Extract · Goods Received, Invoice Awaited (GRNI) at 31 March 2030",
+      "tab": "GRNI extract",
+      "sheetName": "GRNI_31Mar",
+      "formula": "=SUM(E2:E7)",
+      "columns": [
+        {
+          "key": "grn",
+          "label": "GRN No.",
+          "mono": true
+        },
+        {
+          "key": "po",
+          "label": "PO No.",
+          "mono": true
+        },
+        {
+          "key": "date",
+          "label": "GRN Date"
+        },
+        {
+          "key": "qty",
+          "label": "Qty",
+          "format": "int"
+        },
+        {
+          "key": "val",
+          "label": "GRNI Value (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "grn": "KF/GRN/2930/6907",
+          "po": "KF/PO/2930/4069",
+          "date": "19-03-2030",
+          "qty": 604,
+          "val": 248848
+        },
+        {
+          "grn": "KF/GRN/2930/6911",
+          "po": "KF/PO/2930/4018",
+          "date": "20-03-2030",
+          "qty": 1010,
+          "val": 416120
+        },
+        {
+          "grn": "KF/GRN/2930/6914",
+          "po": "KF/PO/2930/4066",
+          "date": "22-03-2030",
+          "qty": 2892,
+          "val": 670944
+        },
+        {
+          "grn": "KF/GRN/2930/6920",
+          "po": "KF/PO/2930/4032",
+          "date": "23-03-2030",
+          "qty": 1,
+          "val": 240000
+        },
+        {
+          "grn": "KF/GRN/2930/6925",
+          "po": "KF/PO/2930/3966",
+          "date": "24-03-2030",
+          "qty": 38412,
+          "val": 921888
+        },
+        {
+          "grn": "Remaining 7 GRNI receipts",
+          "po": "Mar 2030 POs",
+          "date": "25–30 Mar 2030",
+          "qty": null,
+          "val": 4803962
+        },
+        {
+          "_class": "total",
+          "grn": "Total GRNI to migrate (12)",
+          "po": "",
+          "date": "",
+          "qty": null,
+          "val": 7301762
+        }
+      ],
+      "notes": [
+        "12 open GRNI lines worth ₹73,01,762 must tie exactly to the Tally GR-IR liability balance at 31 March 2030 before opening balances load."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Classify eight P2P requirements in the Fit-Gap register",
+      "prompt": "Review each workshop requirement from Khamang’s stakeholders against standard cloud-ERP functionality and Khamang’s purchase policy. Mark each as Configuration/Fit or a Gap requiring process change.",
+      "hints": [
+        "DOA slabs, 2%/1% tolerances, dual-control bank changes, GR-IR account determination, Udyam tracking and <₹10,000 direct cap are standard ERP configurations.",
+        "Retroactive POs and legacy WhatsApp Excel macros are Gaps requiring business process change; never customise an ERP to automate a control weakness."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "memo-erp",
+        "tbl-fg"
+      ],
+      "fields": [
+        {
+          "id": "call",
+          "kind": "choice",
+          "label": "Fit-Gap classification",
+          "gate": true,
+          "options": [
+            {
+              "id": "config",
+              "label": "Standard Fit / Configuration"
+            },
+            {
+              "id": "gap",
+              "label": "Gap · Process Change (do not customise)"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "q1",
+          "label": "REQ-01 · Four-tier PO approval matrix",
+          "short": "REQ-01 DOA",
+          "docRow": {
+            "tbl-fg": "r1"
+          },
+          "answer": {
+            "call": "config"
+          },
+          "note": "Standard ERP workflow configuration: configure the four DOA slabs (₹1L / ₹5L / ₹25L / >₹25L) with no custom code."
+        },
+        {
+          "id": "q2",
+          "label": "REQ-02 · 2% rate and 1% qty 3-way match block",
+          "short": "REQ-02 Match",
+          "docRow": {
+            "tbl-fg": "r2"
+          },
+          "answer": {
+            "call": "config"
+          },
+          "note": "Standard tolerance-key configuration in invoice verification; enforces policy automatically."
+        },
+        {
+          "id": "q3",
+          "label": "REQ-03 · CFO dual control on vendor bank changes",
+          "short": "REQ-03 Bank",
+          "docRow": {
+            "tbl-fg": "r3"
+          },
+          "answer": {
+            "call": "config"
+          },
+          "note": "Standard sensitive-field dual control in vendor master prevents unauthorised bank edits."
+        },
+        {
+          "id": "q4",
+          "label": "REQ-04 · Automated GR-IR account determination",
+          "short": "REQ-04 OBYC",
+          "docRow": {
+            "tbl-fg": "r4"
+          },
+          "answer": {
+            "call": "config"
+          },
+          "note": "Standard material-type to GL / GR-IR clearing mapping (OBYC-style setup), tested in UAT."
+        },
+        {
+          "id": "q5",
+          "label": "REQ-05 · Allow retroactive POs after invoice date",
+          "short": "REQ-05 Retro",
+          "docRow": {
+            "tbl-fg": "r5"
+          },
+          "answer": {
+            "call": "gap"
+          },
+          "note": "Process change required (owner: Kavita Lokhande). Never customise an ERP to preserve an audit control weakness."
+        },
+        {
+          "id": "q6",
+          "label": "REQ-06 · MSME Udyam tag & 45-day GRN alert",
+          "short": "REQ-06 MSME",
+          "docRow": {
+            "tbl-fg": "r6"
+          },
+          "answer": {
+            "call": "config"
+          },
+          "note": "Standard vendor-master field and payment-terms alert configuration using GRN acceptance date."
+        },
+        {
+          "id": "q7",
+          "label": "REQ-07 · Emergency plant repair < ₹10,000 non-PO cap",
+          "short": "REQ-07 Repair",
+          "docRow": {
+            "tbl-fg": "r7"
+          },
+          "answer": {
+            "call": "config"
+          },
+          "note": "Standard direct-expense invoice limit configured to ₹10,000 with Plant Head workflow approval."
+        },
+        {
+          "id": "q8",
+          "label": "REQ-08 · Custom WhatsApp Excel remittance macro",
+          "short": "REQ-08 Macro",
+          "docRow": {
+            "tbl-fg": "r8"
+          },
+          "answer": {
+            "call": "gap"
+          },
+          "note": "Process change required (owner: Jyoti Pingle). Retire fragile spreadsheet macro and adopt standard ERP email remittance advice."
+        }
+      ],
+      "weight": 2
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Reconcile year-end open PO and GRNI cut-over migration balances",
+      "prompt": "Clean the 31 March 2030 legacy cut-over data by excluding the stale 7-month-old PO, then compute exact migrated open PO count, open PO value, GRNI value and total migrated P2P commitments (₹).",
+      "hints": [
+        "Exclude KF/PO/2930/3094 (1 order worth ₹7,02,032) because the supplier closed that laminate line.",
+        "Clean migrated open POs = 38 − 1 = 37 orders; Value = ₹2,09,25,518 − ₹7,02,032 = ₹2,02,23,486."
+      ],
+      "docs": [
+        "tbl-cut-po",
+        "tbl-cut-grni"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "31 March Cut-over Reconciliation Line"
+        },
+        {
+          "key": "val",
+          "label": "Count / Value (₹)",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "id": "cl_cnt",
+          "cells": {
+            "line": "Clean open POs to migrate (after closing stale PO 3094)",
+            "val": {
+              "input": true,
+              "answer": 37,
+              "tolerance": 0,
+              "working": "38 − 1 = 37 open POs"
+            }
+          }
+        },
+        {
+          "id": "st_val",
+          "cells": {
+            "line": "Stale open PO value closed in legacy (not migrated) (₹)",
+            "val": {
+              "input": true,
+              "answer": 702032,
+              "tolerance": 0,
+              "working": "KF/PO/2930/3094: 3,026 kg × ₹232 = ₹7,02,032"
+            }
+          }
+        },
+        {
+          "id": "mig_po",
+          "cells": {
+            "line": "Clean open PO value migrated to cloud ERP (₹)",
+            "val": {
+              "input": true,
+              "answer": 20223486,
+              "tolerance": 0,
+              "follow": "20925518 - {st_val.val}",
+              "working": "2,09,25,518 − 7,02,032 = ₹2,02,23,486"
+            }
+          }
+        },
+        {
+          "id": "grni_v",
+          "cells": {
+            "line": "Open GRNI value migrated (12 receipts, tied to Tally GL) (₹)",
+            "val": {
+              "input": true,
+              "answer": 7301762,
+              "tolerance": 0,
+              "working": "12 receipts = ₹73,01,762"
+            }
+          }
+        },
+        {
+          "id": "tot_mig",
+          "cells": {
+            "line": "Total open P2P commitments migrated (Clean POs + GRNI) (₹)",
+            "val": {
+              "input": true,
+              "answer": 27525248,
+              "tolerance": 0,
+              "follow": "{mig_po.val} + {grni_v.val}",
+              "working": "2,02,23,486 + 73,01,762 = ₹2,75,25,248"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "st_val.val": "Migrating dead 7-month-old POs pollutes the new ERP from Day 1; close KF/PO/2930/3094 in legacy first.",
+        "grni_v.val": "₹73,01,762 must reconcile to the exact rupee with Tally Prime’s 31 March GR-IR liability control account."
+      },
+      "weight": 3
+    },
+    {
+      "id": "t3",
+      "type": "order",
+      "stage": "Review",
+      "title": "Put the UAT and cut-over execution steps in sequence",
+      "prompt": "Arrange the five P2P go-live readiness steps in the exact sequence Mugdha Karve and Pavithra Ramaswamy run before 1 April.",
+      "hints": [
+        "Complete negative UAT testing and data cleansing BEFORE loading balances and signing off go-live."
+      ],
+      "docs": [
+        "memo-erp",
+        "tbl-cut-po",
+        "tbl-cut-grni"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "text": "Run positive and negative UAT scripts (confirming 3% rate excess, below-DOA approval and duplicate invoices are hard-blocked)"
+        },
+        {
+          "id": "s2",
+          "text": "Freeze legacy PO entry on 31 March and close stale PO KF/PO/2930/3094 (₹7,02,032) before extraction"
+        },
+        {
+          "id": "s3",
+          "text": "Load and validate all 29 active vendors (bank details, GSTIN, PAN and Udyam MSME flags) with CFO master sign-off"
+        },
+        {
+          "id": "s4",
+          "text": "Migrate 37 clean open POs (₹2,02,23,486) and 12 GRNI lines (₹73,01,762) and reconcile GRNI to Tally Prime GL to the rupee"
+        },
+        {
+          "id": "s5",
+          "text": "Obtain written cut-over sign-off from Project Lead Mugdha Karve and CFO Ashwin Pradhan before opening 1 April transactions"
+        }
+      ],
+      "answer": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "notes": {
+        "s1": "Negative UAT tests prove system controls block bad transactions, not just that happy-path POs post.",
+        "s4": "Open vendor master must precede open PO/GRNI loads, and GRNI must reconcile to the legacy GL before go-live."
+      },
+      "weight": 11
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the Fit-Gap & Cut-Over Go-Live Readiness Note",
+      "prompt": "Assemble the concise readiness sign-off for Project Lead Mugdha Karve and CFO Ashwin Pradhan.",
+      "hints": [
+        "Pavithra’s rule: process maps before screens, and every gap needs an owner and a target date."
+      ],
+      "docs": [
+        "memo-erp",
+        "tbl-fg",
+        "tbl-cut-po",
+        "tbl-cut-grni"
+      ],
+      "slots": [
+        {
+          "id": "fg",
+          "label": "Fit-Gap summary",
+          "options": [
+            {
+              "id": "a",
+              "text": "Six of eight P2P requirements (four-tier DOA, 2%/1% match tolerances, CFO bank-change dual control, GR-IR account determination, MSME Udyam 45-day alerts and <₹10,000 emergency cap) are delivered via standard cloud-ERP configuration with zero custom code.",
+              "correct": true,
+              "why": "Summarises clean configuration scope protecting future upgrades."
+            },
+            {
+              "id": "b",
+              "text": "All eight requirements will be custom-coded to replicate legacy Excel spreadsheets.",
+              "why": "Custom-coding legacy bad habits destroys ERP value."
+            }
+          ]
+        },
+        {
+          "id": "gaps",
+          "label": "Open gaps with owners & dates",
+          "options": [
+            {
+              "id": "a",
+              "text": "Two process-change gaps are logged with owners before 1 April go-live: (1) eliminate retroactive post-invoice POs (Owner: Kavita Lokhande, buyer training complete by 26 March) and (2) retire the WhatsApp Excel remittance macro in favour of ERP PDF email advice (Owner: Jyoti Pingle, vendor email check by 28 March).",
+              "correct": true,
+              "why": "Follows Pavithra’s rule strictly: every gap carries a named owner and pre-go-live date."
+            },
+            {
+              "id": "b",
+              "text": "Two minor gaps remain open and will be reviewed sometime after go-live.",
+              "why": "Missing owners and dates; unacceptable before cut-over."
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "label": "31 March cut-over reconciliation",
+          "options": [
+            {
+              "id": "a",
+              "text": "Legacy cleansing closes stale 7-month-old PO KF/PO/2930/3094 (₹7,02,032); exactly 37 active open POs (₹2,02,23,486) and 12 GRNI receipts (₹73,01,762, tied to Tally Prime GL) totalling ₹2,75,25,248 will migrate on 31 March.",
+              "correct": true,
+              "why": "Exact counts, exact rupees and GL reconciliation control."
+            },
+            {
+              "id": "b",
+              "text": "All 38 legacy open POs (₹2.09 crore) will be migrated automatically without cleanup.",
+              "why": "Migrates a dead 7-month-old PO whose supplier closed the line."
+            }
+          ]
+        },
+        {
+          "id": "uat",
+          "label": "UAT & go-live gate",
+          "options": [
+            {
+              "id": "a",
+              "text": "UAT sign-off requires passing both positive flows and negative control scripts (over-tolerance invoice block, duplicate-bill block, below-DOA rejection), followed by written cut-over sign-off from Mugdha Karve and Ashwin Pradhan before 1 April live posting.",
+              "correct": true,
+              "why": "Enforces negative control UAT and formal written sign-offs."
+            },
+            {
+              "id": "b",
+              "text": "Users can test controls live in production during the first week of April.",
+              "why": "Never skip pre-go-live UAT on financial posting and payment controls."
+            }
+          ]
+        }
+      ],
+      "template": "{fg}\n\n{gaps}\n\n{cut}\n\n{uat}",
+      "weight": 3
+    }
+  ],
+  "wrapRetry": {
+    "from": "pavithra",
+    "text": "Re-read the fit-gap rules and open PO extract. Close stale PO KF/PO/2930/3094 (₹7,02,032) before migration, and keep UAT negative testing ahead of cut-over."
+  },
+  "wrapPartial": {
+    "from": "pavithra",
+    "text": "Good start, though check whether retroactive POs should be custom-coded (no; process change!) and verify the cleansed open PO count (37) and value."
+  },
+  "wrap": {
+    "from": "pavithra",
+    "text": "Tight go-live pack. Zero unnecessary customisations, both process gaps carry owners and March dates, stale PO 3094 stays out of the new system, and GRNI ties to Tally at ₹73,01,762."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.6,
+      "note": "Classify more P2P fit-gap requirements accurately before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Reconcile the cleansed open PO and GRNI cut-over figures accurately, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "Six of eight P2P requirements sit in standard configuration, two require pre-go-live process changes with owners/dates, and 37 clean open POs (₹2,02,23,486) plus 12 GRNI lines (₹73,01,762) migrate after closing stale PO 3094.",
+    "blocks": [
+      {
+        "type": "list",
+        "label": "Cut-over Sign-off Numbers (31 March 2030)",
+        "items": [
+          "Open POs: 38 legacy − 1 stale closed (KF/PO/2930/3094, ₹7,02,032) = 37 migrated worth ₹2,02,23,486.",
+          "GRNI: 12 receipts worth ₹73,01,762 reconciled to Tally Prime GR-IR GL.",
+          "Negative UAT passed: >2% rate block, duplicate-invoice block and below-DOA workflow rejection."
+        ]
+      },
+      {
+        "type": "note",
+        "from": "mugdha",
+        "text": "Clear cut-over numbers and named gap owners. I have scheduled Kavita’s buyer session on 26 March and locked the 31 March freeze window."
+      }
+    ]
+  },
+  "principles": [
+    "Configure standard ERP controls first; never build custom code to preserve weak legacy habits.",
+    "Cleanse stale open POs before migration and reconcile GRNI balances to the legacy GL to the rupee.",
+    "Negative UAT scripts (proving errors are blocked) and written cut-over sign-offs are mandatory before go-live."
+  ],
+  "earned": {
+    "clause": "prepared a procure-to-pay fit-gap register across {reqs} requirements in an ERP consulting simulation; reconciled {pos} clean open POs, ₹73.02 lakh GRNI and drafted the cut-over memo",
+    "counts": {
+      "reqs": {
+        "kind": "items",
+        "task": "t1",
+        "answered": "gate"
+      },
+      "pos": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "cl_cnt",
+        "col": "val"
+      }
+    },
+    "fallback": "prepared a procure-to-pay fit-gap register across {reqs} requirements, reconciled cut-over open PO and GRNI balances and drafted go-live sign-off in an ERP consulting simulation"
+  },
+  "interview": [
+    {
+      "q": "In a P2P ERP implementation, how do you decide between standard configuration and a process-change gap?",
+      "checking": "whether you protect clean-core standard ERP controls and reject customisations that preserve control weaknesses",
+      "outline": [
+        "I assessed {reqs} P2P requirements covering DOA, 3-way match tolerances, GR-IR mapping and MSME alerts.",
+        "Standard capabilities like release workflows and tolerance keys go into configuration with zero custom code.",
+        "Requests like retroactive POs are flagged as process-change gaps with named owners and pre-go-live dates."
+      ]
+    },
+    {
+      "q": "What cut-over reconciliations must pass before opening a new finance ERP on Day 1?",
+      "checking": "whether you cleanse stale open items, load validated masters first and tie GRNI/AP to legacy GL",
+      "outline": [
+        "I freeze legacy transactions and close stale dead POs so garbage data never enters production.",
+        "I load CFO-validated vendor masters first, then migrate active open POs and GRNI receipts.",
+        "I tie migrated GRNI (₹73.02 lakh) to Tally’s closing GL to the rupee before written sign-off."
+      ]
+    }
+  ]
+}

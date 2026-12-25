@@ -104,12 +104,6 @@ PAGE_METADATA = {
         "image": "og-cv-suite.png",
         "url": "https://www.mystudentclub.com/cv-maker.html"
     },
-    "cv-builder2.html": {
-        "title": "CA CV Builder Suite | Professional Finance Resumes - My Student Club",
-        "description": "Choose from executive CA CV templates curated for Big 4, investment banking, and corporate finance roles.",
-        "image": "og-cv-suite.png",
-        "url": "https://www.mystudentclub.com/cv-builder2.html"
-    },
     "cv-checklist.html": {
         "title": "The Chartered Accountant's CV Blueprint & Checklist - My Student Club",
         "description": "A comprehensive checklist and formatting blueprint for crafting high-impact CA articleship and fresher resumes.",

@@ -1,0 +1,6123 @@
+{
+  "stages": [
+    {
+      "id": "target",
+      "label": "Target",
+      "hint": "Shortlisted company to apply to"
+    },
+    {
+      "id": "applied",
+      "label": "Applied",
+      "hint": "Application sent; follow up in 4 working days"
+    },
+    {
+      "id": "in-touch",
+      "label": "In touch",
+      "hint": "Referral, HR screen, or reply received"
+    },
+    {
+      "id": "interview",
+      "label": "Interview",
+      "hint": "Tests, GD, or technical / partner rounds"
+    },
+    {
+      "id": "offer",
+      "label": "Offer",
+      "hint": "Verbal or written offer in hand"
+    },
+    {
+      "id": "closed",
+      "label": "Joined / Closed",
+      "hint": "Accepted, declined, or process closed"
+    }
+  ],
+  "channels": [
+    "Company Portal",
+    "Referral",
+    "Cold Mail",
+    "ICAI Campus",
+    "LinkedIn",
+    "MSC Portal",
+    "Naukri / Job Board",
+    "Recruiter / Consultant"
+  ],
+  "routineDefaults": {
+    "applications": 20,
+    "linkedinNotes": 50,
+    "followUps": 15,
+    "mocks": 3
+  },
+  "domains": [
+    {
+      "id": "sa",
+      "name": "Statutory Audit",
+      "short": "SA",
+      "group": "Assurance",
+      "titles": [
+        "Audit Associate",
+        "Audit Executive",
+        "Assurance Associate",
+        "Audit Senior Assistant",
+        "Audit Consultant"
+      ]
+    },
+    {
+      "id": "ia",
+      "name": "Internal Audit",
+      "short": "IA",
+      "group": "Assurance",
+      "titles": [
+        "Internal Audit Associate",
+        "Internal Audit Consultant",
+        "Internal Audit Executive",
+        "Management Trainee (Internal Audit)",
+        "Internal Audit Analyst"
+      ]
+    },
+    {
+      "id": "ra",
+      "name": "Risk Advisory and IT Audit",
+      "short": "Risk and IT Audit",
+      "group": "Assurance",
+      "titles": [
+        "Risk Consultant",
+        "Risk Advisory Consultant",
+        "Risk Advisory Associate",
+        "Risk Advisory Analyst",
+        "IT Audit Associate"
+      ]
+    },
+    {
+      "id": "fo",
+      "name": "Forensic",
+      "short": "Forensic",
+      "group": "Assurance",
+      "titles": [
+        "Forensic Associate",
+        "Forensic Consultant",
+        "Investigations Consultant",
+        "Forensic Analyst"
+      ]
+    },
+    {
+      "id": "dt",
+      "name": "Direct Tax",
+      "short": "DT",
+      "group": "Tax",
+      "titles": [
+        "Tax Associate",
+        "Tax Consultant",
+        "Tax Analyst",
+        "Tax Executive",
+        "Management Trainee (Tax)"
+      ]
+    },
+    {
+      "id": "tp",
+      "name": "Transfer Pricing",
+      "short": "TP",
+      "group": "Tax",
+      "titles": [
+        "Transfer Pricing Consultant",
+        "Transfer Pricing Associate",
+        "Transfer Pricing Analyst",
+        "Transfer Pricing Executive"
+      ]
+    },
+    {
+      "id": "mt",
+      "name": "M&A and International Tax",
+      "short": "M&A Tax",
+      "group": "Tax",
+      "titles": [
+        "M&A Tax Associate",
+        "International Tax Consultant",
+        "M&A Tax Consultant",
+        "International Tax Associate",
+        "International Tax Executive"
+      ]
+    },
+    {
+      "id": "gst",
+      "name": "GST and Indirect Tax",
+      "short": "GST",
+      "group": "Tax",
+      "titles": [
+        "Indirect Tax Associate",
+        "Indirect Tax Consultant",
+        "Indirect Tax Executive",
+        "Indirect Tax Analyst",
+        "Management Trainee (Indirect Tax)"
+      ]
+    },
+    {
+      "id": "fr",
+      "name": "Financial Reporting and Controllership",
+      "short": "Reporting",
+      "group": "Finance",
+      "titles": [
+        "Finance Executive",
+        "Accounts Executive",
+        "Finance Associate",
+        "Finance Analyst",
+        "Financial Reporting Analyst"
+      ]
+    },
+    {
+      "id": "fpa",
+      "name": "FP&A and Business Finance",
+      "short": "FP&A",
+      "group": "Finance",
+      "titles": [
+        "Financial Analyst",
+        "FP&A Analyst",
+        "Business Finance Analyst",
+        "Management Trainee Finance",
+        "FP&A Associate"
+      ]
+    },
+    {
+      "id": "cr",
+      "name": "Banking, Credit and Treasury",
+      "short": "Credit",
+      "group": "Finance",
+      "titles": [
+        "Credit Manager",
+        "Credit Analyst",
+        "Relationship Manager",
+        "Credit Associate",
+        "Treasury Analyst"
+      ]
+    },
+    {
+      "id": "fdd",
+      "name": "Financial Due Diligence",
+      "short": "FDD",
+      "group": "Deals and markets",
+      "titles": [
+        "FDD Associate",
+        "FDD Analyst",
+        "Transaction Advisory Associate",
+        "Deals Associate",
+        "FDD Consultant"
+      ]
+    },
+    {
+      "id": "val",
+      "name": "Valuation",
+      "short": "Valuation",
+      "group": "Deals and markets",
+      "titles": [
+        "Valuation Analyst",
+        "Valuation Associate",
+        "Valuation Executive",
+        "Valuation Consultant"
+      ]
+    },
+    {
+      "id": "ib",
+      "name": "Investment Banking",
+      "short": "IB",
+      "group": "Deals and markets",
+      "titles": [
+        "Investment Banking Associate",
+        "Investment Banking Analyst",
+        "M&A Analyst",
+        "Corporate Finance Associate",
+        "Investment Banking Executive"
+      ]
+    },
+    {
+      "id": "er",
+      "name": "Equity Research",
+      "short": "ER",
+      "group": "Deals and markets",
+      "titles": [
+        "Equity Research Analyst",
+        "Research Analyst",
+        "Investment Analyst",
+        "Equity Research Associate",
+        "Research Associate"
+      ]
+    },
+    {
+      "id": "fa",
+      "name": "Fund Accounting",
+      "short": "Fund Accounting",
+      "group": "Deals and markets",
+      "titles": [
+        "Fund Accountant",
+        "Fund Accounting Associate",
+        "Fund Accounting Analyst",
+        "Fund Accounting Executive",
+        "Analyst Fund Services"
+      ]
+    },
+    {
+      "id": "mc",
+      "name": "Management Consulting",
+      "short": "Consulting",
+      "group": "Consulting",
+      "titles": [
+        "Consultant",
+        "Associate Consultant",
+        "Consulting Analyst",
+        "Business Analyst",
+        "Consulting Executive"
+      ]
+    },
+    {
+      "id": "erp",
+      "name": "SAP and ERP Consulting",
+      "short": "ERP",
+      "group": "Consulting",
+      "titles": [
+        "ERP Consultant",
+        "ERP Associate",
+        "Functional Consultant",
+        "Functional Consultant Finance",
+        "ERP Analyst"
+      ]
+    }
+  ],
+  "companies": [
+    {
+      "name": "EY India (incl. S.R. Batliboi & Co LLP)",
+      "type": "Big 4, India practice",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Pune"
+      ],
+      "domains": [
+        "sa",
+        "dt",
+        "gst"
+      ]
+    },
+    {
+      "name": "PwC India (incl. Price Waterhouse & Co)",
+      "type": "Big 4, India practice",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Bengaluru",
+        "Kolkata"
+      ],
+      "domains": [
+        "ia",
+        "sa",
+        "mt"
+      ]
+    },
+    {
+      "name": "Deloitte India (incl. Deloitte Haskins & Sells LLP)",
+      "type": "Big 4, India practice",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru",
+        "Mumbai",
+        "Hyderabad"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "tp"
+      ]
+    },
+    {
+      "name": "Deloitte USI (US-India offices)",
+      "type": "Big 4 global delivery centres",
+      "cities": [
+        "Delhi NCR",
+        "Hyderabad",
+        "Bengaluru",
+        "Pune"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "ra"
+      ]
+    },
+    {
+      "name": "KPMG India (incl. B S R & Co. LLP)",
+      "type": "Big 4, India practice",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru",
+        "Mumbai",
+        "Hyderabad"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "dt"
+      ]
+    },
+    {
+      "name": "BDO India (incl. MSKA & Associates)",
+      "type": "Next-tier firms",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Bengaluru",
+        "Pune"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "ra"
+      ]
+    },
+    {
+      "name": "Grant Thornton Bharat (incl. Walker Chandiok & Co LLP)",
+      "type": "Next-tier firms",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Chennai"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "dt"
+      ]
+    },
+    {
+      "name": "HDFC Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Bengaluru",
+        "Ahmedabad",
+        "Chennai"
+      ],
+      "domains": [
+        "cr",
+        "ia",
+        "fr"
+      ]
+    },
+    {
+      "name": "A Arora & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "Infosys",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Indore",
+        "Kolkata"
+      ],
+      "domains": [
+        "fr",
+        "fpa",
+        "mc"
+      ]
+    },
+    {
+      "name": "Accenture (operations and finance)",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru",
+        "Pune",
+        "Jaipur"
+      ],
+      "domains": [
+        "fr",
+        "dt",
+        "fpa"
+      ]
+    },
+    {
+      "name": "PwC Acceleration Centres (incl. Service Delivery Center, Kolkata)",
+      "type": "Big 4 global delivery centres",
+      "cities": [
+        "Kolkata",
+        "Bengaluru",
+        "Hyderabad",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "fdd",
+        "dt"
+      ]
+    },
+    {
+      "name": "AU Small Finance Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Jaipur",
+        "Ahmedabad",
+        "Hyderabad"
+      ],
+      "domains": [
+        "cr",
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "Kotak Mahindra Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Bengaluru",
+        "Coimbatore"
+      ],
+      "domains": [
+        "cr",
+        "ia",
+        "fr"
+      ]
+    },
+    {
+      "name": "Nangia Andersen / Nangia & Co",
+      "type": "Next-tier firms",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai",
+        "Pune",
+        "Bengaluru"
+      ],
+      "domains": [
+        "dt",
+        "sa",
+        "ia"
+      ]
+    },
+    {
+      "name": "Manubhai & Shah",
+      "type": "Next-tier firms",
+      "cities": [
+        "Ahmedabad",
+        "Vadodara",
+        "Surat",
+        "Indore"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "fa"
+      ]
+    },
+    {
+      "name": "Anand Rathi group",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Bengaluru",
+        "Pune",
+        "Kolkata"
+      ],
+      "domains": [
+        "cr",
+        "fpa",
+        "ia"
+      ]
+    },
+    {
+      "name": "Protiviti India",
+      "type": "Next-tier firms",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Coimbatore"
+      ],
+      "domains": [
+        "ia",
+        "fdd",
+        "ra"
+      ]
+    },
+    {
+      "name": "Barclays",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Delhi NCR",
+        "Chennai",
+        "Pune",
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "cr"
+      ]
+    },
+    {
+      "name": "Mycpe ONE",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad",
+        "Vadodara",
+        "Surat",
+        "Nagpur"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "Goldman Sachs",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Bengaluru",
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "ia",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Qlotech",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Pune"
+      ],
+      "domains": [
+        "sa",
+        "val",
+        "fr"
+      ]
+    },
+    {
+      "name": "EY Global Delivery Services (EY GDS)",
+      "type": "Big 4 global delivery centres",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru",
+        "Kolkata",
+        "Hyderabad"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Genpact",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Delhi NCR",
+        "Kolkata",
+        "Hyderabad",
+        "Jaipur"
+      ],
+      "domains": [
+        "fr",
+        "ia",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Bajaj Finance",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Pune",
+        "Mumbai",
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "cr",
+        "gst",
+        "fr"
+      ]
+    },
+    {
+      "name": "HCLTech",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Delhi NCR",
+        "Lucknow",
+        "Chennai",
+        "Bengaluru"
+      ],
+      "domains": [
+        "fpa",
+        "fr",
+        "ia"
+      ]
+    },
+    {
+      "name": "Forvis Mazars India",
+      "type": "Next-tier firms",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru",
+        "Mumbai",
+        "Pune"
+      ],
+      "domains": [
+        "sa",
+        "fo",
+        "ia"
+      ]
+    },
+    {
+      "name": "P G Bhagwat",
+      "type": "Next-tier firms",
+      "cities": [
+        "Pune",
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "dt"
+      ]
+    },
+    {
+      "name": "Kotak Life",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Chennai",
+        "Delhi NCR",
+        "Hyderabad"
+      ],
+      "domains": [
+        "cr",
+        "fr",
+        "ia"
+      ]
+    },
+    {
+      "name": "YES Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Pune",
+        "Bengaluru"
+      ],
+      "domains": [
+        "cr",
+        "ia",
+        "fr"
+      ]
+    },
+    {
+      "name": "Horizon TNCS",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad",
+        "Surat",
+        "Vadodara"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "mt"
+      ]
+    },
+    {
+      "name": "BNP Paribas",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Mumbai",
+        "Bengaluru",
+        "Chennai"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "ra"
+      ]
+    },
+    {
+      "name": "Bajaj Finserv",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Pune",
+        "Kolkata",
+        "Delhi NCR",
+        "Hyderabad"
+      ],
+      "domains": [
+        "fr",
+        "cr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Intileo",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad"
+      ],
+      "domains": [
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "S S Kothari Mehta & Co",
+      "type": "Next-tier firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "ra",
+        "ia"
+      ]
+    },
+    {
+      "name": "ICAI",
+      "type": "PSUs and development institutions",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "WNS",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai",
+        "Pune",
+        "Chennai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "ia",
+        "cr"
+      ]
+    },
+    {
+      "name": "D. E. Shaw India",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Hyderabad",
+        "Bengaluru",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "Bitbybit Solutions",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Bengaluru",
+        "Chennai",
+        "Mumbai",
+        "Visakhapatnam"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Amazon",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Bengaluru",
+        "Pune",
+        "Hyderabad"
+      ],
+      "domains": [
+        "fpa",
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "T R Chadha & Co",
+      "type": "Next-tier firms",
+      "cities": [
+        "Delhi NCR",
+        "Ahmedabad",
+        "Pune",
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "gst"
+      ]
+    },
+    {
+      "name": "Majestic Basmati Rice Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Lucknow"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Swarit Advisor",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "CSC Global",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Bengaluru",
+        "Mumbai"
+      ],
+      "domains": [
+        "fa",
+        "fr",
+        "er"
+      ]
+    },
+    {
+      "name": "KPMG Global Services (KGS)",
+      "type": "Big 4 global delivery centres",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru",
+        "Kolkata",
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "val"
+      ]
+    },
+    {
+      "name": "ASA & Associates (Baker Tilly ASA India)",
+      "type": "Next-tier firms",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru",
+        "Mumbai",
+        "Kochi"
+      ],
+      "domains": [
+        "sa",
+        "fo",
+        "ra"
+      ]
+    },
+    {
+      "name": "Sudit K. Parekh & Co. LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Bengaluru",
+        "Mumbai",
+        "Pune",
+        "Hyderabad"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "Corpseed ITES Pvt Ltd",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Velion IT Consulting Pvt Ltd",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "fo"
+      ]
+    },
+    {
+      "name": "RSM US Integrated Services India",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Hyderabad"
+      ],
+      "domains": [
+        "sa",
+        "dt",
+        "ia"
+      ]
+    },
+    {
+      "name": "Bhuta Shah & Co LLP | Chartered Accountants",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Hyderabad"
+      ],
+      "domains": [
+        "dt",
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "VettaSource",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai",
+        "Ahmedabad",
+        "Surat"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "ib"
+      ]
+    },
+    {
+      "name": "PW (PhysicsWallah)",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Kroll",
+      "type": "Boutiques",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "val",
+        "fdd",
+        "fo"
+      ]
+    },
+    {
+      "name": "Capgemini",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai",
+        "Bengaluru",
+        "Pune",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "dt",
+        "mc"
+      ]
+    },
+    {
+      "name": "Citi",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Mumbai",
+        "Pune",
+        "Chennai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "cr",
+        "ib"
+      ]
+    },
+    {
+      "name": "JHS & Associates",
+      "type": "Next-tier firms",
+      "cities": [
+        "Ahmedabad",
+        "Mumbai",
+        "Bengaluru",
+        "Surat"
+      ],
+      "domains": [
+        "fr",
+        "erp",
+        "ia"
+      ]
+    },
+    {
+      "name": "Singhi & Co",
+      "type": "Next-tier firms",
+      "cities": [
+        "Kolkata",
+        "Chennai",
+        "Mumbai",
+        "Pune"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "fr"
+      ]
+    },
+    {
+      "name": "Richmond Accounting & Advisory (India) Pvt Ltd",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad",
+        "Surat",
+        "Indore"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "EisnerAmper India",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Hyderabad",
+        "Mumbai",
+        "Bengaluru",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "dt",
+        "sa",
+        "fa"
+      ]
+    },
+    {
+      "name": "Nexdigm (SKP)",
+      "type": "Next-tier firms",
+      "cities": [
+        "Mumbai",
+        "Pune",
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "tp"
+      ]
+    },
+    {
+      "name": "BBSR & Associates LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Kolkata",
+        "Bengaluru"
+      ],
+      "domains": [
+        "tp",
+        "gst",
+        "dt"
+      ]
+    },
+    {
+      "name": "CohnReznick India",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": [
+        "sa",
+        "fdd",
+        "fr"
+      ]
+    },
+    {
+      "name": "ATMS & Co LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Pune",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fpa",
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Innovative",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Pune",
+        "Chennai",
+        "Hyderabad"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "Larsen & Toubro",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Chennai"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "gst"
+      ]
+    },
+    {
+      "name": "Macquarie Group",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "cr",
+        "dt"
+      ]
+    },
+    {
+      "name": "Withum India",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Bengaluru",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr",
+        "fdd",
+        "sa"
+      ]
+    },
+    {
+      "name": "Lakshmikumaran & Sridharan",
+      "type": "Boutiques",
+      "cities": [
+        "Hyderabad",
+        "Delhi NCR",
+        "Mumbai",
+        "Kolkata"
+      ],
+      "domains": [
+        "gst",
+        "dt"
+      ]
+    },
+    {
+      "name": "Zensar Technologies",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "fpa",
+        "fr"
+      ]
+    },
+    {
+      "name": "ICICI Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Chennai",
+        "Hyderabad",
+        "Lucknow"
+      ],
+      "domains": [
+        "cr",
+        "ia",
+        "er"
+      ]
+    },
+    {
+      "name": "IDFC FIRST Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bhubaneswar",
+        "Chennai"
+      ],
+      "domains": [
+        "cr",
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Axis Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Chandigarh",
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "cr",
+        "fr",
+        "ia"
+      ]
+    },
+    {
+      "name": "Motilal Oswal Financial Services (MOFSL)",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "ia",
+        "fr",
+        "fa"
+      ]
+    },
+    {
+      "name": "ICICI Home Finance",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Bengaluru",
+        "Pune",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "cr",
+        "fr"
+      ]
+    },
+    {
+      "name": "The CCP Global",
+      "type": "Mid-size and small CA firms",
+      "cities": [],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Oxyzo Financial Services",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Delhi NCR",
+        "Ahmedabad",
+        "Jaipur",
+        "Indore"
+      ],
+      "domains": [
+        "cr",
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "RSM India (incl. Suresh Surana & Associates)",
+      "type": "Next-tier firms",
+      "cities": [
+        "Chennai",
+        "Bengaluru",
+        "Delhi NCR",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "ia",
+        "sa"
+      ]
+    },
+    {
+      "name": "Acupro Consulting",
+      "type": "Boutiques",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "sa",
+        "dt",
+        "val"
+      ]
+    },
+    {
+      "name": "Muthoot Finance Limited",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Kochi"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Alvarez & Marsal",
+      "type": "Boutiques",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Bengaluru",
+        "Chennai"
+      ],
+      "domains": [
+        "mc",
+        "gst",
+        "dt"
+      ]
+    },
+    {
+      "name": "Fortumax",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Mascot Services",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai",
+        "Chennai"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Vivo",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Karyarth",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "Manipal Hospitals",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bengaluru",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "Cubical Operations LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "JPMorgan Chase",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Mumbai",
+        "Bengaluru",
+        "Pune"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "cr"
+      ]
+    },
+    {
+      "name": "AKGVG & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru",
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "dt",
+        "fr"
+      ]
+    },
+    {
+      "name": "JSW Steel",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Bhubaneswar",
+        "Kolkata"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "KMK Ventures",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Ahmedabad",
+        "Hyderabad"
+      ],
+      "domains": [
+        "dt",
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Crowe India",
+      "type": "Next-tier firms",
+      "cities": [
+        "Ahmedabad",
+        "Hyderabad",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "dt",
+        "sa",
+        "ia"
+      ]
+    },
+    {
+      "name": "pSAN",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "Acura Solution",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Pune",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr",
+        "cr",
+        "ia"
+      ]
+    },
+    {
+      "name": "Sapmita Naturals Pvt Ltd",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Jaipur"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "VJM Global",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "SS&C Technologies",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Pune",
+        "Mumbai"
+      ],
+      "domains": [
+        "fa",
+        "fr",
+        "er"
+      ]
+    },
+    {
+      "name": "CRISIL",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Pune",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "cr",
+        "ra",
+        "dt"
+      ]
+    },
+    {
+      "name": "Tata Capital",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Lucknow",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "cr",
+        "ia",
+        "fr"
+      ]
+    },
+    {
+      "name": "Mahesh Patira & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "fo"
+      ]
+    },
+    {
+      "name": "Aavas Financiers",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Lucknow",
+        "Indore"
+      ],
+      "domains": [
+        "cr"
+      ]
+    },
+    {
+      "name": "Aditya Birla Capital",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fa",
+        "cr"
+      ]
+    },
+    {
+      "name": "OYO",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "mt",
+        "sa"
+      ]
+    },
+    {
+      "name": "D2C Insider",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fpa",
+        "er"
+      ]
+    },
+    {
+      "name": "HSBC",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai",
+        "Hyderabad"
+      ],
+      "domains": [
+        "fr",
+        "cr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "H N A & Co LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad",
+        "Mumbai",
+        "Bengaluru",
+        "Hyderabad"
+      ],
+      "domains": [
+        "gst",
+        "ia",
+        "fo"
+      ]
+    },
+    {
+      "name": "K A R M A & Co. LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Orbis Financial Corporation Limited",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Delhi NCR",
+        "Ahmedabad",
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "cr",
+        "fa"
+      ]
+    },
+    {
+      "name": "Promaynov Advisory Services Pvt Ltd",
+      "type": "Boutiques",
+      "cities": [
+        "Bengaluru",
+        "Kolkata",
+        "Mumbai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "Reliance Retail",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bengaluru",
+        "Mumbai"
+      ],
+      "domains": [
+        "fpa"
+      ]
+    },
+    {
+      "name": "AKMK & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Surat"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "Joyalukkas",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Kochi"
+      ],
+      "domains": [
+        "ia",
+        "fpa",
+        "cr"
+      ]
+    },
+    {
+      "name": "NPV & Associates LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "PKF O'Connor Davies India",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai",
+        "Hyderabad",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "Shrikishan and Company Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [],
+      "domains": [
+        "fr",
+        "ia"
+      ]
+    },
+    {
+      "name": "SMFG India Credit",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Chennai"
+      ],
+      "domains": [
+        "cr",
+        "fr",
+        "ia"
+      ]
+    },
+    {
+      "name": "Yajentio Software Pvt Ltd",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Hyderabad",
+        "Chennai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Aeka Advisors",
+      "type": "Boutiques",
+      "cities": [
+        "Bengaluru",
+        "Mumbai"
+      ],
+      "domains": [
+        "mt",
+        "val"
+      ]
+    },
+    {
+      "name": "Kirtane & Pandit",
+      "type": "Next-tier firms",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Pune",
+        "Nagpur"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "dt"
+      ]
+    },
+    {
+      "name": "Adani Group",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr",
+        "gst",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Quess Corp",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru",
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "ia"
+      ]
+    },
+    {
+      "name": "C B Chhajed & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "dt",
+        "fr"
+      ]
+    },
+    {
+      "name": "Transcorp International Limited",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Jaipur"
+      ],
+      "domains": [
+        "fr",
+        "cr"
+      ]
+    },
+    {
+      "name": "CNK & Associates",
+      "type": "Next-tier firms",
+      "cities": [
+        "Mumbai",
+        "Vadodara",
+        "Ahmedabad",
+        "Pune"
+      ],
+      "domains": [
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "Figment Global Solutions Pvt Ltd",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Chennai",
+        "Mumbai",
+        "Nagpur"
+      ],
+      "domains": [
+        "gst",
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "Guru & Jana",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad",
+        "Bengaluru",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Ved Jain & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "dt",
+        "gst"
+      ]
+    },
+    {
+      "name": "Aditya Birla Group",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "fpa",
+        "fr",
+        "cr"
+      ]
+    },
+    {
+      "name": "Cipla",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Nagpur",
+        "Pune"
+      ],
+      "domains": [
+        "fr",
+        "fpa",
+        "cr"
+      ]
+    },
+    {
+      "name": "Care Health Insurance",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "ia",
+        "cr",
+        "dt"
+      ]
+    },
+    {
+      "name": "ICICI Prudential Life Insurance",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "cr",
+        "fa",
+        "fr"
+      ]
+    },
+    {
+      "name": "Icon Adcorp Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [],
+      "domains": [
+        "cr",
+        "fr"
+      ]
+    },
+    {
+      "name": "Vistra",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai",
+        "Indore"
+      ],
+      "domains": [
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Acies",
+      "type": "Boutiques",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "ra",
+        "mc"
+      ]
+    },
+    {
+      "name": "Reliance Industries",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "ia",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Constantia Centre Of Excellence",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Kolkata",
+        "Mumbai",
+        "Bengaluru"
+      ],
+      "domains": [
+        "tp",
+        "dt",
+        "mt"
+      ]
+    },
+    {
+      "name": "Kiwi Insurance",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "dt",
+        "gst"
+      ]
+    },
+    {
+      "name": "Manthan Experts",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "Precious Alloy",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Wint Wealth",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "cr"
+      ]
+    },
+    {
+      "name": "Naufal M & Company",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "Tata Communications",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Pune",
+        "Bengaluru",
+        "Chennai"
+      ],
+      "domains": [
+        "fr",
+        "fpa",
+        "ia"
+      ]
+    },
+    {
+      "name": "Sharp & Tannan",
+      "type": "Next-tier firms",
+      "cities": [
+        "Mumbai",
+        "Vadodara",
+        "Pune",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "MAS Financial Services",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "cr",
+        "ia",
+        "fr"
+      ]
+    },
+    {
+      "name": "Ativir Financial Consultants Pvt Ltd",
+      "type": "Boutiques",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "domains": [
+        "ib"
+      ]
+    },
+    {
+      "name": "K C Mehta & Co LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Vadodara",
+        "Ahmedabad",
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "mt",
+        "fr"
+      ]
+    },
+    {
+      "name": "KKC & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "ia"
+      ]
+    },
+    {
+      "name": "Starters' CFO",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Bajaj Housing Finance Limited",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Pune",
+        "Bengaluru",
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "domains": [
+        "cr",
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Growsi LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Quicksort",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "cr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Citco",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai",
+        "Pune",
+        "Ahmedabad",
+        "Hyderabad"
+      ],
+      "domains": [
+        "fa",
+        "fr"
+      ]
+    },
+    {
+      "name": "Jindal & Company",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Shah Kapadia & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "ia",
+        "sa"
+      ]
+    },
+    {
+      "name": "R Bhargava & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "gst",
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "Knav & Co Llp",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Pune"
+      ],
+      "domains": [
+        "sa",
+        "tp"
+      ]
+    },
+    {
+      "name": "2050 Healthcare",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bhubaneswar"
+      ],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Bharat Sanchar Nigam Limited (BSNL)",
+      "type": "PSUs and development institutions",
+      "cities": [],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "CredibleCFO",
+      "type": "Mid-size and small CA firms",
+      "cities": [],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "CreditSea",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [],
+      "domains": [
+        "cr",
+        "fr"
+      ]
+    },
+    {
+      "name": "K G Somani & Co LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "Kiyansh Finance Pvt Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "cr"
+      ]
+    },
+    {
+      "name": "Maark & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "gst",
+        "fr"
+      ]
+    },
+    {
+      "name": "Mindsprint",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Rachit Agarwal Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [],
+      "domains": [
+        "fr",
+        "val"
+      ]
+    },
+    {
+      "name": "Varaha",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fpa",
+        "fr"
+      ]
+    },
+    {
+      "name": "AM Jain Chartered Accountants",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "ARU advisers Pvt Ltd",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "Meesho",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fpa",
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Access Healthcare",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Hindustan Power",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Uniqus Consultech Inc",
+      "type": "Boutiques",
+      "cities": [
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR",
+        "Pune"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "V. Sankar Aiyar & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "Arthtattva",
+      "type": "Boutiques",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "Beardo",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "S. K. Agrawal and Co Chartered Accountants LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Kolkata"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "Sath Outsourcing Services Pvt Ltd",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Nagpur",
+        "Kolkata"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "Trans ACNR Solutions Pvt Ltd",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fpa",
+        "tp"
+      ]
+    },
+    {
+      "name": "Vegrow",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fpa",
+        "fr"
+      ]
+    },
+    {
+      "name": "APRA & Associates LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "gst",
+        "dt",
+        "fr"
+      ]
+    },
+    {
+      "name": "Boond Engineering and Development Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Kolkata",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "gst"
+      ]
+    },
+    {
+      "name": "C V M & Co LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "dt",
+        "fr"
+      ]
+    },
+    {
+      "name": "CTC Global",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Visakhapatnam"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "Dtsb & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "sa",
+        "dt",
+        "gst"
+      ]
+    },
+    {
+      "name": "NAV India",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Jaipur"
+      ],
+      "domains": [
+        "fa"
+      ]
+    },
+    {
+      "name": "Novel Jewels",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fpa"
+      ]
+    },
+    {
+      "name": "OmVrti.ai",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "TYA Business Solutions",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "gst",
+        "fr"
+      ]
+    },
+    {
+      "name": "Vikas Mukesh & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "Aviv Global Pvt Ltd",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "erp",
+        "mc"
+      ]
+    },
+    {
+      "name": "Vatsaraj & Co, Chartered Accountants",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "Steigen Elevators Ahmedabad",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "gst"
+      ]
+    },
+    {
+      "name": "A.J.R.G & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Turbotech Global Business Solutions",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "ra"
+      ]
+    },
+    {
+      "name": "FenixCommerce",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "IIFL Home Loans",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Delhi NCR",
+        "Surat",
+        "Hyderabad",
+        "Chandigarh"
+      ],
+      "domains": [
+        "cr",
+        "ia"
+      ]
+    },
+    {
+      "name": "Mastek",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Ahmedabad",
+        "Pune"
+      ],
+      "domains": [
+        "erp",
+        "sa"
+      ]
+    },
+    {
+      "name": "HP Inc",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fpa",
+        "sa"
+      ]
+    },
+    {
+      "name": "SKS Business Services (India) Pvt Ltd",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Surat",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Titan Company Limited",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "gst",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Cholamandalam Investment and Finance Company Limited",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Chennai",
+        "Bengaluru"
+      ],
+      "domains": [
+        "ia",
+        "cr"
+      ]
+    },
+    {
+      "name": "Accounting Equation",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "Emerson",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "fpa",
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "IHG Hotels & Resorts",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "gst",
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "Lodha & Co",
+      "type": "Next-tier firms",
+      "cities": [
+        "Kolkata",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "Taxmann Publications",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "dt",
+        "gst",
+        "fr"
+      ]
+    },
+    {
+      "name": "Connecting Chains",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Hyderabad"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "gst"
+      ]
+    },
+    {
+      "name": "Sapphire Info Solutions",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Chandigarh"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "propelld",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "cr",
+        "fr"
+      ]
+    },
+    {
+      "name": "Aditya Birla Housing Finance Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Ahmedabad",
+        "Mumbai"
+      ],
+      "domains": [
+        "cr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Dhirubhai Shah & Co LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "J C Kabra & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fo"
+      ]
+    },
+    {
+      "name": "S.S.G. & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Suminter India Organics",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Yogayatan Group",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "RK Group",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Bengaluru",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "GMR Group",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR",
+        "Hyderabad"
+      ],
+      "domains": [
+        "dt",
+        "fr"
+      ]
+    },
+    {
+      "name": "Australian Audit India",
+      "type": "GCCs and shared services",
+      "cities": [],
+      "domains": [
+        "sa",
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Hinduja Leyland Finance Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [],
+      "domains": [
+        "cr"
+      ]
+    },
+    {
+      "name": "Air iQ",
+      "type": "Corporates and listed groups",
+      "cities": [],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Apparel Group India Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "gst",
+        "dt",
+        "fr"
+      ]
+    },
+    {
+      "name": "Balaji Telefilms Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Bandhan Life",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "BMA & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Kolkata",
+        "Bengaluru"
+      ],
+      "domains": [
+        "sa",
+        "mc",
+        "fr"
+      ]
+    },
+    {
+      "name": "Coforge",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru",
+        "Hyderabad"
+      ],
+      "domains": [
+        "ia"
+      ]
+    },
+    {
+      "name": "Ekamobility",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "GST & IT Buddies",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Jaipur"
+      ],
+      "domains": [
+        "gst",
+        "fr"
+      ]
+    },
+    {
+      "name": "HKG & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR",
+        "Jaipur"
+      ],
+      "domains": [
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Longview Research",
+      "type": "Boutiques",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "fdd"
+      ]
+    },
+    {
+      "name": "Midea India Home Appliances",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "dt",
+        "tp"
+      ]
+    },
+    {
+      "name": "O.P. Bagla & Co. LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "ia"
+      ]
+    },
+    {
+      "name": "Ocube Services",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "dt",
+        "tp"
+      ]
+    },
+    {
+      "name": "T. Nagar and Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Lucknow"
+      ],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Transedge",
+      "type": "Boutiques",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "mt",
+        "tp"
+      ]
+    },
+    {
+      "name": "Ugaoo",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "V Sahai Tripathi & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "YesMadam",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "dt",
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Transaction Square",
+      "type": "Boutiques",
+      "cities": [
+        "Pune",
+        "Delhi NCR",
+        "Mumbai",
+        "Kolkata"
+      ],
+      "domains": [
+        "mt",
+        "gst",
+        "tp"
+      ]
+    },
+    {
+      "name": "Mitwa.ai",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Parul University",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Vadodara"
+      ],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Whatfix",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Filing Buddy",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Bank of America",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "fpa",
+        "cr"
+      ]
+    },
+    {
+      "name": "Caterpillar Inc",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bengaluru",
+        "Chennai"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "Wipro",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Oracle",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Bengaluru",
+        "Mumbai",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "eClerx",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai",
+        "Bengaluru"
+      ],
+      "domains": [
+        "fpa",
+        "fr",
+        "cr"
+      ]
+    },
+    {
+      "name": "Insight Advisors Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Pune",
+        "Delhi NCR",
+        "Mumbai",
+        "Hyderabad"
+      ],
+      "domains": [
+        "gst",
+        "sa",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Unilever",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "dt",
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Plante Moran",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "mt",
+        "dt",
+        "fdd"
+      ]
+    },
+    {
+      "name": "Vialto Partners",
+      "type": "Boutiques",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "mt",
+        "dt"
+      ]
+    },
+    {
+      "name": "Emkay Global Financial Services Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "er",
+        "val"
+      ]
+    },
+    {
+      "name": "Torrent Power",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Ahmedabad",
+        "Surat"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Kotak Securities",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "cr",
+        "fr"
+      ]
+    },
+    {
+      "name": "Aerem",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "cr"
+      ]
+    },
+    {
+      "name": "Amblem Consulting",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "ia",
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Ashish Shah & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "ia"
+      ]
+    },
+    {
+      "name": "Baazar Style Retail Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Kolkata"
+      ],
+      "domains": [
+        "ia",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Krishna Group",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Ahmedabad",
+        "Vadodara",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "ia",
+        "gst"
+      ]
+    },
+    {
+      "name": "Munsar Services",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "Novotreeminds",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Chennai"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "dt"
+      ]
+    },
+    {
+      "name": "SBU & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "ia"
+      ]
+    },
+    {
+      "name": "VCAN & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "Wisecor",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Pune"
+      ],
+      "domains": [
+        "dt",
+        "fr"
+      ]
+    },
+    {
+      "name": "CMRS & Associates LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "ia"
+      ]
+    },
+    {
+      "name": "ArcelorMittal Nippon Steel India",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Hetero",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Hyderabad"
+      ],
+      "domains": [
+        "ia",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Avanse Financial Services",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "ia",
+        "fpa",
+        "cr"
+      ]
+    },
+    {
+      "name": "Amrutha Business Solution",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": [
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "AventaaGlobal",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "tp",
+        "mt"
+      ]
+    },
+    {
+      "name": "Axis Finance Limited",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": []
+    },
+    {
+      "name": "Brookfield Private Equity",
+      "type": "Boutiques",
+      "cities": [
+        "Mumbai",
+        "Chennai"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "er"
+      ]
+    },
+    {
+      "name": "Displays And Beyond",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "dt",
+        "fdd",
+        "sa"
+      ]
+    },
+    {
+      "name": "Gretex Corporate Services Limited",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Kolkata",
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Intrico Advisors",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "ra"
+      ]
+    },
+    {
+      "name": "Keiretsu Advisory Services",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "dt",
+        "fr"
+      ]
+    },
+    {
+      "name": "LTM",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "fpa"
+      ]
+    },
+    {
+      "name": "MNRS & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": []
+    },
+    {
+      "name": "Navitas Solar",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Surat"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Refex Industries",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": [
+        "dt",
+        "fr"
+      ]
+    },
+    {
+      "name": "Ridhi Karan & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "dt"
+      ]
+    },
+    {
+      "name": "Saibull Global",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "dt",
+        "tp"
+      ]
+    },
+    {
+      "name": "SBI Mutual Fund (sbimf)",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fa",
+        "fr",
+        "er"
+      ]
+    },
+    {
+      "name": "Tecvesten",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "The Best Enterprises",
+      "type": "Corporates and listed groups",
+      "cities": [],
+      "domains": [
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Tripathy & Co. Chartered Accountants",
+      "type": "Mid-size and small CA firms",
+      "cities": [],
+      "domains": [
+        "ia"
+      ]
+    },
+    {
+      "name": "VDK & Associates LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "ia",
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Zydus Group",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr",
+        "ib"
+      ]
+    },
+    {
+      "name": "Ramco Systems",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": [
+        "erp"
+      ]
+    },
+    {
+      "name": "Abhee Ventures",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Gaurav Gada & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Ashok Pranshu & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "Aeke Consultancy",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "The Indian Hotels Company Limited",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Chennai",
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "American Express",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr",
+        "ra",
+        "fpa"
+      ]
+    },
+    {
+      "name": "International Flavors & Fragrances",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Hyderabad",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr",
+        "erp",
+        "sa"
+      ]
+    },
+    {
+      "name": "Arora Prem & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "GSKA & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "Haribhakti & Co LLP",
+      "type": "Next-tier firms",
+      "cities": [
+        "Mumbai",
+        "Bengaluru",
+        "Delhi NCR",
+        "Kolkata"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "Imaticss Technologies",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "gst",
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Ratnaafin Capital",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Ahmedabad",
+        "Mumbai",
+        "Delhi NCR",
+        "Jaipur"
+      ],
+      "domains": [
+        "cr"
+      ]
+    },
+    {
+      "name": "EXL",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru",
+        "Kochi"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Unity Small Finance Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "fpa",
+        "cr"
+      ]
+    },
+    {
+      "name": "Acquisory",
+      "type": "Boutiques",
+      "cities": [
+        "Mumbai",
+        "Bengaluru",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fdd",
+        "cr"
+      ]
+    },
+    {
+      "name": "EfficPro Consulting",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Surat"
+      ],
+      "domains": [
+        "sa",
+        "dt",
+        "gst"
+      ]
+    },
+    {
+      "name": "Lakkad & CO",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Surat"
+      ],
+      "domains": [
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "MJS & Co LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "dt",
+        "sa"
+      ]
+    },
+    {
+      "name": "Welspun GCC",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "DBS Bank",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Mumbai",
+        "Chennai",
+        "Hyderabad",
+        "Pune"
+      ],
+      "domains": [
+        "cr",
+        "fr"
+      ]
+    },
+    {
+      "name": "DHC (Desai Haribhakti)",
+      "type": "Next-tier firms",
+      "cities": [
+        "Kolkata",
+        "Bengaluru",
+        "Mumbai"
+      ],
+      "domains": [
+        "dt",
+        "fpa",
+        "ib"
+      ]
+    },
+    {
+      "name": "DP World",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Chennai"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Mahajan & Aibara",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "ia"
+      ]
+    },
+    {
+      "name": "Apex Buildsys",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "dt",
+        "fr"
+      ]
+    },
+    {
+      "name": "BDO RISE (BDO USA's India centre)",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Ahmedabad",
+        "Mumbai",
+        "Kolkata",
+        "Bengaluru"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "Digit Insurance",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Bengaluru",
+        "Pune"
+      ],
+      "domains": [
+        "ia",
+        "er",
+        "fr"
+      ]
+    },
+    {
+      "name": "Kiya.ai",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai",
+        "Pune"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "L&T Finance",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Surat"
+      ],
+      "domains": [
+        "cr",
+        "fr"
+      ]
+    },
+    {
+      "name": "Lochan & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "P.S. Nagaraju & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Hyderabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Rudra Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Surat"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "wTVision",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Eide Bailly Shared Services",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "J B Patel And Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "dt",
+        "gst",
+        "fr"
+      ]
+    },
+    {
+      "name": "Millennium",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Numerize AI",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Hyderabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "EXIM Bank",
+      "type": "PSUs and development institutions",
+      "cities": [],
+      "domains": [
+        "gst",
+        "fr"
+      ]
+    },
+    {
+      "name": "HPCL (incl. Rajasthan Refinery)",
+      "type": "PSUs and development institutions",
+      "cities": [],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Vodafone Idea Limited",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Ahmedabad",
+        "Mumbai",
+        "Chandigarh"
+      ],
+      "domains": [
+        "fpa"
+      ]
+    },
+    {
+      "name": "ADP",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Pune",
+        "Bengaluru",
+        "Hyderabad"
+      ],
+      "domains": [
+        "fpa"
+      ]
+    },
+    {
+      "name": "Godrej Agrovet Limited",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fpa"
+      ]
+    },
+    {
+      "name": "ADROIT & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR",
+        "Indore"
+      ],
+      "domains": [
+        "fr",
+        "fo"
+      ]
+    },
+    {
+      "name": "APMH - Moores Rowland India",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "gst",
+        "dt"
+      ]
+    },
+    {
+      "name": "ATAIN Solutions",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Axa Xl",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Barwal & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "Coinmen Consultants LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "dt",
+        "fpa"
+      ]
+    },
+    {
+      "name": "CoKaCo",
+      "type": "Boutiques",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "ib",
+        "val"
+      ]
+    },
+    {
+      "name": "Concat Business Consulting Pvt Ltd",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": [
+        "ra",
+        "ia"
+      ]
+    },
+    {
+      "name": "Credifin",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [],
+      "domains": [
+        "fr",
+        "sa",
+        "cr"
+      ]
+    },
+    {
+      "name": "D G S M & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Deepspatial Inc",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Estalvis Advisors",
+      "type": "Boutiques",
+      "cities": [
+        "Delhi NCR",
+        "Kolkata",
+        "Mumbai",
+        "Chandigarh"
+      ],
+      "domains": [
+        "gst",
+        "fr"
+      ]
+    },
+    {
+      "name": "Fredo",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Kolkata"
+      ],
+      "domains": [
+        "mc",
+        "fdd"
+      ]
+    },
+    {
+      "name": "Godrej Capital",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "ia",
+        "cr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Goel Ganga Corporation",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Gopal Mittal & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "gst",
+        "dt"
+      ]
+    },
+    {
+      "name": "Green Metrics",
+      "type": "Next-tier firms",
+      "cities": [],
+      "domains": [
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Hindustan Unilever (HUL)",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "iBUS",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "gst"
+      ]
+    },
+    {
+      "name": "IndiGo",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "K P E J & CO LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [],
+      "domains": [
+        "val",
+        "gst"
+      ]
+    },
+    {
+      "name": "K.G Gupta Infrastructure Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Indore"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "KARM & CO. Chartered Accountants",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "erp"
+      ]
+    },
+    {
+      "name": "Katariya Consultancy",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "dt"
+      ]
+    },
+    {
+      "name": "Kuik",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Lawshield Technologies Pvt Ltd",
+      "type": "Start-ups and new-age companies",
+      "cities": [],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Laxyo",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Indore"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Machan Resorts LLP",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Mahindra & Mahindra Limited",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "erp"
+      ]
+    },
+    {
+      "name": "MAS Rural Housing & Mortgage Finance Limited",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "cr"
+      ]
+    },
+    {
+      "name": "Metalegal Advocates",
+      "type": "Boutiques",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "gst"
+      ]
+    },
+    {
+      "name": "MJ and Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Moody's",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Bengaluru",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "cr",
+        "ia"
+      ]
+    },
+    {
+      "name": "Morningstar",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "fpa",
+        "cr"
+      ]
+    },
+    {
+      "name": "Natvarlal Vepari & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Surat"
+      ],
+      "domains": [
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "Number Roots",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "NumberTree",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "ia"
+      ]
+    },
+    {
+      "name": "PayGlocal",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Pune",
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Pipara & Co. LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "fo",
+        "fr"
+      ]
+    },
+    {
+      "name": "PlanX Management and consulting solution",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "Rawat Prateek and Company, Chartered Accountants",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Jaipur"
+      ],
+      "domains": [
+        "dt",
+        "gst"
+      ]
+    },
+    {
+      "name": "Reliance Jio Infocomm Limited",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": []
+    },
+    {
+      "name": "Riveredge Analytics Pvt Ltd",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "SGS Herbals",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "The Mentor",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Nagpur"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "U.S.Gandhi & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "ib"
+      ]
+    },
+    {
+      "name": "Vallabhi Capital",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "ia",
+        "cr",
+        "fr"
+      ]
+    },
+    {
+      "name": "VBSB and Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [],
+      "domains": [
+        "fr",
+        "sa",
+        "ra"
+      ]
+    },
+    {
+      "name": "Virtual GGC",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "dt",
+        "sa"
+      ]
+    },
+    {
+      "name": "VK Corp LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Hyderabad"
+      ],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Ykg Global",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "gst"
+      ]
+    },
+    {
+      "name": "Ola Electric",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fpa",
+        "fr"
+      ]
+    },
+    {
+      "name": "ART Housing Finance",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai"
+      ],
+      "domains": []
+    },
+    {
+      "name": "Building Services Design & Energy Institute - MEPa2z",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "GenXAI",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Jaipur",
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "erp"
+      ]
+    },
+    {
+      "name": "Taplend India",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "cr"
+      ]
+    },
+    {
+      "name": "Globelance",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "PUMA Group",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Codezin Technology Solutions Pvt Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Kolkata"
+      ],
+      "domains": [
+        "ia",
+        "fr"
+      ]
+    },
+    {
+      "name": "HaystackAnalytics",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Intellgus",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Indore"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Metayb",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": [
+        "fr",
+        "mc"
+      ]
+    },
+    {
+      "name": "BNC Global",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai",
+        "Chandigarh",
+        "Lucknow"
+      ],
+      "domains": [
+        "ia",
+        "ra",
+        "sa"
+      ]
+    },
+    {
+      "name": "SKF Group",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Agrawal Pansari",
+      "type": "Mid-size and small CA firms",
+      "cities": [],
+      "domains": [
+        "dt",
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "Kpit",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Pune",
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Manglam Build Developers",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Jaipur"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "McKinsey & Company",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "dt",
+        "gst",
+        "sa"
+      ]
+    },
+    {
+      "name": "Walter Advisors",
+      "type": "Boutiques",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "mc",
+        "gst",
+        "fr"
+      ]
+    },
+    {
+      "name": "Sikich India",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "IndusInd Bank",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Chennai",
+        "Surat",
+        "Vadodara"
+      ],
+      "domains": [
+        "cr",
+        "fr"
+      ]
+    },
+    {
+      "name": "Standard Chartered",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Ahmedabad",
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "cr",
+        "fdd"
+      ]
+    },
+    {
+      "name": "Akriti Sales Corporation - India",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Vadodara"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Choice Finserv Pvt Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Jaipur",
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "gst",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Dass Gupta & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "gst",
+        "fr",
+        "sa"
+      ]
+    },
+    {
+      "name": "OakNorth in India",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr",
+        "cr"
+      ]
+    },
+    {
+      "name": "VMG Group",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR",
+        "Chennai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Ola",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Verve Advisory",
+      "type": "Boutiques",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "erp",
+        "fr"
+      ]
+    },
+    {
+      "name": "A M S M & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "ABV & Company",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Bengaluru",
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "sa",
+        "ia"
+      ]
+    },
+    {
+      "name": "ANT & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "gst",
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "Ayekart",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Cisco",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fpa"
+      ]
+    },
+    {
+      "name": "Clarity Consulting",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bengaluru",
+        "Delhi NCR",
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "Eyeglobal",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Pune"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "FedEx",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Fluor Corporation",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Giva",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Globeview Advisors LLP",
+      "type": "Boutiques",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "mt"
+      ]
+    },
+    {
+      "name": "Gretex Group",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Kolkata"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "InCorp India",
+      "type": "Boutiques",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "dt",
+        "sa",
+        "mt"
+      ]
+    },
+    {
+      "name": "InvestYadnya",
+      "type": "Boutiques",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "er"
+      ]
+    },
+    {
+      "name": "Khandelwal Jain & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Pune",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "ia",
+        "dt"
+      ]
+    },
+    {
+      "name": "Laxminiwas & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Hyderabad"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "Ministry of Corporate Affairs (MCA)",
+      "type": "PSUs and development institutions",
+      "cities": [
+        "Ahmedabad",
+        "Kolkata",
+        "Delhi NCR",
+        "Jaipur"
+      ],
+      "domains": []
+    },
+    {
+      "name": "Mittal Group",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Surat"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Shah & Taparia",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "dt",
+        "gst"
+      ]
+    },
+    {
+      "name": "Solanki Brothers Consultancy Services",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Surat"
+      ],
+      "domains": [
+        "mc",
+        "fr"
+      ]
+    },
+    {
+      "name": "Syriac Consultancy",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Kochi"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Tata 1mg",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fpa"
+      ]
+    },
+    {
+      "name": "TrusQualBooks",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Surat"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "ZivAdit LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "D2C Ecommerce",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Airtel",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Navi",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "ia"
+      ]
+    },
+    {
+      "name": "Hindustan Coca-Cola Beverages",
+      "type": "Corporates and listed groups",
+      "cities": [],
+      "domains": []
+    },
+    {
+      "name": "SIDBI",
+      "type": "PSUs and development institutions",
+      "cities": [
+        "Delhi NCR",
+        "Mumbai",
+        "Bengaluru",
+        "Pune"
+      ],
+      "domains": [
+        "cr"
+      ]
+    },
+    {
+      "name": "Aon",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Bengaluru"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "M M Nissim & Co LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "gst"
+      ]
+    },
+    {
+      "name": "Mercedes-Benz India",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "fpa"
+      ]
+    },
+    {
+      "name": "Milind Nyati & Co LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Indore",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "TVS Credit",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": []
+    },
+    {
+      "name": "Amsec",
+      "type": "Boutiques",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "er"
+      ]
+    },
+    {
+      "name": "Aurobindo Pharma Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "AccountPrism",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "ACG World",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Pune"
+      ],
+      "domains": [
+        "cr",
+        "dt",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Agrawal Jain & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Ankit Chokshi & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "B Mantri & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Indore"
+      ],
+      "domains": [
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "Bione Ventures",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Chandigarh"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Birla Pivot",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR",
+        "Bengaluru"
+      ],
+      "domains": [
+        "cr"
+      ]
+    },
+    {
+      "name": "Biztalk Advisory Pvt Ltd",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "gst"
+      ]
+    },
+    {
+      "name": "Borkar And Muzumdar Chartered Accountants",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Kolkata",
+        "Mumbai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "ia",
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "CA Firm (Hyderabad)",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Hyderabad",
+        "Bengaluru"
+      ],
+      "domains": [
+        "sa"
+      ]
+    },
+    {
+      "name": "Canpac Trends Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Clarivate",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR",
+        "Hyderabad"
+      ],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    },
+    {
+      "name": "Clinikally (YC S22)",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fpa",
+        "fr"
+      ]
+    },
+    {
+      "name": "Consulting And Beyond",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": [
+        "ia"
+      ]
+    },
+    {
+      "name": "Core Impaqt",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR",
+        "Chennai"
+      ],
+      "domains": [
+        "fr",
+        "ia"
+      ]
+    },
+    {
+      "name": "Crest Ventures",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Coimbatore"
+      ],
+      "domains": [
+        "ia",
+        "fr",
+        "cr"
+      ]
+    },
+    {
+      "name": "Desri",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Hyderabad"
+      ],
+      "domains": [
+        "gst",
+        "fr",
+        "fpa"
+      ]
+    },
+    {
+      "name": "Dewan P N Chopra & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "ra"
+      ]
+    },
+    {
+      "name": "Discoveryland Limited",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Dovetail India",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fa"
+      ]
+    },
+    {
+      "name": "Europa Locks",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "dt",
+        "gst",
+        "fr"
+      ]
+    },
+    {
+      "name": "Fair Consulting Group",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "dt",
+        "fa"
+      ]
+    },
+    {
+      "name": "FINAGG Technologies Pvt Ltd",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "cr"
+      ]
+    },
+    {
+      "name": "Finrep Advisors",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr",
+        "ia"
+      ]
+    },
+    {
+      "name": "Forward",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "sa",
+        "cr"
+      ]
+    },
+    {
+      "name": "GR Group India",
+      "type": "Corporates and listed groups",
+      "cities": [],
+      "domains": []
+    },
+    {
+      "name": "Greenland Investment Management LLP",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [],
+      "domains": [
+        "fa"
+      ]
+    },
+    {
+      "name": "GSAP & Associates LLP",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "dt"
+      ]
+    },
+    {
+      "name": "Hari Krishna Exports Pvt Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai",
+        "Surat"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Himanshu R & Company",
+      "type": "Mid-size and small CA firms",
+      "cities": [],
+      "domains": [
+        "ia",
+        "fr"
+      ]
+    },
+    {
+      "name": "Horizon Telecom",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Chandigarh"
+      ],
+      "domains": [
+        "gst",
+        "fr"
+      ]
+    },
+    {
+      "name": "Hornbill - Your Growth Partner",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "Hotel Neo Majestic",
+      "type": "Corporates and listed groups",
+      "cities": [],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "House of Edtech",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Kolkata"
+      ],
+      "domains": [
+        "dt",
+        "ia"
+      ]
+    },
+    {
+      "name": "IIFL Finance",
+      "type": "Banks, NBFCs and rating agencies",
+      "cities": [
+        "Mumbai",
+        "Delhi NCR",
+        "Ahmedabad"
+      ],
+      "domains": [
+        "fpa",
+        "fr",
+        "cr"
+      ]
+    },
+    {
+      "name": "ImpactGuru",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Iris Software",
+      "type": "GCCs and shared services",
+      "cities": [],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Jaipuria Group OF Educational Institutions",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "dt"
+      ]
+    },
+    {
+      "name": "JBB & Associate",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr",
+        "ia"
+      ]
+    },
+    {
+      "name": "JK Jajoo Ventures",
+      "type": "Boutiques",
+      "cities": [
+        "Jaipur"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Jupiter International",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Kolkata"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "K S Aiyar & Co",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Mumbai",
+        "Bengaluru",
+        "Chennai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "fr"
+      ]
+    },
+    {
+      "name": "Kiash Solution",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Vadodara"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Klarin",
+      "type": "GCCs and shared services",
+      "cities": [
+        "Chennai"
+      ],
+      "domains": [
+        "ia"
+      ]
+    },
+    {
+      "name": "Lawyer2CA",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "LIC of India",
+      "type": "PSUs and development institutions",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": []
+    },
+    {
+      "name": "Lupin",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "dt",
+        "fr"
+      ]
+    },
+    {
+      "name": "Malpani Agrawal & Associates",
+      "type": "Mid-size and small CA firms",
+      "cities": [],
+      "domains": [
+        "fr",
+        "sa",
+        "ia"
+      ]
+    },
+    {
+      "name": "Man Industries (India) Ltd",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "fr"
+      ]
+    },
+    {
+      "name": "Marathon Group",
+      "type": "Corporates and listed groups",
+      "cities": [
+        "Mumbai"
+      ],
+      "domains": [
+        "ia",
+        "sa"
+      ]
+    },
+    {
+      "name": "Maxic Arrow",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Delhi NCR"
+      ],
+      "domains": [
+        "sa",
+        "dt"
+      ]
+    },
+    {
+      "name": "MUFG",
+      "type": "Global banks and funds, India centres",
+      "cities": [
+        "Bengaluru",
+        "Mumbai",
+        "Delhi NCR"
+      ],
+      "domains": [
+        "cr",
+        "fr",
+        "fa"
+      ]
+    },
+    {
+      "name": "Multiplier",
+      "type": "Start-ups and new-age companies",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "fpa"
+      ]
+    },
+    {
+      "name": "Muttha & Lahoti",
+      "type": "Mid-size and small CA firms",
+      "cities": [
+        "Pune"
+      ],
+      "domains": [
+        "ia",
+        "fr"
+      ]
+    },
+    {
+      "name": "Nextera Digital",
+      "type": "Start-ups and new-age companies",
+      "cities": [],
+      "domains": [
+        "fr",
+        "gst"
+      ]
+    }
+  ]
+}

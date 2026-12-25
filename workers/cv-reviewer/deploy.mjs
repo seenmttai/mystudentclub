@@ -51,7 +51,7 @@ async function requestJson(suffix, options = {}) {
 async function snapshot(label) {
   const settings = (await requestJson('/settings')).result;
   assert.ok(settings.bindings?.some(binding => binding.name === 'RATE_LIMITS' && binding.type === 'kv_namespace'), 'Existing rate-limit KV binding missing');
-  for (const name of ['OPENAI_API_KEY','GEMINI_API_KEY']) assert.ok(settings.bindings?.some(binding => binding.name === name && binding.type === 'secret_text'), 'Existing model secret binding missing: '+name);
+  for (const name of ['ANTHROPIC_API_KEY','GEMINI_API_KEY']) assert.ok(settings.bindings?.some(binding => binding.name === name && binding.type === 'secret_text'), 'Existing model secret binding missing: '+name);
   const response = await fetch(api, {headers:authHeaders, signal:AbortSignal.timeout(45000)});
   if (!response.ok) throw new Error(`Worker source snapshot failed (${response.status})`);
   const bytes = Buffer.from(await response.arrayBuffer());
@@ -90,7 +90,7 @@ if (mode === 'prepare') {
   const frontend=await fetch(frontendUrl,{cache:'no-store',signal:AbortSignal.timeout(30000)});
   const frontendSource=await frontend.text();
   assert.equal(frontend.status,200,'Published CV Reviewer script is unavailable');
-  assert.ok(frontendSource.includes("'Authorization': `Bearer ${accessToken}`") && frontendSource.includes('body: JSON.stringify({ images: pdfImages })'),'Matching website is not published yet. Worker deployment stopped.');
+  assert.ok(frontendSource.includes("'Authorization': `Bearer ${accessToken}`") && frontendSource.includes('body: JSON.stringify({ images: pdfImages'),'Matching website is not published yet. Worker deployment stopped.');
   const localFrontend=await fs.readFile(path.resolve(moduleDir,'../../cv-reviewer/cv-reviewer.js'),'utf8');
   assert.equal(sha(frontendSource),sha(localFrontend),'Published CV Reviewer differs from the prepared local frontend; inspect release state.');
   const form = new FormData();

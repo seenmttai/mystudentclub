@@ -1,6 +1,11 @@
-import { getDaysAgo, isJobExpired } from './date-utils.js';
-import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
+import { getDaysAgo, isJobExpired, getPostedLabel } from './date-utils.js?v=20261118_1';
+import './job-seo.js';
+import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 import { calculateProfileCompletion as calculateSharedProfileCompletion, readCachedProfile } from './profile-completion.js';
+import { checkCvOnFile } from './cv-on-file.js?v=20261125_1';
+import { ARTICLESHIP_TABLE, isExclusiveLocked, showExclusiveLockPopup } from './exclusive-vacancy.js';
+import { assessmentGate, stoppedByCriteria, pendingAssessmentAfterApply } from './apply-assessment.js';
+import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
 
 function isSalaryDisclosed(val) {
     if (!val) return false;
@@ -14,6 +19,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
             window.location.href = '/login.html';
             return;
         }
+        await confirmCvOnFile();
         if (!isProfileComplete()) {
             showRecruiterProfileWarningPopup(job, calculateProfileCompletion());
             return;
@@ -26,6 +32,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
         return;
     }
 
+    await confirmCvOnFile();
     if (!isProfileComplete()) {
         showResumeRedirectModal();
         return;
@@ -52,7 +59,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
         openMailtoLink(`mailto:${email}?subject=${subject}&body=${encodeURIComponent(emailBody)}`);
     } catch (error) {
         console.error("AI Apply Failed:", error);
-        showToast("Server busy, reverting to simple apply", "error");
+        showToast(aiApplyFailMessage(error), "error");
         const rawLink = job['Application ID'];
         const emailMatch = rawLink.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
         const email = emailMatch ? emailMatch[0] : '';
@@ -99,6 +106,20 @@ let allLocations = [];
 let allCategories = {};
 let currentFcmToken = null;
 let firebaseMessaging;
+
+// Hidden vacancies (third-party reposts and the like) stay in the table but never show on the site.
+// hiddenFilterOff covers the time before the `hidden` column exists: show everything rather than nothing.
+let hiddenFilterOff = false;
+
+function excludeHidden(query) {
+    return hiddenFilterOff ? query : query.not('hidden', 'is', true);
+}
+
+// Only an error about the `hidden` column itself turns the filter off (missing, or not readable for this visitor).
+function isHiddenColumnError(error) {
+    const message = (error && error.message) || '';
+    return /\bhidden\b/i.test(message) && /does not exist|could not find|permission denied/i.test(message);
+}
 // Cache sorted locations/categories for performance
 let cachedSortedLocations = null;
 let cachedSortedCategories = null;
@@ -117,7 +138,8 @@ const JOB_TYPES_NOTIF = [
     { value: "industrial", label: "Industrial Training" },
     { value: "semi", label: "Semi Qualified" },
     { value: "fresher", label: "Fresher" },
-    { value: "articleship", label: "Articleship" }
+    { value: "articleship", label: "Articleship" },
+    { value: "experienced", label: "Experienced CA" }
 ];
 const LOCATIONS_NOTIF = ["mumbai", "bangalore", "gurgaon", "pune", "kolkata", "delhi", "noida", "hyderabad", "ahmedabad", "chennai", "jaipur"];
 
@@ -169,7 +191,6 @@ function renderJobCard(job) {
     const companyName = (job.Company || '').trim();
     const companyInitial = companyName ? companyName.charAt(0).toUpperCase() : '?';
     const isExpired = isJobExpired(job.Created_At);
-    const postedDate = isExpired ? 'Expired' : (job.Created_At ? getDaysAgo(job.Created_At) : 'N/A');
     const isApplied = appliedJobIds.has(job.id);
     const isPopular = (job.application_count || 0) > 50;
     const buttonClass = isApplied ? 'applied' : '';
@@ -185,6 +206,7 @@ function renderJobCard(job) {
     let compText = '';
     let compLabel = 'Stipend';
     const table = job.source_table || state.portalType || '';
+    const isLocked = isExclusiveLocked(job, table, isEnrolledSync(table));
     if (table === 'Fresher Jobs') {
         compText = job['CTC Range'] || (job.Salary ? `₹${job.Salary}` : '');
         compLabel = 'Salary';
@@ -202,7 +224,7 @@ function renderJobCard(job) {
             <div class="job-card-logo">${companyInitial}</div>
             <div class="job-card-header">
                 <h3 class="job-card-company">${job.Company || 'N/A'}</h3>
-                <p class="job-card-posted ${postedClass}">${isExpired ? 'Expired' : `Posted ${postedDate}`}</p>
+                <p class="job-card-posted ${postedClass}">${getPostedLabel(job)}</p>
             </div>
             <button class="job-card-bookmark" title="Save job" aria-label="Bookmark job">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
@@ -237,7 +259,7 @@ function renderJobCard(job) {
         </div>
         ${descriptionText ? `<p class="job-card-description">${descriptionText.slice(0, 120)}${descriptionText.length > 120 ? '…' : ''}</p>` : ''}
         <div class="job-card-actions">
-            <a href="${isExclusive && !isEnrolledSync(table) ? '#' : applyLink}" target="_blank" class="apply-now-card-btn primary ${buttonClass}">
+            <a href="${isLocked ? '#' : applyLink}" target="_blank" class="apply-now-card-btn primary ${buttonClass}">
                 <svg fill="currentColor" viewBox="0 0 24 24" width="13" height="13"><path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z"/></svg>
                 Apply Now
             </a>
@@ -249,9 +271,9 @@ function renderJobCard(job) {
     if (applyBtn) {
         applyBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (isExclusive && !isEnrolledSync(table)) {
+            if (isLocked) {
                 e.preventDefault();
-                showEnrollmentRequiredPopup();
+                showLockedForTable(table);
                 return;
             }
             if (recruiterPosted) {
@@ -329,12 +351,31 @@ function generateApplicationLinks(applicationId) {
 }
 
 // Share job using Web Share API or fallback to copy link
+// Locations are stored with one name per city (migration 202611060004: Bangalore = Bengaluru, Gurgaon = Gurugram...).
+// A student typing the other name still finds them, and older rows that kept the other name still match.
+const CITY_ALIASES = [
+    ['bengaluru', 'bangalore'], ['gurugram', 'gurgaon'], ['mumbai', 'bombay'], ['kolkata', 'calcutta'],
+    ['chennai', 'madras'], ['vadodara', 'baroda'], ['kochi', 'cochin'], ['mysuru', 'mysore'],
+    ['mangaluru', 'mangalore'], ['thiruvananthapuram', 'trivandrum'], ['delhi', 'new delhi'],
+];
+
+function expandLocationTerms(locations) {
+    const terms = [];
+    const add = (t) => { if (t && !terms.some(x => x.toLowerCase() === t.toLowerCase())) terms.push(t); };
+    for (const loc of locations) {
+        add(loc);
+        const low = String(loc).trim().toLowerCase();
+        for (const group of CITY_ALIASES) {
+            if (group.includes(low)) group.forEach(add);
+        }
+    }
+    return terms;
+}
+
 function shareJob(job, btnElement) {
     const table = job.source_table || state.portalType;
-    const jobType = table === 'Industrial Training Job Portal' ? 'industrial' :
-        table === 'Fresher Jobs' ? 'fresher' :
-            table === 'Semi Qualified Jobs' ? 'semi' : 'articleship';
-    const jobUrl = `${window.location.origin}/job.html?id=${job.id}&type=${jobType}`;
+    // Readable job page URL (job.html for jobs posted in the last few hours; see job-seo.js).
+    const jobUrl = globalThis.MSCJobSeo.shareUrl(job, globalThis.MSCJobSeo.categoryFromTable(table));
 
     const shareText = `Check out this job at *${job.Company}* for *${job.Location}*
 URL - ${jobUrl}
@@ -342,10 +383,10 @@ URL - ${jobUrl}
 Do turn on notifications to stay updated with all such opportunites and ensure joining the whatsapp group below
 mystudentclub.com/links`;
 
+    // No separate url: the link is already in the text, and WhatsApp & co. would add it again at the end.
     const shareData = {
         title: `Job at ${job.Company}`,
-        text: shareText,
-        url: jobUrl
+        text: shareText
     };
 
     // Simple mobile detection
@@ -386,31 +427,60 @@ function checkConnectLink(job) {
     return null;
 }
 
+// Easy Apply vacancies (posted on hire.msc or by MSC's own team account) send the student's profile and CV
+// to the hirer dashboard. Every other vacancy, exclusive or not, is applied to on the company's own link or
+// email: the click handler opens that itself, and this only notes the job as applied, with no dashboard message.
 async function recordApplication(job, btnElement) {
     if (!currentSession) {
         window.location.href = `/login.html?redirect=${encodeURIComponent(window.location.href)}`;
         return false;
     }
 
-    const recruiterPosted = isRecruiterPostedJob(job);
-    if (recruiterPosted && !isProfileComplete()) {
+    if (!isRecruiterPostedJob(job)) {
+        await markJobAsApplied(job);
+        return true;
+    }
+
+    await confirmCvOnFile();
+    if (!isProfileComplete()) {
         showRecruiterProfileWarningPopup(job, calculateProfileCompletion());
         return false;
     }
     const applicationKey = `${job.source_table || state.portalType}:${job.id}`;
-    if (recruiterPosted && (pendingRecruiterApplications.has(applicationKey) || completedRecruiterApplications.has(applicationKey) || appliedJobIds.has(job.id))) {
+    if (pendingRecruiterApplications.has(applicationKey) || completedRecruiterApplications.has(applicationKey) || appliedJobIds.has(job.id)) {
+        if (pendingRecruiterApplications.has(applicationKey)) return false;
+        // Already applied: if the recruiter's mandatory assessment is still pending (applied from an app build without
+        // the gate, or hire was unreachable), open it now instead of a dead "Already applied".
+        pendingRecruiterApplications.add(applicationKey);
+        try {
+            const late = await pendingAssessmentAfterApply({ table: job.source_table || state.portalType, job, supabaseClient, session: currentSession });
+            const ok = late === 'submitted';
+            showToast(ok ? 'Assessment submitted. The recruiter now sees your score with your application.' : late === 'left' ? 'Your assessment is not submitted yet. Tap Easy Apply again to finish it.' : 'Already applied to this vacancy.', ok ? 'success' : 'info');
+        } finally {
+            pendingRecruiterApplications.delete(applicationKey);
+        }
         return false;
     }
 
     const originalText = btnElement.innerHTML;
-    if (recruiterPosted) {
-        pendingRecruiterApplications.add(applicationKey);
-        btnElement.style.pointerEvents = 'none';
-        if ('disabled' in btnElement) btnElement.disabled = true;
-    }
+    pendingRecruiterApplications.add(applicationKey);
+    btnElement.style.pointerEvents = 'none';
+    if ('disabled' in btnElement) btnElement.disabled = true;
     btnElement.innerHTML = '<div class="loader-spinner" style="width: 20px; height: 20px; border-width: 2px;"></div>';
+    const restoreButton = () => {
+        btnElement.style.pointerEvents = '';
+        if ('disabled' in btnElement) btnElement.disabled = false;
+        btnElement.innerHTML = originalText;
+    };
 
     try {
+        // The recruiter's mandatory assessment, when the vacancy has one: taken before the application is saved.
+        if (!(await assessmentGate({ table: job.source_table || state.portalType, job, supabaseClient, session: currentSession }))) {
+            restoreButton();
+            if (!stoppedByCriteria()) showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
+            return false;
+        }
+
         const { error } = await supabaseClient
             .from('job_applications')
             .insert({
@@ -419,38 +489,25 @@ async function recordApplication(job, btnElement) {
                 job_table: job.source_table || state.portalType,
                 applied_at: new Date().toISOString()
             });
+        // 23505 = already applied (unique key): the application is in the dashboard either way.
+        if (error && error.code !== '23505') throw error;
 
-        if (error) {
-            if (error.code === '23505') { // Unique violation (already applied)
-                // Just proceed
-            } else {
-                throw error;
-            }
-        } else {
-            // Success
-            appliedJobIds.add(job.id);
-            // Update local count if possible for immediate feedback (optional)
-        }
-
-        if (recruiterPosted) {
-            completedRecruiterApplications.add(applicationKey);
-            appliedJobIds.add(job.id);
-        }
-
+        completedRecruiterApplications.add(applicationKey);
+        appliedJobIds.add(job.id);
+        // Keep the completed state visible while allowing the guarded click
+        // handler to explain why another application will not be submitted.
+        restoreButton();
         btnElement.classList.add('applied');
-        btnElement.innerHTML = recruiterPosted ? '<i class="fas fa-check"></i> Applied' : originalText;
+        btnElement.innerHTML = '<i class="fas fa-check"></i> Applied';
         showToast('Application submitted to the hirer dashboard.', 'success');
         return true;
     } catch (e) {
         console.error('Application exception:', e);
-        if (recruiterPosted) {
-            btnElement.style.pointerEvents = '';
-            if ('disabled' in btnElement) btnElement.disabled = false;
-        }
-        btnElement.innerHTML = originalText;
+        restoreButton();
+        showToast('Your application could not be sent. Please try again.', 'error');
         return false;
     } finally {
-        if (recruiterPosted) pendingRecruiterApplications.delete(applicationKey);
+        pendingRecruiterApplications.delete(applicationKey);
     }
 }
 
@@ -463,8 +520,8 @@ function showModal(job) {
     const recruiterPosted = isRecruiterPostedJob(job);
     const table = job.source_table || state.portalType;
     const isExclusive = Boolean(job.is_exclusive);
-    if (isExclusive && !isEnrolledSync(table)) {
-        showEnrollmentRequiredPopup();
+    if (isExclusiveLocked(job, table, isEnrolledSync(table))) {
+        showLockedForTable(table);
         return;
     }
     const applyLink = getApplicationLink(job['Application ID'], job.Company);
@@ -554,7 +611,7 @@ function showModal(job) {
         <div class="modal-meta-tags">
             ${isExpired ? '<span class="job-tag tag-expired"><i class="fas fa-hourglass-end"></i> Expired</span>' : ''}
             ${isSalaryDisclosed(job.Salary) ? `<span class="job-tag">${((job.source_table || state.portalType) === 'Semi Qualified Jobs' || (job.source_table || state.portalType) === 'Fresher Jobs') ? 'Salary' : 'Stipend'}: ₹${job.Salary}</span>` : ''}
-            <span class="job-tag">Posted: ${postedDate}</span>
+            <span class="job-tag">${job.reposted_at && !isExpired ? 'Reposted' : 'Posted'}: ${postedDate}</span>
             ${job.Category ? `<span class="job-tag">Category: ${job.Category}</span>` : ''}
         </div>
         <div class="modal-actions" style="display: flex; flex-direction: column; gap: 0;">${actionsHtml}</div>
@@ -586,8 +643,9 @@ function showModal(job) {
                 if (recruiterPosted) {
                     await recordApplication(job, e.currentTarget);
                 } else {
-                    if (currentSession) await recordApplication(job, e.currentTarget);
+                    // Open the mail first, inside the click, then note the application.
                     window.open(applyLink, '_blank');
+                    if (currentSession) recordApplication(job, e.currentTarget);
                 }
             });
         }
@@ -611,11 +669,16 @@ function showModal(job) {
         if (modalExternalApplyBtn) {
             modalExternalApplyBtn.addEventListener('click', async (e) => {
                 e.preventDefault(); // Prevent default navigation initially
+                const button = e.currentTarget;
+                // A 2nd/3rd link the browser held back: this click only opens it.
+                if (openQueuedApplyLink(button)) return;
                 if (recruiterPosted) {
-                    await recordApplication(job, e.currentTarget);
+                    await recordApplication(job, button);
                 } else {
-                    if (currentSession) await recordApplication(job, e.currentTarget);
-                    window.open(applyLink, '_blank');
+                    // Open the company's link first, inside the click (a tab opened after waiting on the
+                    // database can be blocked), then note the application.
+                    openApplyLinks(job['Application ID'], applyLink, button);
+                    if (currentSession) recordApplication(job, button);
                 }
             });
         }
@@ -758,39 +821,56 @@ async function fetchJobs() {
                 if (table === "Fresher Jobs") selectColumns = selectColumnsFresher;
                 else if (table === "Semi Qualified Jobs") selectColumns = selectColumnsSemi;
                 else if (table === "Industrial Training Job Portal") selectColumns += ', is_exclusive';
+                else if (table === ARTICLESHIP_TABLE) selectColumns += ', is_exclusive';
 
-                let query = supabaseClient.from(table).select(selectColumns);
+                selectColumns += ', reposted_at';
+                const buildQuery = (cols) => {
+                    let query = excludeHidden(supabaseClient.from(table).select(cols));
 
-                // ONLY EMAILS
-                query = query.ilike('Application ID', '%@%').not('Application ID', 'ilike', 'http%');
+                    // ONLY EMAILS
+                    query = query.ilike('Application ID', '%@%').not('Application ID', 'ilike', 'http%');
 
-                // Apply Keyword filters
-                if (state.keywords && state.keywords.length > 0) {
-                    const keywordOrs = state.keywords.map(kw => {
-                        const flexibleTerm = kw.trim().replace(/\s+/g, '%');
-                        return `Company.ilike."%${flexibleTerm}%",Description.ilike."%${flexibleTerm}%",Category.ilike."%${flexibleTerm}%",Location.ilike."%${flexibleTerm}%"`;
-                    });
-                    query = query.or(keywordOrs.join(','));
+                    // Apply Keyword filters
+                    if (state.keywords && state.keywords.length > 0) {
+                        const keywordOrs = state.keywords.map(kw => {
+                            const flexibleTerm = kw.trim().replace(/\s+/g, '%');
+                            return `Company.ilike."%${flexibleTerm}%",Description.ilike."%${flexibleTerm}%",Category.ilike."%${flexibleTerm}%",Location.ilike."%${flexibleTerm}%"`;
+                        });
+                        query = query.or(keywordOrs.join(','));
+                    }
+
+                    if (state.locations && state.locations.length > 0) {
+                        const locationOr = expandLocationTerms(state.locations).map(loc => `Location.ilike."%${loc}%"`);
+                        query = query.or(locationOr.join(','));
+                    }
+
+                    if (state.categories && state.categories.length > 0) {
+                        const categoryOr = state.categories.map(cat => `Category.ilike."%${cat}%"`);
+                        query = query.or(categoryOr.join(','));
+                    }
+
+                    if (state.applicationStatus === 'not_applied' && currentSession && appliedJobIds.size > 0) {
+                        const tupleString = `(${Array.from(appliedJobIds).join(',')})`;
+                        query = query.not('id', 'in', tupleString);
+                    }
+
+                    query = query.order('Created_At', { ascending: false, nullsFirst: false }).limit(300);
+                    return query;
+                };
+
+                let cols = selectColumns;
+                let { data, error } = await buildQuery(cols);
+                // Failsafes: the hidden column missing or unreadable (show everything), reposted_at not there yet.
+                for (let retry = 0; retry < 2 && error; retry++) {
+                    if (isHiddenColumnError(error)) {
+                        hiddenFilterOff = true;
+                    } else if (/reposted_at/.test(error.message || '') && cols.includes(', reposted_at')) {
+                        cols = cols.replace(', reposted_at', '');
+                    } else {
+                        break;
+                    }
+                    ({ data, error } = await buildQuery(cols));
                 }
-
-                if (state.locations && state.locations.length > 0) {
-                    const locationOr = state.locations.map(loc => `Location.ilike."%${loc}%"`);
-                    query = query.or(locationOr.join(','));
-                }
-
-                if (state.categories && state.categories.length > 0) {
-                    const categoryOr = state.categories.map(cat => `Category.ilike."%${cat}%"`);
-                    query = query.or(categoryOr.join(','));
-                }
-
-                if (state.applicationStatus === 'not_applied' && currentSession && appliedJobIds.size > 0) {
-                    const tupleString = `(${Array.from(appliedJobIds).join(',')})`;
-                    query = query.not('id', 'in', tupleString);
-                }
-
-                query = query.order('Created_At', { ascending: false, nullsFirst: false }).limit(300);
-
-                const { data, error } = await query;
                 if (error) throw error;
                 return (data || []).map(job => ({ ...job, source_table: table }));
             });
@@ -1284,7 +1364,7 @@ async function prefetchEnrollmentStatus(userId) {
         if (hasAny) {
             const [r1, r2] = await Promise.all([
                 supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).eq('course', 'industrial-training-mastery'),
-                supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).eq('course', 'msc-ca-freshers-program')
+                supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).in('course', ['msc-ca-freshers-program', 'msc-ca-freshers-program-legacy'])
             ]);
             enrollmentStatusCache.industrialTraining = (r1.count || 0) > 0;
             enrollmentStatusCache.freshers = (r2.count || 0) > 0;
@@ -1300,6 +1380,12 @@ function isEnrolledSync(tableName) {
     if (tableName === 'Industrial Training Job Portal') return enrollmentStatusCache.industrialTraining;
     if (tableName === 'Fresher Jobs') return enrollmentStatusCache.freshers;
     return enrollmentStatusCache.any;
+}
+
+// Articleship: only MSC-posted exclusives lock, with the Articleship lock screen (exclusive-vacancy.js).
+function showLockedForTable(table) {
+    if (table === ARTICLESHIP_TABLE) showExclusiveLockPopup({ signedIn: Boolean(currentSession) });
+    else showEnrollmentRequiredPopup();
 }
 
 function showEnrollmentRequiredPopup() {
@@ -1488,6 +1574,7 @@ async function handleApplyClick(job, buttonElement, isAiApply = false) {
             return;
         }
 
+        await confirmCvOnFile();
         const percent = calculateProfileCompletion();
         if (percent < 100) {
             showRecruiterProfileWarningPopup(job, percent);
@@ -1510,7 +1597,7 @@ async function executeActualApply(job, buttonElement, isAiApply = false) {
     if (!isAiApply) {
         const applyLink = getApplicationLink(job['Application ID']);
         if (applyLink.startsWith('mailto:')) openMailtoLink(constructMailto(job, generateFallbackEmail(job, state.portalType)));
-        else if (applyLink && applyLink !== '#') window.open(applyLink, '_blank');
+        else if (applyLink && applyLink !== '#') openApplyLinks(job['Application ID'], applyLink, document.getElementById('modalExternalApplyBtn'));
         return true;
     }
     const emailBody = await generateEmailBody(job, state.portalType, supabaseClient, currentSession.user);
@@ -1518,9 +1605,18 @@ async function executeActualApply(job, buttonElement, isAiApply = false) {
     return true;
 }
 
-async function markJobAsApplied(job) {
-    if (!currentSession || appliedJobIds.has(job.id)) return;
+// Applications this page has saved, by portal and id.
+const recordedApplicationKeys = new Set();
 
+async function markJobAsApplied(job) {
+    if (!currentSession) return;
+    const jobTable = job.source_table || state.portalType;
+    const recordKey = `${jobTable}:${job.id}`;
+    // appliedJobIds mixes every portal, and numeric ids repeat across portals, so it can only vouch for a UUID
+    // (unique everywhere). A repeat numeric application is caught by the database's unique key instead.
+    if (recordedApplicationKeys.has(recordKey) || (isNaN(job.id) && appliedJobIds.has(job.id))) return;
+
+    recordedApplicationKeys.add(recordKey);
     appliedJobIds.add(job.id);
 
     // Update modal buttons
@@ -1544,7 +1640,7 @@ async function markJobAsApplied(job) {
 
     // Hack for UUIDs in BigInt column (Frontend-only solution)
     let dbJobId = job.id;
-    let dbJobTable = job.source_table || state.portalType;
+    let dbJobTable = jobTable;
 
     // Check if ID is UUID/String (non-numeric)
     if (isNaN(job.id)) {
@@ -1552,17 +1648,19 @@ async function markJobAsApplied(job) {
         // Using timestamp + random to minimize collision
         dbJobId = Date.now() + Math.floor(Math.random() * 1000);
 
-        // Store the REAL UUID in the table name column (Piggyback)
-        dbJobTable = `${currentTable}|${job.id}`;
+        // Store the REAL UUID in the table name column (Piggyback), under the job's own portal.
+        dbJobTable = `${jobTable}|${job.id}`;
     }
 
     try {
         const { error } = await supabaseClient
             .from('job_applications')
             .insert({ user_id: currentSession.user.id, job_id: dbJobId, job_table: dbJobTable });
-        if (error) throw error;
+        // 23505 = already applied (unique key).
+        if (error && error.code !== '23505') throw error;
     } catch (error) {
         console.error('Failed to save application status:', error);
+        recordedApplicationKeys.delete(recordKey); // a later click may save it
     }
 }
 
@@ -1611,7 +1709,11 @@ function openMailtoLink(mailtoUrl) {
 
 function getApplicationLink(id, companyName = 'the company') {
     if (!id) return '#';
-    const trimmedId = id.trim();
+    let trimmedId = id.trim();
+    // Several comma-separated links: the button's own link is the first one
+    // (openApplyLinks opens all of them on click).
+    const firstPart = trimmedId.split(/,\s*(?=https?:\/\/)/i)[0].trim();
+    if (trimmedId.includes(',') && /^https?:\/\//i.test(firstPart)) trimmedId = firstPart;
     if (trimmedId.startsWith('http')) {
         try {
             new URL(trimmedId);
@@ -1745,6 +1847,7 @@ function formatTopicForDisplay(topic) {
     if (topic === 'fresher-all') return { location: 'All India', jobType: 'Fresher' };
     if (topic === 'semi-all') return { location: 'All India', jobType: 'Semi Qualified' };
     if (topic === 'articleship-all') return { location: 'All India', jobType: 'Articleship' };
+    if (topic === 'experienced-all') return { location: 'All India', jobType: 'Experienced CA' };
 
     const parts = topic.split('-');
     if (parts.length < 2) return { location: topic, jobType: '' };
@@ -1755,6 +1858,72 @@ function formatTopicForDisplay(topic) {
 }
 
 function updateSpecificTopicAreaVisibility() { if (dom.specificSubscriptionForm) dom.specificSubscriptionForm.style.display = dom.topicAllCheckbox.checked ? 'none' : 'block'; }
+// ---- Per-browser topic sync ------------------------------------------------------------------------------------
+// Firebase subscribes a device token, not a person. The header list ('subscribedTopics') is the account's list: it is
+// saved on the profile and shared by every browser and the app. So this browser also remembers which topics ITS OWN
+// token is really subscribed to ('mscDeviceTopics'), and reconciles the two: a topic turned off on another device is
+// unsubscribed here too, and one turned on elsewhere is subscribed. Without this, a browser could keep receiving a
+// topic its header no longer shows, with no way to turn it off.
+const MSC_TOPIC_URL = 'https://us-central1-msc-notif.cloudfunctions.net/manageTopicSubscription';
+const MSC_DEVICE_TOPICS_KEY = 'mscDeviceTopics';
+const MSC_TYPE_WIDE_TOPICS = { industrial: 'Industrial-all', fresher: 'fresher-all', semi: 'semi-all', articleship: 'articleship-all' };
+// Every job topic a browser can hold: used once per browser token to clear subscriptions made before this sync existed.
+const MSC_ALL_JOB_TOPICS = ['all']
+    .concat(JOB_TYPES_NOTIF.map(type => MSC_TYPE_WIDE_TOPICS[type.value]).filter(Boolean))
+    .concat(LOCATIONS_NOTIF.flatMap(location => JOB_TYPES_NOTIF.map(type => `${location}-${type.value}`)));
+
+function mscReadDeviceTopics() {
+    try { return JSON.parse(localStorage.getItem(MSC_DEVICE_TOPICS_KEY) || 'null'); } catch (_) { return null; }
+}
+function mscWriteDeviceTopics(token, topics) {
+    try { localStorage.setItem(MSC_DEVICE_TOPICS_KEY, JSON.stringify({ token, topics })); } catch (_) {}
+}
+async function mscFcmTopicCall(token, topic, action) {
+    const response = await fetch(MSC_TOPIC_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, topic, action }),
+    });
+    if (!response.ok) throw new Error(await response.text());
+}
+// One subscribe/unsubscribe for this browser's token; keeps this browser's own list in step. Throws on failure.
+async function mscTopicRequest(token, topic, action) {
+    await mscFcmTopicCall(token, topic, action);
+    const saved = mscReadDeviceTopics();
+    let topics = saved && saved.token === token ? saved.topics : [];
+    topics = action === 'subscribe' ? Array.from(new Set(topics.concat(topic))) : topics.filter(t => t !== topic);
+    mscWriteDeviceTopics(token, topics);
+}
+// Make this browser's token hold exactly the account's topics ([wanted]). resubscribeAll repeats every subscribe
+// (the old once-a-day refresh). Returns how many calls failed; failures are retried on the next page load.
+async function mscReconcileTopics(token, wanted, resubscribeAll) {
+    wanted = Array.isArray(wanted) ? wanted : [];
+    const saved = mscReadDeviceTopics();
+    let failures = 0;
+    const run = async (list, action, call) => {
+        for (let i = 0; i < list.length; i += 8) {
+            await Promise.all(list.slice(i, i + 8).map(topic => call(topic, action).catch(() => { failures++; })));
+        }
+    };
+    // The browser got a new token: the old one keeps its topics until told otherwise, so release them.
+    if (saved && saved.token && saved.token !== token && Array.isArray(saved.topics) && saved.topics.length) {
+        await run(saved.topics, 'unsubscribe', (topic, action) => mscFcmTopicCall(saved.token, topic, action));
+        failures = 0; // an expired old token cannot be released; never retry that forever
+    }
+    const known = saved && saved.token === token && Array.isArray(saved.topics) ? saved.topics : null;
+    // First time with this token: clear every job topic it might hold from before; afterwards only what it added.
+    const toRemove = (known === null ? MSC_ALL_JOB_TOPICS : known).filter(topic => !wanted.includes(topic));
+    const toAdd = resubscribeAll || known === null ? wanted : wanted.filter(topic => !known.includes(topic));
+    if (known === null) mscWriteDeviceTopics(token, []);
+    const call = (topic, action) => mscTopicRequest(token, topic, action);
+    await run(toRemove, 'unsubscribe', call);
+    await run(toAdd, 'subscribe', call);
+    // A first clean-up that did not fully succeed runs again next time.
+    if (known === null && failures > 0) { try { localStorage.removeItem(MSC_DEVICE_TOPICS_KEY); } catch (_) {} }
+    return failures;
+}
+// ---- end per-browser topic sync --------------------------------------------------------------------------------
+
 async function manageTopicSubscription(topic, action) {
     // Actively try to get token if missing
     if (!currentFcmToken) {
@@ -1781,15 +1950,7 @@ async function manageTopicSubscription(topic, action) {
         return false;
     }
     try {
-        const response = await fetch(
-            'https://us-central1-msc-notif.cloudfunctions.net/manageTopicSubscription',
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ token: currentFcmToken, topic, action }),
-            }
-        );
-        if (!response.ok) throw new Error(await response.text());
+        await mscTopicRequest(currentFcmToken, topic, action);
         let topics = getSubscribedTopics();
         if (action === 'subscribe' && !topics.includes(topic)) topics.push(topic);
         else if (action === 'unsubscribe')
@@ -1862,10 +2023,13 @@ async function requestTokenAndSync() {
 }
 function shouldSync() { const lastSync = localStorage.getItem('notificationSyncTimestamp'); if (!lastSync) return true; return new Date(parseInt(lastSync)).toDateString() !== new Date().toDateString(); }
 async function syncNotificationTopics() {
-    currentFcmToken = window.flutter_app.fcmToken || currentFcmToken;
-    if (!currentFcmToken || !shouldSync()) return;
-    await Promise.all(getSubscribedTopics().map(topic => manageTopicSubscription(topic, 'subscribe')));
-    localStorage.setItem('notificationSyncTimestamp', Date.now().toString());
+    // Inside the MSC app the app manages its own topics natively.
+    if (window.flutter_app && window.flutter_app.isReady) return;
+    currentFcmToken = currentFcmToken || (window.flutter_app && window.flutter_app.fcmToken);
+    if (!currentFcmToken) return;
+    const daily = shouldSync();
+    await mscReconcileTopics(currentFcmToken, getSubscribedTopics(), daily);
+    if (daily) localStorage.setItem('notificationSyncTimestamp', Date.now().toString());
 }
 
 async function initializeUserFeatures() {
@@ -2075,6 +2239,7 @@ function setupEventListeners() {
             else if (jobType === 'fresher') topicName = 'fresher-all';
             else if (jobType === 'semi') topicName = 'semi-all';
             else if (jobType === 'articleship') topicName = 'articleship-all';
+            else if (jobType === 'experienced') topicName = 'experienced-all';
         } else {
             topicName = `${location}-${jobType}`;
         }
@@ -2419,7 +2584,7 @@ async function fetchSharedJob(jobId, table) {
             .eq('id', jobId)
             .single();
 
-        if (!error && data) {
+        if (!error && data && data.hidden !== true) {
             setTimeout(() => showModal(data), 300);
         }
     } catch (err) {
@@ -2591,6 +2756,9 @@ async function fetchAndCacheProfileData() {
 
                 if (profileObj.notification_subscriptions && Array.isArray(profileObj.notification_subscriptions)) {
                     localStorage.setItem('subscribedTopics', JSON.stringify(profileObj.notification_subscriptions));
+                if (currentFcmToken && !(window.flutter_app && window.flutter_app.isReady)) {
+                    mscReconcileTopics(currentFcmToken, profileObj.notification_subscriptions, false).catch(() => {});
+                }
                     updateNotificationBadge();
                 }
 
@@ -2885,6 +3053,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         initJobPreferenceModal();
     }, 500);
 });
+
+// An MSC-posted job needs a CV that really reached storage (scripts/cv-on-file.js, Padam 25 Nov 2026). The answer is
+// cached, so this is instant after the first check; unknown (offline) never blocks.
+async function confirmCvOnFile() {
+    try {
+        const { data: { session } } = await supabaseClient.auth.getSession();   // fresh token, not the page-load one
+        await checkCvOnFile(session || currentSession);
+    } catch (_) { /* unknown is never "missing" */ }
+}
 
 function calculateProfileCompletion() {
     if (!currentSession) return 0;

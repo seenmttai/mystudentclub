@@ -1,0 +1,788 @@
+{
+  "id": "fpa-1",
+  "domain": "fpa",
+  "number": 1,
+  "title": "Monthly MIS and the variance bridge",
+  "minutes": 70,
+  "learn": [
+    "How to build an Actual vs Budget monthly MIS bridge",
+    "How to split channel revenue variance into volume and price",
+    "How to write a driver-led CFO headline note"
+  ],
+  "do": [
+    "Map six MIS lines and call their EBITDA variance direction",
+    "Compute Revenue, Gross Margin, EBITDA and price-volume variances",
+    "Draft the CFO headline note for the founders’ review"
+  ],
+  "case": {
+    "role": "FP&A analyst, Kaapi Kala Roasters (a simulation)",
+    "client": "Kaapi Kala Roasters Private Limited (in-house FP&A team, Baner, Pune)",
+    "team": "Sana Merchant (FP&A Manager), Chinmay Kamat (Head of Finance)",
+    "goal": "Prepare the November 2029 MIS variance bridge, price-volume split and CFO headline note",
+    "period": "November 2029 monthly review (10–12 December 2029, FY 2029–30)",
+    "where": "Kaapi Kala House, Baner, Pune"
+  },
+  "brief": {
+    "from": "sana",
+    "time": "9:10 am",
+    "messages": [
+      "Chinmay locked November actuals on Friday. Explain every variance in one line with a real driver in it; never hand me ‘timing difference’ as an answer.",
+      "Split cafe revenue into volume and price, bridge EBITDA from ₹94.38 lakh budget to actual, and write the headline note the founders read first."
+    ]
+  },
+  "documents": [
+    {
+      "id": "mail-meghna",
+      "type": "letter",
+      "style": "email",
+      "title": "Operational notes from Meghna Rao · November performance",
+      "tab": "Ops update",
+      "from": "meghna",
+      "to": "sana",
+      "date": "10-12-2029",
+      "subject": "November business drivers ahead of founders’ MIS review",
+      "body": [
+        "Sana,",
+        "Four concrete operational facts behind November’s numbers before you lock the MIS bridge (set in FY 2029–30):",
+        "1. Cafe footfall missed budget because the Kalyani Nagar cafe opened on 18 November, six weeks later than planned (saving ₹1.66 lakh in cafe staff salaries while costing over 7,500 orders).",
+        "2. Packaged coffee beat budget on quick commerce through a festive 250 g bundle; volume jumped +2,366 packs while average price sat ~2% below plan.",
+        "3. Green Arabica coffee procured in October cost 2.8% above our budget rate per kg, squeezing unit material margins across all channels.",
+        "4. A ₹6.21 lakh digital brand campaign originally budgeted for December was pulled forward into November to support the festive bundle."
+      ],
+      "sign": {
+        "name": "Meghna Rao",
+        "role": "Co-founder and COO, Kaapi Kala Roasters"
+      }
+    },
+    {
+      "id": "tbl-mis",
+      "type": "table",
+      "style": "sheet",
+      "title": "November 2029 MIS summary · Actual vs Budget vs Last Year",
+      "tab": "MIS P&L",
+      "sheetName": "Nov29_MIS",
+      "formula": "=B2-C2",
+      "check": false,
+      "columns": [
+        {
+          "key": "line",
+          "label": "MIS Line"
+        },
+        {
+          "key": "act",
+          "label": "Actual (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "bud",
+          "label": "Budget (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "ly",
+          "label": "Nov 2028 (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "_id": "m1",
+          "line": "Cafe revenue (beverages + food)",
+          "act": 29711760,
+          "bud": 31631597,
+          "ly": 13804541
+        },
+        {
+          "_id": "m2",
+          "line": "Packaged coffee (website + marketplaces/QC)",
+          "act": 16284330,
+          "bud": 15532966,
+          "ly": 8267869
+        },
+        {
+          "_id": "m3",
+          "line": "B2B and wholesale beans",
+          "act": 9142080,
+          "bud": 9964867,
+          "ly": 4936723
+        },
+        {
+          "_id": "m4",
+          "line": "Equipment and merchandise",
+          "act": 1999830,
+          "bud": 2159816,
+          "ly": 819930
+        },
+        {
+          "_class": "subtotal",
+          "line": "Total Revenue",
+          "act": 57138000,
+          "bud": 59289246,
+          "ly": 27829063
+        },
+        {
+          "_id": "m5",
+          "line": "Materials & COGS (green coffee, milk, food, pack, equip)",
+          "act": 19042000,
+          "bud": 19122502,
+          "ly": 9196677
+        },
+        {
+          "_class": "subtotal",
+          "line": "Gross Margin",
+          "act": 38096000,
+          "bud": 40166744,
+          "ly": 18632386
+        },
+        {
+          "_id": "m6",
+          "line": "Staff costs (cafe, roastery, head office & benefits)",
+          "act": 10641000,
+          "bud": 10807000,
+          "ly": 5958959
+        },
+        {
+          "_id": "m7",
+          "line": "Marketing and brand",
+          "act": 3878966,
+          "bud": 3258331,
+          "ly": 2172221
+        },
+        {
+          "_id": "m8",
+          "line": "Other operating expenses (rent, agg comm, delivery, power, etc.)",
+          "act": 17434034,
+          "bud": 16663356,
+          "ly": 9582684
+        },
+        {
+          "_class": "total",
+          "line": "Total Operating Expenses (excl. COGS)",
+          "act": 31954000,
+          "bud": 30728687,
+          "ly": 17713864
+        }
+      ],
+      "notes": [
+        "November 2029 actuals tied directly to post-close trial balance (₹) · EBITDA = Gross Margin − Total Operating Expenses."
+      ]
+    },
+    {
+      "id": "tbl-vol",
+      "type": "table",
+      "style": "sheet",
+      "title": "Channel volume, average price and gross margin split",
+      "tab": "Channel drivers",
+      "sheetName": "Drivers",
+      "formula": "=(B2-C2)*E2",
+      "check": false,
+      "columns": [
+        {
+          "key": "ch",
+          "label": "Channel (unit)"
+        },
+        {
+          "key": "av",
+          "label": "Act Vol",
+          "format": "int"
+        },
+        {
+          "key": "bv",
+          "label": "Bud Vol",
+          "format": "int"
+        },
+        {
+          "key": "ap",
+          "label": "Act Price (₹)",
+          "format": "num"
+        },
+        {
+          "key": "bp",
+          "label": "Bud Price (₹)",
+          "format": "num"
+        },
+        {
+          "key": "am",
+          "label": "Act GM (₹)",
+          "format": "inr0"
+        },
+        {
+          "key": "bm",
+          "label": "Bud GM (₹)",
+          "format": "inr0"
+        }
+      ],
+      "rows": [
+        {
+          "ch": "Cafe orders (orders)",
+          "av": 93316,
+          "bv": 100860,
+          "ap": 318.4,
+          "bp": 313.62,
+          "am": 20624734,
+          "bm": 22122544
+        },
+        {
+          "ch": "Packaged coffee (packs of 250 g)",
+          "av": 36512,
+          "bv": 34144,
+          "ap": 446.0,
+          "bp": 454.93,
+          "am": 10716099,
+          "bm": 10457412
+        },
+        {
+          "ch": "B2B and wholesale (kg)",
+          "av": 7748,
+          "bv": 8159,
+          "ap": 1179.93,
+          "bp": 1221.33,
+          "am": 5517017,
+          "bm": 6249586
+        },
+        {
+          "ch": "Equipment and merchandise (value only)",
+          "av": null,
+          "bv": null,
+          "ap": null,
+          "bp": null,
+          "am": 1238150,
+          "bm": 1337202
+        }
+      ],
+      "notes": [
+        "Volume variance = (Actual Vol − Budget Vol) × Budget Price · Price variance = (Actual Price − Budget Price) × Actual Vol."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "items",
+      "stage": "Planning",
+      "title": "Map six key MIS lines and call their budget variance direction",
+      "prompt": "For each November P&L line, mark its MIS group and whether actual performance vs budget was favourable or adverse to EBITDA.",
+      "hints": [
+        "Higher revenue or lower cost than budget is Favourable; lower revenue or higher cost than budget is Adverse."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "tbl-mis",
+        "mail-meghna"
+      ],
+      "fields": [
+        {
+          "id": "dir",
+          "kind": "choice",
+          "label": "Impact on EBITDA vs budget",
+          "gate": true,
+          "options": [
+            {
+              "id": "fav",
+              "label": "Favourable to EBITDA"
+            },
+            {
+              "id": "adv",
+              "label": "Adverse to EBITDA"
+            }
+          ]
+        },
+        {
+          "id": "grp",
+          "kind": "choice",
+          "label": "MIS P&L section",
+          "options": [
+            {
+              "id": "rev",
+              "label": "Revenue"
+            },
+            {
+              "id": "cogs",
+              "label": "Cost of goods / materials"
+            },
+            {
+              "id": "opex",
+              "label": "Operating expenses"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "p1",
+          "label": "Cafe revenue (₹2,97,11,760 vs ₹3,16,31,597 budget)",
+          "short": "Cafe rev",
+          "docRow": {
+            "tbl-mis": "m1"
+          },
+          "answer": {
+            "dir": "adv",
+            "grp": "rev"
+          },
+          "note": "Missed budget by ₹19,19,837 due to six-week delay in Kalyani Nagar cafe opening (Adverse)."
+        },
+        {
+          "id": "p2",
+          "label": "Packaged coffee revenue (₹1,62,84,330 vs ₹1,55,32,966 budget)",
+          "short": "Packaged rev",
+          "docRow": {
+            "tbl-mis": "m2"
+          },
+          "answer": {
+            "dir": "fav",
+            "grp": "rev"
+          },
+          "note": "Beat budget by ₹7,51,364 on quick-commerce festive bundle volume despite 2% lower pack price (Favourable)."
+        },
+        {
+          "id": "p3",
+          "label": "B2B and wholesale revenue (₹91,42,080 vs ₹99,64,867 budget)",
+          "short": "B2B rev",
+          "docRow": {
+            "tbl-mis": "m3"
+          },
+          "answer": {
+            "dir": "adv",
+            "grp": "rev"
+          },
+          "note": "Short of budget by ₹8,22,787 across lower kg volume and realisation (Adverse)."
+        },
+        {
+          "id": "p4",
+          "label": "Materials & COGS (₹1,90,42,000 vs ₹1,91,22,502 budget)",
+          "short": "Materials",
+          "docRow": {
+            "tbl-mis": "m5"
+          },
+          "answer": {
+            "dir": "fav",
+            "grp": "cogs"
+          },
+          "note": "Total rupee material spend was ₹80,502 lower on lower cafe volume, though unit Arabica cost rose 2.8% (Favourable in absolute ₹)."
+        },
+        {
+          "id": "p5",
+          "label": "Staff costs (₹1,06,41,000 vs ₹1,08,07,000 budget)",
+          "short": "Staff cost",
+          "docRow": {
+            "tbl-mis": "m6"
+          },
+          "answer": {
+            "dir": "fav",
+            "grp": "opex"
+          },
+          "note": "₹1,66,000 lower than budget due to delayed hiring/opening at Kalyani Nagar cafe (Favourable)."
+        },
+        {
+          "id": "p6",
+          "label": "Marketing and brand (₹38,78,966 vs ₹32,58,331 budget)",
+          "short": "Marketing",
+          "docRow": {
+            "tbl-mis": "m7"
+          },
+          "answer": {
+            "dir": "adv",
+            "grp": "opex"
+          },
+          "note": "₹6,20,635 higher than budget because a December campaign was pulled forward into November (Adverse in Nov)."
+        }
+      ],
+      "weight": 5
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Build the November EBITDA variance bridge and price-volume split",
+      "prompt": "Compute November Actual vs Budget variances for Revenue, Gross Margin and EBITDA, plus the Cafe Orders volume and price variance split (₹; negative = adverse).",
+      "hints": [
+        "EBITDA = Gross Margin − Total Operating Expenses. Check Actual ₹61,42,000 vs Budget ₹94,38,057.",
+        "Cafe Volume Variance = (93,316 − 1,00,860) × ₹313.62; Cafe Price Variance = (₹318.40 − ₹313.62) × 93,316."
+      ],
+      "docs": [
+        "tbl-mis",
+        "tbl-vol"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "MIS variance line"
+        },
+        {
+          "key": "amt",
+          "label": "Amount (₹)",
+          "format": "inr0",
+          "signed": true
+        }
+      ],
+      "rows": [
+        {
+          "id": "rev_var",
+          "cells": {
+            "line": "Total Revenue variance (Actual − Budget)",
+            "amt": {
+              "input": true,
+              "answer": -2151246,
+              "tolerance": 5,
+              "working": "5,71,38,000 − 5,92,89,246"
+            }
+          }
+        },
+        {
+          "id": "gm_var",
+          "cells": {
+            "line": "Gross Margin variance (Actual − Budget)",
+            "amt": {
+              "input": true,
+              "answer": -2070744,
+              "tolerance": 5,
+              "working": "3,80,96,000 − 4,01,66,744"
+            }
+          }
+        },
+        {
+          "id": "eb_act",
+          "cells": {
+            "line": "November Actual EBITDA (Gross Margin − Total Opex)",
+            "amt": {
+              "input": true,
+              "answer": 6142000,
+              "tolerance": 5,
+              "working": "3,80,96,000 − 3,19,54,000"
+            }
+          }
+        },
+        {
+          "id": "eb_var",
+          "cells": {
+            "line": "EBITDA variance vs Budget (Actual − Budget ₹94,38,057)",
+            "amt": {
+              "input": true,
+              "answer": -3296057,
+              "tolerance": 10,
+              "follow": "{eb_act.amt} - 9438057",
+              "working": "61,42,000 − 94,38,057 = −32,96,057"
+            }
+          }
+        },
+        {
+          "id": "c_vol",
+          "cells": {
+            "line": "Cafe Orders revenue volume variance",
+            "amt": {
+              "input": true,
+              "answer": -2365949,
+              "tolerance": 200,
+              "working": "(93,316 − 1,00,860) × 313.62 = −23,65,949"
+            }
+          }
+        },
+        {
+          "id": "c_prc",
+          "cells": {
+            "line": "Cafe Orders revenue price variance",
+            "amt": {
+              "input": true,
+              "answer": 446050,
+              "tolerance": 200,
+              "working": "(318.40 − 313.62) × 93,316 = +4,46,050"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "eb_var.amt": "EBITDA missed budget by ₹32.96 lakh: ₹20.71 lakh from Gross Margin shortfall + ₹12.25 lakh from higher Opex.",
+        "c_vol.amt": "Lower cafe order volume alone cost ₹23.66 lakh of revenue, partly offset by ₹4.46 lakh stronger average ticket price."
+      },
+      "weight": 5
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Driver diagnosis and FP&A review calls",
+      "prompt": "Answer Sana Merchant’s three variance-analysis questions before briefing Chinmay and the founders.",
+      "hints": [
+        "Sana dislikes vague ‘timing difference’ labels; link every rupee to volume, price, rate or campaign phasing."
+      ],
+      "docs": [
+        "mail-meghna",
+        "tbl-mis",
+        "tbl-vol"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why gross margin % fell despite lower total material spend",
+          "text": "Absolute material spend was ₹80,502 below budget, yet Gross Margin % dropped 108 bps (67.75% to 66.67%). Why?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Channel mix shifted away from high-margin cafes (69.4% GM) toward quick-commerce packaged coffee (65.8% GM) while Arabica bean cost rose 2.8%",
+              "correct": true,
+              "why": "Lower cafe volume reduced absolute rupee materials, but unfavourable mix plus 2.8% higher Arabica cost squeezed margin percentage."
+            },
+            {
+              "id": "b",
+              "text": "Milk prices doubled in November",
+              "why": "The ops update points to 2.8% higher Arabica cost and mix shift, not milk."
+            },
+            {
+              "id": "c",
+              "text": "Because depreciation was included in COGS",
+              "why": "Depreciation sits below EBITDA, outside Gross Margin."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Distinguishing marketing phasing from structural overspend",
+          "text": "How should the ₹6.21 lakh adverse marketing variance be framed to the CFO?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Impose an immediate freeze on all January customer acquisition marketing until the budget variance recovers",
+              "why": "Reacting to pulled-forward December spend by freezing January hurts growth."
+            },
+            {
+              "id": "b",
+              "text": "Flag it as a December digital campaign pulled forward, reversing in December under the Q3 cap",
+              "correct": true,
+              "why": "Identifies the exact commercial cause and sets a measurable December check."
+            },
+            {
+              "id": "c",
+              "text": "Label it ‘timing difference’ with no further detail",
+              "why": "Sana rejects ‘timing difference’ without the exact campaign and Q3 budget cap."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "YoY growth context alongside budget miss",
+          "text": "Even though November missed budget by 3.6%, how did Kaapi Kala perform against November 2028?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Revenue fell 10% year-on-year",
+              "why": "Revenue more than doubled from ₹2.78 crore to ₹5.71 crore."
+            },
+            {
+              "id": "b",
+              "text": "Revenue grew 105.3% YoY (₹2.78 crore to ₹5.71 crore) and gross margin doubled, showing rapid scale despite the Kalyani Nagar launch delay",
+              "correct": true,
+              "why": "Putting the 3.6% budget miss beside 105% YoY growth gives founders balanced context."
+            },
+            {
+              "id": "c",
+              "text": "Gross margin stayed flat year-on-year",
+              "why": "Gross margin jumped from ₹1.86 crore to ₹3.81 crore (+104.5% YoY)."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the concise CFO headline note",
+      "prompt": "Write the opening note Chinmay Kamat and the founders read first in the November MIS pack.",
+      "hints": [
+        "Every line needs a rupee or percentage driver; never vague labels."
+      ],
+      "docs": [
+        "mail-meghna",
+        "tbl-mis",
+        "tbl-vol"
+      ],
+      "slots": [
+        {
+          "id": "head",
+          "label": "Headline P&L vs budget & YoY",
+          "options": [
+            {
+              "id": "a",
+              "text": "November revenue reached ₹5.71 crore (+105% YoY, −₹21.51 lakh or −3.6% vs budget) and EBITDA came in at ₹61.42 lakh (10.75% margin, −₹32.96 lakh vs budget ₹94.38 lakh).",
+              "correct": true,
+              "why": "Anchors YoY momentum and exact budget gaps in one crisp sentence."
+            },
+            {
+              "id": "b",
+              "text": "November was a disappointing month with revenue and profit below plan.",
+              "why": "Zero numbers, misses the +105% YoY growth context."
+            }
+          ]
+        },
+        {
+          "id": "cafe",
+          "label": "Cafe volume vs price bridge",
+          "options": [
+            {
+              "id": "a",
+              "text": "Cafe revenue missed budget by ₹19.20 lakh solely due to volume (−₹23.66 lakh from Kalyani Nagar opening six weeks late on 18 Nov), partly cushioned by +₹4.46 lakh stronger ticket price (₹318.40 vs ₹313.62).",
+              "correct": true,
+              "why": "Splits the exact volume and price variance with the real store-launch driver."
+            },
+            {
+              "id": "b",
+              "text": "Cafe sales fell because customers stopped buying food.",
+              "why": "Ignores the Kalyani Nagar opening delay and positive price variance."
+            }
+          ]
+        },
+        {
+          "id": "mix",
+          "label": "Packaged coffee & Arabica margin squeeze",
+          "options": [
+            {
+              "id": "a",
+              "text": "Packaged coffee beat budget by +₹7.51 lakh on festive quick-commerce volume (+2,366 packs at −2% price), but mix shift plus 2.8% higher October Arabica cost trimmed Gross Margin % by 108 bps to 66.67%.",
+              "correct": true,
+              "why": "Connects quick-commerce volume, price promo, mix and Arabica cost to the 108 bps drop."
+            },
+            {
+              "id": "b",
+              "text": "Material costs were below budget so gross margin beat plan.",
+              "why": "Gross margin missed budget by ₹20.71 lakh and 108 bps."
+            }
+          ]
+        },
+        {
+          "id": "act",
+          "label": "Opex phasing & December action",
+          "options": [
+            {
+              "id": "a",
+              "text": "Operating expenses ran ₹12.25 lakh over budget led by ₹6.21 lakh of December marketing pulled into November; hold December digital spend to remaining Q3 cap and track Kalyani Nagar’s first full month.",
+              "correct": true,
+              "why": "Gives a concrete December action tied to exact rupee overspend."
+            },
+            {
+              "id": "b",
+              "text": "No action is needed because variances are timing differences.",
+              "why": "Fails to enforce the Q3 marketing cap or review Arabica pricing."
+            }
+          ]
+        }
+      ],
+      "template": "{head}\n\n{cafe}\n\n{mix}\n\n{act}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "sana",
+    "text": "Re-work the MIS bridge from the post-close table. Volume variance uses budget price; price variance uses actual volume. Every adverse variance carries a minus sign."
+  },
+  "wrapPartial": {
+    "from": "sana",
+    "text": "Good start, though check the price-volume sign conventions or the EBITDA opex gap before we send the pack to Arjun and Meghna."
+  },
+  "wrap": {
+    "from": "sana",
+    "text": "Sharp bridge. Separating Kalyani Nagar’s −₹23.66 lakh volume miss from the +₹4.46 lakh ticket strength and tying the 108 bps margin dip to mix and Arabica gives Chinmay everything he needs."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.6,
+      "note": "Classify more MIS variance lines accurately before passing."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Compute more MIS bridge and price-volume figures right, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "November EBITDA of ₹61.42 lakh missed budget by ₹32.96 lakh (−₹20.71 lakh Gross Margin from Kalyani Nagar launch delay and Arabica cost/mix; −₹12.25 lakh Opex led by pulled-forward December marketing).",
+    "blocks": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "key": "line",
+            "label": "EBITDA Bridge (₹ lakh)"
+          },
+          {
+            "key": "val",
+            "label": "Impact",
+            "format": "num"
+          }
+        ],
+        "rows": [
+          {
+            "line": "Budgeted November EBITDA",
+            "val": 94.38
+          },
+          {
+            "line": "Gross Margin variance (volume, mix & 2.8% Arabica)",
+            "val": -20.71
+          },
+          {
+            "line": "Marketing pulled forward from December",
+            "val": -6.21
+          },
+          {
+            "line": "Other Opex (rent, agg comm, delivery, less cafe salary saving)",
+            "val": -6.04
+          },
+          {
+            "_class": "total",
+            "line": "Actual November EBITDA",
+            "val": 61.42
+          }
+        ]
+      },
+      {
+        "type": "note",
+        "from": "chinmay",
+        "text": "Clean bridge. Let us hold December digital spend to the remaining Q3 cap and review Arabica procurement rates before January."
+      }
+    ]
+  },
+  "principles": [
+    "Always separate volume, price, mix and input-rate drivers rather than reporting flat rupee variances.",
+    "Compare monthly results against both budget and prior year so management sees growth alongside execution.",
+    "Every FP&A headline note puts the exact numbers first and closes with one clear next-month check."
+  ],
+  "earned": {
+    "clause": "prepared the monthly MIS variance bridge and cafe price-volume split in an FP&A simulation; reconciled November EBITDA variance of {eb_v} and drafted the CFO headline note",
+    "counts": {
+      "lines": {
+        "kind": "items",
+        "task": "t1",
+        "answered": "gate"
+      },
+      "eb_v": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "eb_var",
+        "col": "amt",
+        "format": "inr0"
+      }
+    },
+    "fallback": "prepared the monthly MIS variance bridge, tested {lines} variance lines and drafted the CFO headline note in an FP&A simulation"
+  },
+  "interview": [
+    {
+      "q": "How do you explain a monthly EBITDA miss to a CFO or founder?",
+      "checking": "whether you bridge Gross Margin (volume, price, mix, rate) and Opex phasing with concrete operational actions",
+      "outline": [
+        "I bridge budgeted EBITDA to actual by separating Gross Margin variance from Opex variance.",
+        "I split revenue into volume and price drivers, here isolating a store launch delay from pricing.",
+        "I distinguish pulled-forward campaign spend from structural cost creep and set a next-month cap."
+      ]
+    },
+    {
+      "q": "How can total rupee material cost be favourable to budget while gross margin percentage drops?",
+      "checking": "whether you understand channel mix shifts and input-cost inflation under lower sales volumes",
+      "outline": [
+        "Lower sales volume in high-margin cafes reduced total rupee material consumption versus budget.",
+        "Meanwhile quick-commerce packaged coffee grew with lower percentage margin and 2% promotional discounting.",
+        "Combined with 2.8% higher Arabica bean cost, gross margin percentage fell 108 bps."
+      ]
+    }
+  ]
+}

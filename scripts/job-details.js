@@ -1,6 +1,9 @@
 
-import { getDaysAgo, isJobExpired } from './date-utils.js';
-import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
+import { getDaysAgo, isJobExpired, getPostedLabel } from './date-utils.js?v=20261118_1';
+import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
+import { ARTICLESHIP_TABLE, getExclusiveKind, isExclusiveLocked, renderCardNote, renderModalNote, showExclusiveLockPopup, showExclusiveAppliedPopup, fetchMyProgramRegistrations, ensureExclusiveStyles } from './exclusive-vacancy.js';
+import { assessmentGate, stoppedByCriteria } from './apply-assessment.js';
+import { getApplyUrls, openApplyLinks, openQueuedApplyLink } from './apply-links.js';
 
 function isSalaryDisclosed(val) {
     if (!val) return false;
@@ -61,6 +64,14 @@ async function recordRecruiterApplication(job, buttonElement, tableName) {
     const originalText = buttonElement.innerHTML;
     buttonElement.disabled = true;
     buttonElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Applying...';
+    // The recruiter's mandatory assessment, when the vacancy has one: taken before the application is saved.
+    if (!(await assessmentGate({ table: tableName, job, supabaseClient, session: currentSession }))) {
+        pendingApplications.delete(applicationKey);
+        buttonElement.disabled = false;
+        buttonElement.innerHTML = originalText;
+        if (!stoppedByCriteria()) showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
+        return false;
+    }
     try {
         const { error } = await supabaseClient.from('job_applications').insert({
             user_id: currentSession.user.id, job_id: job.id, job_table: tableName, applied_at: new Date().toISOString()
@@ -70,7 +81,11 @@ async function recordRecruiterApplication(job, buttonElement, tableName) {
         buttonElement.classList.add('applied');
         buttonElement.innerHTML = '<i class="fas fa-check"></i> Applied';
         buttonElement.disabled = false;
-        showToast('Application submitted to the hirer dashboard.', 'success');
+        if (getExclusiveKind(job, tableName) === 'partial' && !isEnrolledSync(tableName)) {
+            showExclusiveAppliedPopup(job);
+        } else {
+            showToast('Application submitted to the hirer dashboard.', 'success');
+        }
     } catch (error) {
         console.error('Application exception:', error);
         buttonElement.disabled = false;
@@ -83,14 +98,15 @@ async function recordRecruiterApplication(job, buttonElement, tableName) {
 
 async function init() {
     currentSession = await getCurrentSession();
-    if (currentSession && currentSession.user) {
-        await hydrateProfileForCompletion();
-        prefetchEnrollmentStatus(currentSession.user.id);
-    }
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
 
     let tableParam = params.get('type') || params.get('table');
+    const pageTable = TABLE_MAP[tableParam] || (Object.values(TABLE_MAP).includes(tableParam) ? tableParam : null);
+    if (currentSession && currentSession.user) {
+        await hydrateProfileForCompletion();
+        prefetchEnrollmentStatus(currentSession.user.id, pageTable);
+    }
 
     setBackLink(tableParam);
 
@@ -199,7 +215,8 @@ async function fetchJobDetails(id, tableName) {
         .single();
 
     if (error) throw error;
-    if (!data) throw new Error('Job not found');
+    // A hidden vacancy (third-party repost) reads as not found.
+    if (!data || data.hidden === true) throw new Error('Job not found');
 
     renderJob(data, tableName);
 }
@@ -221,7 +238,16 @@ function renderJob(job, tableName) {
 
     const recruiterPosted = isRecruiterPostedJob(job);
     const applyInfo = recruiterPosted ? { isEmail: false, link: '#' } : getApplicationLink(job['Application ID']);
-    const requiresEnrollment = Boolean(job.is_exclusive) && !isEnrolledSync(tableName);
+    // Articleship: only MSC-posted exclusives lock; outside recruiters' vacancies stay open (exclusive-vacancy.js).
+    const requiresEnrollment = isExclusiveLocked(job, tableName, isEnrolledSync(tableName));
+    const exclusiveKind = getExclusiveKind(job, tableName);
+    const exclusiveBoxHtml = requiresEnrollment ? '' : renderModalNote(job, tableName, isEnrolledSync(tableName));
+    const exclusiveLineHtml = renderCardNote(job, tableName, isEnrolledSync(tableName));
+    if (exclusiveBoxHtml || exclusiveLineHtml) ensureExclusiveStyles();
+    // A locked vacancy keeps its apply link and full description for enrolled students.
+    const shownDescription = requiresEnrollment
+        ? '<div class="msc-excl-locked-details"><i class="fas fa-lock"></i> The full description and the apply link are for enrolled MSC program students.</div>'
+        : renderMarkdown(description);
 
     let connectLink = checkConnectLink(job);
     if (!connectLink) {
@@ -254,18 +280,20 @@ function renderJob(job, tableName) {
                 ` : ''}
                 <div class="job-meta-item">
                     <i class="far fa-clock"></i>
-                    <span>${isExpired ? 'Expired' : `Posted ${postedDate}`}</span>
+                    <span>${getPostedLabel(job, 'Recently')}</span>
                 </div>
                 ${isExpired ? `<div class="job-meta-item job-expired-status"><i class="fas fa-hourglass-end"></i><span>Expired</span></div>` : ''}
                 <div class="job-meta-item">
                     <i class="fas fa-tag"></i>
                     <span>${category}</span>
                 </div>
+                ${exclusiveKind ? `<div class="job-meta-item" style="color: #b45309; font-weight: 700;"><i class="fas fa-star"></i><span>Exclusive</span></div>` : ''}
             </div>
             
             <!-- Mobile Apply Buttons (visible only on mobile) -->
             <div class="mobile-apply-btn">
                 ${applyButtonsHtml}
+                ${exclusiveLineHtml}
             </div>
           </div>
         </div>
@@ -275,7 +303,7 @@ function renderJob(job, tableName) {
         <div class="main-column">
             <div class="description-section">
                 <h2><i class="fas fa-file-lines"></i> Job Description</h2>
-                <div class="description-content">${renderMarkdown(description)}</div>
+                <div class="description-content">${shownDescription}</div>
             </div>
         </div>
 
@@ -283,7 +311,7 @@ function renderJob(job, tableName) {
             <div class="action-card">
                 <h3>Apply here</h3>
                 
-                ${recruiterPosted ? '<p><i class="fas fa-circle-info"></i> Easy Apply is enabled. Your profile and CV will be sent to the hirer dashboard.</p>' : `<div class="info-grid">
+                ${requiresEnrollment ? '' : recruiterPosted ? '<p><i class="fas fa-circle-info"></i> Easy Apply is enabled. Your profile and CV will be sent to the hirer dashboard.</p>' : `<div class="info-grid">
                     <div class="info-card">
                         <div>
                             <span class="info-label">${applyInfo.isEmail ? 'Email' : 'Apply Link'}</span>
@@ -304,6 +332,7 @@ function renderJob(job, tableName) {
                 <p>Apply now or connect with peers at this company.</p>
                 
                 ${applyButtonsHtml}
+                ${exclusiveBoxHtml || (requiresEnrollment ? exclusiveLineHtml : '')}
 
                 <a href="${connectLink}" id="connectPeersBtn" target="_blank" class="btn-large btn-linkedin" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                     <i class="fab fa-linkedin"></i> Connect to Peers
@@ -328,12 +357,23 @@ function renderJob(job, tableName) {
     loadingState.style.display = 'none';
     container.style.display = 'block';
 
+    // The apply button is drawn twice (phone header and sidebar), so wire every copy.
     if (requiresEnrollment) {
-        const applyButton = container.querySelector('#simpleApplyBtn');
-        if (applyButton) applyButton.addEventListener('click', () => showEnrollmentRequiredPopup());
+        container.querySelectorAll('#simpleApplyBtn').forEach(applyButton => applyButton.addEventListener('click', () => {
+            if (tableName === ARTICLESHIP_TABLE) showExclusiveLockPopup({ signedIn: Boolean(currentSession) });
+            else showEnrollmentRequiredPopup();
+        }));
     } else if (recruiterPosted) {
-        const applyButton = container.querySelector('#simpleApplyBtn');
-        if (applyButton) applyButton.addEventListener('click', () => recordRecruiterApplication(job, applyButton, tableName));
+        container.querySelectorAll('#simpleApplyBtn').forEach(applyButton => applyButton.addEventListener('click', () => recordRecruiterApplication(job, applyButton, tableName)));
+    }
+
+    // Several comma-separated apply links: each opens in its own tab.
+    if (!requiresEnrollment && !recruiterPosted && !applyInfo.isEmail && getApplyUrls(job['Application ID']).length > 1) {
+        container.querySelectorAll('.js-external-apply').forEach(btn => btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (openQueuedApplyLink(btn)) return;
+            openApplyLinks(job['Application ID'], applyInfo.link, btn);
+        }));
     }
 
     if (!recruiterPosted && applyInfo.isEmail) {
@@ -385,7 +425,10 @@ function renderJob(job, tableName) {
 
 function getApplicationLink(id) {
     if (!id) return { link: '#', isEmail: false };
-    const trimmedId = id.trim();
+    let trimmedId = id.trim();
+    // Several comma-separated links: the button's own link is the first one.
+    const firstPart = trimmedId.split(/,\s*(?=https?:\/\/)/i)[0].trim();
+    if (trimmedId.includes(',') && /^https?:\/\//i.test(firstPart)) trimmedId = firstPart;
 
     if (trimmedId.toLowerCase().startsWith('http')) {
         try {
@@ -444,7 +487,7 @@ function generateApplyButtons(applyInfo, job) {
         `;
     } else {
         return `
-            <a href="${applyInfo.link}" target="_blank" class="btn-large btn-primary-large">
+            <a href="${applyInfo.link}" target="_blank" class="btn-large btn-primary-large js-external-apply">
                 <i class="fas fa-external-link-alt"></i> Apply Now
             </a>
         `;
@@ -486,11 +529,11 @@ async function handleAiApply(job, buttonElement, tableName) {
     buttonElement.disabled = true;
 
     try {
-        const emailBody = await generateEmailBody(job, tableName);
+        const emailBody = await generateEmailBody(job, tableName, supabaseClient, currentSession.user);
         window.location.href = constructMailto(job, tableName, emailBody);
     } catch (e) {
         console.error('AI Apply error:', e);
-        showToast("Server busy, reverting to simple apply", "error");
+        showToast(aiApplyFailMessage(e), "error");
 
         // Use timeout to allow toast to render before opening mailto (which might block UI thread briefly)
         setTimeout(() => {
@@ -531,7 +574,7 @@ function showError(msg) {
 let userEnrollmentsCache = null;
 let enrollmentStatusCache = null;
 
-async function prefetchEnrollmentStatus(userId) {
+async function prefetchEnrollmentStatus(userId, tableName = null) {
     try {
         const { count: anyCount, error: e1 } = await supabaseClient
             .from('enrollment')
@@ -543,10 +586,15 @@ async function prefetchEnrollmentStatus(userId) {
         if (hasAny) {
             const [r1, r2] = await Promise.all([
                 supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).eq('course', 'industrial-training-mastery'),
-                supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).eq('course', 'msc-ca-freshers-program')
+                supabaseClient.from('enrollment').select('course', { count: 'exact', head: true }).eq('uuid', userId).in('course', ['msc-ca-freshers-program', 'msc-ca-freshers-program-legacy'])
             ]);
             enrollmentStatusCache.industrialTraining = (r1.count || 0) > 0;
             enrollmentStatusCache.freshers = (r2.count || 0) > 0;
+        }
+        if (tableName === ARTICLESHIP_TABLE) {
+            // Articleship registrations are paid through PayU with no LMS enrolment row: match them by login email.
+            const programs = await fetchMyProgramRegistrations(supabaseClient);
+            enrollmentStatusCache.articleship = programs.includes('msc-articleship-program');
         }
     } catch (e) {
         console.error('Failed to prefetch enrollment:', e);
@@ -558,6 +606,7 @@ function isEnrolledSync(tableName) {
     if (!enrollmentStatusCache) return false;
     if (tableName === 'Industrial Training Job Portal') return enrollmentStatusCache.industrialTraining;
     if (tableName === 'Fresher Jobs') return enrollmentStatusCache.freshers;
+    if (tableName === ARTICLESHIP_TABLE) return enrollmentStatusCache.any || Boolean(enrollmentStatusCache.articleship);
     return enrollmentStatusCache.any;
 }
 
@@ -585,7 +634,7 @@ async function checkEnrollmentForTable(tableName, userId) {
     if (tableName === 'Industrial Training Job Portal') {
         return enrollments.includes('industrial-training-mastery');
     } else if (tableName === 'Fresher Jobs') {
-        return enrollments.includes('msc-ca-freshers-program');
+        return enrollments.includes('msc-ca-freshers-program') || enrollments.includes('msc-ca-freshers-program-legacy');
     } else {
         return enrollments.length > 0;
     }

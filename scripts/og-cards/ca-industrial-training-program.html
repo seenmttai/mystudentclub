@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!--
+  Share card (og:image) for /ca-industrial-training-program/.
+  Render to assets/og-industrial-training-program.jpg (1200x630) with:
+    scripts/og-cards/render.sh ca-industrial-training-program og-industrial-training-program
+  Keep text inside x 136..1064 so the ~1.5:1 thumbnail crops (WhatsApp, LinkedIn chat) keep every word.
+  Evergreen on purpose: no price, batch dates or "registration open/closed".
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    font-family: 'Inter', sans-serif;
+    color: #0A1128;
+    background:
+      radial-gradient(circle at 82% 52%, rgba(37, 99, 235, 0.20) 0%, rgba(37, 99, 235, 0.07) 32%, transparent 58%),
+      radial-gradient(circle at 8% 0%, rgba(2, 132, 199, 0.07) 0%, transparent 40%),
+      linear-gradient(135deg, #FFFFFF 0%, #F6F9FF 50%, #E9F1FF 100%);
+  }
+  /* faint dot grid, top right */
+  .grid {
+    position: absolute; right: 40px; top: 36px; width: 300px; height: 190px;
+    background-image: radial-gradient(rgba(30, 64, 175, 0.16) 1.6px, transparent 1.6px);
+    background-size: 22px 22px;
+    -webkit-mask-image: linear-gradient(225deg, #000 20%, transparent 85%);
+  }
+  .left { position: absolute; left: 136px; top: 58px; width: 600px; }
+  .logo { height: 46px; display: block; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-top: 34px; padding: 9px 18px;
+    border-radius: 999px; background: #EFF6FF; border: 1.5px solid #BFDBFE;
+    color: #1E40AF; font: 700 17px/1 'Inter', sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .pill .dot { width: 9px; height: 9px; border-radius: 50%; background: #2563EB; box-shadow: 0 0 0 4px rgba(37,99,235,0.18); }
+  h1 {
+    margin-top: 20px;
+    font: 800 70px/1.0 'Outfit', sans-serif; letter-spacing: -0.025em; color: #0A1128;
+  }
+  h1 .blue {
+    display: block;
+    background: linear-gradient(90deg, #1E40AF 0%, #2563EB 60%, #0284C7 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding-bottom: 6px;
+  }
+  .sub {
+    margin-top: 14px; width: 560px;
+    font: 500 23px/1.38 'Inter', sans-serif; color: #475569;
+  }
+  .stats { display: flex; gap: 12px; margin-top: 24px; }
+  .stat {
+    display: flex; align-items: baseline; gap: 7px;
+    padding: 12px 16px; border-radius: 14px;
+    background: #FFFFFF; border: 1.5px solid #E2E8F0;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    font: 600 17px/1 'Inter', sans-serif; color: #475569; white-space: nowrap;
+  }
+  .stat b { font: 800 22px/1 'Outfit', sans-serif; color: #1E40AF; letter-spacing: -0.01em; }
+  .stat .star { color: #F59E0B; }
+  .placed { position: absolute; left: 136px; bottom: 40px; }
+  .placed span { display: block; margin-bottom: 12px; font: 700 13px/1 'Inter', sans-serif; color: #64748B; letter-spacing: 0.1em; text-transform: uppercase; }
+  .placed .row { display: flex; align-items: center; gap: 24px; }
+  .placed img { height: 26px; width: auto; display: block; }
+  .placed img.flipkart { height: 30px; }
+  .placed img.deshaw { height: 22px; }
+  .placed img.ubs { height: 32px; }
+  .placed img.ms { height: 24px; }
+  .mentor {
+    position: absolute; right: 6px; bottom: 0; height: 548px; width: auto;
+    filter: drop-shadow(0 18px 30px rgba(15, 23, 42, 0.16));
+  }
+  .tag {
+    position: absolute; right: 148px; bottom: 92px;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 18px 12px 14px; border-radius: 16px;
+    background: rgba(255, 255, 255, 0.96); border: 1.5px solid #E2E8F0;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+  }
+  .tag .icon {
+    width: 38px; height: 38px; border-radius: 10px; flex: none;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #1E40AF, #2563EB); color: #fff;
+    font: 800 18px/1 'Outfit', sans-serif;
+  }
+  .tag .name { font: 700 18px/1.15 'Outfit', sans-serif; color: #0A1128; }
+  .tag .role { margin-top: 3px; font: 600 14px/1.15 'Inter', sans-serif; color: #64748B; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+
+  <img class="mentor" src="../../assets/Mentor-HeroSection-transparent.png" alt="">
+
+  <div class="tag">
+    <div class="icon">CA</div>
+    <div>
+      <div class="name">CA Padam Bhansali</div>
+      <div class="role">Your mentor · Ex-Flipkart</div>
+    </div>
+  </div>
+
+  <div class="left">
+    <img class="logo" src="../../assets/logo.png" alt="My Student Club">
+    <div class="pill"><span class="dot"></span>6-Day Masterclass</div>
+    <h1>MSC CA Industrial<span class="blue">Training Program</span></h1>
+    <p class="sub">From CV to offer letter: cold mailing, 1:1 mock interviews &amp; ICAI Form&nbsp;109.</p>
+    <div class="stats">
+      <div class="stat"><b>1,500+</b> HR contacts</div>
+      <div class="stat">Up to <b>₹1.25L</b> stipend</div>
+      <div class="stat"><b><span class="star">★</span> 4.9/5</b> rating</div>
+    </div>
+  </div>
+
+  <div class="placed">
+    <span>Students placed at</span>
+    <div class="row">
+    <img class="flipkart" src="../../assets/company-logos/flipkart.svg" alt="Flipkart">
+    <img class="ms" src="../../assets/company-logos/morgan_stanley.svg" alt="Morgan Stanley">
+    <img class="deshaw" src="../../assets/company-logos/deshaw.svg" alt="D. E. Shaw">
+    <img class="ubs" src="../../assets/company-logos/ubs.svg" alt="UBS">
+    </div>
+  </div>
+  <script>
+    // render.sh refuses a red card: shows up when the web fonts didn't load (offline render).
+    document.fonts.ready.then(function () {
+      var loaded = function (family) {
+        return Array.from(document.fonts).some(function (f) { return f.family.replace(/["']/g, "") === family && f.status === "loaded"; });
+      };
+      if (!loaded("Outfit") || !loaded("Inter")) {
+        document.body.style.background = "#FF0000";
+      }
+    });
+  </script>
+</body>
+</html>

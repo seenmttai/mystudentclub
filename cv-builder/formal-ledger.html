@@ -404,7 +404,7 @@
 
             <!-- HEADER -->
             <header class="hdr">
-                <span data-field="name">Padam Bhansali</span>
+                <span data-field="name">[Your name]</span>
                 <div data-field="tagline"></div>
                 <div class="contact-block">
                     <div class="hdr-contact-line" id="hc-line">
@@ -594,7 +594,7 @@
         </div>
     </div>
 
-    <script src="cv-common.js"></script>
+    <script src="cv-common.js?v=20261223-group-heading"></script>
     <script>
         // ── Template-specific post-processing over the shared renderer ──
         const originalRenderCV = window.renderCV;
@@ -715,7 +715,7 @@
                 } else {
                     // Same comma heuristic the builder uses for plain-text skills
                     const commaParts = text.split(',').map(s => s.trim()).filter(Boolean);
-                    lines = commaParts.length >= 3 ? commaParts : [html];
+                    lines = commaParts.length >= 3 ? commaParts.map(escapeHTML) : [html];  // textContent is decoded text: escape it again
                 }
             }
             host.innerHTML = '<ul class="bullet-list">' + lines.map(l => '<li>' + l + '</li>').join('') + '</ul>';

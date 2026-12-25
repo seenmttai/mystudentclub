@@ -1,0 +1,802 @@
+{
+  "v": 1,
+  "edition": "fresher",
+  "firm": {
+    "name": "Gokarn Varadarajan & Co LLP",
+    "short": "GV & Co",
+    "city": "Pune",
+    "kind": "Chartered Accountants (limited liability partnership)",
+    "address": "8th floor, Tower 2, Meghdoot Business Park, Senapati Bapat Road, Pune 411016"
+  },
+  "people": [
+    {
+      "id": "devyani",
+      "name": "Devyani Kelkar",
+      "role": "Assistant Manager, Assurance; your day-to-day senior on the Agnika audit",
+      "roleShort": "Audit AM",
+      "initials": "DK",
+      "color": "#32626D",
+      "org": "firm"
+    },
+    {
+      "id": "anirudh",
+      "name": "Anirudh Narasimhan",
+      "role": "Senior Manager, Assurance (Agnika engagement manager)",
+      "roleShort": "Audit senior manager",
+      "initials": "AN",
+      "color": "#2A6748",
+      "org": "firm"
+    },
+    {
+      "id": "meher",
+      "name": "Meher Daruwala",
+      "role": "Partner, Assurance (signs the Agnika audit report)",
+      "roleShort": "Audit partner",
+      "initials": "MD",
+      "color": "#2B5D5C",
+      "org": "firm"
+    },
+    {
+      "id": "imran",
+      "name": "Imran Qazi",
+      "role": "Manager, Internal Audit (Risk Advisory)",
+      "roleShort": "IA manager",
+      "initials": "IQ",
+      "color": "#642B43",
+      "org": "firm"
+    },
+    {
+      "id": "sharvari",
+      "name": "Sharvari Bhide",
+      "role": "Manager, Technology Risk (SOX and IT audit)",
+      "roleShort": "Tech risk manager",
+      "initials": "SB",
+      "color": "#2C3875",
+      "org": "firm"
+    },
+    {
+      "id": "indrajit",
+      "name": "Indrajit Basu",
+      "role": "Manager, Forensic",
+      "roleShort": "Forensic manager",
+      "initials": "IB",
+      "color": "#3F365D",
+      "org": "firm"
+    },
+    {
+      "id": "aparna",
+      "name": "Aparna Venkataraman",
+      "role": "Manager, Direct Tax",
+      "roleShort": "Tax manager",
+      "initials": "AV",
+      "color": "#432C76",
+      "org": "firm"
+    },
+    {
+      "id": "harpreet",
+      "name": "Harpreet Bedi",
+      "role": "Manager, Indirect Tax (GST)",
+      "roleShort": "GST manager",
+      "initials": "HB",
+      "color": "#397447",
+      "org": "firm"
+    },
+    {
+      "id": "siddharth",
+      "name": "Siddharth Jhaveri",
+      "role": "Manager, Transaction Services (due diligence)",
+      "roleShort": "Deals manager",
+      "initials": "SJ",
+      "color": "#66655F",
+      "org": "firm"
+    },
+    {
+      "id": "ketaki",
+      "name": "Ketaki Gadre",
+      "role": "Director, Corporate Finance",
+      "roleShort": "Corporate finance director",
+      "initials": "KG",
+      "color": "#734541",
+      "org": "firm"
+    },
+    {
+      "id": "arnav",
+      "name": "Arnav Chatterjee",
+      "role": "Manager, Business Consulting",
+      "roleShort": "Consulting manager",
+      "initials": "AC",
+      "color": "#3F4A3B",
+      "org": "firm"
+    },
+    {
+      "id": "pavithra",
+      "name": "Pavithra Ramaswamy",
+      "role": "Manager, Finance Technology (ERP)",
+      "roleShort": "ERP manager",
+      "initials": "PR",
+      "color": "#733272",
+      "org": "firm"
+    },
+    {
+      "id": "yashodhan",
+      "name": "Yashodhan Ranade",
+      "role": "Partner, Tax and Regulatory",
+      "roleShort": "Tax partner",
+      "initials": "YR",
+      "color": "#4C4A35",
+      "org": "firm"
+    },
+    {
+      "id": "dhananjay",
+      "name": "Dhananjay Shenoy",
+      "role": "Partner, Deals",
+      "roleShort": "Deals partner",
+      "initials": "DS",
+      "color": "#6B5662",
+      "org": "firm"
+    },
+    {
+      "id": "ninad",
+      "name": "Ninad Deshmukh",
+      "role": "Associate, second year; your buddy",
+      "roleShort": "Second-year associate",
+      "initials": "ND",
+      "color": "#38722F",
+      "org": "firm"
+    },
+    {
+      "id": "revati",
+      "name": "Revati Ramakrishnan",
+      "role": "Chief Financial Officer, Agnika Appliances",
+      "roleShort": "CFO",
+      "initials": "RR",
+      "color": "#324235",
+      "org": "listed"
+    },
+    {
+      "id": "balaji",
+      "name": "Balaji Thangavel",
+      "role": "Financial Controller, Agnika Appliances (your manager when you work in its reporting team)",
+      "roleShort": "Financial controller",
+      "initials": "BT",
+      "color": "#357462",
+      "org": "listed"
+    },
+    {
+      "id": "preethi",
+      "name": "Preethi Chandran",
+      "role": "Deputy Manager, Receivables and Credit Control, Agnika Appliances",
+      "roleShort": "Receivables lead",
+      "initials": "PC",
+      "color": "#2A7758",
+      "org": "listed"
+    },
+    {
+      "id": "elango",
+      "name": "Elango Murugesan",
+      "role": "Head, Logistics and Dispatch (Coimbatore), Agnika Appliances",
+      "roleShort": "Logistics head",
+      "initials": "EM",
+      "color": "#636069",
+      "org": "listed"
+    },
+    {
+      "id": "nupur",
+      "name": "Nupur Saxena",
+      "role": "Head, Investor Relations, Agnika Appliances",
+      "roleShort": "IR head",
+      "initials": "NS",
+      "color": "#603C79",
+      "org": "listed"
+    },
+    {
+      "id": "chinmay",
+      "name": "Chinmay Kamat",
+      "role": "Head of Finance, Kaapi Kala Roasters (your manager when you work there)",
+      "roleShort": "Finance head",
+      "initials": "CK",
+      "color": "#586B4D",
+      "org": "client-c"
+    },
+    {
+      "id": "sana",
+      "name": "Sana Merchant",
+      "role": "FP&A Manager, Kaapi Kala Roasters",
+      "roleShort": "FP&A manager",
+      "initials": "SM",
+      "color": "#785B53",
+      "org": "client-c"
+    },
+    {
+      "id": "sanket",
+      "name": "Sanket Pawar",
+      "role": "Accounts Executive, Kaapi Kala Roasters",
+      "roleShort": "Accounts exec",
+      "initials": "SP",
+      "color": "#5E5A53",
+      "org": "client-c"
+    },
+    {
+      "id": "shubhada",
+      "name": "Shubhada Sathe",
+      "role": "Regional Credit Head, Pune, Ambar Commercial Bank (sanctioning authority)",
+      "roleShort": "Regional credit head",
+      "initials": "SS",
+      "color": "#75493C",
+      "org": "bank"
+    },
+    {
+      "id": "anupam",
+      "name": "Anupam Trivedi",
+      "role": "Credit Manager, Mid-Corporate Credit, Pune, Ambar Commercial Bank (your manager)",
+      "roleShort": "Credit manager",
+      "initials": "AT",
+      "color": "#7A304E",
+      "org": "bank"
+    },
+    {
+      "id": "kedar",
+      "name": "Kedar Phatak",
+      "role": "Relationship Manager, Ambar Commercial Bank, Chakan",
+      "roleShort": "Relationship manager",
+      "initials": "KP",
+      "color": "#627043",
+      "org": "bank"
+    },
+    {
+      "id": "shruti",
+      "name": "Shruti Nambiar",
+      "role": "Team Lead, Fund Accounting, Indravati Fund Services (your lead)",
+      "roleShort": "Fund accounting lead",
+      "initials": "SN",
+      "color": "#5F763C",
+      "org": "fund"
+    },
+    {
+      "id": "mrinal",
+      "name": "Mrinal Ghosal",
+      "role": "Manager, NAV Oversight, Indravati Fund Services",
+      "roleShort": "NAV oversight manager",
+      "initials": "MG",
+      "color": "#2F7479",
+      "org": "fund"
+    },
+    {
+      "id": "mitali",
+      "name": "Mitali Shroff",
+      "role": "Lead Analyst, Consumer Durables, Naneghat Securities",
+      "roleShort": "Lead analyst",
+      "initials": "MS",
+      "color": "#4E383F",
+      "org": "research"
+    },
+    {
+      "id": "sreejith",
+      "name": "Sreejith Menon",
+      "role": "Head of IT, Brandhof Engineering Services India (owner of the access control)",
+      "roleShort": "IT head",
+      "initials": "SM",
+      "color": "#505640",
+      "org": "tp"
+    },
+    {
+      "id": "bhakti",
+      "name": "Bhakti Jagdale",
+      "role": "HR Business Partner, Brandhof Engineering Services India",
+      "roleShort": "HR partner",
+      "initials": "BJ",
+      "color": "#70595D",
+      "org": "tp"
+    },
+    {
+      "id": "dana",
+      "name": "Dana Whitfield",
+      "role": "Director, Internal Audit, Wexmoor Industrial Technologies (your client contact for SOX)",
+      "roleShort": "Group internal audit",
+      "initials": "DW",
+      "color": "#405867",
+      "org": "tp"
+    },
+    {
+      "id": "bhavin",
+      "name": "Bhavin Sutaria",
+      "role": "Chief Financial Officer, Savli Cookware",
+      "roleShort": "CFO",
+      "initials": "BS",
+      "color": "#6B4E70",
+      "org": "target"
+    },
+    {
+      "id": "kunj",
+      "name": "Kunj Vasani",
+      "role": "Head, Business Development, Savli Cookware (the promoter's son)",
+      "roleShort": "Business development head",
+      "initials": "KV",
+      "color": "#332D39",
+      "org": "target"
+    },
+    {
+      "id": "shrirang",
+      "name": "Shrirang Ghaisas",
+      "role": "Managing Director, Khamang Foods",
+      "roleShort": "MD",
+      "initials": "SG",
+      "color": "#6F6B3B",
+      "org": "client-b"
+    },
+    {
+      "id": "ramakant",
+      "name": "Ramakant Shitole",
+      "role": "Plant Head, Ranjangaon, Khamang Foods",
+      "roleShort": "Plant head",
+      "initials": "RS",
+      "color": "#6D2A46",
+      "org": "client-b"
+    },
+    {
+      "id": "mugdha",
+      "name": "Mugdha Karve",
+      "role": "Project Lead, finance system roll-out, Khamang Foods",
+      "roleShort": "Project lead",
+      "initials": "MK",
+      "color": "#383E68",
+      "org": "client-b"
+    },
+    {
+      "id": "sanjeevani",
+      "name": "Sanjeevani Barve",
+      "role": "Group Chief Financial Officer, Paralikar group",
+      "roleShort": "Group CFO",
+      "initials": "SB",
+      "color": "#585B40",
+      "org": "ma"
+    },
+    {
+      "id": "gayathri",
+      "name": "Gayathri Sundaram",
+      "role": "Director, Transfer Pricing (joined from Bapat Venkatesh & Co. in 2028)",
+      "roleShort": "TP director",
+      "initials": "GS",
+      "color": "#006478",
+      "org": "firm"
+    },
+    {
+      "id": "kaizad",
+      "name": "Kaizad Engineer",
+      "role": "Partner, M&A and International Tax (joined from Bapat Venkatesh & Co. in 2028)",
+      "roleShort": "M&A tax partner",
+      "initials": "KE",
+      "color": "#6A4C2C",
+      "org": "firm"
+    },
+    {
+      "id": "ishaan",
+      "name": "Ishaan Sethi",
+      "role": "Director, Valuation (joined from Bapat Venkatesh & Co. in 2027)",
+      "roleShort": "Valuation director",
+      "initials": "IS",
+      "color": "#7C5200",
+      "org": "firm"
+    },
+    {
+      "id": "sudha",
+      "name": "Sudha Venkatesh",
+      "role": "Senior Partner, Bapat Venkatesh & Co. (signs Tamhini's audit report)",
+      "roleShort": "Tamhini's audit partner",
+      "initials": "SV",
+      "color": "#7A3E8E",
+      "org": "bvc"
+    },
+    {
+      "id": "aarti",
+      "name": "Aarti Rane",
+      "role": "Audit Manager, Bapat Venkatesh & Co. (runs the Tamhini audit)",
+      "roleShort": "Tamhini's audit manager",
+      "initials": "AR",
+      "color": "#0F6B6B",
+      "org": "bvc"
+    },
+    {
+      "id": "dilip",
+      "name": "Dilip Joglekar",
+      "role": "Chairman and founder (non-executive director), Tamhini Drivetech",
+      "roleShort": "Chairman",
+      "initials": "DJ",
+      "color": "#5E5A2E",
+      "org": "client-a"
+    },
+    {
+      "id": "amol",
+      "name": "Amol Joglekar",
+      "role": "Managing Director, Tamhini Drivetech",
+      "roleShort": "MD",
+      "initials": "AJ",
+      "color": "#2F4F6F",
+      "org": "client-a"
+    },
+    {
+      "id": "sejal",
+      "name": "Sejal Joglekar",
+      "role": "Director (non-executive), Tamhini Drivetech",
+      "roleShort": "Director",
+      "initials": "SJ",
+      "color": "#6B4F7A",
+      "org": "client-a"
+    },
+    {
+      "id": "nandini",
+      "name": "Nandini Krishnamurthy",
+      "role": "Nominee director of the private-equity investor, Tamhini Drivetech",
+      "roleShort": "Nominee director",
+      "initials": "NK",
+      "color": "#2F6268",
+      "org": "client-a"
+    },
+    {
+      "id": "mahesh",
+      "name": "Mahesh Kadam",
+      "role": "Chief Financial Officer, Tamhini Drivetech (GM Finance until 2028)",
+      "roleShort": "CFO",
+      "initials": "MK",
+      "color": "#3E5C3A",
+      "org": "client-a"
+    },
+    {
+      "id": "pallavi",
+      "name": "Pallavi Shinde",
+      "role": "Assistant Manager, Accounts and GST, Tamhini Drivetech",
+      "roleShort": "Accounts AM",
+      "initials": "PS",
+      "color": "#7A4B5B",
+      "org": "client-a"
+    },
+    {
+      "id": "datta",
+      "name": "Dattatray More",
+      "role": "Stores In-charge, Tamhini Drivetech",
+      "roleShort": "Stores in-charge",
+      "initials": "DM",
+      "color": "#5C4A32",
+      "org": "client-a"
+    },
+    {
+      "id": "shabana",
+      "name": "Shabana Shaikh",
+      "role": "HR and Payroll Executive, Tamhini Drivetech",
+      "roleShort": "HR & payroll",
+      "initials": "SS",
+      "color": "#7C3F2F",
+      "org": "client-a"
+    },
+    {
+      "id": "rohit",
+      "name": "Rohit Agrawal",
+      "role": "Purchase Manager, Tamhini Drivetech",
+      "roleShort": "Purchase manager",
+      "initials": "RA",
+      "color": "#3F4F78",
+      "org": "client-a"
+    },
+    {
+      "id": "venkat",
+      "name": "Venkat Reddy",
+      "role": "Plant Head, Tamhini Drivetech",
+      "roleShort": "Plant head",
+      "initials": "VR",
+      "color": "#4C5D2A",
+      "org": "client-a"
+    },
+    {
+      "id": "harshad",
+      "name": "Harshad Patel",
+      "role": "Head, Sales (OEM), Tamhini Drivetech",
+      "roleShort": "Sales head",
+      "initials": "HP",
+      "color": "#6A3D2B",
+      "org": "client-a"
+    },
+    {
+      "id": "mrunal",
+      "name": "Mrunal Deo",
+      "role": "Company Secretary, Tamhini Drivetech",
+      "roleShort": "Company secretary",
+      "initials": "MD",
+      "color": "#4E3E6E",
+      "org": "client-a"
+    },
+    {
+      "id": "dinesh",
+      "name": "Dinesh Bhalekar",
+      "role": "Branch Manager, Ambar Commercial Bank, Chakan",
+      "roleShort": "Branch manager",
+      "initials": "DB",
+      "color": "#2E4A63",
+      "org": "bank"
+    },
+    {
+      "id": "swati",
+      "name": "Swati Kalokhe",
+      "role": "Credit Officer, Ambar Commercial Bank, Chakan (keeps the stock-statement file)",
+      "roleShort": "Credit officer",
+      "initials": "SK",
+      "color": "#5A3E5E",
+      "org": "bank"
+    },
+    {
+      "id": "prakash",
+      "name": "Prakash Waghmare",
+      "role": "Branch Manager, Vindhya Commercial Bank, Chakan (Tamhini's lender until 2028)",
+      "roleShort": "Vindhya branch manager",
+      "initials": "PW",
+      "color": "#3B4A5E",
+      "org": "bank-v"
+    },
+    {
+      "id": "ashwin",
+      "name": "Ashwin Pradhan",
+      "role": "Chief Financial Officer, Khamang Foods",
+      "roleShort": "CFO",
+      "initials": "AP",
+      "color": "#2E5A4C",
+      "org": "client-b"
+    },
+    {
+      "id": "kavita",
+      "name": "Kavita Lokhande",
+      "role": "Head, Supply Chain, Khamang Foods",
+      "roleShort": "Supply chain head",
+      "initials": "KL",
+      "color": "#6A4A2A",
+      "org": "client-b"
+    },
+    {
+      "id": "nitin",
+      "name": "Nitin Bhosale",
+      "role": "Purchase Manager, Khamang Foods",
+      "roleShort": "Purchase manager",
+      "initials": "NB",
+      "color": "#3A4C70",
+      "org": "client-b"
+    },
+    {
+      "id": "jyoti",
+      "name": "Jyoti Pingle",
+      "role": "Accounts Payable Lead, Khamang Foods",
+      "roleShort": "AP lead",
+      "initials": "JP",
+      "color": "#6B3A4E",
+      "org": "client-b"
+    },
+    {
+      "id": "priyanka",
+      "name": "Priyanka Salunkhe",
+      "role": "HR Manager, Khamang Foods",
+      "roleShort": "HR manager",
+      "initials": "PS",
+      "color": "#4F3F6B",
+      "org": "client-b"
+    },
+    {
+      "id": "deepak",
+      "name": "Deepak Iyer",
+      "role": "National Sales Manager, Khamang Foods",
+      "roleShort": "Sales head",
+      "initials": "DI",
+      "color": "#2F5B6B",
+      "org": "client-b"
+    },
+    {
+      "id": "arjun",
+      "name": "Arjun Hegde",
+      "role": "Co-founder and Chief Executive, Kaapi Kala Roasters",
+      "roleShort": "Co-founder, CEO",
+      "initials": "AH",
+      "color": "#5A3A22",
+      "org": "client-c"
+    },
+    {
+      "id": "meghna",
+      "name": "Meghna Rao",
+      "role": "Co-founder and Chief Operating Officer, Kaapi Kala Roasters",
+      "roleShort": "Co-founder, COO",
+      "initials": "MR",
+      "color": "#3A5A3A",
+      "org": "client-c"
+    },
+    {
+      "id": "shalini",
+      "name": "Shalini Bhargava",
+      "role": "Head of Corporate Development, Agnika Appliances",
+      "roleShort": "Corp dev head",
+      "initials": "SB",
+      "color": "#3E3E6E",
+      "org": "listed"
+    },
+    {
+      "id": "hitesh",
+      "name": "Hitesh Vasani",
+      "role": "Promoter and Managing Director, Savli Cookware",
+      "roleShort": "Promoter MD",
+      "initials": "HV",
+      "color": "#6E4E2E",
+      "org": "target"
+    },
+    {
+      "id": "smita",
+      "name": "Smita Kale",
+      "role": "Finance Controller, Brandhof Engineering Services India",
+      "roleShort": "Finance controller",
+      "initials": "SK",
+      "color": "#2E4E6E",
+      "org": "tp"
+    },
+    {
+      "id": "madhav",
+      "name": "Madhav Paralikar",
+      "role": "Chairman, Paralikar Holdings",
+      "roleShort": "Chairman",
+      "initials": "MP",
+      "color": "#4E2E3E",
+      "org": "ma"
+    }
+  ],
+  "clients": [
+    {
+      "id": "listed",
+      "name": "Agnika Appliances Limited",
+      "short": "Agnika Appliances",
+      "line": "A listed kitchen-appliance maker from Coimbatore. Ind AS, SAP."
+    },
+    {
+      "id": "client-a",
+      "name": "Tamhini Drivetech Private Limited",
+      "short": "Tamhini Drivetech",
+      "line": "Makes gears and shafts for vehicle makers at Chakan, Pune. Borrows from Ambar Commercial Bank."
+    },
+    {
+      "id": "client-b",
+      "name": "Khamang Foods Private Limited",
+      "short": "Khamang Foods",
+      "line": "Makes packaged snacks at Ranjangaon, Pune."
+    },
+    {
+      "id": "client-c",
+      "name": "Kaapi Kala Roasters Private Limited",
+      "short": "Kaapi Kala Roasters",
+      "line": "A funded coffee brand: 24 cafes and packaged coffee."
+    },
+    {
+      "id": "target",
+      "name": "Savli Cookware Private Limited",
+      "short": "Savli Cookware",
+      "line": "A family-owned cookware maker in Vadodara, up for sale."
+    },
+    {
+      "id": "tp",
+      "name": "Brandhof Engineering Services India Private Limited",
+      "short": "Brandhof India",
+      "line": "Engineering services in Pune for a US-listed group."
+    },
+    {
+      "id": "ma",
+      "name": "Paralikar Holdings and Paralikar Speciality Chemicals",
+      "short": "Paralikar group",
+      "line": "A family group that wants to separate its chemicals business."
+    },
+    {
+      "id": "bank",
+      "name": "Ambar Commercial Bank Ltd",
+      "short": "Ambar Commercial Bank",
+      "line": "A private-sector bank; its Pune credit team."
+    },
+    {
+      "id": "fund",
+      "name": "Indravati Fund Services India Private Limited",
+      "short": "Indravati Fund Services",
+      "line": "A fund administrator in Pune."
+    },
+    {
+      "id": "research",
+      "name": "Naneghat Securities and Research Private Limited",
+      "short": "Naneghat Securities",
+      "line": "A brokerage research desk in Mumbai."
+    }
+  ],
+  "client": {
+    "name": "Agnika Appliances Limited",
+    "address": "Agnika House, 114 Avinashi Road, Peelamedu, Coimbatore 641004, Tamil Nadu",
+    "gstin": "33VCBCA9901B1ZL",
+    "cin": "L27501TN1992PLC998970",
+    "pan": "VCBCA9901B",
+    "id": "listed"
+  },
+  "companies": {
+    "firm": {
+      "name": "Gokarn Varadarajan & Co LLP",
+      "address": "8th floor, Tower 2, Meghdoot Business Park, Senapati Bapat Road, Pune 411016",
+      "gstin": "27WHCFG3848N1ZZ",
+      "pan": "WHCFG3848N"
+    },
+    "listed": {
+      "name": "Agnika Appliances Limited",
+      "address": "Agnika House, 114 Avinashi Road, Peelamedu, Coimbatore 641004, Tamil Nadu",
+      "gstin": "33VCBCA9901B1ZL",
+      "cin": "L27501TN1992PLC998970",
+      "pan": "VCBCA9901B"
+    },
+    "client-a": {
+      "name": "Tamhini Drivetech Private Limited",
+      "address": "Plot B-47, Chakan Industrial Area Phase II, MIDC, Village Mahalunge, Taluka Khed, Pune 410501, Maharashtra",
+      "gstin": "27ZHDCT5940H1Z4",
+      "cin": "U29301MH2004PTC942620",
+      "pan": "ZHDCT5940H"
+    },
+    "client-b": {
+      "name": "Khamang Foods Private Limited",
+      "address": "Plot E-14, Ranjangaon MIDC, Taluka Shirur, Pune 412220",
+      "gstin": "27ZMSCK1510T1ZG",
+      "cin": "U10799MH2001PTC991797",
+      "pan": "ZMSCK1510T"
+    },
+    "client-c": {
+      "name": "Kaapi Kala Roasters Private Limited",
+      "address": "Kaapi Kala House, Survey No. 41/2, Baner-Pashan Link Road, Baner, Pune 411045",
+      "gstin": "27YHXCK7998J1Z3",
+      "cin": "U10792MH2022PTC982255",
+      "pan": "YHXCK7998J"
+    },
+    "target": {
+      "name": "Savli Cookware Private Limited",
+      "address": "Plot 41, GIDC Savli, Vadodara 391770, Gujarat",
+      "gstin": "24XVKCS0294V1ZN",
+      "cin": "U25920GJ2008PTC942143",
+      "pan": "XVKCS0294V"
+    },
+    "ma": {
+      "name": "Paralikar Speciality Chemicals Private Limited",
+      "address": "Plot D-22, Taloja MIDC, Taluka Panvel, Raigad 410208, Maharashtra",
+      "gstin": "27XQTCP9715C1ZG",
+      "cin": "U20221MH1998PTC923189",
+      "pan": "XQTCP9715C"
+    },
+    "tp": {
+      "name": "Brandhof Engineering Services India Private Limited",
+      "address": "Floor 6, Tower B, Rajiv Gandhi Infotech Park Phase 2, Hinjewadi, Pune 411057",
+      "gstin": "27ZSGCB3004V1ZK",
+      "cin": "U62011MH2014PTC909478",
+      "pan": "ZSGCB3004V"
+    },
+    "bank": {
+      "name": "Ambar Commercial Bank Ltd",
+      "address": "Regional Office, 3rd floor, Sangam Bridge Road, Pune 411001"
+    },
+    "fund": {
+      "name": "Indravati Fund Services India Private Limited",
+      "address": "Level 5, Block C, Kalyani Nagar Tech Square, Pune 411006",
+      "gstin": "27UEICI2856V1ZR",
+      "cin": "U66190MH2011PTC985449",
+      "pan": "UEICI2856V"
+    },
+    "research": {
+      "name": "Naneghat Securities and Research Private Limited",
+      "address": "11th floor, Sumer Chambers, Dalal Street, Fort, Mumbai 400001",
+      "gstin": "27ZTYCN3836K1ZU",
+      "cin": "U66120MH2006PTC950556",
+      "pan": "ZTYCN3836K"
+    }
+  },
+  "bank": {
+    "name": "Ambar Commercial Bank Ltd",
+    "branch": "Chakan branch",
+    "line": "Tamhini Drivetech's lender since June 2028."
+  },
+  "listedCompany": {
+    "name": "Agnika Appliances Limited",
+    "short": "Agnika Appliances"
+  },
+  "year": {
+    "label": "FY 2029-30",
+    "from": "2029-04-01",
+    "to": "2030-03-31"
+  }
+}

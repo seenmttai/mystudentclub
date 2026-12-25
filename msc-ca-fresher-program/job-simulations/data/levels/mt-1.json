@@ -1,0 +1,691 @@
+{
+  "id": "mt-1",
+  "domain": "mt",
+  "number": 1,
+  "title": "Demerger or slump sale: the one-page note",
+  "minutes": 70,
+  "learn": [
+    "How slump sale tax net worth differs from split share cost",
+    "Why a demerger followed by share sale is not tax-free",
+    "How to weigh tax, losses, GST, stamp duty and timeline together"
+  ],
+  "do": [
+    "Compare demerger and slump sale across six deal dimensions",
+    "Compute exact LTCG and tax savings under both routes",
+    "Complete the one-page partner note with one recommendation"
+  ],
+  "case": {
+    "role": "M&A tax associate, Tax and Regulatory (a simulation)",
+    "client": "Paralikar Holdings and Paralikar Speciality Chemicals Private Limited, Pune & Taloja",
+    "team": "Kaizad Engineer (M&A Tax Partner), Yashodhan Ranade (Tax Partner)",
+    "goal": "Compare demerger + share sale against slump sale for a ₹210 crore chemicals exit and recommend one route",
+    "period": "As at 31 December 2029 (note Monday 14 January 2030, Income-tax Act, 2025 & GST rules in force today)",
+    "where": "Pune office"
+  },
+  "brief": {
+    "from": "kaizad",
+    "time": "9:30 am",
+    "messages": [
+      "Sanjeevani needs our one-page note today on separating Paralikar’s chemicals business for Hoshikawa India’s ₹210 crore offer. Never write ‘tax-free’ anywhere on a demerger-and-exit note.",
+      "Run exact LTCG tax on both routes, check what happens to losses and GST, and give Madhav one clear recommendation."
+    ]
+  },
+  "documents": [
+    {
+      "id": "mail-sanjeevani",
+      "type": "letter",
+      "style": "email",
+      "title": "Deal brief from Sanjeevani Barve · Separating chemicals",
+      "tab": "Deal brief",
+      "from": "sanjeevani",
+      "to": "kaizad",
+      "date": "14-01-2030",
+      "subject": "Paralikar Speciality Chemicals · Hoshikawa India ₹210 crore offer",
+      "body": [
+        "Kaizad,",
+        "Hoshikawa Coatings India Private Limited has offered ₹21,000 lakh (₹210 crore) in cash for our Taloja speciality chemicals undertaking only, debt-free (we repay the ₹1,500 lakh reactor term loan before closing). They do not want our two Khalapur warehouses.",
+        "Madhav wants one clear recommendation comparing a tribunal demerger plus share sale (9–12 months) against a slump sale (3–4 months): what each costs in tax, losses, GST and stamp duty, and how fast cash reaches the family.",
+        "Both Paralikar Holdings and Paralikar Speciality Chemicals opted into section 200 (old 115BAA), so long-term capital gains tax under section 197 (old 112) is 12.5% + 10% surcharge + 4% cess = 14.30%. Note this simulation is set in FY 2029–30 and worked on the law in force today."
+      ],
+      "sign": {
+        "name": "Sanjeevani Barve",
+        "role": "Group CFO, Paralikar Group"
+      }
+    },
+    {
+      "id": "tbl-bs",
+      "type": "table",
+      "style": "statement",
+      "title": "Paralikar Speciality Chemicals · Divisional split (31 Dec 2029)",
+      "tab": "Balance sheet",
+      "company": {
+        "name": "Paralikar Speciality Chemicals Private Limited",
+        "cin": "U20221MH1998PTC923189"
+      },
+      "subtitle": "All figures in ₹ lakh",
+      "check": false,
+      "columns": [
+        {
+          "key": "item",
+          "label": "Particulars"
+        },
+        {
+          "key": "chem",
+          "label": "Chemicals (₹ L)",
+          "format": "num"
+        },
+        {
+          "key": "wh",
+          "label": "Warehousing (₹ L)",
+          "format": "num"
+        },
+        {
+          "key": "comm",
+          "label": "Common (₹ L)",
+          "format": "num"
+        },
+        {
+          "key": "tot",
+          "label": "Total (₹ L)",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "item": "Land (Taloja leasehold / Khalapur freehold)",
+          "chem": 620,
+          "wh": 2380,
+          "comm": 0,
+          "tot": 3000
+        },
+        {
+          "item": "Factory / warehouse buildings",
+          "chem": 1840,
+          "wh": 3920,
+          "comm": 0,
+          "tot": 5760
+        },
+        {
+          "item": "Plant, machinery and other fixed assets",
+          "chem": 5340,
+          "wh": 160,
+          "comm": 0,
+          "tot": 5500
+        },
+        {
+          "item": "Inventories, receivables and current assets",
+          "chem": 5510,
+          "wh": 190,
+          "comm": 3340,
+          "tot": 9040
+        },
+        {
+          "item": "Less: Term loan, payables & liabilities",
+          "chem": -4020,
+          "wh": -530,
+          "comm": 0,
+          "tot": -4550
+        },
+        {
+          "_class": "total",
+          "item": "Book net assets / Net worth",
+          "chem": 9290,
+          "wh": 6120,
+          "comm": 3340,
+          "tot": 18750
+        }
+      ],
+      "notes": [
+        "Paralikar Holdings owns 100% (80,00,000 shares) at original acquisition cost of ₹1,700 lakh (₹17 crore), held since 1998.",
+        "Chemicals undertaking held since 2004 (>36 months). Depreciable assets book value = ₹7,180 lakh (1,840 + 4,960 + 380); tax WDV = ₹5,360 lakh -> tax net worth u/s 77 (old 50B) = ₹7,470 lakh.",
+        "Chemicals tax attributes: unabsorbed depreciation ₹1,180 lakh; brought-forward business loss ₹640 lakh. Taloja land market value for Maharashtra stamp duty: ₹3,900 lakh."
+      ]
+    },
+    {
+      "id": "tbl-routes",
+      "type": "table",
+      "style": "plain",
+      "title": "Comparison of the two proposed routes",
+      "tab": "Two routes",
+      "columns": [
+        {
+          "key": "dim",
+          "label": "Feature"
+        },
+        {
+          "key": "dem",
+          "label": "Route A: Demerger + Share Sale"
+        },
+        {
+          "key": "slump",
+          "label": "Route B: Slump Sale"
+        }
+      ],
+      "rows": [
+        {
+          "dim": "Mechanics",
+          "dem": "NCLT demerger of chemicals to Paralikar Resins & Coatings Pvt Ltd; Holdings then sells 100% shares to Hoshikawa India for ₹21,000 lakh",
+          "slump": "Paralikar Speciality Chemicals sells chemicals undertaking as a going concern via BTA for lump sum ₹21,000 lakh"
+        },
+        {
+          "dim": "Timeline",
+          "dem": "9–12 months (NCLT approval required)",
+          "slump": "3–4 months (BTA + shareholders’ special resolution)"
+        },
+        {
+          "dim": "Who gets paid",
+          "dem": "Paralikar Holdings (holding co.)",
+          "slump": "Paralikar Speciality Chemicals (operating subsidiary)"
+        },
+        {
+          "dim": "GST position",
+          "dem": "Transfer of going concern & share sale: nil GST",
+          "slump": "Transfer of going concern as a whole: exempt from GST"
+        },
+        {
+          "dim": "Stamp duty (MH)",
+          "dem": "Payable on NCLT demerger order (capped under Maharashtra Stamp Act) + 0.015% on demat share transfer",
+          "slump": "Conveyance duty on immovable property (land MV ₹3,900L + buildings) and movable assignment under BTA"
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "items",
+      "stage": "Fieldwork",
+      "title": "Compare tax, losses, GST and buyer impact across both routes",
+      "prompt": "Evaluate six deal dimensions comparing Route A (Demerger + Share Sale) and Route B (Slump Sale) under the Income-tax Act, 2025 (with 1961 equivalents) and GST law.",
+      "hints": [
+        "Remember: a demerger is tax-neutral only at Step 1; selling the resulting company’s shares at Step 2 triggers capital gains tax AND triggers section 119(3) (old section 79) loss lapse."
+      ],
+      "lockOnLeave": true,
+      "docs": [
+        "mail-sanjeevani",
+        "tbl-bs",
+        "tbl-routes"
+      ],
+      "fields": [
+        {
+          "id": "winner",
+          "kind": "choice",
+          "label": "Which route is better / accurate treatment?",
+          "gate": true,
+          "options": [
+            {
+              "id": "slump",
+              "label": "Slump sale advantage"
+            },
+            {
+              "id": "demerger",
+              "label": "Demerger + share sale advantage"
+            },
+            {
+              "id": "neutral",
+              "label": "Both routes nil / similar"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "m1",
+          "label": "Direct capital gains tax on the ₹210 crore exit",
+          "short": "Exit tax",
+          "answer": {
+            "winner": "slump"
+          },
+          "note": "Slump sale deducts ₹7,470 lakh tax net worth (LTCG ₹13,530L -> tax ₹1,934.79L), saving ₹947.76 lakh over demerger share sale (cost only ₹842.29L -> tax ₹2,882.55L)."
+        },
+        {
+          "id": "m2",
+          "label": "Buyer’s tax depreciation step-up on plant and machinery",
+          "short": "Buyer step-up",
+          "answer": {
+            "winner": "slump"
+          },
+          "note": "In a slump sale, Hoshikawa India allocates ₹210 crore across acquired assets at fair value for fresh tax depreciation; share purchase leaves old WDV unchanged."
+        },
+        {
+          "id": "m3",
+          "label": "Execution speed and deal certainty",
+          "short": "Timeline",
+          "answer": {
+            "winner": "slump"
+          },
+          "note": "Slump sale closes in 3–4 months via BTA and special resolution; demerger takes 9–12 months through NCLT."
+        },
+        {
+          "id": "m4",
+          "label": "Cash landing directly in Paralikar Holdings (without subsidiary dividend step)",
+          "short": "Cash location",
+          "answer": {
+            "winner": "demerger"
+          },
+          "note": "In demerger + share sale, proceeds land directly in Paralikar Holdings; in slump sale, proceeds sit in the subsidiary one step away."
+        },
+        {
+          "id": "m5",
+          "label": "GST outflow on transferring the chemicals undertaking",
+          "short": "GST impact",
+          "answer": {
+            "winner": "neutral"
+          },
+          "note": "Transfer of a business as a going concern is exempt from GST under Notification 12/2017-CT (Rate); share transfer is outside GST."
+        },
+        {
+          "id": "m6",
+          "label": "Stamp duty on Taloja immovable property transfer",
+          "short": "Stamp duty",
+          "answer": {
+            "winner": "demerger"
+          },
+          "note": "Maharashtra Stamp Act caps duty on NCLT demerger orders relative to full conveyance duty on Taloja land (MV ₹3,900 lakh) and factory buildings under a BTA."
+        }
+      ],
+      "weight": 5
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Compute capital gains tax under both routes",
+      "prompt": "Compute exact long-term capital gains and tax (at 14.30% effective rate under section 197 / old 112 with 10% surcharge and 4% cess) for Slump Sale and Demerger + Share Sale (₹ lakh).",
+      "hints": [
+        "Demerger proportionate share cost u/s 73 (old 49(2C)) = ₹1,700 lakh × (₹9,290 ÷ ₹18,750).",
+        "Tax saving = Demerger share-sale tax minus Slump-sale tax."
+      ],
+      "docs": [
+        "mail-sanjeevani",
+        "tbl-bs"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "Tax comparison line"
+        },
+        {
+          "key": "val",
+          "label": "Amount (₹ lakh)",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "id": "s_ltcg",
+          "cells": {
+            "line": "Slump sale LTCG (₹21,000 − tax net worth ₹7,470)",
+            "val": {
+              "input": true,
+              "answer": 13530,
+              "tolerance": 0.5,
+              "working": "21,000 − 7,470 = 13,530"
+            }
+          }
+        },
+        {
+          "id": "s_tax",
+          "cells": {
+            "line": "Slump sale tax @ 14.30% (12.5% + 10% SC + 4% cess)",
+            "val": {
+              "input": true,
+              "answer": 1934.79,
+              "tolerance": 1.0,
+              "follow": "{s_ltcg.val} * 0.143",
+              "working": "13,530 × 14.30% = 1,934.79"
+            }
+          }
+        },
+        {
+          "id": "d_cost",
+          "cells": {
+            "line": "Demerger share cost u/s 73 / 49(2C) (1,700 × 9,290 ÷ 18,750)",
+            "val": {
+              "input": true,
+              "answer": 842.29,
+              "tolerance": 0.5,
+              "working": "1,700 × 0.495467 = 842.29"
+            }
+          }
+        },
+        {
+          "id": "d_ltcg",
+          "cells": {
+            "line": "Demerger + share sale LTCG (₹21,000 − share cost)",
+            "val": {
+              "input": true,
+              "answer": 20157.71,
+              "tolerance": 1.0,
+              "follow": "21000 - {d_cost.val}",
+              "working": "21,000 − 842.29 = 20,157.71"
+            }
+          }
+        },
+        {
+          "id": "d_tax",
+          "cells": {
+            "line": "Demerger + share sale tax @ 14.30%",
+            "val": {
+              "input": true,
+              "answer": 2882.55,
+              "tolerance": 1.5,
+              "follow": "{d_ltcg.val} * 0.143",
+              "working": "20,157.71 × 14.30% = 2,882.55"
+            }
+          }
+        },
+        {
+          "id": "diff",
+          "cells": {
+            "line": "Direct capital gains tax saved by slump sale",
+            "val": {
+              "input": true,
+              "answer": 947.76,
+              "tolerance": 2.0,
+              "follow": "{d_tax.val} - {s_tax.val}",
+              "working": "2,882.55 − 1,934.79 = 947.76"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "d_cost.val": "Under section 73 (old 49(2C)), Holdings’ ₹1,700 lakh cost splits in the ratio of demerged book net assets (₹9,290L) to total net worth (₹18,750L).",
+        "diff.val": "Slump sale saves ₹947.76 lakh (₹9.48 crore) in upfront capital gains tax versus demerger + share sale."
+      },
+      "weight": 5
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Loss carry-forward, GAAR and partner-review calls",
+      "prompt": "Answer Kaizad Engineer’s three structuring questions before issuing the one-page note.",
+      "hints": [
+        "Check section 119(3) (old section 79) on 51% voting continuity and section 116 (old 72A) on demerged losses."
+      ],
+      "docs": [
+        "mail-sanjeevani",
+        "tbl-bs",
+        "tbl-routes"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "What happens to the ₹640 lakh business loss after share sale",
+          "text": "If chemicals is demerged to a new company and Holdings sells 100% of its shares to Hoshikawa India, what happens to the ₹640 lakh brought-forward business loss and ₹1,180 lakh unabsorbed depreciation?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Both lapse completely on demerger",
+              "why": "Demerger itself transfers both u/s 116 (72A); it is the subsequent 100% share sale that hits section 119(3) (79)."
+            },
+            {
+              "id": "b",
+              "text": "The ₹640 lakh business loss lapses u/s 119(3) (old 79) due to >49% shareholding change, while ₹1,180 lakh unabsorbed depreciation survives",
+              "correct": true,
+              "why": "Section 119(3) (old 79) restricts carry-forward of business losses on >49% ownership change, but does not extinguish unabsorbed depreciation."
+            },
+            {
+              "id": "c",
+              "text": "Both carry forward freely to Hoshikawa India with no restriction",
+              "why": "A 100% shareholding change in a closely held company triggers section 119(3) (old 79) on business losses."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Why Kaizad rejects calling a demerger tax-free",
+          "text": "Why does Partner Kaizad Engineer insist you never call Route A a tax-free demerger in the client note?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Indian tax law levies a flat 30% corporate tax on every demerger order passed by NCLT regardless of consideration",
+              "why": "A compliant demerger is tax-neutral at transfer, not taxed at 30%."
+            },
+            {
+              "id": "b",
+              "text": "Step 1 only defers tax; selling the resulting shares at Step 2 triggers ₹2,882.55 lakh LTCG",
+              "correct": true,
+              "why": "Tax neutrality at demerger merely carries over historical ₹842.29 lakh share cost, exposing almost the entire ₹210 crore to LTCG on exit."
+            },
+            {
+              "id": "c",
+              "text": "Because GST applies at 18% on demergers",
+              "why": "Going-concern demergers carry nil GST."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "How cash reaches family shareholders under either route",
+          "text": "Why does cash still face a distribution step to reach the Paralikar family personally under both routes?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because cash lands inside a corporate entity (Holdings or Speciality Chemicals) and dividends or buy-backs to individual promoters attract personal tax",
+              "correct": true,
+              "why": "Under either route, moving cash from a company to individual family members triggers dividend tax (at slab rates) or capital gains + promoter buy-back tax (section 69)."
+            },
+            {
+              "id": "b",
+              "text": "Because Hoshikawa India pays in Japanese yen",
+              "why": "Hoshikawa India is a Gurugram-based Indian company paying ₹210 crore in rupees."
+            },
+            {
+              "id": "c",
+              "text": "Because SEBI blocks private company dividends",
+              "why": "SEBI does not regulate private-company dividends."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Complete the executive M&A tax note with your recommendation",
+      "prompt": "Draft the partner-ready note for Madhav Paralikar and Sanjeevani Barve. Yashodhan reads the last paragraph first and wants one clear recommendation.",
+      "hints": [
+        "Lead with one clear recommendation (Slump Sale), back it with the ₹9.48 crore tax saving and 3–4 month close, and address cash upstreaming honestly."
+      ],
+      "docs": [
+        "mail-sanjeevani",
+        "tbl-bs",
+        "tbl-routes"
+      ],
+      "slots": [
+        {
+          "id": "rec",
+          "label": "Headline recommendation",
+          "options": [
+            {
+              "id": "a",
+              "text": "We recommend executing the ₹210 crore sale of the speciality chemicals undertaking via a Slump Sale under section 77 of the Income-tax Act, 2025 (old section 50B), closing in 3–4 months.",
+              "correct": true,
+              "why": "Clear, single recommendation with statutory anchor and timeline up front."
+            },
+            {
+              "id": "b",
+              "text": "Both routes have pros and cons and the family may pick whichever feels easier.",
+              "why": "Partners never hand clients an undecided fence-sitting memo."
+            }
+          ]
+        },
+        {
+          "id": "tax",
+          "label": "Tax & buyer step-up comparison",
+          "options": [
+            {
+              "id": "a",
+              "text": "Slump sale triggers LTCG of ₹13,530 lakh (net of ₹7,470 lakh tax net worth) and tax of ₹1,934.79 lakh (at 14.30%), saving ₹947.76 lakh compared with demerger plus share sale (₹2,882.55 lakh on ₹842.29 lakh split share cost), while also giving Hoshikawa India fresh asset depreciation step-up.",
+              "correct": true,
+              "why": "Every rupee matches the computation and notes the buyer’s commercial preference."
+            },
+            {
+              "id": "b",
+              "text": "Demerger is tax-free and saves ₹1,934.79 lakh compared with slump sale.",
+              "why": "Ignores the ₹2,882.55 lakh share-sale capital gains tax at Step 2."
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "label": "Losses, GST & stamp duty",
+          "options": [
+            {
+              "id": "a",
+              "text": "GST is nil under both routes as a going-concern transfer. Under slump sale, Paralikar retains ₹1,180 lakh unabsorbed depreciation (which can offset future gains/income), whereas demerger plus 100% share sale extinguishes the ₹640 lakh business loss u/s 119(3). Maharashtra stamp duty on the Taloja transfer must be budgeted and negotiated with the buyer.",
+              "correct": true,
+              "why": "Covers GST, loss preservation and Maharashtra stamp duty accurately."
+            },
+            {
+              "id": "b",
+              "text": "Slump sale attracts 18% GST on plant and machinery.",
+              "why": "Transfer of a business as a going concern is exempt from GST."
+            }
+          ]
+        },
+        {
+          "id": "cash",
+          "label": "Cash-to-family next step",
+          "options": [
+            {
+              "id": "a",
+              "text": "Proceeds after repaying the ₹1,500 lakh reactor loan and tax sit in Paralikar Speciality Chemicals alongside the Khalapur warehouses; plan structured cash deployment or dividend/buy-back (weighing section 69 promoter tax) separately from the exit.",
+              "correct": true,
+              "why": "Addresses Madhav’s cash-in-hand goal transparently without promising impossible zero-tax extraction."
+            },
+            {
+              "id": "b",
+              "text": "Distribute the ₹175 crore cash to the family tax-free as a loan from the company.",
+              "why": "Loans from closely held companies to >10% shareholders trigger deemed dividend tax u/s 2(40)(e) (old 2(22)(e))."
+            }
+          ]
+        }
+      ],
+      "template": "{rec}\n\n{tax}\n\n{other}\n\n{cash}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "kaizad",
+    "text": "Re-work the capital gains comparison carefully. Tax net worth for slump sale is ₹7,470 lakh; split share cost for demerger is only ₹842.29 lakh. Start there."
+  },
+  "wrapPartial": {
+    "from": "kaizad",
+    "text": "Good direction, though re-check the proportionate share-cost formula u/s 73 (old 49(2C)) and the section 119(3) loss lapse before putting this in front of Yashodhan."
+  },
+  "wrap": {
+    "from": "kaizad",
+    "text": "Exact with words and numbers. Showing the ₹947.76 lakh slump-sale saving alongside the 3–4 month timeline and honest cash-extraction note settles the question cleanly."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.6,
+      "note": "Compare the two structuring routes accurately across tax, losses, GST and stamp duty."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Compute the capital gains and tax comparison accurately, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "Slump sale saves ₹947.76 lakh in capital gains tax (₹1,934.79L vs ₹2,882.55L), closes in 3–4 months instead of 9–12, gives the buyer depreciable asset step-up, and avoids losing the ₹640L business loss u/s 119(3).",
+    "blocks": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "key": "m",
+            "label": "Metric (₹ lakh)"
+          },
+          {
+            "key": "slump",
+            "label": "Slump Sale",
+            "format": "num"
+          },
+          {
+            "key": "dem",
+            "label": "Demerger + Share Sale",
+            "format": "num"
+          }
+        ],
+        "rows": [
+          {
+            "m": "Sale consideration",
+            "slump": 21000,
+            "dem": 21000
+          },
+          {
+            "m": "Tax cost basis",
+            "slump": 7470,
+            "dem": 842.29
+          },
+          {
+            "m": "Long-term capital gain",
+            "slump": 13530,
+            "dem": 20157.71
+          },
+          {
+            "_class": "total",
+            "m": "Capital gains tax @ 14.30%",
+            "slump": 1934.79,
+            "dem": 2882.55
+          }
+        ]
+      },
+      {
+        "type": "note",
+        "from": "yashodhan",
+        "text": "Read the last paragraph first: one clear call for slump sale, ₹9.48 crore saved and eight months shaved off the close. Well structured."
+      }
+    ]
+  },
+  "principles": [
+    "A tax-neutral demerger defers tax at transfer; an immediate share sale crystallises LTCG on low historical share cost.",
+    "Always model both seller tax and buyer step-up alongside timeline, GST, stamp duty and loss survival.",
+    "Give partners and promoters one clear, quantified recommendation rather than a list of undecided options."
+  ],
+  "earned": {
+    "clause": "computed capital gains tax comparing demerger and slump sale in an M&A tax simulation; tested {dims} structuring dimensions and drafted the partner note saving ₹{save} lakh",
+    "counts": {
+      "dims": {
+        "kind": "items",
+        "task": "t1",
+        "answered": "gate"
+      },
+      "save": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "diff",
+        "col": "val"
+      }
+    },
+    "fallback": "computed capital gains tax comparing demerger against slump sale across {dims} deal dimensions and drafted the partner note in an M&A tax simulation"
+  },
+  "interview": [
+    {
+      "q": "When a promoter wants to sell one division of a company, how do you compare a slump sale against a demerger plus share sale?",
+      "checking": "whether you compare tax basis (section 77/50B vs 73/49(2C)), timeline, buyer step-up, losses, GST and cash location",
+      "outline": [
+        "I compared both routes across {dims} dimensions: exit tax, buyer step-up, losses, GST, stamp duty and speed.",
+        "Slump sale deducted ₹7,470 lakh tax net worth, saving ₹947.76 lakh over split share cost (₹842.29 lakh).",
+        "Slump sale also closed in 3–4 months versus 9–12 via NCLT and gave the buyer depreciation step-up."
+      ]
+    },
+    {
+      "q": "What happens to GST and brought-forward tax losses when separating a business undertaking?",
+      "checking": "whether you know going-concern GST exemption and section 119(3)/79 loss-lapse vs unabsorbed depreciation",
+      "outline": [
+        "Transferring an entire undertaking as a going concern is exempt from GST under Notification 12/2017.",
+        "After a demerger, selling 100% shares triggers section 119(3) (old 79), lapsing brought-forward business losses.",
+        "Unabsorbed depreciation survives the ownership change, unlike business losses."
+      ]
+    }
+  ]
+}
