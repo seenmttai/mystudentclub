@@ -1,0 +1,666 @@
+{
+  "id": "ib-1",
+  "domain": "ib",
+  "number": 1,
+  "title": "Company profile and trading comps",
+  "minutes": 70,
+  "learn": [
+    "How to spread listed peers into a trading-comps table",
+    "How net cash vs net debt changes Enterprise Value",
+    "How to write an anonymous, period-anchored sell-side teaser"
+  ],
+  "do": [
+    "Compute peer EV, EV/EBITDA, median and mean across five companies",
+    "Calculate Savli’s CAGR, margin and implied EV-to-equity bridge",
+    "Draft the blind one-page sell-side company profile"
+  ],
+  "case": {
+    "role": "Corporate finance analyst, Deals (a simulation)",
+    "client": "Savli Cookware Private Limited (sell-side M&A mandate, Vadodara)",
+    "team": "Ketaki Gadre (Corporate Finance Director), Dhananjay Shenoy (Deals Partner)",
+    "goal": "Spread five listed cookware/appliance peers, build trading comps and draft a blind sell-side profile",
+    "period": "April 2030 mandate launch (LTM FY 2029–30 financials, peer prices 30 April 2030)",
+    "where": "Pune office"
+  },
+  "brief": {
+    "from": "ketaki",
+    "time": "10:00 am",
+    "messages": [
+      "Think like the buyer reading our teaser. Never put a figure on the page without its period beside it, and keep Savli strictly anonymous before NDA.",
+      "Spread the five listed peers first; watch Kaumudi’s net cash; then compute Savli’s CAGR, margin and draft the blind profile."
+    ]
+  },
+  "documents": [
+    {
+      "id": "mail-ketaki",
+      "type": "letter",
+      "style": "email",
+      "title": "Sell-side mandate brief from Ketaki Gadre",
+      "tab": "Mandate brief",
+      "from": "ketaki",
+      "to": "dhananjay",
+      "date": "18-04-2030",
+      "subject": "Project Savli · Blind one-page teaser & listed trading comps",
+      "body": [
+        "Team,",
+        "We signed the sell-side mandate for Savli Cookware Private Limited on 2 April 2030 (100% sale; promoter Hitesh Vasani is 61). The blind teaser and trading comps go out to shortlisted strategic and PE buyers on 20 April (peer prices updated for 30 April reference pack). This simulation is set in April 2030 (FY 2029–30 LTM).",
+        "## Ketaki’s two house rules",
+        "1. Never print a number without its exact period beside it (e.g., FY 2029–30 or FY 2026–27 to FY 2029–30).",
+        "2. A blind teaser NEVER reveals the company name, promoter name, exact GIDC plot or named private-label clients; describe the business, scale, geography and channel mix cleanly so buyers sign the NDA first.",
+        "## Savli Cookware headline facts (FY 2026–27 to FY 2029–30)",
+        "- Revenue: FY27 ₹204.60 cr -> FY28 ₹228.80 cr -> FY29 ₹253.40 cr -> FY30 ₹279.50 cr.",
+        "- Operating EBITDA: FY27 ₹23.32 cr -> FY28 ₹27.23 cr -> FY29 ₹31.67 cr -> FY30 ₹33.55 cr (PAT ₹18.93 cr).",
+        "- Reported Net Debt at 31 March 2030: ₹27.10 crore (Debt ₹29.72 cr less cash ₹2.62 cr).",
+        "- Plant: Western India (Gujarat), 42 lakh pieces annual capacity (pressure cookers, non-stick & tri-ply line added 2028), 81% utilisation in FY 2029–30, 540 employees.",
+        "- Channel mix (FY 2029–30): 39% own brand (38 distributors across Gujarat/Maharashtra/Rajasthan, website/marketplaces, 5% exports) and 61% private label for two leading marketplaces and two appliance brands (largest single customer: 27.5%)."
+      ],
+      "sign": {
+        "name": "Ketaki Gadre",
+        "role": "Director, Corporate Finance"
+      }
+    },
+    {
+      "id": "tbl-peers",
+      "type": "table",
+      "style": "sheet",
+      "title": "Five listed Indian appliance & cookware peers · LTM FY 2029–30",
+      "tab": "Peer data",
+      "sheetName": "ListedPeers",
+      "formula": "=C2*D2+E2",
+      "check": false,
+      "columns": [
+        {
+          "key": "name",
+          "label": "Listed Peer"
+        },
+        {
+          "key": "desc",
+          "label": "Focus",
+          "wrap": true
+        },
+        {
+          "key": "price",
+          "label": "Price (₹)",
+          "format": "num"
+        },
+        {
+          "key": "sh",
+          "label": "Shares (cr)",
+          "format": "num"
+        },
+        {
+          "key": "nd",
+          "label": "Net Debt (₹ cr)",
+          "format": "num"
+        },
+        {
+          "key": "rev",
+          "label": "LTM Rev (₹ cr)",
+          "format": "num"
+        },
+        {
+          "key": "ebitda",
+          "label": "LTM EBITDA",
+          "format": "num"
+        },
+        {
+          "key": "pat",
+          "label": "LTM PAT",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "name": "Ojasvi Appliances Limited",
+          "desc": "Kitchen and small appliances; strong in the south",
+          "price": 863.9,
+          "sh": 12.0,
+          "nd": 140.0,
+          "rev": 3284.0,
+          "ebitda": 430.2,
+          "pat": 252.9
+        },
+        {
+          "name": "Dhruvatara Home Products Limited",
+          "desc": "Cookware and storage; north and west",
+          "price": 249.9,
+          "sh": 16.8,
+          "nd": 96.0,
+          "rev": 1962.0,
+          "ebitda": 227.6,
+          "pat": 135.4
+        },
+        {
+          "name": "Kaumudi Housewares Limited",
+          "desc": "Non-stick and tri-ply cookware; e-commerce heavy",
+          "price": 419.1,
+          "sh": 9.6,
+          "nd": -48.0,
+          "rev": 1508.0,
+          "ebitda": 153.8,
+          "pat": 87.5
+        },
+        {
+          "name": "Vaibhavi Appliances Limited",
+          "desc": "Fans, water heaters, kitchen appliances; pan-India",
+          "price": 297.4,
+          "sh": 42.1,
+          "nd": 372.0,
+          "rev": 4310.0,
+          "ebitda": 482.7,
+          "pat": 284.5
+        },
+        {
+          "name": "Rasika Kitchen Systems Limited",
+          "desc": "Gas stoves, chimneys, hobs; west",
+          "price": 92.9,
+          "sh": 11.2,
+          "nd": 118.0,
+          "rev": 836.0,
+          "ebitda": 78.6,
+          "pat": 38.5
+        }
+      ],
+      "notes": [
+        "Share prices as on 30 April 2030; financials for twelve months ended 31 March 2030 (₹ crore). Note Kaumudi Housewares holds ₹48.0 crore net cash (Net Debt = −48.0)."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Spread Enterprise Value and EV/EBITDA across the five listed peers",
+      "prompt": "Compute Enterprise Value (Market Cap + Net Debt) and LTM EV/EBITDA for key listed peers, plus the 5-peer median and mean EV/EBITDA (₹ crore / ×).",
+      "hints": [
+        "Market Cap = Share Price × Shares (cr). For Kaumudi Housewares, Net Debt is −₹48.0 cr, so EV = Market Cap − 48.0.",
+        "The five peers’ EV/EBITDA multiples are: Ojasvi 24.4×, Dhruvatara 18.9×, Kaumudi 25.8×, Vaibhavi 26.7×, Rasika 14.7×."
+      ],
+      "docs": [
+        "tbl-peers"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "Trading Comps Spread Line"
+        },
+        {
+          "key": "val",
+          "label": "Value",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "id": "dh_ev",
+          "cells": {
+            "line": "Dhruvatara Home Products · Enterprise Value (₹ cr)",
+            "val": {
+              "input": true,
+              "answer": 4294.3,
+              "tolerance": 1.0,
+              "working": "249.9 × 16.8 + 96.0 = 4,198.3 + 96.0 = 4,294.3"
+            }
+          }
+        },
+        {
+          "id": "dh_mult",
+          "cells": {
+            "line": "Dhruvatara Home Products · LTM EV / EBITDA (×)",
+            "val": {
+              "input": true,
+              "answer": 18.9,
+              "tolerance": 0.1,
+              "follow": "{dh_ev.val} / 227.6",
+              "working": "4,294.3 ÷ 227.6 = 18.87 -> 18.9×"
+            }
+          }
+        },
+        {
+          "id": "km_ev",
+          "cells": {
+            "line": "Kaumudi Housewares · Enterprise Value (net cash −₹48 cr) (₹ cr)",
+            "val": {
+              "input": true,
+              "answer": 3975.4,
+              "tolerance": 1.0,
+              "working": "419.1 × 9.6 − 48.0 = 4,023.4 − 48.0 = 3,975.4"
+            }
+          }
+        },
+        {
+          "id": "km_mult",
+          "cells": {
+            "line": "Kaumudi Housewares · LTM EV / EBITDA (×)",
+            "val": {
+              "input": true,
+              "answer": 25.8,
+              "tolerance": 0.1,
+              "follow": "{km_ev.val} / 153.8",
+              "working": "3,975.4 ÷ 153.8 = 25.85 -> 25.8×"
+            }
+          }
+        },
+        {
+          "id": "med",
+          "cells": {
+            "line": "5-Peer Median LTM EV / EBITDA (×)",
+            "val": {
+              "input": true,
+              "answer": 24.4,
+              "tolerance": 0.1,
+              "working": "Sorted: 14.7, 18.9, [24.4], 25.8, 26.7 -> 24.4×"
+            }
+          }
+        },
+        {
+          "id": "mean",
+          "cells": {
+            "line": "5-Peer Mean LTM EV / EBITDA (×)",
+            "val": {
+              "input": true,
+              "answer": 22.1,
+              "tolerance": 0.1,
+              "working": "(24.4 + 18.9 + 25.8 + 26.7 + 14.7) ÷ 5 = 22.1×"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "km_ev.val": "Net cash reduces Enterprise Value below Market Cap because an acquirer receives the target’s cash on closing.",
+        "med.val": "Median (24.4×) sits above mean (22.1×) because small peer Rasika (14.7×) pulls the mean down."
+      },
+      "weight": 5
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Compute Savli’s growth, margin and implied EV-to-Equity bridge",
+      "prompt": "Compute Savli Cookware’s 3-year revenue CAGR, FY 2029–30 EBITDA margin, and implied EV and Equity Value using closest cookware peer Dhruvatara’s 18.9× multiple (₹ crore).",
+      "hints": [
+        "3-Year Revenue CAGR = ((279.50 ÷ 204.60)^(1/3) − 1) × 100 = 10.96%.",
+        "Implied Equity Value = Implied EV minus Reported Net Debt (₹27.10 crore)."
+      ],
+      "docs": [
+        "mail-ketaki",
+        "tbl-peers"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "Sell-side Benchmark Metric"
+        },
+        {
+          "key": "val",
+          "label": "Figure",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "id": "cagr",
+          "cells": {
+            "line": "Savli 3-year Revenue CAGR (FY 2026–27 to FY 2029–30) (%)",
+            "val": {
+              "input": true,
+              "answer": 10.96,
+              "tolerance": 0.08,
+              "format": "pct2",
+              "working": "(279.50 ÷ 204.60)^(1/3) − 1 = 10.96%"
+            }
+          }
+        },
+        {
+          "id": "ebm",
+          "cells": {
+            "line": "Savli FY 2029–30 Operating EBITDA margin (%)",
+            "val": {
+              "input": true,
+              "answer": 12.0,
+              "tolerance": 0.05,
+              "format": "pct2",
+              "working": "33.55 ÷ 279.50 × 100 = 12.00%"
+            }
+          }
+        },
+        {
+          "id": "imp_ev",
+          "cells": {
+            "line": "Implied EV at Dhruvatara’s 18.9× EV/EBITDA (on ₹33.55 cr) (₹ cr)",
+            "val": {
+              "input": true,
+              "answer": 634.1,
+              "tolerance": 1.0,
+              "working": "33.55 × 18.9 = 634.095 -> 634.10"
+            }
+          }
+        },
+        {
+          "id": "imp_eq",
+          "cells": {
+            "line": "Implied Equity Value (Implied EV − Net Debt ₹27.10 cr) (₹ cr)",
+            "val": {
+              "input": true,
+              "answer": 607.0,
+              "tolerance": 1.0,
+              "follow": "{imp_ev.val} - 27.10",
+              "working": "634.10 − 27.10 = 607.00"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "imp_eq.val": "Note that a private-company & scale discount (Savli is ₹280 cr vs listed peers ₹836–₹4,310 cr) will pull real buyer bids below listed 18.9×–24.4×."
+      },
+      "weight": 7
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "Buyer positioning and trading-comps judgement calls",
+      "prompt": "Answer Ketaki Gadre’s three sell-side questions before printing the blind teaser.",
+      "hints": [
+        "Think like a strategic acquirer (like Dhruvatara Home Products) comparing Savli against listed peers."
+      ],
+      "docs": [
+        "mail-ketaki",
+        "tbl-peers"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why buyers discount listed peer multiples for Savli",
+          "text": "Listed appliance peers trade at 24.4× median EV/EBITDA. Why will buyers apply a meaningful discount to that multiple for Savli Cookware?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Savli is unlisted, smaller (₹280 cr vs ₹836–₹4,310 cr peers), derives 61% revenue from private label and carries 27.5% single-customer concentration",
+              "correct": true,
+              "why": "Illiquidity, smaller scale, private-label mix and customer concentration drive a clear valuation discount vs large branded listed peers."
+            },
+            {
+              "id": "b",
+              "text": "Because Savli’s EBITDA margin of 12.0% is lower than every listed peer",
+              "why": "Savli’s 12.0% margin actually beats four of the five listed peers (only Ojasvi at 13.1% is higher)."
+            },
+            {
+              "id": "c",
+              "text": "Because Savli is losing money",
+              "why": "Savli generated ₹18.93 cr PAT and ₹17.83 cr CFO in FY 2029–30."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "Why Kaumudi’s EV is lower than its Market Cap",
+          "text": "Kaumudi Housewares has Market Cap ₹4,023.4 cr and Enterprise Value ₹3,975.4 cr. Why is EV ₹48.0 cr below Market Cap?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because Kaumudi has ₹48.0 cr of minority interest",
+              "why": "Minority interest adds to EV; net cash reduces EV."
+            },
+            {
+              "id": "b",
+              "text": "Because Kaumudi holds ₹48.0 cr more cash than debt (net debt = −₹48.0 cr), which offsets the purchase cost of the operating business",
+              "correct": true,
+              "why": "EV = Market Cap + Debt − Cash; a net-cash balance sheet lowers EV below equity value."
+            },
+            {
+              "id": "c",
+              "text": "Because Kaumudi is an e-commerce company",
+              "why": "Channel focus does not alter the EV formula."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "What must stay out of a blind sell-side teaser",
+          "text": "Which detail MUST be omitted from the blind one-page teaser circulated before buyers sign the NDA?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Three-year revenue CAGR of 10.96% (FY 2026–27 to FY 2029–30)",
+              "why": "Financial scale and growth belong in every sell-side teaser."
+            },
+            {
+              "id": "b",
+              "text": "Annual manufacturing capacity of 42 lakh pieces at 81% utilisation across the Wada factory lines",
+              "why": "Asset scale and headroom attract strategic buyers without breaking anonymity."
+            },
+            {
+              "id": "c",
+              "text": "The company name ‘Savli Cookware’, promoter Hitesh Vasani and ‘Bazaarpeth Online’",
+              "correct": true,
+              "why": "Blind teasers protect confidentiality until shortlisted buyers sign the NDA."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Build the one-page blind Company Profile / Teaser",
+      "prompt": "Assemble the four blocks of the blind sell-side teaser for shortlisted strategic and PE buyers.",
+      "hints": [
+        "Keep it strictly anonymous, put periods beside every figure and highlight manufacturing strength plus growth."
+      ],
+      "docs": [
+        "mail-ketaki",
+        "tbl-peers"
+      ],
+      "slots": [
+        {
+          "id": "ov",
+          "label": "Anonymous business overview",
+          "options": [
+            {
+              "id": "a",
+              "text": "Project Horizon offers a 100% acquisition opportunity in a profitable Western India cookware manufacturer producing pressure cookers, non-stick and tri-ply cookware across own-brand (39%) and private-label (61%) channels in FY 2029–30.",
+              "correct": true,
+              "why": "Compelling, factual, anonymous and states the exact period."
+            },
+            {
+              "id": "b",
+              "text": "Hitesh Vasani is selling 100% of Savli Cookware Private Limited in Vadodara GIDC.",
+              "why": "Breaches blind-teaser confidentiality before NDA signing."
+            }
+          ]
+        },
+        {
+          "id": "fin",
+          "label": "Financial profile (with periods)",
+          "options": [
+            {
+              "id": "a",
+              "text": "Revenue grew at 10.96% CAGR from ₹204.60 cr (FY 2026–27) to ₹279.50 cr (FY 2029–30), with FY 2029–30 Operating EBITDA of ₹33.55 cr (12.00% margin), PAT of ₹18.93 cr and low Net Debt of ₹27.10 cr (0.81× EBITDA).",
+              "correct": true,
+              "why": "Every figure carries its exact period, matching Ketaki’s golden rule."
+            },
+            {
+              "id": "b",
+              "text": "Revenue is nearly ₹280 cr with strong double-digit margins and minimal debt.",
+              "why": "No periods beside figures and imprecise numbers."
+            }
+          ]
+        },
+        {
+          "id": "ops",
+          "label": "Manufacturing & expansion moat",
+          "options": [
+            {
+              "id": "a",
+              "text": "Modern Gujarat facility with 42 lakh pieces/year capacity (including a newly commissioned 2028 tri-ply press line) operating at 81% utilisation in FY 2029–30, giving immediate volume headroom without heavy capex.",
+              "correct": true,
+              "why": "Speaks directly to strategic cookware buyers seeking ready tri-ply capacity."
+            },
+            {
+              "id": "b",
+              "text": "Plant has old machines running at full capacity.",
+              "why": "Factually wrong: tri-ply line was added in 2028 and utilisation is 81%."
+            }
+          ]
+        },
+        {
+          "id": "fit",
+          "label": "Strategic buyer fit & process",
+          "options": [
+            {
+              "id": "a",
+              "text": "Ideal bolt-on for listed appliance and cookware brands (trading at 18.9×–26.7× LTM EV/EBITDA) seeking backward-integrated tri-ply manufacturing and Western India distribution; Confidential Information Memorandum and VDD available post-NDA.",
+              "correct": true,
+              "why": "Frames strategic rationale using peer context and clear NDA process next step."
+            },
+            {
+              "id": "b",
+              "text": "Buyers must bid at least 26.7× EBITDA based on Vaibhavi Appliances.",
+              "why": "Unrealistic price demand ignoring scale and private-label discounts."
+            }
+          ]
+        }
+      ],
+      "template": "{ov}\n\n{fin}\n\n{ops}\n\n{fit}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "ketaki",
+    "text": "Re-check Market Cap + Net Debt on Kaumudi (net cash subtracts from Market Cap) and verify Savli’s 3-year CAGR and Equity Value bridge."
+  },
+  "wrapPartial": {
+    "from": "ketaki",
+    "text": "Good draft, though double-check Kaumudi’s negative net debt on EV, the 5-peer median/mean or anonymity rules on the blind teaser."
+  },
+  "wrap": {
+    "from": "ketaki",
+    "text": "Buyer-ready teaser and clean comps sheet. You handled Kaumudi’s net cash cleanly, put periods beside every figure and framed the tri-ply capacity story without giving the promoter’s name away."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.5,
+      "note": "Compute the listed peer EVs and multiples accurately, or following your figures."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Compute Savli’s growth, margin and implied valuation bridge accurately, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "Five listed appliance/cookware peers trade at 24.4× median (22.1× mean) LTM EV/EBITDA; closest cookware peer Dhruvatara trades at 18.9× (implying ₹634.10 cr EV / ₹607.00 cr Equity Value before private/scale discounts).",
+    "blocks": [
+      {
+        "type": "table",
+        "columns": [
+          {
+            "key": "p",
+            "label": "Peer"
+          },
+          {
+            "key": "ev",
+            "label": "EV (₹ cr)",
+            "format": "num"
+          },
+          {
+            "key": "mult",
+            "label": "EV/EBITDA",
+            "format": "num"
+          },
+          {
+            "key": "mgn",
+            "label": "Margin %",
+            "format": "pct1"
+          }
+        ],
+        "rows": [
+          {
+            "p": "Ojasvi Appliances Limited",
+            "ev": 10506.8,
+            "mult": 24.4,
+            "mgn": 13.1
+          },
+          {
+            "p": "Dhruvatara Home Products Limited",
+            "ev": 4294.3,
+            "mult": 18.9,
+            "mgn": 11.6
+          },
+          {
+            "p": "Kaumudi Housewares Limited",
+            "ev": 3975.4,
+            "mult": 25.8,
+            "mgn": 10.2
+          },
+          {
+            "p": "Vaibhavi Appliances Limited",
+            "ev": 12892.5,
+            "mult": 26.7,
+            "mgn": 11.2
+          },
+          {
+            "p": "Rasika Kitchen Systems Limited",
+            "ev": 1158.5,
+            "mult": 14.7,
+            "mgn": 9.4
+          }
+        ]
+      },
+      {
+        "type": "note",
+        "from": "dhananjay",
+        "text": "Dhruvatara is already asking for the NDA. Keep the valuation expectations realistic with Hitesh; private-label concentration will price below listed 18.9×."
+      }
+    ]
+  },
+  "principles": [
+    "Enterprise Value equals Market Cap plus Net Debt (subtract net cash when cash exceeds debt).",
+    "Always put the exact financial period beside every metric in an investment banking deliverable.",
+    "A blind sell-side teaser sells scale, margins and strategic fit while protecting identity until NDA."
+  ],
+  "earned": {
+    "clause": "prepared a blind sell-side profile and trading comparables across five listed peers in an investment banking simulation; computed {med}× median EV/EBITDA and 10.96% revenue CAGR",
+    "counts": {
+      "med": {
+        "kind": "cell",
+        "task": "t1",
+        "row": "med",
+        "col": "val"
+      },
+      "cagr_v": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "cagr",
+        "col": "val",
+        "format": "pct2"
+      }
+    },
+    "fallback": "prepared a blind sell-side company profile and trading-comparables table across five listed peers with implied valuation metrics in an investment banking simulation"
+  },
+  "interview": [
+    {
+      "q": "Walk me through how you build a trading-comparables table for a sell-side mandate.",
+      "checking": "whether you compute Market Cap, EV (including net cash), consistent LTM multiples, mean/median and private discounts",
+      "outline": [
+        "I spread five listed peers on identical LTM periods to compute Market Cap, EV and EV/EBITDA.",
+        "I checked net cash carefully so cash-rich peers like Kaumudi showed EV below Market Cap.",
+        "I compared the 24.4× median and 18.9× cookware peer while noting private-company and concentration discounts."
+      ]
+    },
+    {
+      "q": "What goes into a one-page blind sell-side teaser, and what stays out?",
+      "checking": "whether you balance buyer appeal with strict pre-NDA confidentiality and period precision",
+      "outline": [
+        "Include anonymous business model, growth CAGR, margins, capacity headroom and exact financial periods.",
+        "Exclude company name, promoter name, exact plant address and named customer identities.",
+        "Close with strategic buyer fit and clear next steps for NDA and Information Memorandum access."
+      ]
+    }
+  ]
+}

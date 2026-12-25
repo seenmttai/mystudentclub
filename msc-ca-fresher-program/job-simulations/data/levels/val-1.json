@@ -1,0 +1,768 @@
+{
+  "id": "val-1",
+  "domain": "val",
+  "number": 1,
+  "title": "DCF of an unlisted company",
+  "minutes": 70,
+  "learn": [
+    "How to build WACC from peer betas and unlisted premiums",
+    "How to bridge explicit FCFF and Terminal Value to Equity Value",
+    "Why Terminal Value share makes sensitivity analysis essential"
+  ],
+  "do": [
+    "Compute Cost of Equity, WACC and Year 1 / Year 5 FCFF",
+    "Build the Terminal Value, EV and Equity Value per share bridge",
+    "Draft the DCF valuation summary note"
+  ],
+  "case": {
+    "role": "Valuation associate, Deals (a simulation)",
+    "client": "Kaapi Kala Roasters Private Limited, Baner, Pune (unlisted coffee brand)",
+    "team": "Ishaan Sethi (Valuation Director), Dhananjay Shenoy (Deals Partner)",
+    "goal": "Build the 31 March 2030 DCF valuation, WACC, EV-to-equity bridge and sensitivity note",
+    "period": "Valuation date 31 March 2030 (worked April–May 2030, FY 2029–30 base)",
+    "where": "Pune office"
+  },
+  "brief": {
+    "from": "ishaan",
+    "time": "9:30 am",
+    "messages": [
+      "Kaapi Kala is preparing for its next funding round. Check every assumption against its backing: peer betas, 25.17% tax rate, capex moderation and working capital.",
+      "Build WACC, verify FCFF, take Enterprise Value cleanly across cash and debt to value per share, and highlight the Terminal Value sensitivity."
+    ]
+  },
+  "documents": [
+    {
+      "id": "memo-val",
+      "type": "letter",
+      "style": "memo",
+      "title": "DCF valuation assumptions & cap-table brief",
+      "tab": "Valuation brief",
+      "letterhead": "Gokarn Varadarajan & Co LLP · Valuation",
+      "from": "ishaan",
+      "to": "dhananjay",
+      "date": "29-04-2030",
+      "ref": "GV/KKR/29-30/VAL-01",
+      "subject": "Kaapi Kala Roasters · Unlisted DCF valuation as of 31 March 2030",
+      "body": [
+        "This simulation is set at 31 March 2030 (worked April–May 2030) on corporate valuation standards and the 25.17% section 200 tax rate in force today.",
+        "## Cost of Capital (WACC) inputs",
+        "- Risk-free rate (10-year G-Sec): 6.90% · Equity risk premium: 6.50%.",
+        "- Peer average unlevered beta (four listed Indian consumer peers): 0.896 · Target debt-to-equity: 0.1111 (10% debt / 90% equity) -> Relevered beta = 0.896 × (1 + (1 − 0.2517) × 0.1111) = 0.970.",
+        "- Small-company size premium: 2.00% · Company-specific risk premium (cafe roll-out execution): 1.00%.",
+        "- Pre-tax cost of debt: 10.00% · Effective corporate tax rate: 25.17% (section 200: 22% + 10% SC + 4% cess).",
+        "## Terminal value, bridge and share count",
+        "- Discounting convention: year-end discounting at WACC (15.33%). Present value of 5-year explicit FCFFs (FY 2030–31 to FY 2034–35) = ₹3,131.65 lakh; Year 5 discount factor 1 ÷ (1.1533)^5 = 0.490104.",
+        "- Perpetual terminal growth rate (g): 5.50% (Gordon Growth: TV = FCFF_5 × (1 + g) ÷ (WACC − g)).",
+        "- Balance-sheet bridge at 31 March 2030: Debt ₹120.00 lakh · Cash and liquid investments ₹1,831.59 lakh.",
+        "- Share count: 1,70,000 equity shares of ₹10 (no preference shares or convertibles; 8,000 approved ESOPs are unvested and excluded from basic share count). Last Series A round (Nov 2028) priced at ₹5,600/share."
+      ],
+      "sign": {
+        "name": "Ishaan Sethi",
+        "role": "Director, Valuation"
+      }
+    },
+    {
+      "id": "tbl-proj",
+      "type": "table",
+      "style": "sheet",
+      "title": "Five-year free cash flow to firm (FCFF) forecast (₹ lakh)",
+      "tab": "FCFF forecast",
+      "sheetName": "DCF_FCFF",
+      "formula": "=E2-F2+D2-G2-H2",
+      "check": false,
+      "columns": [
+        {
+          "key": "yr",
+          "label": "Year"
+        },
+        {
+          "key": "rev",
+          "label": "Revenue",
+          "format": "num"
+        },
+        {
+          "key": "ebitda",
+          "label": "EBITDA",
+          "format": "num"
+        },
+        {
+          "key": "dep",
+          "label": "Dep",
+          "format": "num"
+        },
+        {
+          "key": "ebit",
+          "label": "EBIT",
+          "format": "num"
+        },
+        {
+          "key": "tax",
+          "label": "Tax 25.17%",
+          "format": "num"
+        },
+        {
+          "key": "capex",
+          "label": "Capex",
+          "format": "num"
+        },
+        {
+          "key": "wc",
+          "label": "Inc. WC",
+          "format": "num"
+        },
+        {
+          "key": "fcff",
+          "label": "FCFF (₹ L)",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "yr": "FY 2030–31",
+          "rev": 9116.4,
+          "ebitda": 1002.8,
+          "dep": 309.96,
+          "ebit": 692.84,
+          "tax": 174.39,
+          "capex": 592.57,
+          "wc": 161.78,
+          "fcff": 74.06
+        },
+        {
+          "yr": "FY 2031–32",
+          "rev": 12307.14,
+          "ebitda": 1661.46,
+          "dep": 418.44,
+          "ebit": 1243.02,
+          "tax": 312.87,
+          "capex": 676.89,
+          "wc": 191.44,
+          "fcff": 480.26
+        },
+        {
+          "yr": "FY 2032–33",
+          "rev": 15753.14,
+          "ebitda": 2441.74,
+          "dep": 535.61,
+          "ebit": 1906.13,
+          "tax": 479.77,
+          "capex": 708.89,
+          "wc": 206.76,
+          "fcff": 1046.32
+        },
+        {
+          "yr": "FY 2033–34",
+          "rev": 19218.83,
+          "ebitda": 3267.2,
+          "dep": 653.44,
+          "ebit": 2613.76,
+          "tax": 657.88,
+          "capex": 768.75,
+          "wc": 207.94,
+          "fcff": 1632.63
+        },
+        {
+          "yr": "FY 2034–35",
+          "rev": 22678.22,
+          "ebitda": 4082.08,
+          "dep": 771.06,
+          "ebit": 3311.02,
+          "tax": 833.38,
+          "capex": 793.74,
+          "wc": 207.56,
+          "fcff": 2247.4
+        }
+      ],
+      "notes": [
+        "All figures in ₹ lakh · FCFF = EBIT − Tax on EBIT + Depreciation − Capex − Increase in Working Capital · PV of 5-year explicit FCFF at 15.33% = ₹3,131.65 lakh."
+      ]
+    },
+    {
+      "id": "tbl-betas",
+      "type": "table",
+      "style": "plain",
+      "title": "Listed consumer peers · Beta & gearing table",
+      "tab": "Peer betas",
+      "columns": [
+        {
+          "key": "peer",
+          "label": "Listed Peer"
+        },
+        {
+          "key": "beta",
+          "label": "Levered Beta",
+          "format": "num"
+        },
+        {
+          "key": "de",
+          "label": "Debt / Equity",
+          "format": "num"
+        },
+        {
+          "key": "ub",
+          "label": "Unlevered Beta",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "peer": "Madhuparka Foods Limited",
+          "beta": 0.92,
+          "de": 0.12,
+          "ub": 0.844
+        },
+        {
+          "peer": "Tushara Beverages Limited",
+          "beta": 1.08,
+          "de": 0.3,
+          "ub": 0.882
+        },
+        {
+          "peer": "Parijata Foods and Beverages Limited",
+          "beta": 0.85,
+          "de": 0.05,
+          "ub": 0.819
+        },
+        {
+          "peer": "Vasantika Consumer Brands Limited",
+          "beta": 1.21,
+          "de": 0.22,
+          "ub": 1.039
+        },
+        {
+          "_class": "total",
+          "_check": false,
+          "peer": "Average unlevered beta",
+          "beta": null,
+          "de": null,
+          "ub": 0.896
+        }
+      ]
+    },
+    {
+      "id": "tbl-sens",
+      "type": "table",
+      "style": "sheet",
+      "title": "Enterprise Value sensitivity table (WACC vs Terminal Growth, ₹ lakh)",
+      "tab": "Sensitivity",
+      "sheetName": "Sensitivity",
+      "formula": "=PV_FCFF+TV/(1+WACC)^5",
+      "check": false,
+      "columns": [
+        {
+          "key": "wacc",
+          "label": "WACC \\ Terminal g"
+        },
+        {
+          "key": "g45",
+          "label": "g = 4.5%",
+          "format": "num"
+        },
+        {
+          "key": "g55",
+          "label": "g = 5.5%",
+          "format": "num"
+        },
+        {
+          "key": "g65",
+          "label": "g = 6.5%",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "wacc": "WACC = 14.33% (−100 bps)",
+          "g45": 15468.79,
+          "g55": 16984.18,
+          "g65": 18886.65
+        },
+        {
+          "wacc": "WACC = 15.33% (Base)",
+          "g45": 13759.78,
+          "g55": 14953.02,
+          "g65": 16416.54,
+          "_hl": "yellow"
+        },
+        {
+          "wacc": "WACC = 16.33% (+100 bps)",
+          "g45": 12348.28,
+          "g55": 13306.13,
+          "g65": 14458.87
+        }
+      ],
+      "notes": [
+        "All values are Enterprise Value in ₹ lakh across ±100 bps WACC and ±100 bps terminal growth."
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Compute Cost of Equity, WACC and check explicit FCFF",
+      "prompt": "Compute Kaapi Kala’s Cost of Equity (CAPM + size & company-specific premiums), post-tax Cost of Debt, WACC and verify Year 1 and Year 5 FCFF.",
+      "hints": [
+        "Ke = 6.90% + (0.970 × 6.50%) + 2.00% + 1.00% = 16.205% (16.20%).",
+        "WACC = 90% × Ke + 10% × [10.0% × (1 − 0.2517)]."
+      ],
+      "docs": [
+        "memo-val",
+        "tbl-betas",
+        "tbl-proj"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "WACC & FCFF line"
+        },
+        {
+          "key": "val",
+          "label": "Value",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "id": "ke",
+          "cells": {
+            "line": "Cost of Equity Ke (%)",
+            "val": {
+              "input": true,
+              "answer": 16.2,
+              "tolerance": 0.05,
+              "format": "pct2",
+              "working": "6.90 + 0.97×6.50 + 2.00 + 1.00 = 16.205%"
+            }
+          }
+        },
+        {
+          "id": "kd",
+          "cells": {
+            "line": "After-tax Cost of Debt Kd (%)",
+            "val": {
+              "input": true,
+              "answer": 7.48,
+              "tolerance": 0.05,
+              "format": "pct2",
+              "working": "10.0 × (1 − 0.2517) = 7.483%"
+            }
+          }
+        },
+        {
+          "id": "wacc",
+          "cells": {
+            "line": "Weighted Average Cost of Capital; WACC (%)",
+            "val": {
+              "input": true,
+              "answer": 15.33,
+              "tolerance": 0.05,
+              "format": "pct2",
+              "follow": "0.9 * {ke.val} + 0.1 * {kd.val}",
+              "working": "0.9×16.205 + 0.1×7.483 = 15.33%"
+            }
+          }
+        },
+        {
+          "id": "fcf1",
+          "cells": {
+            "line": "FY 2030–31 Year 1 FCFF (₹ lakh)",
+            "val": {
+              "input": true,
+              "answer": 74.06,
+              "tolerance": 0.1,
+              "working": "692.84 − 174.39 + 309.96 − 592.57 − 161.78 = 74.06"
+            }
+          }
+        },
+        {
+          "id": "fcf5",
+          "cells": {
+            "line": "FY 2034–35 Year 5 FCFF (₹ lakh)",
+            "val": {
+              "input": true,
+              "answer": 2247.4,
+              "tolerance": 0.2,
+              "working": "3,311.02 − 833.38 + 771.06 − 793.74 − 207.56 = 2,247.40"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "wacc.val": "WACC of 15.33% reflects unlisted consumer-brand scale (2% size premium) and cafe expansion risk (1% CSRP)."
+      },
+      "weight": 6
+    },
+    {
+      "id": "t2",
+      "type": "worksheet",
+      "stage": "Fieldwork",
+      "title": "Compute Terminal Value, EV-to-Equity bridge and Value per Share",
+      "prompt": "Using Year 5 FCFF (₹2,247.40 lakh), WACC 15.33%, terminal growth 5.50% and PV of explicit FCFFs (₹3,131.65 lakh), complete the DCF bridge to value per share.",
+      "hints": [
+        "Terminal Value = 2,247.40 × 1.055 ÷ (0.1533 − 0.055) = ₹24,120.11 lakh; multiply by 0.490104 for PV of TV.",
+        "Equity Value = EV − Debt (₹120.00L) + Cash & liquid investments (₹1,831.59L); divide Equity Value (in ₹) by 1,70,000 shares."
+      ],
+      "docs": [
+        "memo-val",
+        "tbl-proj"
+      ],
+      "columns": [
+        {
+          "key": "line",
+          "label": "DCF Valuation Bridge"
+        },
+        {
+          "key": "val",
+          "label": "Figure",
+          "format": "num"
+        }
+      ],
+      "rows": [
+        {
+          "id": "tv",
+          "cells": {
+            "line": "Terminal Value at end of Year 5 (₹ lakh)",
+            "val": {
+              "input": true,
+              "answer": 24120.11,
+              "tolerance": 40,
+              "working": "2,247.40 × 1.055 ÷ (0.1533 − 0.055) = 24,120.11"
+            }
+          }
+        },
+        {
+          "id": "pv_tv",
+          "cells": {
+            "line": "Present Value of Terminal Value (₹ lakh)",
+            "val": {
+              "input": true,
+              "answer": 11821.37,
+              "tolerance": 25,
+              "follow": "{tv.val} * 0.490104",
+              "working": "24,120.11 × 0.490104 = 11,821.37"
+            }
+          }
+        },
+        {
+          "id": "ev",
+          "cells": {
+            "line": "Enterprise Value (PV explicit ₹3,131.65 + PV TV) (₹ lakh)",
+            "val": {
+              "input": true,
+              "answer": 14953.02,
+              "tolerance": 30,
+              "follow": "3131.65 + {pv_tv.val}",
+              "working": "3,131.65 + 11,821.37 = 14,953.02"
+            }
+          }
+        },
+        {
+          "id": "eq",
+          "cells": {
+            "line": "Equity Value (EV − Debt ₹120.00 + Cash ₹1,831.59) (₹ lakh)",
+            "val": {
+              "input": true,
+              "answer": 16664.61,
+              "tolerance": 30,
+              "follow": "{ev.val} - 120 + 1831.59",
+              "working": "14,953.02 − 120.00 + 1,831.59 = 16,664.61"
+            }
+          }
+        },
+        {
+          "id": "vps",
+          "cells": {
+            "line": "Fair Value per Equity Share (₹, on 1,70,000 shares)",
+            "val": {
+              "input": true,
+              "answer": 9802.71,
+              "tolerance": 20,
+              "follow": "{eq.val} * 100000 / 170000",
+              "working": "1,66,64,61,000 ÷ 1,70,000 = ₹9,802.71"
+            }
+          }
+        },
+        {
+          "id": "tv_sh",
+          "cells": {
+            "line": "Terminal Value share of Enterprise Value (%)",
+            "val": {
+              "input": true,
+              "answer": 79.1,
+              "tolerance": 0.2,
+              "format": "pct1",
+              "follow": "{pv_tv.val} / {ev.val} * 100",
+              "working": "11,821.37 ÷ 14,953.02 × 100 = 79.1%"
+            }
+          }
+        }
+      ],
+      "notes": {
+        "eq.val": "Net cash position (+₹1,711.59 lakh) lifts Equity Value above Enterprise Value.",
+        "tv_sh.val": "79.1% of Enterprise Value sits in Terminal Value; typical of a high-growth consumer brand, making WACC/g sensitivity critical."
+      },
+      "weight": 5
+    },
+    {
+      "id": "t3",
+      "type": "choice",
+      "stage": "Review",
+      "title": "DCF methodology and valuation judgement calls",
+      "prompt": "Answer Ishaan Sethi’s three technical review checks before sending the draft valuation report.",
+      "hints": [
+        "Think about EV vs Equity Value consistency, sensitivity concentration and unvested ESOP treatment."
+      ],
+      "docs": [
+        "memo-val",
+        "tbl-sens"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "sample": "Why Equity Value exceeds Enterprise Value here",
+          "text": "Kaapi Kala’s Equity Value (₹16,664.61 lakh) is ₹1,711.59 lakh higher than its Enterprise Value (₹14,953.02 lakh). Why?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because Cash and liquid investments (₹1,831.59 lakh) exceed Debt (₹120.00 lakh), and surplus cash belongs to equity holders after paying debt",
+              "correct": true,
+              "why": "FCFF values the operating business (EV); adding surplus cash and deducting debt yields the value attributable to equity."
+            },
+            {
+              "id": "b",
+              "text": "Because WACC was deducted instead of added",
+              "why": "WACC discounts cash flows; the EV-to-Equity gap comes from net cash."
+            },
+            {
+              "id": "c",
+              "text": "Because terminal growth exceeded 10%",
+              "why": "Terminal growth is 5.5% and affects EV, not the EV-to-Equity bridge."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "sample": "What 79.1% Terminal Value share signals in review",
+          "text": "Present value of Terminal Value accounts for 79.1% of Enterprise Value. What does that mean for the valuation report?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The DCF is invalid and must be discarded",
+              "why": "High-growth consumer brands reinvest heavily in years 1–5; high TV share is normal but must be stress-tested."
+            },
+            {
+              "id": "b",
+              "text": "A 100 bps move in WACC or terminal growth swings EV by ₹1,400–₹2,000+ lakh, so a WACC-vs-growth sensitivity grid and peer multiples cross-check are mandatory",
+              "correct": true,
+              "why": "Look at the sensitivity grid: EV spans ₹12,348 lakh to ₹18,887 lakh across ±100 bps WACC and g."
+            },
+            {
+              "id": "c",
+              "text": "Terminal growth should be raised to 12% to match Year 5 revenue growth",
+              "why": "Perpetual growth cannot exceed long-run nominal GDP growth."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "sample": "Why unvested ESOPs are disclosed rather than added to basic shares",
+          "text": "How are the 8,000 approved but unvested ESOPs treated in the base per-share DCF calculation?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Include all 8,000 approved options in diluted share count immediately with zero exercise proceeds",
+              "why": "Unvested options are neither issued nor exercisable today; ignoring exercise price also distorts value."
+            },
+            {
+              "id": "b",
+              "text": "Ignored silently with no mention in the report",
+              "why": "Investors need full disclosure of the approved ESOP pool."
+            },
+            {
+              "id": "c",
+              "text": "Exclude from 1,70,000 basic shares and disclose clearly in the cap-table note",
+              "correct": true,
+              "why": "Matches the world cap table: none vested, none in issued share count, transparently noted for incoming investors."
+            }
+          ]
+        }
+      ],
+      "weight": 7
+    },
+    {
+      "id": "t4",
+      "type": "compose",
+      "stage": "Report",
+      "title": "Draft the Valuation Summary note for the deals director",
+      "prompt": "Assemble the concise valuation conclusion for Ishaan Sethi and Dhananjay Shenoy.",
+      "hints": [
+        "Ishaan talks in drivers: volume, margin, WACC, cash bridge and sensitivity range."
+      ],
+      "docs": [
+        "memo-val",
+        "tbl-proj",
+        "tbl-sens"
+      ],
+      "slots": [
+        {
+          "id": "conc",
+          "label": "Valuation conclusion",
+          "options": [
+            {
+              "id": "a",
+              "text": "On a discounted cash flow basis as of 31 March 2030, Kaapi Kala Roasters’ Enterprise Value is ₹14,953.02 lakh and Equity Value is ₹16,664.61 lakh, or ₹9,802.71 per equity share (1,70,000 basic shares; +75% above the Nov 2028 Series A price of ₹5,600).",
+              "correct": true,
+              "why": "Anchors EV, Equity Value, per-share value, date and prior round benchmark cleanly."
+            },
+            {
+              "id": "b",
+              "text": "Kaapi Kala is worth roughly ₹150 crore based on its future revenue growth.",
+              "why": "Missing valuation date, EV vs Equity distinction and per-share figure."
+            }
+          ]
+        },
+        {
+          "id": "wacc",
+          "label": "Cost of capital & forecast drivers",
+          "options": [
+            {
+              "id": "a",
+              "text": "Five-year explicit FCFF expands from ₹74.06 lakh (FY 2030–31) to ₹2,247.40 lakh (FY 2034–35) as EBITDA margins scale from 11.0% to 18.0% and capex intensity moderates, discounted at 15.33% WACC (Ke 16.20% with 0.97 relevered beta, 2% size and 1% CSRP; post-tax Kd 7.48%).",
+              "correct": true,
+              "why": "Links operating cash-flow drivers directly to every WACC building block."
+            },
+            {
+              "id": "b",
+              "text": "Cash flows were discounted at 10% bank borrowing cost.",
+              "why": "FCFF must be discounted at WACC (15.33%), never cost of debt alone."
+            }
+          ]
+        },
+        {
+          "id": "bridge",
+          "label": "Terminal value & EV-to-equity bridge",
+          "options": [
+            {
+              "id": "a",
+              "text": "Present value of explicit FCFFs (₹3,131.65 lakh) plus PV of Terminal Value at 5.5% perpetual growth (₹11,821.37 lakh; 79.1% of EV) yields ₹14,953.02 lakh EV; subtracting ₹120.00 lakh debt and adding ₹1,831.59 lakh cash/liquid funds bridges to ₹16,664.61 lakh Equity Value.",
+              "correct": true,
+              "why": "Complete, self-checking bridge from explicit FCFF to Equity Value."
+            },
+            {
+              "id": "b",
+              "text": "Enterprise Value equals Equity Value because debt is minor.",
+              "why": "Omits ₹1,711.59 lakh net cash, understating Equity Value by over ₹17 crore."
+            }
+          ]
+        },
+        {
+          "id": "sens",
+          "label": "Sensitivity & key valuation risk",
+          "options": [
+            {
+              "id": "a",
+              "text": "Because 79.1% of EV lies in Terminal Value, ±100 bps shifts in WACC (14.33%–16.33%) and terminal growth (4.5%–6.5%) move EV between ₹12,348.28 lakh and ₹18,886.65 lakh; next step is cross-checking against consumer peers and assessing illiquidity discount for the upcoming round.",
+              "correct": true,
+              "why": "States exact sensitivity bounds and previews the logical market cross-check."
+            },
+            {
+              "id": "b",
+              "text": "Sensitivity analysis is unnecessary because our base WACC is exact.",
+              "why": "No valuation is a single point without sensitivity bounds."
+            }
+          ]
+        }
+      ],
+      "template": "{conc}\n\n{wacc}\n\n{bridge}\n\n{sens}",
+      "weight": 6
+    }
+  ],
+  "wrapRetry": {
+    "from": "ishaan",
+    "text": "Re-work WACC first (90% Ke + 10% post-tax Kd), then check Gordon Growth TV = FCFF_5 × 1.055 ÷ (0.1533 − 0.055) and add net cash to reach Equity Value."
+  },
+  "wrapPartial": {
+    "from": "ishaan",
+    "text": "Most of the model holds, though re-check the WACC weights, the Terminal Value discounting factor or the net-cash sign on the EV-to-equity bridge."
+  },
+  "wrap": {
+    "from": "ishaan",
+    "text": "Clean DCF model. WACC ties at 15.33%, Enterprise Value hits ₹14,953.02 lakh, net cash lifts Equity Value to ₹9,802.71 per share, and your sensitivity note frames the 79.1% Terminal Value risk clearly."
+  },
+  "passNeeds": [
+    {
+      "task": "t1",
+      "min": 0.5,
+      "note": "Compute WACC and FCFF figures accurately, or following your figures."
+    },
+    {
+      "task": "t2",
+      "min": 0.5,
+      "note": "Complete the Terminal Value and Equity Value bridge accurately, or following your figures."
+    }
+  ],
+  "model": {
+    "intro": "At 15.33% WACC and 5.50% terminal growth, Kaapi Kala’s EV is ₹14,953.02 lakh, Equity Value is ₹16,664.61 lakh (with ₹1,711.59 lakh net cash) and Value per share is ₹9,802.71.",
+    "blocks": [
+      {
+        "type": "list",
+        "label": "DCF Checkpoints (31 March 2030)",
+        "items": [
+          "Ke = 16.20%, post-tax Kd = 7.48% (25.17% tax), WACC = 15.33%.",
+          "PV of 5-year FCFF ₹3,131.65L + PV of TV ₹11,821.37L (79.1% share) = EV ₹14,953.02L.",
+          "EV − ₹120.00L Debt + ₹1,831.59L Cash/Liquid Investments = ₹16,664.61L Equity Value -> ₹9,802.71/share."
+        ]
+      },
+      {
+        "type": "note",
+        "from": "dhananjay",
+        "text": "Strong workpaper. Keep the sensitivity grid right beside the ₹9,802.71 figure; investors will push first on Year 5 margin and terminal growth."
+      }
+    ]
+  },
+  "principles": [
+    "Every WACC input (risk-free rate, peer unlevered beta, premiums, tax shield) must trace to a documented source.",
+    "Enterprise Value belongs to all capital providers; subtract debt and add surplus cash to reach Equity Value.",
+    "Always report Terminal Value share and a WACC-vs-growth sensitivity grid alongside a point DCF value."
+  ],
+  "earned": {
+    "clause": "computed WACC of {wacc}, terminal value and DCF equity value of ₹{vps} per share in a valuation simulation; prepared the EV-to-equity bridge and sensitivity note",
+    "counts": {
+      "wacc": {
+        "kind": "cell",
+        "task": "t1",
+        "row": "wacc",
+        "col": "val",
+        "format": "pct2"
+      },
+      "vps": {
+        "kind": "cell",
+        "task": "t2",
+        "row": "vps",
+        "col": "val"
+      }
+    },
+    "fallback": "computed WACC, explicit FCFF, terminal value, EV-to-equity bridge and sensitivity commentary for an unlisted brand in a valuation simulation"
+  },
+  "interview": [
+    {
+      "q": "Walk me through a DCF valuation from projected EBIT to fair value per share.",
+      "checking": "whether you know FCFF formula, WACC construction, Gordon Growth TV and EV-to-equity net-cash bridge",
+      "outline": [
+        "I compute FCFF as EBIT less tax plus depreciation less capex and working-capital increase.",
+        "I build WACC using relevered peer beta, size/specific premiums and post-tax debt cost (15.33%).",
+        "I discount explicit FCFFs and Terminal Value to EV, add net cash and divide by basic shares."
+      ]
+    },
+    {
+      "q": "If Terminal Value is nearly 80% of Enterprise Value, how do you defend your DCF in a client or investor meeting?",
+      "checking": "whether you pair sensitivity testing with steady-state margin/reinvestment sanity checks and peer multiples",
+      "outline": [
+        "I check that Year 5 margins and capex represent a realistic steady state for the brand.",
+        "I present a WACC-versus-terminal-growth sensitivity grid showing the full valuation range.",
+        "I cross-check implied EV/Revenue and EV/EBITDA against listed consumer peers."
+      ]
+    }
+  ]
+}

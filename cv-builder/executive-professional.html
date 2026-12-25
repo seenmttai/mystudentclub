@@ -679,7 +679,7 @@
         </div>
     </div>
 
-    <script src="cv-common.js"></script>
+    <script src="cv-common.js?v=20261223-group-heading"></script>
     <script>
         const originalRenderCV = window.renderCV;
         window.renderCV = function (data) {
@@ -761,22 +761,27 @@
 
         /* ── Helpers ─────────────────────────────────────────────────────────── */
         function esc(s) {
-            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         /* ── Capture raw data so template can repair what cv-common.js might miss */
         var _lastCerts = null;
         var _lastCustomSections = null;
         var _lastPersonal = null;
+        var _lastArticleship = false;
         window.addEventListener('message', function (ev) {
             try {
-                var d = (typeof ev.data === 'string') ? JSON.parse(ev.data) : ev.data;
-                if (!d) return;
-                // The app posts { type:'update-cv', payload:{...} } — unwrap it.
-                if (d.type === 'update-cv' && d.payload) d = d.payload;
+                // Only the builder's { type:'update-cv', payload } object: cv-common.js has already origin-checked and
+                // sanitised that payload in place. Strings and other shapes skip the sanitiser, so they are ignored.
+                var d = ev.data;
+                if (!d || typeof d !== 'object' || d.type !== 'update-cv' || !d.payload || typeof d.payload !== 'object') return;
+                d = d.payload;
                 if (Array.isArray(d.certifications)) _lastCerts = d.certifications;
                 if (Array.isArray(d.customSections)) _lastCustomSections = d.customSections;
-                if (d.personal) _lastPersonal = d.personal;
+                if (d.personal) {
+                    _lastPersonal = d.personal;
+                    _lastArticleship = Boolean(d.articleshipApplicant);
+                }
             } catch (e) { }
         });
 
@@ -807,6 +812,8 @@
             if (!ul) return;
             var certs = _lastCerts;
             if (!certs || !certs.length) return;
+            /* Bold up to a colon within 40 characters; an articleship CV's longer certificate titles (up to 90) too. */
+            var boldTo = _lastArticleship ? 90 : 40;
             ul.innerHTML = certs.map(function (c) {
                 if (!c) return '';
                 /* plain-string format */
@@ -814,6 +821,10 @@
                     var ci = c.indexOf(':');
                     if (ci > 0 && ci <= 40)
                         return '<li><b>' + esc(c.slice(0, ci + 1)) + '</b>' + esc(c.slice(ci + 1)) + '</li>';
+                    /* a longer title ("<Domain> Work Simulation, MSC Articleship Program | <Month Year>:") stays in the
+                       line's flow, so the bullet reads as one sentence */
+                    if (ci > 40 && ci <= boldTo)
+                        return '<li><span><b>' + esc(c.slice(0, ci + 1)) + '</b>' + esc(c.slice(ci + 1)) + '</span></li>';
                     return '<li>' + esc(c) + '</li>';
                 }
                 /* object format { name, issuer } — **Name:** Issuer */
@@ -821,13 +832,17 @@
                 var issuer = (c.issuer || '').trim();
                 if (!name && !issuer) return '';
                 var ci = name.indexOf(':');
-                if (ci > 0 && ci <= 40) {
+                if (ci > 0 && ci <= boldTo) {
                     var boldPart = name.slice(0, ci + 1);
                     var rest = name.slice(ci + 1).trim();
                     if (issuer) rest = rest ? rest + ' (' + issuer + ')' : issuer;
-                    return '<li><b>' + esc(boldPart) + '</b>' + (rest ? ' ' + esc(rest) : '') + '</li>';
+                    var line = '<b>' + esc(boldPart) + '</b>' + (rest ? ' ' + esc(rest) : '');
+                    /* a longer title ("<Domain> Work Simulation, MSC Articleship Program | <Month Year>:") stays in the
+                       line's flow, so the bullet reads as one sentence */
+                    return '<li>' + (ci > 40 ? '<span>' + line + '</span>' : line) + '</li>';
                 }
-                return '<li><b>' + esc(name) + ':</b>' + (issuer ? ' ' + esc(issuer) : '') + '</li>';
+                /* no stray colon when there is nothing after the name */
+                return '<li><b>' + esc(name) + (issuer ? ':' : '') + '</b>' + (issuer ? ' ' + esc(issuer) : '') + '</li>';
             }).filter(Boolean).join('');
         }
         function scaleToFit() {

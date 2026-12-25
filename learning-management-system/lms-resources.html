@@ -19,6 +19,7 @@
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/scripts/articleship-lms.js?v=3"></script>
     <script type="importmap">
     {
         "imports": {
@@ -573,16 +574,23 @@
                     const type = String(resource?.type || '').toLowerCase();
                     return type === 'docx' && this.hasViewPath(resource) && this.hasDownloadPath(resource);
                 },
+                isExcelDownloadResource(resource) {
+                    const viewPath = String(resource?.view_storage_path || '').toLowerCase();
+                    const dlPath = String(resource?.download_storage_path || '').toLowerCase();
+                    return viewPath.endsWith('.csv') && (dlPath.endsWith('.xlsx') || dlPath.endsWith('.xls'));
+                },
                 getViewLabel(resource) {
                     return this.isDocxPreviewResource(resource) ? 'Preview PDF' : 'View';
                 },
                 getDownloadLabel(resource) {
-                    return this.isDocxPreviewResource(resource) ? 'Download DOCX' : 'Download';
+                    if (this.isDocxPreviewResource(resource)) return 'Download DOCX';
+                    if (this.isExcelDownloadResource(resource)) return 'Download Excel';
+                    return 'Download';
                 },
                 getResourceFormatNote(resource) {
-                    return this.isDocxPreviewResource(resource)
-                        ? 'PDF preview available. Download returns the original DOCX file.'
-                        : '';
+                    if (this.isDocxPreviewResource(resource)) return 'PDF preview available. Download returns the original DOCX file.';
+                    if (this.isExcelDownloadResource(resource)) return 'Preview shows one sheet. Download the Excel file for every sheet.';
+                    return '';
                 },
                 getPreviewType(resource) {
                     if (this.isSpecialSheet(resource)) return 'iframe';
@@ -597,17 +605,31 @@
                 },
 
                 async openViewer(resource, type) {
+                    // Rows flagged `copy` (Articleship v3) open in the copyable reader before any group-name rule, in place
+                    // (the app's WebView has no second tab).
+                    const articleshipLms = window.MSCArticleshipLms;
+                    if (type === 'pdf' && articleshipLms && articleshipLms.copyMode(resource)) {
+                        try {
+                            const { data, error } = await supabase.storage.from(articleshipLms.bucketFor(resource.view_storage_path)).createSignedUrl(resource.view_storage_path, 300);
+                            if (error) throw error;
+                            window.location.href = articleshipLms.copyTarget(resource, data.signedUrl, 1);
+                        } catch (err) {
+                            console.error("Viewer error", err);
+                            alert("Could not load resource.");
+                        }
+                        return;
+                    }
                     // Non-template PDFs open in the ca-resource flipbook viewer
                     const isTemplate = resource.group && resource.group.toLowerCase().includes('template');
                     if (type === 'pdf' && !isTemplate) {
                         try {
-                            const { data, error } = await supabase.storage.from('industrial-training-mastery-resources').createSignedUrl(resource.view_storage_path, 300);
+                            const { data, error } = await supabase.storage.from(window.MSCArticleshipLms?.bucketFor(resource.view_storage_path) || 'industrial-training-mastery-resources').createSignedUrl(resource.view_storage_path, 300);
                             if (error) throw error;
                             const proxyUrl = `https://pdf-proxy-viewer.bhansalimanan55.workers.dev/?url=${encodeURIComponent(data.signedUrl)}`;
                             let viewerUrl = `/ca-resource/?pdf=${encodeURIComponent(proxyUrl)}`;
                             if (this.hasDownloadPath(resource)) {
                                 const { data: dlData, error: dlError } = await supabase.storage
-                                    .from('industrial-training-mastery-resources')
+                                    .from(window.MSCArticleshipLms?.bucketFor(resource.download_storage_path) || 'industrial-training-mastery-resources')
                                     .createSignedUrl(resource.download_storage_path, 300, { download: true });
                                 if (!dlError && dlData?.signedUrl) {
                                     viewerUrl += `&dl=${encodeURIComponent(dlData.signedUrl)}`;
@@ -628,7 +650,9 @@
                     this.currentResourceTitle = resource.title;
                     this.currentResourceSubtitle = this.isDocxPreviewResource(resource) && type === 'pdf'
                         ? 'Previewing the PDF version. Download gets the original DOCX file.'
-                        : '';
+                        : (this.isExcelDownloadResource(resource) && type === 'csv'
+                            ? 'This preview shows one sheet. Download the Excel file for every sheet.'
+                            : '');
                     this.previewType = type;
                     this.viewerLoading = true;
                     this.currentZoomIndex = 1;
@@ -660,7 +684,7 @@
                     }
 
                     try {
-                        const { data, error } = await supabase.storage.from('industrial-training-mastery-resources').createSignedUrl(resource.view_storage_path, 300);
+                        const { data, error } = await supabase.storage.from(window.MSCArticleshipLms?.bucketFor(resource.view_storage_path) || 'industrial-training-mastery-resources').createSignedUrl(resource.view_storage_path, 300);
                         if (error) throw error;
 
                         const proxyUrl = `https://pdf-proxy-viewer.bhansalimanan55.workers.dev/?url=${encodeURIComponent(data.signedUrl)}`;
@@ -777,7 +801,7 @@
                         return;
                     }
                     try {
-                        const { data, error } = await supabase.storage.from('industrial-training-mastery-resources').createSignedUrl(path, 300);
+                        const { data, error } = await supabase.storage.from(window.MSCArticleshipLms?.bucketFor(path) || 'industrial-training-mastery-resources').createSignedUrl(path, 300);
                         if (error) throw error;
 
                         const response = await fetch(data.signedUrl);

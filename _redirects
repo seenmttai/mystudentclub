@@ -1,1 +1,11 @@
 /terms https://www.mystudentclub.com/ca-industrial-training-program/terms-and-conditions 301
+/ibs /ca-final-ibs-strategy/ 301
+/ibs/ /ca-final-ibs-strategy/ 301
+/IBS /ca-final-ibs-strategy/ 301
+/ca-final-ibs /ca-final-ibs-strategy/ 301
+/ca-final-ibs/* /ca-final-ibs-strategy/:splat 301
+/msc-ca-fresher-program/personal-cv-review /cv-reviewer/ 302
+/msc-ca-fresher-program/personal-cv-review/ /cv-reviewer/ 302
+/msc-ca-fresher-program/personal-cv-review/index.html /cv-reviewer/ 302
+/cv-builder2.html /cv-builder/ 301
+/cv-builder2 /cv-builder/ 301

@@ -7,7 +7,26 @@
   <meta name="color-scheme" content="light dark">
   <title>MSC CA Industrial Training Program | My Student Club</title>
   <meta name="description"
-    content="Land your dream CA Industrial Training at top MNCs &amp; investment firms. 1:1 CV review, mock interviews, 1,500+ HR contacts &amp; stipends up to ₹1.25L.">
+    content="Land CA Industrial Training at top MNCs. 6-day masterclass by CA Padam Bhansali (ex-Flipkart): ATS CV, 1,500+ HR contacts, 1:1 mock interview, Form 109.">
+  <!-- Same page as www: search engines and share cards use the www URL. -->
+  <link rel="canonical" href="https://www.mystudentclub.com/ca-industrial-training-program/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="My Student Club">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:url" content="https://www.mystudentclub.com/ca-industrial-training-program/">
+  <meta property="og:title" content="MSC CA Industrial Training Program">
+  <meta property="og:description" content="6-day masterclass by CA Padam Bhansali (ex-Flipkart): ATS CV, 1,500+ HR contacts, 1:1 mock interview &amp; Form 109 help. Students placed at Flipkart, Morgan Stanley &amp; DE Shaw.">
+  <meta property="og:image" content="https://www.mystudentclub.com/assets/og-industrial-training-program.jpg">
+  <meta property="og:image:secure_url" content="https://www.mystudentclub.com/assets/og-industrial-training-program.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MSC CA Industrial Training Program: 6-day masterclass with CA Padam Bhansali, 1,500+ HR contacts, stipends up to ₹1.25L">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MSC CA Industrial Training Program">
+  <meta name="twitter:description" content="6-day masterclass by CA Padam Bhansali (ex-Flipkart): ATS CV, 1,500+ HR contacts, 1:1 mock interview &amp; Form 109 help.">
+  <meta name="twitter:image" content="https://www.mystudentclub.com/assets/og-industrial-training-program.jpg">
+  <meta name="twitter:image:alt" content="MSC CA Industrial Training Program with CA Padam Bhansali">
   <script>
     // Apply the saved light/dark theme before first paint (same 'msc-theme' key as the rest of the app).
     try { var t = localStorage.getItem('msc-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
@@ -29,7 +48,7 @@
   <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
 
   <!-- Site styles (synced from master) -->
-  <link rel="stylesheet" href="sections.css?v=20261021.industrial42">
+  <link rel="stylesheet" href="sections.css?v=20261211.jan-batch">
   <link rel="stylesheet" href="footer.css?v=20261016.1">
   <!-- Mobile WebView layer: Airy Flow header/drawer, responsive + dark-mode overrides -->
   <link rel="stylesheet" href="header.css?v=20261016.1">
@@ -42,7 +61,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-messaging-compat.js"></script>
 </head>
 
-<body class="program-page">
+<body class="program-page" data-program="industrial">
 
 <header class="app-header" id="appHeader">
   <a href="/" class="header-left" aria-label="My Student Club — Home">
@@ -221,32 +240,23 @@
 </div>
 <div class="expanded-menu-backdrop" id="menuBackdrop"></div>
 
-<!-- TODO(payment-approval): LIVE REGISTRATION CTA NOT PORTED ON PURPOSE.
-       Registration stays in the closed / notify-me state until the owner approves the payment target.
-       Master 129251eab (commit adc53b657 "Reopen MSC CA Industrial Training Program registration") would change, in
-       ca-industrial-training-program/index.html:
-         - hero CTA   id="heroPrimaryCta"          -> <a href="https://payu.in/web/7E80331D7E5F8BB45DA0DE0AA870BB70">Register Now • ₹2499</a>
-         - pricing CTA id="registerButtonWorkshop" -> same payu.in URL ("Register Now • ₹2499") + .pricing-payment-methods pills
-         - fixed bar  id="notifyMeFooterBtn"       -> <a href="...payu.in/web/7E80331D7E5F8BB45DA0DE0AA870BB70" class="fixed-cta-btn">Register Now</a>
-         - copy: "REGISTRATION LIVE • LIMITED SEATS", "MOST POPULAR • 50% LIMITED DISCOUNT", "LIMITED SEATS FOR NEXT BATCH",
-           "ALL-IN-ONE ACCESS", trust items "256-Bit Encrypted PayU" / "Instant LMS Access"; waitlist.js + notifyStatusToast removed.
-       Do not wire any payu link here without explicit approval. -->
+<!-- Registration closed 7 Dec 2026 (Padam: "stop registrations of mscit program"): Notify Me waitlist, same as www. To reopen, revert this commit
+       (the open version is 307f43ce8: Register Now -> PayU ₹2499 link, opens in the phone browser from the app). -->
   <main>
     <!-- ─── HERO SECTION ─── -->
     <section class="hero-section" id="hero">
       <div class="hero-wrapper">
         <!-- Hero Left Column -->
         <div class="hero-left">
+          <p class="hero-next-batch hero-next-batch--top">
+            <i class="far fa-calendar-alt" aria-hidden="true"></i>
+            <span>Next batch starts <strong>1st January</strong> for students completing 1st year between <span class="nowrap">1st December</span> to <span class="nowrap">31st March</span></span>
+          </p>
+
           <div class="hero-status-row">
             <div class="eyebrow-pill">
               <span class="eyebrow-dot"></span>
               <span>REGISTRATION CLOSED</span>
-            </div>
-
-            <div class="next-batch-pill" role="status">
-              <i class="fas fa-calendar-check" aria-hidden="true"></i>
-              <span>Next Batch Registrations Start on</span>
-              <span class="next-batch-date">Nov 15th</span>
             </div>
           </div>
 
@@ -256,7 +266,7 @@
           </h1>
 
           <p class="hero-description">
-            For students completing their First Year between 1st Oct and 31st January.
+            For Students Completing 1st Year Between <span class="nowrap">1st December</span> to <span class="nowrap">31st March</span>
           </p>
 
           <div class="hero-cta-group">
@@ -617,7 +627,7 @@
                 <i class="fas fa-edit"></i>
               </div>
               <div class="matrix-item-content">
-                <h4>1:1 Live CV Rebuild by CA Padam Bhansali</h4>
+                <h4>ATS CV Templates &amp; AI CV Reviewer</h4>
                 <p>Transforming your experience into a quantifiable, high-impact corporate finance resume.</p>
               </div>
             </div>
@@ -684,7 +694,7 @@
             </div>
             <div class="step-heading-group">
               <h3 class="step-title">Crafting Perfect CV</h3>
-              <p class="step-description">ATS-proof templates and 1:1 CV review by CA Padam Bhansali.</p>
+              <p class="step-description">ATS-proof templates and a line-by-line CV checklist.</p>
             </div>
           </div>
           <ul class="step-points-list">
@@ -896,8 +906,8 @@
           <div class="mentor-portrait-pane">
             <div class="mentor-portrait-glow"></div>
             <div class="mentor-image-frame">
-              <img src="/assets/mentornew.png" alt="CA Padam Bhansali" class="mentor-portrait-img"
-                onerror="this.src='/assets/Mentor-HeroSection-transparent.png'">
+              <img src="/assets/mentor-portrait.webp" alt="CA Padam Bhansali" class="mentor-portrait-img"
+                onerror="this.onerror=null; this.src='/assets/mentornew.png';">
 
               <!-- Floating Bottom Experience Pill -->
               <div class="mentor-float-badge bottom-badge">
@@ -981,7 +991,6 @@
 
             <!-- Bottom Career Tags -->
             <div class="mentor-credentials-bar">
-              <span class="cred-pill"><i class="fas fa-check-circle"></i> 1:1 CV Review</span>
               <span class="cred-pill"><i class="fas fa-check-circle"></i> Technical Mock Interviews</span>
               <span class="cred-pill"><i class="fas fa-check-circle"></i> 1,500+ Direct HR Network</span>
               <span class="cred-pill"><i class="fas fa-check-circle"></i> 50k+ Community</span>
@@ -1007,7 +1016,7 @@
             <div class="pricing-split-header">
               <div class="limited-seats-badge">
                 <span class="badge-pulse-dot"></span>
-                <span>NEXT BATCH COMING SOON</span>
+                <span>NEXT BATCH STARTS 1ST JANUARY</span>
               </div>
               <h2 class="pricing-split-title">
                 MSC CA Industrial <span class="highlight-blue">Training Program</span>
@@ -1093,7 +1102,7 @@
               </div>
 
               <p id="notifyStatus" class="waitlist-status" role="status" aria-live="polite">
-                Join the waitlist to hear when the next batch opens.
+                Get notified when the 1st January batch opens.
               </p>
 
               <div class="pricing-guarantee-micro">
@@ -1470,6 +1479,7 @@
     gtag('js', new Date());
     gtag('config', 'G-1450NCVE65');
   </script>
+  <script src="/scripts/program-enrolled.js?v=20261116-r3" defer></script>
 </body>
 
 </html>

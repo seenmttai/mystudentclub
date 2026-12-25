@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light dark">
   <title>MSC CA Freshers Program | My Student Club</title>
   <meta name="description"
-    content="Launch your CA career with top corporate roles. Personal CV review, technical mock interviews, 500+ recruiter partners &amp; direct founder mentorship.">
+    content="Launch your CA career with top corporate roles. AI CV tools, technical mock interviews, 500+ recruiter partners &amp; direct founder mentorship.">
   <script>
     // Apply the saved light/dark theme before first paint (same 'msc-theme' key as the rest of the app).
     try { var t = localStorage.getItem('msc-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
@@ -30,7 +30,7 @@
 
   <!-- Site styles (synced from master) -->
   <link rel="stylesheet" href="style.css?v=20261008.1">
-  <link rel="stylesheet" href="sections.css?v=20261008.21">
+  <link rel="stylesheet" href="sections.css?v=20261124.fresher-open">
   <link rel="stylesheet" href="footer.css?v=20261006.16">
   <!-- Mobile WebView layer: Airy Flow header/drawer, responsive + dark-mode overrides -->
   <link rel="stylesheet" href="header.css?v=20261016.1">
@@ -43,7 +43,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-messaging-compat.js"></script>
 </head>
 
-<body class="program-page">
+<body class="program-page" data-program="fresher">
 
 <header class="app-header" id="appHeader">
   <a href="/" class="header-left" aria-label="My Student Club — Home">
@@ -228,21 +228,21 @@
       <div class="hero-glow-bg"></div>
       <div class="hero-container-inner">
         <div class="hero-left">
-          <div class="eyebrow-pill" data-aos="fade-up">
+          <div class="hero-promo-banner hero-batch-top" data-aos="fade-up">
+            <span class="hero-promo-text">
+              <i class="fas fa-bolt" style="color: #F59E0B;"></i>
+              Exclusive Pre Result Batch for Nov’26 CAs
+            </span>
+          </div>
+
+          <div class="eyebrow-pill" data-aos="fade-up" data-aos-delay="50">
             <i class="fas fa-graduation-cap"></i>
-            <span>MSC CA Fresher Program</span>
+            <span>MSC CA Fresher Program • Registration Closed</span>
           </div>
 
           <h1 class="hero-heading" data-aos="fade-up" data-aos-delay="100">
             Launch Your <span class="highlight-blue">Dream Career</span>
           </h1>
-
-          <div class="hero-promo-banner" data-aos="fade-up" data-aos-delay="150">
-            <span class="hero-promo-text">
-              <i class="fas fa-bolt" style="color: #F59E0B;"></i>
-              Exclusive Batch for May’26 Qualified CA's
-            </span>
-          </div>
 
           <p class="hero-description" data-aos="fade-up" data-aos-delay="200">
             Stop getting ignored by recruiters. Master your CV, Apply the Right Way and Learn to Crack Technical
@@ -284,7 +284,7 @@
         <!-- Hero Right Column: Student Success Graphic -->
         <div class="hero-student-illustration-wrap" data-aos="zoom-in" data-aos-delay="200">
           <div class="hero-student-img-box">
-            <img src="/assets/Mentor Portrait with Student Success Icons.png" alt="CA Freshers Student"
+            <img src="/assets/fresher-hero-mentor.webp" alt="CA Freshers Student"
               class="hero-student-img-cutout">
           </div>
         </div>
@@ -294,7 +294,7 @@
     <!-- ─── SECTION 2: TOP COMPANY LOGOS CONTAINER CARD ─── -->
     <section class="placements-container-section" id="placed-section">
       <div class="company-logos-card-wrapper" data-aos="fade-up">
-        <h2 class="company-logos-card-title">Our Students are now at Top CA Firms</h2>
+        <h2 class="company-logos-card-title">Our Students are now at Top Organizations</h2>
 
         <!-- Top Company Logos Bar -->
         <div class="placed-companies-marquee">
@@ -601,7 +601,7 @@
         <div class="benefit-card-modern" data-aos="fade-up" data-aos-delay="150">
           <div class="benefit-icon-box" style="background:#FEF2F2; color:#EF4444;"><i class="fas fa-file-alt"></i></div>
           <div class="benefit-card-content">
-            <h3 class="benefit-card-title">Personal CV Review</h3>
+            <h3 class="benefit-card-title">CV Builder &amp; AI Reviewer</h3>
             <p class="benefit-card-desc">Transform your CV from a generic summary to a compelling professional narrative.</p>
           </div>
         </div>
@@ -677,13 +677,13 @@
             </div>
             <div class="step-heading-group">
               <h3 class="step-title">Crafting Perfect CV</h3>
-              <p class="step-description">Structuring, ATS optimization &amp; founder CV review.</p>
+              <p class="step-description">Structuring, ATS optimization &amp; AI CV review.</p>
             </div>
           </div>
           <ul class="step-points-list">
             <li><span class="step-dot"></span> Structuring a High-Impact CV: Move beyond basic formats to "Recruiter-Ready" layouts</li>
             <li><span class="step-dot"></span> Beating the ATS: Keywords and formatting to pass ATS</li>
-            <li><span class="step-dot"></span> Personal CV Review: Personal 1:1 CV Review by Founder Himself</li>
+            <li><span class="step-dot"></span> Company-wise Selected CVs: compare yours with CVs that got shortlisted</li>
             <li><span class="step-dot"></span> Access to MSC AI CV Reviewer &amp; Automated Feedback</li>
           </ul>
         </div>
@@ -898,9 +898,9 @@
                 <div class="certificate-back"></div>
                 <div class="certificate-glass">
                   <div class="certificate-content">
-                    <img class="certificate-image" src="/assets/certificate.webp"
+                    <img class="certificate-image" src="/assets/certificate-fresher.webp"
                       alt="MSC CA Fresher Certificate of Completion"
-                      onerror="this.onerror=null; this.src='../assets/certificate.webp';">
+                      onerror="this.onerror=null; this.src='../assets/certificate-fresher.webp';">
                     <div class="certificate-overlay"></div>
                     <div class="shine-effect"></div>
                   </div>
@@ -934,7 +934,7 @@
           <div class="mentor-portrait-pane">
             <div class="mentor-portrait-glow"></div>
             <div class="mentor-image-frame">
-              <img src="../assets/mentornew.png" alt="CA Padam Bhansali" class="mentor-portrait-img"
+              <img src="/assets/mentor-portrait.webp" alt="CA Padam Bhansali" class="mentor-portrait-img"
                 onerror="this.onerror=null; this.src='/assets/mentornew.png';">
 
               <!-- Floating Bottom Experience Pill -->
@@ -1403,6 +1403,7 @@
     gtag('js', new Date());
     gtag('config', 'G-1450NCVE65');
   </script>
+  <script src="/scripts/program-enrolled.js?v=20261124-fresher" defer></script>
 </body>
 
 </html>

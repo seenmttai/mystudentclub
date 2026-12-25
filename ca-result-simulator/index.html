@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-itunes-app" content="app-id=6756720522" />
+<title>CA Final Nov '26 Mock Result Simulator — Manifest Your Result | My Student Club</title>
+<meta name="description" content="Manifest your CA Final November 2026 PASS result with My Student Club's free Mock Result Simulator. Type your name, see SUCCESSFUL, and download your shareable CA manifest card. Hojayega!" />
+<link rel="canonical" href="https://www.mystudentclub.com/ca-result-simulator/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.mystudentclub.com/ca-result-simulator/" />
+<meta property="og:title" content="CA Final Nov '26 Mock Result Simulator — Manifest Your Result | My Student Club" />
+<meta property="og:description" content="Type your name, close your eyes for 3 seconds, and see yourself starting the new year with the CA prefix. Download your shareable Manifest Card — Hojayega!" />
+<meta property="og:image" content="https://www.mystudentclub.com/assets/og-tools.png" />
+<meta property="og:site_name" content="My Student Club" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="CA Final Nov '26 Mock Result Simulator — Manifest Your Result" />
+<meta name="twitter:description" content="Manifest your Nov '26 CA Final PASS result and download your shareable card. Hojayega — starting the new year with CA!" />
+<meta name="twitter:image" content="https://www.mystudentclub.com/assets/og-tools.png" />
+<link rel="icon" href="/favicon.png" type="image/png" />
+<style>
+  :root {
+    --navy: #0E1A3C;
+    --navy-2: #182957;
+    --navy-3: #243A73;
+    --amber: #F2A93B;
+    --amber-dark: #C77F16;
+    --amber-soft: #FEF5E4;
+    --bg: #F3F5FA;
+    --card: #FFFFFF;
+    --border: #DCE2F0;
+    --text: #111B38;
+    --muted: #5B6580;
+    --green: #0F7B4E;
+    --green-bg: #E7F7EF;
+    --green-border: #A7DFC5;
+    --wa: #16A34A;
+    --shadow: 0 18px 48px rgba(14, 26, 60, 0.16);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(circle at top right, #1D2E62 0%, #0E1A3C 42%, #0A132D 100%);
+    min-height: 100vh;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* Top Brand Header */
+  .topbar {
+    width: 100%;
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 18px 20px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--amber), #F8C66D);
+    color: var(--navy);
+    font-weight: 900;
+    font-size: 15.5px;
+    display: grid;
+    place-items: center;
+    letter-spacing: -0.5px;
+    box-shadow: 0 6px 18px rgba(242, 169, 59, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-text .b-title {
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.2px;
+    color: #fff;
+  }
+
+  .brand-text .b-sub {
+    font-size: 11px;
+    color: #B6C3E6;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .sim-pill {
+    background: rgba(242, 169, 59, 0.16);
+    border: 1px solid rgba(242, 169, 59, 0.45);
+    color: #FBD38D;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.85px;
+    text-transform: uppercase;
+    padding: 7px 13px;
+    border-radius: 999px;
+  }
+
+  /* Main Container */
+  .main {
+    flex: 1;
+    width: 100%;
+    max-width: 960px;
+    margin: 12px auto 44px;
+    padding: 0 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-header {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 22px;
+    max-width: 680px;
+  }
+
+  .hero-header h1 {
+    font-family: Georgia, Cambria, "Times New Roman", serif;
+    font-size: clamp(25px, 4.2vw, 38px);
+    font-weight: 700;
+    line-height: 1.16;
+    margin-bottom: 8px;
+  }
+
+  .hero-header h1 span {
+    color: var(--amber);
+  }
+
+  .hero-header p {
+    color: #C7D2F0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* Card Surface */
+  .card {
+    width: 100%;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+
+  /* Form View */
+  .form-card {
+    max-width: 660px;
+    padding: 26px 28px 28px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field.full { grid-column: 1 / -1; }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+  }
+
+  .field input, .field select {
+    width: 100%;
+    padding: 13px 15px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--navy);
+    background: #FAFBFD;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+
+  .field input:focus, .field select:focus {
+    border-color: var(--navy-3);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(36, 58, 115, 0.12);
+  }
+
+  /* Segmented Controls */
+  .seg-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .seg-btn {
+    padding: 11px 8px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #FAFBFD;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .seg-btn:hover { border-color: #B4C0DC; color: var(--navy); }
+
+  .seg-btn.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(14, 26, 60, 0.18);
+  }
+
+  .vibe-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .vibe-btn {
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #FAFBFD;
+    color: var(--navy);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .vibe-btn small {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .vibe-btn.active {
+    background: var(--amber-soft);
+    border-color: var(--amber);
+    color: var(--navy);
+  }
+
+  .vibe-btn.active small { color: var(--amber-dark); font-weight: 700; }
+
+  /* Custom Marks Panel */
+  .custom-marks {
+    display: none;
+    grid-column: 1 / -1;
+    background: #F6F8FC;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .custom-marks.show { display: block; }
+
+  .custom-marks-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .cm-item label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .cm-item input {
+    padding: 8px 10px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .cta-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 16px 20px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--amber) 0%, #E59624 100%);
+    color: var(--navy);
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(242, 169, 59, 0.35);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px rgba(242, 169, 59, 0.45);
+  }
+
+  .cta-btn:active { transform: translateY(0); }
+
+  .disclaimer-line {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* Suspense Loader View */
+  .loader-view {
+    display: none;
+    max-width: 560px;
+    padding: 54px 28px;
+    text-align: center;
+  }
+
+  .loader-view.show { display: block; }
+
+  .pulse-ring {
+    width: 74px;
+    height: 74px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: var(--amber-soft);
+    border: 3px solid var(--amber);
+    display: grid;
+    place-items: center;
+    font-family: Georgia, Cambria, serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--navy);
+    animation: pulse 0.9s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(242, 169, 59, 0.55); }
+    50% { transform: scale(1.06); box-shadow: 0 0 0 18px rgba(242, 169, 59, 0); }
+  }
+
+  .loader-title {
+    font-family: Georgia, Cambria, serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+
+  .loader-sub {
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+
+  /* Result Scorecard View */
+  .result-view {
+    display: none;
+    width: 100%;
+    max-width: 860px;
+    animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .result-view.show { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .celebration-banner {
+    background: linear-gradient(135deg, #0E1A3C 0%, #1B2E63 100%);
+    color: #fff;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-bottom: 4px solid var(--amber);
+  }
+
+  .cb-left .cb-kicker {
+    color: var(--amber);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .cb-left .cb-name {
+    font-family: Georgia, Cambria, serif;
+    font-size: clamp(24px, 3.4vw, 34px);
+    font-weight: 700;
+    line-height: 1.15;
+    word-break: break-word;
+  }
+
+  .cb-left .cb-sub {
+    color: #D2DCF5;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .cb-badge {
+    background: var(--green);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(15, 123, 78, 0.35);
+    min-width: 165px;
+  }
+
+  .cb-badge .st-label {
+    font-size: 10.5px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    opacity: 0.9;
+    font-weight: 700;
+  }
+
+  .cb-badge .st-val {
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    margin-top: 2px;
+  }
+
+  .sheet-body {
+    padding: 22px 28px 26px;
+  }
+
+  .sheet-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #F6F8FC;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 18px;
+    margin-bottom: 18px;
+    font-size: 13.5px;
+  }
+
+  .sheet-meta div span {
+    color: var(--muted);
+    font-weight: 600;
+    margin-right: 6px;
+  }
+
+  .sheet-meta div strong {
+    color: var(--navy);
+    font-weight: 800;
+  }
+
+  .marks-tables {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .marks-tables.single {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .grp-box {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .grp-head {
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .grp-pass-tag {
+    background: var(--green);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  table.res-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  table.res-tbl th {
+    background: #EEF2FA;
+    color: var(--navy);
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: left;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table.res-tbl th:last-child, table.res-tbl td:last-child {
+    text-align: right;
+    width: 82px;
+    white-space: nowrap;
+  }
+
+  table.res-tbl td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #EDF0F7;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  table.res-tbl td.mark-cell {
+    font-weight: 800;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ex-badge {
+    display: inline-block;
+    background: var(--amber-soft);
+    color: var(--amber-dark);
+    border: 1px solid #F6CF88;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  table.res-tbl tr.total-row td {
+    background: #F6F8FC;
+    font-weight: 800;
+    color: var(--navy);
+    border-bottom: none;
+  }
+
+  /* Grand Total Strip */
+  .grand-strip {
+    margin-top: 18px;
+    background: var(--green-bg);
+    border: 1.5px solid var(--green-border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .gs-left {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--green);
+  }
+
+  .gs-left small {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #2B624B;
+    margin-top: 2px;
+  }
+
+  .gs-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+
+  .gs-score {
+    font-family: Georgia, Cambria, serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  .gs-pct {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--green);
+    background: #fff;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--green-border);
+    white-space: nowrap;
+  }
+
+  .rank-pill {
+    display: none;
+    background: var(--amber);
+    color: var(--navy);
+    font-weight: 900;
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .rank-pill.show { display: inline-block; }
+
+  /* Manifest Quote Strip */
+  .manifest-strip {
+    margin-top: 16px;
+    background: var(--amber-soft);
+    border-left: 4px solid var(--amber);
+    border-radius: 10px;
+    padding: 13px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .manifest-strip p {
+    font-size: 14px;
+    color: #5A4212;
+    font-weight: 700;
+  }
+
+  .manifest-strip span {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--navy);
+    background: #fff;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #F3CE85;
+  }
+
+  /* Action Buttons */
+  .actions {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 13px 12px;
+    border-radius: 11px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-amber { background: var(--amber); color: var(--navy); }
+  .btn-amber:hover { background: #E79B29; }
+
+  .btn-wa { background: var(--wa); color: #fff; }
+  .btn-wa:hover { background: #15803D; }
+
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover { background: var(--navy-2); }
+
+  .btn-ghost { background: #EEF2FA; color: var(--navy); }
+  .btn-ghost:hover { background: #E1E7F5; }
+
+  /* Next Steps Strip */
+  .next-steps {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .ns-title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .ns-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .ns-card {
+    display: block;
+    text-decoration: none;
+    background: #F6F8FC;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    transition: border-color 0.15s, transform 0.12s;
+  }
+
+  .ns-card:hover {
+    border-color: var(--navy-3);
+    transform: translateY(-1px);
+  }
+
+  .ns-card strong {
+    display: block;
+    font-size: 13.5px;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+
+  .ns-card span {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.35;
+    display: block;
+  }
+
+  .watermark-foot {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    opacity: 0;
+    pointer-events: none;
+    background: var(--navy);
+    color: #fff;
+    border: 1px solid var(--amber);
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    z-index: 1000;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  @media (max-width: 740px) {
+    .form-card { padding: 20px 16px 22px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .vibe-row { grid-template-columns: 1fr 1fr; }
+    .marks-tables { grid-template-columns: 1fr; }
+    .custom-marks-grid { grid-template-columns: 1fr 1fr; }
+    .celebration-banner, .sheet-body { padding: 18px 16px; }
+    .cb-badge { width: 100%; }
+    .actions { grid-template-columns: 1fr 1fr; }
+    .ns-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 420px) {
+    .seg-row { grid-template-columns: 1fr; }
+    .actions { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:10px;"><button type="button" onclick="if(history.length>1){history.back();}else{location.href='/';}" aria-label="Back" style="width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#fff;font-size:17px;font-weight:700;cursor:pointer;display:grid;place-items:center;">&larr;</button><a class="brand" href="/">
+    <div class="brand-mark">MSC</div>
+    <div class="brand-text">
+      <div class="b-title">My Student Club</div>
+      <div class="b-sub">CA Padam Bhansali</div>
+    </div>
+  </a></div>
+  <div class="sim-pill">Mock Result Simulator · Manifestation Only</div>
+</header>
+
+<main class="main">
+  <div class="hero-header" id="hero-header">
+    <h1>CA Final Nov '26 <span>Mock Result Simulator</span></h1>
+    <p>Type your name, close your eyes for 3 seconds, and see yourself starting the new year with the <strong>CA</strong> prefix.</p>
+  </div>
+
+  <!-- STEP 1: INPUT CARD -->
+  <section class="card form-card" id="form-view">
+    <form id="sim-form" autocomplete="off">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="cand-name">Your Full Name (Without CA Prefix)</label>
+          <input id="cand-name" type="text" placeholder="e.g. Aarav Mehta" required maxlength="48" autofocus />
+        </div>
+
+        <div class="field">
+          <label for="cand-roll">Roll Number (Optional)</label>
+          <input id="cand-roll" type="text" placeholder="Auto-generated e.g. 418290" maxlength="10" />
+        </div>
+
+        <div class="field">
+          <label for="exam-sitting">Exam Sitting</label>
+          <input id="exam-sitting" type="text" value="CA Final — November 2026" readonly style="color:#5B6580; cursor:default;" />
+        </div>
+
+        <div class="field full">
+          <label>Groups Appeared</label>
+          <div class="seg-row" id="group-seg">
+            <button type="button" class="seg-btn active" data-group="both">Both Groups (600)</button>
+            <button type="button" class="seg-btn" data-group="g1">Group I Only (300)</button>
+            <button type="button" class="seg-btn" data-group="g2">Group II Only (300)</button>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label>Choose Your Manifestation</label>
+          <div class="vibe-row" id="vibe-seg">
+            <button type="button" class="vibe-btn active" data-vibe="pass">Confident Pass<small>56% – 62%</small></button>
+            <button type="button" class="vibe-btn" data-vibe="exemption">Exemption Streak<small>65% – 71%</small></button>
+            <button type="button" class="vibe-btn" data-vibe="rank">AIR Manifest<small>75% – 80%</small></button>
+            <button type="button" class="vibe-btn" data-vibe="custom">Custom Marks<small>Pick your own</small></button>
+          </div>
+        </div>
+
+        <div class="custom-marks" id="custom-marks-box">
+          <label style="font-size:11.5px;font-weight:800;color:#0E1A3C;letter-spacing:0.6px;text-transform:uppercase;">Enter Target Marks (40–99 per paper, ≥50% group aggregate)</label>
+          <div class="custom-marks-grid">
+            <div class="cm-item" data-g="1"><label for="m-p1">P1 · FR</label><input type="number" id="m-p1" min="40" max="99" value="64" /></div>
+            <div class="cm-item" data-g="1"><label for="m-p2">P2 · AFM</label><input type="number" id="m-p2" min="40" max="99" value="62" /></div>
+            <div class="cm-item" data-g="1"><label for="m-p3">P3 · Audit</label><input type="number" id="m-p3" min="40" max="99" value="56" /></div>
+            <div class="cm-item" data-g="2"><label for="m-p4">P4 · DT</label><input type="number" id="m-p4" min="40" max="99" value="61" /></div>
+            <div class="cm-item" data-g="2"><label for="m-p5">P5 · IDT</label><input type="number" id="m-p5" min="40" max="99" value="65" /></div>
+            <div class="cm-item" data-g="2"><label for="m-p6">P6 · IBS</label><input type="number" id="m-p6" min="40" max="99" value="58" /></div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="cta-btn">Manifest My Nov '26 CA Final Result</button>
+      <p class="disclaimer-line">Built purely for motivation &amp; manifestation by My Student Club — not affiliated with or an official scorecard of ICAI.</p>
+    </form>
+  </section>
+
+  <!-- STEP 2: SUSPENSE LOADER -->
+  <section class="card loader-view" id="loader-view">
+    <div class="pulse-ring">CA</div>
+    <div class="loader-title" id="loader-name">Opening Your Nov '26 Result...</div>
+    <p class="loader-sub">Deep breath. Picture your parents smiling right beside you...</p>
+  </section>
+
+  <!-- STEP 3: RESULT SCORECARD -->
+  <section class="card result-view" id="result-view">
+    <div class="celebration-banner">
+      <div class="cb-left">
+        <div class="cb-kicker">Final Examination · November 2026 · Mock Manifestation</div>
+        <div class="cb-name" id="res-ca-name">CA Aarav Mehta</div>
+        <div class="cb-sub">Hojayega — You are starting the new year with CA.</div>
+      </div>
+      <div class="cb-badge">
+        <div class="st-label">Final Status</div>
+        <div class="st-val">SUCCESSFUL</div>
+      </div>
+    </div>
+
+    <div class="sheet-body">
+      <div class="sheet-meta">
+        <div><span>Candidate:</span><strong id="meta-name">—</strong></div>
+        <div><span>Roll No:</span><strong id="meta-roll">—</strong></div>
+        <div><span>Scheme:</span><strong>New Scheme (600 Marks)</strong></div>
+        <div><span>Sitting:</span><strong>November 2026</strong></div>
+      </div>
+
+      <div class="marks-tables" id="marks-tables"></div>
+
+      <div class="grand-strip">
+        <div class="gs-left">
+          RESULT: SUCCESSFUL (PASSED)
+          <small id="gs-note">Both Groups Cleared · Ready to start 2027 as a Chartered Accountant</small>
+        </div>
+        <div class="gs-right">
+          <span class="rank-pill" id="rank-pill">ALL INDIA RANK</span>
+          <span class="gs-score" id="gs-score">366 / 600</span>
+          <span class="gs-pct" id="gs-pct">61.00%</span>
+        </div>
+      </div>
+
+      <div class="manifest-strip">
+        <p id="manifest-line">Hojayega — you are starting the new year with CA! Download your card and share with your CA friends.</p>
+        <span>#Hojayega</span>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-amber" id="btn-download">Download Card (PNG)</button>
+        <a class="btn btn-wa" id="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+        <button type="button" class="btn btn-primary" id="btn-copy">Copy Manifest Text</button>
+        <button type="button" class="btn btn-ghost" id="btn-reset">Try Another Name</button>
+      </div>
+
+      <div class="next-steps">
+        <div class="ns-title">What To Do Before Nov '26 Results (100% Free Tools)</div>
+        <div class="ns-grid">
+          <a class="ns-card" href="/domain-interest-test/">
+            <strong>CA Domain Interest Test &rarr;</strong>
+            <span>2-min quiz to find your Top 3 CA domains + free upskilling courses.</span>
+          </a>
+          <a class="ns-card" href="/cv-builder/">
+            <strong>ATS CV Builder &amp; AI Reviewer &rarr;</strong>
+            <span>Stage your 1-page fresher CV before 66th ICAI Campus starts.</span>
+          </a>
+          <a class="ns-card" href="/msc-ca-fresher-program/">
+            <strong>MSC CA Fresher Batch &rarr;</strong>
+            <span>Join the Nov '26 waitlist for campus, off-campus &amp; AI placement prep.</span>
+          </a>
+        </div>
+      </div>
+
+      <p class="watermark-foot">Mock Result Simulator by My Student Club (CA Padam Bhansali) · For manifestation only — official results publish strictly on icai.nic.in / caresults.icai.org.</p>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+(function () {
+  const PUBLIC_URL = 'https://www.mystudentclub.com/ca-result-simulator/';
+  const PAPERS = {
+    g1: [
+      { id: 'p1', name: 'Paper 1: Financial Reporting' },
+      { id: 'p2', name: 'Paper 2: Advanced Financial Management' },
+      { id: 'p3', name: 'Paper 3: Advanced Auditing, Assurance & Ethics' }
+    ],
+    g2: [
+      { id: 'p4', name: 'Paper 4: Direct Tax Laws & International Tax' },
+      { id: 'p5', name: 'Paper 5: Indirect Tax Laws' },
+      { id: 'p6', name: 'Paper 6: Integrated Business Solutions (IBS)' }
+    ]
+  };
+
+  let selectedGroup = 'both';
+  let selectedVibe = 'pass';
+  let lastResult = null;
+
+  const formView = document.getElementById('form-view');
+  const loaderView = document.getElementById('loader-view');
+  const resultView = document.getElementById('result-view');
+  const heroHeader = document.getElementById('hero-header');
+  const customBox = document.getElementById('custom-marks-box');
+  const nameInput = document.getElementById('cand-name');
+  const rollInput = document.getElementById('cand-roll');
+
+  // Optional ?name= prefill for sharing / live session links
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const preName = params.get('name');
+    if (preName) nameInput.value = preName.slice(0, 48);
+  } catch (_) {}
+
+  document.querySelectorAll('#group-seg .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#group-seg .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedGroup = btn.dataset.group;
+      updateCustomVisibility();
+    });
+  });
+
+  document.querySelectorAll('#vibe-seg .vibe-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#vibe-seg .vibe-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedVibe = btn.dataset.vibe;
+      customBox.classList.toggle('show', selectedVibe === 'custom');
+      updateCustomVisibility();
+    });
+  });
+
+  function updateCustomVisibility() {
+    document.querySelectorAll('.cm-item').forEach(el => {
+      const g = el.dataset.g;
+      const visible = selectedGroup === 'both' || (selectedGroup === 'g1' && g === '1') || (selectedGroup === 'g2' && g === '2');
+      el.style.display = visible ? 'block' : 'none';
+    });
+  }
+
+  function rand(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function cleanName(raw) {
+    let s = (raw || '').trim().replace(/^ca\.?\s+/i, '').replace(/\s+/g, ' ');
+    if (!s) s = 'Future Chartered Accountant';
+    return s.split(' ').map(w => w ? w[0].toUpperCase() + w.slice(1) : '').join(' ');
+  }
+
+  function genGroupMarks(vibe, ids) {
+    if (vibe === 'custom') {
+      const vals = ids.map(id => {
+        const el = document.getElementById('m-' + id);
+        let v = parseInt(el.value, 10);
+        if (isNaN(v) || v < 40) v = 50;
+        if (v > 99) v = 99;
+        return v;
+      });
+      const sum = vals.reduce((a, b) => a + b, 0);
+      if (sum < 150) {
+        const diff = 150 - sum;
+        vals[0] = Math.min(99, vals[0] + diff);
+      }
+      return vals;
+    }
+
+    const ranges = {
+      pass: [[56, 65], [52, 62], [49, 58]],
+      exemption: [[67, 76], [62, 71], [60, 68]],
+      rank: [[76, 86], [73, 83], [71, 80]]
+    }[vibe] || [[56, 65], [52, 62], [49, 58]];
+
+    const shuffled = [...ranges].sort(() => Math.random() - 0.5);
+    const marks = shuffled.map(([lo, hi]) => rand(lo, hi));
+    const total = marks.reduce((a, b) => a + b, 0);
+    if (total < 155) marks[0] += (155 - total);
+    return marks;
+  }
+
+  function buildGroupTable(title, papers, marks) {
+    const total = marks.reduce((a, b) => a + b, 0);
+    const rows = papers.map((p, idx) => {
+      const m = marks[idx];
+      const ex = m >= 60 ? '<span class="ex-badge">E</span>' : '';
+      return `<tr><td>${p.name}</td><td class="mark-cell">${m}${ex}</td></tr>`;
+    }).join('');
+    return `
+      <div class="grp-box">
+        <div class="grp-head">
+          <span>${title}</span>
+          <span class="grp-pass-tag">PASS</span>
+        </div>
+        <table class="res-tbl">
+          <thead><tr><th>Subject</th><th>Marks</th></tr></thead>
+          <tbody>
+            ${rows}
+            <tr class="total-row"><td>Group Total (Max 300)</td><td class="mark-cell">${total}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  document.getElementById('sim-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = cleanName(nameInput.value);
+    const roll = (rollInput.value || '').trim() || String(rand(310000, 699999));
+
+    const includeG1 = selectedGroup === 'both' || selectedGroup === 'g1';
+    const includeG2 = selectedGroup === 'both' || selectedGroup === 'g2';
+
+    const g1Marks = includeG1 ? genGroupMarks(selectedVibe, ['p1', 'p2', 'p3']) : null;
+    const g2Marks = includeG2 ? genGroupMarks(selectedVibe, ['p4', 'p5', 'p6']) : null;
+
+    const total = (g1Marks ? g1Marks.reduce((a, b) => a + b, 0) : 0) + (g2Marks ? g2Marks.reduce((a, b) => a + b, 0) : 0);
+    const maxMarks = (includeG1 ? 300 : 0) + (includeG2 ? 300 : 0);
+    const pct = ((total / maxMarks) * 100).toFixed(2);
+    const air = (selectedVibe === 'rank' && selectedGroup === 'both') ? rand(1, 38) : null;
+
+    lastResult = { name, roll, includeG1, includeG2, g1Marks, g2Marks, total, maxMarks, pct, air };
+
+    formView.style.display = 'none';
+    heroHeader.style.display = 'none';
+    document.getElementById('loader-name').textContent = `Opening Nov '26 Result for ${name}...`;
+    loaderView.classList.add('show');
+
+    setTimeout(() => {
+      loaderView.classList.remove('show');
+      renderResult(lastResult);
+      resultView.classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      launchConfetti();
+    }, 1050);
+  });
+
+  function renderResult(r) {
+    document.getElementById('res-ca-name').textContent = `CA ${r.name}`;
+    document.getElementById('meta-name').textContent = r.name.toUpperCase();
+    document.getElementById('meta-roll').textContent = r.roll;
+
+    const container = document.getElementById('marks-tables');
+    let html = '';
+    if (r.includeG1) html += buildGroupTable('Group I', PAPERS.g1, r.g1Marks);
+    if (r.includeG2) html += buildGroupTable('Group II', PAPERS.g2, r.g2Marks);
+    container.innerHTML = html;
+    container.classList.toggle('single', !(r.includeG1 && r.includeG2));
+
+    document.getElementById('gs-score').textContent = `${r.total} / ${r.maxMarks}`;
+    document.getElementById('gs-pct').textContent = `${r.pct}%`;
+
+    const groupText = r.includeG1 && r.includeG2 ? 'Both Groups Cleared' : (r.includeG1 ? 'Group I Cleared' : 'Group II Cleared');
+    document.getElementById('gs-note').textContent = `${groupText} · Ready to start 2027 as a Chartered Accountant`;
+
+    const rankEl = document.getElementById('rank-pill');
+    if (r.air) {
+      rankEl.textContent = `AIR ${r.air}`;
+      rankEl.classList.add('show');
+    } else {
+      rankEl.classList.remove('show');
+    }
+
+    const shareMsg = `I just manifested my CA Final Nov '26 PASS result — CA ${r.name} (${r.total}/${r.maxMarks}, ${r.pct}%${r.air ? ', AIR ' + r.air : ''})! Hojayega — starting the new year with CA.\n\nManifest yours here: ${PUBLIC_URL}`;
+    document.getElementById('btn-whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(shareMsg);
+  }
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    resultView.classList.remove('show');
+    heroHeader.style.display = 'block';
+    formView.style.display = 'block';
+    nameInput.value = '';
+    rollInput.value = '';
+    nameInput.focus();
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  document.getElementById('btn-copy').addEventListener('click', () => {
+    if (!lastResult) return;
+    const msg = `MANIFEST — CA ${lastResult.name} (${lastResult.total}/${lastResult.maxMarks}, ${lastResult.pct}%)! Starting the new year with CA. Hojayega! ${PUBLIC_URL}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).then(() => showToast('Manifest text copied!')).catch(() => showToast('Manifest ready to paste!'));
+    } else {
+      showToast('Copied!');
+    }
+  });
+
+  document.getElementById('btn-download').addEventListener('click', () => {
+    if (!lastResult) return;
+    const r = lastResult;
+    const c = document.createElement('canvas');
+    c.width = 1080;
+    c.height = 1920;
+    const ctx = c.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+    grad.addColorStop(0, '#162755');
+    grad.addColorStop(0.55, '#0E1A3C');
+    grad.addColorStop(1, '#09122B');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    ctx.strokeStyle = 'rgba(242, 169, 59, 0.14)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(920, 260, 280, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(140, 1660, 320, 0, Math.PI * 2); ctx.stroke();
+
+    roundRect(ctx, 210, 140, 660, 62, 31, 'rgba(242,169,59,0.16)', '#F2A93B');
+    ctx.fillStyle = '#FBD38D';
+    ctx.font = '700 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('MOCK RESULT MANIFESTATION · NOV 2026', 540, 180);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 54px Georgia, Cambria, serif';
+    ctx.fillText('Starting the New Year', 540, 310);
+    ctx.fillStyle = '#F2A93B';
+    ctx.fillText('with the CA Prefix', 540, 380);
+
+    roundRect(ctx, 90, 450, 900, 960, 34, '#FFFFFF', null);
+    roundRectTop(ctx, 90, 450, 900, 210, 34, '#0E1A3C');
+
+    ctx.fillStyle = '#F2A93B';
+    ctx.font = '800 23px -apple-system, sans-serif';
+    ctx.fillText('CA FINAL EXAMINATION · NOVEMBER 2026', 540, 512);
+
+    ctx.fillStyle = '#FFFFFF';
+    const nameFont = r.name.length > 20 ? 46 : 58;
+    ctx.font = `700 ${nameFont}px Georgia, Cambria, serif`;
+    ctx.fillText(`CA ${r.name}`, 540, 585);
+
+    ctx.fillStyle = '#B8C6EC';
+    ctx.font = '600 24px -apple-system, sans-serif';
+    ctx.fillText(`Roll No: ${r.roll}   |   New Scheme`, 540, 634);
+
+    roundRect(ctx, 150, 700, 780, 108, 20, '#E7F7EF', '#8ED8B5');
+    ctx.fillStyle = '#0F7B4E';
+    ctx.font = '900 44px -apple-system, sans-serif';
+    ctx.fillText('RESULT: SUCCESSFUL (PASS)', 540, 770);
+
+    ctx.fillStyle = '#0E1A3C';
+    ctx.font = '700 72px Georgia, Cambria, serif';
+    ctx.fillText(`${r.total} / ${r.maxMarks}`, 540, 920);
+    ctx.fillStyle = '#0F7B4E';
+    ctx.font = '800 36px -apple-system, sans-serif';
+    const subScore = r.air ? `${r.pct}%   •   ALL INDIA RANK ${r.air}` : `${r.pct}%   •   ${r.includeG1 && r.includeG2 ? 'BOTH GROUPS CLEARED' : 'CLEARED'}`;
+    ctx.fillText(subScore, 540, 978);
+
+    const lines = [];
+    if (r.includeG1) PAPERS.g1.forEach((p, i) => lines.push([p.name.replace(/^Paper \d: /, ''), r.g1Marks[i]]));
+    if (r.includeG2) PAPERS.g2.forEach((p, i) => lines.push([p.name.replace(/^Paper \d: /, ''), r.g2Marks[i]]));
+
+    let y = 1045;
+    lines.forEach(([subj, mark]) => {
+      roundRect(ctx, 150, y - 34, 780, 48, 10, '#F6F8FC', null);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1C2A4D';
+      ctx.font = '600 24px -apple-system, sans-serif';
+      ctx.fillText(subj, 178, y - 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0E1A3C';
+      ctx.font = '800 26px -apple-system, sans-serif';
+      ctx.fillText(mark >= 60 ? `${mark} (E)` : `${mark}`, 902, y - 1);
+      y += 56;
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#F2A93B';
+    ctx.font = 'italic 700 74px Georgia, Cambria, serif';
+    ctx.fillText('Hojayega.', 540, 1560);
+
+    ctx.fillStyle = '#E2E8F8';
+    ctx.font = '600 30px -apple-system, sans-serif';
+    ctx.fillText('You are starting the new year with CA.', 540, 1630);
+
+    ctx.fillStyle = '#97A8D6';
+    ctx.font = '700 26px -apple-system, sans-serif';
+    ctx.fillText('MY STUDENT CLUB   |   CA PADAM BHANSALI', 540, 1765);
+
+    ctx.fillStyle = '#6C7DAD';
+    ctx.font = '500 21px -apple-system, sans-serif';
+    ctx.fillText('Mock Manifestation Card · Not an official ICAI document · mystudentclub.com/ca-result-simulator', 540, 1825);
+
+    const a = document.createElement('a');
+    a.download = `CA-${r.name.replace(/\s+/g, '-')}-Nov26-Manifest.png`;
+    a.href = c.toDataURL('image/png');
+    a.click();
+    showToast('Manifest Card PNG downloaded!');
+  });
+
+  function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+
+  function roundRectTop(ctx, x, y, w, h, r, fill) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.lineTo(x, y + r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ['#F2A93B', '#10B981', '#FFFFFF', '#60A5FA', '#FBBF24', '#34D399'];
+    const pieces = Array.from({ length: 130 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 260,
+      w: 7 + Math.random() * 7,
+      h: 4 + Math.random() * 5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4.5,
+      vy: 3.2 + Math.random() * 4.2,
+      rot: Math.random() * 360,
+      vrot: (Math.random() - 0.5) * 10
+    }));
+
+    let frame = 0;
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      frame++;
+      if (frame < 165) {
+        requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    tick();
+  }
+})();
+</script>
+</body>
+</html>
