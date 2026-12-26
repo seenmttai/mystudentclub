@@ -23,7 +23,7 @@ const GROUPS = [
   { kind: 'general', title: 'MSCIT <b>students</b>', url: 'https://chat.whatsapp.com/Zyxwvu0987654321?mode=gi_t' },
 ];
 
-function page({ session = { access_token: 'tok', user: USER }, status = OPEN, verify, profileName = 'Asha Verma', insights = null, saveError = null } = {}) {
+function page({ session = { access_token: 'tok', user: USER }, status = OPEN, verify, profileName = 'Asha Verma', insights = null, saveError = null, firms = [] } = {}) {
   const dom = new JSDOM(fs.readFileSync(path.join(root, 'offer-groups.html'), 'utf8'), { url: 'https://www.mystudentclub.com/offer-groups', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   const sent = [];
@@ -34,6 +34,7 @@ function page({ session = { access_token: 'tok', user: USER }, status = OPEN, ve
     auth: { getSession: async () => ({ data: { session } }) },
     rpc: async (fn, args) => {
       if (fn === 'my_offer_status') return { data: status, error: null };
+      if (fn === 'search_firms') return { data: firms, error: null };
       if (fn === 'my_offer_insights') return { data: insights, error: null };
       if (fn === 'save_offer_insights') { saved.push(args); return saveError ? { data: null, error: { message: saveError } } : { data: { ok: true }, error: null }; }
       return { data: null, error: { message: 'nope' } };
@@ -140,7 +141,8 @@ test('form: required fields, domain list per category, MSC spellings, name prefi
   await until(() => t.doc.getElementById('og-company'));
   assert.equal(t.doc.getElementById('og-name').value, 'Asha Verma');
   assert.equal(t.doc.getElementById('og-domain').disabled, true);
-  assert.equal(t.doc.querySelectorAll('#og-company-list option').length, companies.companies.length);
+  assert.equal(t.doc.getElementById('og-company').getAttribute('role'), 'combobox');
+  assert.ok(t.doc.getElementById('og-company-list').hidden, 'the list opens as they type');
   submit(t);
   const errors = [...t.doc.querySelectorAll('.og-field-error')].map((e) => e.textContent).filter(Boolean);
   assert.deepEqual(errors, ['Choose what you are joining as.', 'Enter the company or firm name.', 'Enter the city you will work in.', 'Choose your domain.', 'Enter your joining date.', 'Upload your offer letter.']);
@@ -461,7 +463,7 @@ test('admin: the company is saved in the MSC spelling and the "Saved" message st
   };
   const rootEl = w.document.getElementById('aog-app');
   w.MSCAdminOfferGroups.init({ root: rootEl, client, prompt: () => '', confirm: () => true });
-  await until(() => w.document.getElementById('aog-companies'));
+  await until(() => rootEl.querySelector('.aog-tab'));
   [...rootEl.querySelectorAll('.aog-tab')].find((b) => b.textContent.startsWith('Group links')).click();
   await until(() => rootEl.querySelector('.aog-toolbar .aog-btn-ok'));
   w.HTMLElement.prototype.scrollIntoView = () => {};
@@ -476,4 +478,100 @@ test('admin: the company is saved in the MSC spelling and the "Saved" message st
   await until(() => calls.filter((c) => c[0] === 'admin_offer_groups').length === 2);
   await wait(20);
   assert.match(rootEl.querySelector('.aog-status').textContent, /^Saved\./);
+});
+
+test('the company list: names, old names, legal names and CA firms; one row per company', () => {
+  assert.deepEqual(core.matchCompanies('walker chan', companies, []), ['Grant Thornton Bharat']);
+  assert.equal(core.matchCompanies('delo', companies, [])[0], 'Deloitte');
+  assert.deepEqual(core.matchCompanies('mehta', companies, ['K.C. Mehta & Co LLP', 'S S Kothari Mehta & Co. LLP', 'S.S. Kothari Mehta & Co LLP']), ['K.C. Mehta & Co LLP', 'S S Kothari Mehta & Co. LLP']);
+  assert.equal(core.listedCompany('mehta associates', companies, ['Mehta & Associates']), 'Mehta & Associates');
+  assert.equal(core.listedCompany('Mehta Assocates', companies, ['Mehta & Associates']), '');
+  assert.deepEqual(core.matchCompanies('d', companies, []), [], 'two letters first');
+});
+
+const type = (t, value) => {
+  const input = t.doc.getElementById('og-company');
+  input.focus();
+  input.value = value;
+  input.dispatchEvent(new t.w.Event('input', { bubbles: true }));
+};
+const options = (t) => [...t.doc.querySelectorAll('#og-company-list [role=option]')].map((li) => li.textContent);
+
+test('company dropdown: pick from the list, or add a company that is not there', async () => {
+  const t = page({ verify: { ok: true, status: 'review' } });
+  await until(() => t.doc.getElementById('og-company'));
+  type(t, 'walker');
+  assert.deepEqual(options(t), ['Grant Thornton Bharat', '+ Add "walker" as my company']);
+  t.doc.querySelector('#og-company-list [role=option]').click();
+  assert.equal(t.doc.getElementById('og-company').value, 'Grant Thornton Bharat');
+  assert.ok(t.doc.getElementById('og-company-list').hidden);
+
+  type(t, 'Zenith Advisors');
+  t.doc.getElementById('og-company').blur();
+  fill(t, { company: 'Zenith Advisors' });
+  pick(t);
+  await until(() => t.doc.querySelector('.og-thumb'));
+  submit(t);
+  assert.equal(t.doc.querySelector('[data-field="company"] .og-field-error').textContent, 'Pick your company from the list, or tap "+ Add" under it.');
+  assert.ok(!t.doc.querySelector('.og-modal'));
+
+  type(t, 'Zenith Advisors');
+  t.doc.querySelector('#og-company-list .og-suggest-add').click();
+  assert.equal(t.doc.querySelector('.og-new-company').hidden, false);
+  submit(t);
+  assert.match(t.doc.querySelector('.og-modal .og-summary').textContent, /Zenith Advisors/);
+});
+
+test('company dropdown: CA firms from the review portal search join the list; arrows and Enter pick', async () => {
+  const t = page({ firms: [{ id: '1', name: 'K.C. Mehta & Co LLP' }] });
+  await until(() => t.doc.getElementById('og-company'));
+  type(t, 'k.c. meh');
+  await until(() => options(t).includes('K.C. Mehta & Co LLP'));
+  const input = t.doc.getElementById('og-company');
+  const key = (k) => input.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  key('ArrowDown');
+  key('Enter');
+  assert.equal(input.value, 'K.C. Mehta & Co LLP');
+});
+
+test('admin: a company a student added is marked New, and can be approved or merged into a listed one', async () => {
+  const dom = new JSDOM(fs.readFileSync(path.join(root, 'admin-offer-groups.html'), 'utf8'), { url: 'https://www.mystudentclub.com/admin-offer-groups', runScripts: 'outside-only' });
+  const w = dom.window;
+  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = true;
+  w.MSC_OFFER_GROUPS_MANUAL = true;
+  w.fetch = async () => ({ ok: true, json: async () => companies });
+  w.eval(pageJs);
+  w.eval(adminJs);
+  const calls = [];
+  const row = (company) => ({ company, students: 1, latest: '2026-12-27T10:00:00Z', categories: [{ category: 'articleship', students: 1 }] });
+  const data = { is_super_admin: true, admin_offer_claims: [], admin_offer_missing_groups: [row('Mehta Assocates'), row('Wipro')], offer_company_list: ['Mehta & Associates'], admin_list_firms: [], admin_offer_company_merge: 1 };
+  const client = { auth: { getSession: async () => ({ data: { session: { user: { id: 'a' } } } }) }, rpc: async (fn, args) => { calls.push([fn, args]); return { data: data[fn] ?? null, error: null }; } };
+  const rootEl = w.document.getElementById('aog-app');
+  w.MSCAdminOfferGroups.init({ root: rootEl, client, prompt: () => 'Mehta Associates LLP', confirm: () => true });
+  await until(() => rootEl.querySelector('.aog-tab'));
+  [...rootEl.querySelectorAll('.aog-tab')].find((b) => b.textContent.startsWith('Missing groups')).click();
+  await until(() => rootEl.querySelector('.aog-table tbody tr'));
+  const rows = () => [...rootEl.querySelectorAll('.aog-table tbody tr')];
+  const button = (tr, label) => [...tr.querySelectorAll('button')].find((b) => b.textContent === label);
+  assert.match(rows()[0].textContent, /New/);
+  assert.ok(button(rows()[0], 'Approve'));
+  assert.doesNotMatch(rows()[1].textContent, /New/);
+  assert.ok(!button(rows()[1], 'Approve'));
+
+  button(rows()[0], 'Merge').click();
+  const form = rootEl.querySelector('.aog-form');
+  const to = form.querySelector('#aog-m-to');
+  to.value = 'Mehta Asso';
+  form.dispatchEvent(new w.Event('submit', { cancelable: true }));
+  assert.equal(form.querySelector('.aog-bad').textContent, 'Pick a company from the list.');
+  to.value = 'mehta and associates';
+  form.dispatchEvent(new w.Event('submit', { cancelable: true }));
+  await until(() => calls.some((c) => c[0] === 'admin_offer_company_merge'));
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.find((c) => c[0] === 'admin_offer_company_merge')[1])), { p_from: 'Mehta Assocates', p_to: 'Mehta & Associates' });
+  await until(() => /^Moved 1 student to "Mehta & Associates"/.test(rootEl.querySelector('.aog-status').textContent));
+
+  await until(() => rows().length === 2);
+  button(rows()[0], 'Approve').click();
+  await until(() => calls.some((c) => c[0] === 'admin_offer_company_approve'));
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.find((c) => c[0] === 'admin_offer_company_approve')[1])), { p_company: 'Mehta Assocates', p_name: 'Mehta Associates LLP' });
 });

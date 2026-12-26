@@ -7,6 +7,7 @@ const {PGlite}=require('@electric-sql/pglite');
 const migration=fs.readFileSync(path.join(__dirname,'../supabase/migrations/202610310001_offer_groups.sql'),'utf8');
 const insightsMigration=fs.readFileSync(path.join(__dirname,'../supabase/migrations/202611170001_offer_insights.sql'),'utf8');
 const mailsMigration=fs.readFileSync(path.join(__dirname,'../supabase/migrations/202612270001_offer_group_mails.sql'),'utf8');
+const companiesMigration=fs.readFileSync(path.join(__dirname,'../supabase/migrations/202612270002_offer_companies.sql'),'utf8');
 const A='20000000-0000-4000-8000-00000000000a',B='20000000-0000-4000-8000-00000000000b',ADMIN='20000000-0000-4000-8000-0000000000ad';
 const WA=code=>`https://chat.whatsapp.com/${code}`;
 let shared;
@@ -31,6 +32,8 @@ async function createDB({withPlacements=true}={}){
  await db.exec(insightsMigration); // idempotent
  await db.exec(mailsMigration);
  await db.exec(mailsMigration); // idempotent
+ await db.exec(companiesMigration);
+ await db.exec(companiesMigration); // idempotent
  return db;
 }
 async function as(db,role,user=''){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);await db.exec(`set role ${role}`);}
@@ -370,4 +373,44 @@ test('a deleted or switched-off group: its students are waiting again and are ma
  await addGroup(db,'industrial-training','Deloitte','DeloitteIt0000001');
  await db.query("delete from public.offer_groups where url like '%Deloitte000000002'");
  assert.deepEqual(await take(db),[],'still covered by the other group');
+});
+
+const admin=async(db,sql,args=[])=>{await as(db,'authenticated',ADMIN);try{return (await db.query(sql,args)).rows[0]?.x;}finally{await db.exec('reset role');}};
+const list=async(db,user=A)=>{await as(db,'authenticated',user);const r=(await db.query('select public.offer_company_list() x')).rows[0].x;await db.exec('reset role');return r;};
+
+test('approve puts a new company on the list with the corrected spelling; companies with a group are on it too',async()=>{
+ const db=await createDB();
+ await claim(db,A,{company:'Zenith Advisers'});
+ assert.deepEqual(await list(db),[]);
+ await admin(db,"select public.admin_offer_company_approve('Zenith Advisers','Zenith Advisors') x");
+ assert.deepEqual(await list(db),['Zenith Advisors']);
+ assert.equal((await status(db,A)).claim.company,'Zenith Advisors');
+ await addGroup(db,'all','Wipro','Wipro0000000001');
+ assert.deepEqual(await list(db),['Wipro','Zenith Advisors']);
+});
+
+test('merge moves the students, who get the right group and its mail',async()=>{
+ const db=await createDB();
+ await claim(db,A,{company:'Mehta Assocates'});
+ await claim(db,B,{company:'Mehta Assocates',status:'review'});
+ await admin(db,"select public.admin_offer_company_approve('Mehta Assocates','Mehta Assocates') x");
+ await addGroup(db,'all','Mehta & Associates','Mehta0000000001');
+ assert.deepEqual(await take(db),[]);
+ assert.equal(await admin(db,"select public.admin_offer_company_merge('Mehta Assocates','Mehta & Associates') x"),2);
+ assert.deepEqual(await list(db),['Mehta & Associates'],'the typo is off the list');
+ assert.equal((await status(db,A)).has_company_group,true);
+ assert.deepEqual((await take(db)).map(d=>[d.email,d.company,d.kind]),[['a@example.test','Mehta & Associates','ready']]);
+ const p=(await db.query('select company from public.placements')).rows.map(r=>r.company);
+ assert.ok(!p.includes('Mehta Assocates'));
+});
+
+test('only admins approve or merge; signed-out visitors cannot read the list',async()=>{
+ const db=await createDB();
+ await as(db,'authenticated',A);
+ await assert.rejects(db.query("select public.admin_offer_company_merge('a b','c d')"),/super admins/);
+ await assert.rejects(db.query("select public.admin_offer_company_approve('a b','a b')"),/super admins/);
+ await assert.rejects(db.query('select * from public.offer_companies'),/permission denied/);
+ await as(db,'anon');await assert.rejects(db.query('select public.offer_company_list()'),/permission denied/);
+ await db.exec('reset role');
+ await assert.rejects(admin(db,"select public.admin_offer_company_merge('','Wipro') x"),/both company names/);
 });

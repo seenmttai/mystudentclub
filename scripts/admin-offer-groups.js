@@ -54,7 +54,12 @@
         var client = o.client || global.supabaseClient || (typeof global.getSupabaseClient === 'function' ? global.getSupabaseClient() : null);
         var ask = o.prompt || function (q, d) { return global.prompt(q, d); };
         var confirmBox = o.confirm || function (q) { return global.confirm(q); };
-        var state = { tab: 'review', companies: [], counts: {} };
+        var state = { tab: 'review', data: null, approved: [], firms: [], counts: {} };
+        var og = global.MSCOfferGroups; // offer-groups.js: the company dropdown and its spelling rules
+        var companyLists = function () { return [state.data, state.approved.concat(state.firms)]; };
+        var listed = function (name) { var l = companyLists(); return og ? og.listedCompany(name, l[0], l[1]) : name; };
+        var sameCompany = function (a, b) { return og ? og.companyKey(a) === og.companyKey(b) : a === b; };
+        var withDropdown = function (input, addLabel, onPick) { return og ? og.companyPicker(input, { lists: companyLists, addLabel: addLabel, onPick: onPick }) : input; };
         var status = el('p', { class: 'aog-status', role: 'status' });
         var body = el('div', { class: 'aog-body' });
         var tabs = el('nav', { class: 'aog-tabs', 'aria-label': 'Sections' });
@@ -187,7 +192,7 @@
 
         function groupForm(g, done) {
             var category = el('select', { id: 'aog-g-cat', required: '' }, Object.keys(CATEGORY_LABELS).map(function (k) { return el('option', { value: k, text: CATEGORY_LABELS[k] }); }));
-            var company = el('input', { id: 'aog-g-company', list: 'aog-companies', placeholder: 'Blank = not company-specific', maxlength: '80' });
+            var company = el('input', { id: 'aog-g-company', placeholder: 'Blank = not company-specific', maxlength: '80' });
             var city = el('input', { id: 'aog-g-city', placeholder: 'Leave blank: one group for every city', maxlength: '60' });
             var title = el('input', { id: 'aog-g-title', required: '', maxlength: '80', placeholder: 'e.g. MSC · Deloitte Gurgaon (IT 2026)' });
             var url = el('input', { id: 'aog-g-url', required: '', type: 'url', placeholder: 'https://chat.whatsapp.com/…' });
@@ -198,15 +203,15 @@
             title.value = (g && g.title) || '';
             url.value = (g && g.url) || '';
             active.checked = !g || g.active !== false;
-            // The same MSC spelling students are grouped under ("Grant Thornton" → "Grant Thornton Bharat").
-            var snap = function () { return global.MSCOfferGroups ? global.MSCOfferGroups.snapCompany(company.value, state.data) : company.value.trim(); };
-            company.addEventListener('blur', function () { company.value = snap(); });
+            // Picked from the dropdown, so a typo cannot split a company's students from their group.
+            var added = (g && g.company) || '';
+            var companyBox = withDropdown(company, function (q) { return '+ Use "' + q + '" as a new company'; }, function (name, isNew) { if (isNew) added = name; });
             var err = el('p', { class: 'aog-bad', role: 'alert' });
             var form = el('form', { class: 'aog-form' }, [
                 el('h3', { text: g && g.id ? 'Edit group' : 'Add a group' }),
                 el('div', { class: 'aog-form-grid' }, [
                     el('label', { for: 'aog-g-cat' }, [document.createTextNode('Category'), category]),
-                    el('label', { for: 'aog-g-company' }, [document.createTextNode('Company'), company]),
+                    el('div', { class: 'aog-field' }, [el('label', { for: 'aog-g-company', text: 'Company' }), companyBox]),
                     el('label', { for: 'aog-g-city' }, [document.createTextNode('City'), city]),
                     el('label', { for: 'aog-g-title' }, [document.createTextNode('Name students see'), title]),
                     el('label', { for: 'aog-g-url', class: 'aog-wide' }, [document.createTextNode('WhatsApp invite link'), url])
@@ -225,8 +230,12 @@
                 var link = url.value.trim().replace(/\/+$/, '');
                 if (!LINK.test(link)) { err.textContent = 'Use a WhatsApp invite link like https://chat.whatsapp.com/AbCdEf1234567890'; url.focus(); return; }
                 if (title.value.trim().length < 2) { err.textContent = 'Give the group a name.'; title.focus(); return; }
+                var typed = company.value.trim();
+                var picked = typed && (listed(typed) || (added && sameCompany(typed, added) ? typed : ''));
+                if (typed && !picked) { err.textContent = 'Pick the company from the list, or tap "+ Use" under it.'; company.focus(); return; }
                 try {
-                    await rpc('admin_offer_group_save', { p_id: (g && g.id) || null, p_category: category.value, p_company: snap() || null, p_city: city.value.trim() || null, p_title: title.value.trim(), p_url: link, p_active: active.checked });
+                    await rpc('admin_offer_group_save', { p_id: (g && g.id) || null, p_category: category.value, p_company: picked || null, p_city: city.value.trim() || null, p_title: title.value.trim(), p_url: link, p_active: active.checked });
+                    await loadApproved();
                     done('Saved. Students who match see it straight away; anyone waiting is emailed within 10 minutes.');
                 } catch (e2) { err.textContent = e2.message; }
             });
@@ -267,20 +276,80 @@
             if (prefill) openForm(prefill);
         }
 
+        async function loadApproved() {
+            try { state.approved = (await rpc('offer_company_list')) || []; } catch (_) { /* the dropdown still has the MSC names */ }
+        }
+
+        /** Everything the dropdown offers, loaded before the first tab so "New" is right. */
+        async function loadCompanies() {
+            await Promise.all([
+                loadApproved(),
+                rpc('admin_list_firms').then(function (f) { state.firms = (f || []).map(function (x) { return x.name; }); }).catch(function () { /* fewer suggestions */ }),
+                typeof fetch === 'function' ? fetch('/assets/data/offer-companies.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { state.data = d; }).catch(function () { /* fewer suggestions */ }) : null
+            ]);
+        }
+
+        /** Move a company's students into a listed one: a typo, or an old name. */
+        function mergeForm(r, holder) {
+            var to = el('input', { id: 'aog-m-to', maxlength: '80', placeholder: 'Start typing the right company' });
+            var err = el('p', { class: 'aog-bad', role: 'alert' });
+            var form = el('form', { class: 'aog-form' }, [
+                el('h3', { text: 'Merge "' + r.company + '" into another company' }),
+                el('p', { class: 'aog-muted aog-small', text: r.students + (r.students === 1 ? ' student moves to the company you pick and gets its group.' : ' students move to the company you pick and get its group.') }),
+                el('div', { class: 'aog-field' }, [el('label', { for: 'aog-m-to', text: 'Right company' }), withDropdown(to)]),
+                err,
+                el('div', { class: 'aog-actions' }, [
+                    el('button', { type: 'submit', class: 'aog-btn aog-btn-ok', text: 'Move students' }),
+                    el('button', { type: 'button', class: 'aog-btn', text: 'Cancel', onclick: function () { holder.replaceChildren(); } })
+                ])
+            ]);
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                var target = listed(to.value.trim());
+                if (!target) { err.textContent = 'Pick a company from the list.'; to.focus(); return; }
+                if (sameCompany(target, r.company)) { err.textContent = 'That is the same company.'; to.focus(); return; }
+                if (!confirmBox('Move "' + r.company + '" into "' + target + '"?')) return;
+                try {
+                    var moved = await rpc('admin_offer_company_merge', { p_from: r.company, p_to: target });
+                    await loadApproved();
+                    show('Moved ' + moved + (moved === 1 ? ' student' : ' students') + ' to "' + target + '". If it has a group, they are emailed within 10 minutes.');
+                } catch (e2) { err.textContent = e2.message; }
+            });
+            return form;
+        }
+
+        async function approveCompany(r) {
+            var name = ask('Approve as a new company. Spelling students will see:', r.company);
+            if (name === null || name.trim().length < 2) return;
+            try {
+                await rpc('admin_offer_company_approve', { p_company: r.company, p_name: name.trim() });
+                await loadApproved();
+                show('"' + name.trim() + '" is now in the company dropdown.');
+            } catch (e) { say(e.message, true); }
+        }
+
         async function showMissing() {
             var rows = await rpc('admin_offer_missing_groups');
             state.counts.missing = rows.length;
             renderTabs();
             if (!rows.length) { body.append(el('p', { class: 'aog-muted', text: 'Every verified student has a company group. 🎉' })); return; }
             var joining = function (r) { return r.categories.map(function (c) { return (CATEGORY_LABELS[c.category] || c.category) + ' ' + c.students; }).join(', '); };
-            body.append(el('p', { class: 'aog-muted', text: 'Verified students whose company has no group yet. Once about 5 are waiting, make the WhatsApp group and add its link here: they are emailed to come and join.' }),
+            var mergeHolder = el('div', {});
+            body.append(el('p', { class: 'aog-muted', text: 'Verified students whose company has no group yet. Once about 5 are waiting, make the WhatsApp group and add its link here: they are emailed to come and join. "New" means a student added a company that is on no list: approve it, or merge it into the right one.' }),
+                mergeHolder,
                 el('table', { class: 'aog-table' }, [
                     el('thead', {}, [el('tr', {}, ['Company', 'Waiting', 'Joining as', 'Latest', ''].map(function (h) { return el('th', { text: h }); }))]),
                     el('tbody', {}, rows.map(function (r) {
-                        return el('tr', {}, [el('td', { text: r.company }), el('td', { text: String(r.students) }), el('td', { text: joining(r) }), el('td', { text: date(r.latest) }),
-                            el('td', {}, [el('button', { type: 'button', class: 'aog-btn aog-btn-sm aog-btn-ok', text: 'Add group', onclick: function () {
+                        var isNew = !listed(r.company);
+                        return el('tr', {}, [el('td', {}, [document.createTextNode(r.company), isNew ? chip('New', 'amber') : null]), el('td', { text: String(r.students) }), el('td', { text: joining(r) }), el('td', { text: date(r.latest) }),
+                            el('td', { class: 'aog-row-actions' }, [el('button', { type: 'button', class: 'aog-btn aog-btn-sm aog-btn-ok', text: 'Add group', onclick: function () {
                                 state.tab = 'groups'; renderTabs(); body.replaceChildren();
                                 showGroups({ category: r.categories.length === 1 ? r.categories[0].category : 'all', company: r.company, city: '', title: 'MSC · ' + r.company, active: true }).catch(function (e) { say(e.message, true); });
+                            } }),
+                            isNew ? el('button', { type: 'button', class: 'aog-btn aog-btn-sm', text: 'Approve', onclick: function () { approveCompany(r); } }) : null,
+                            el('button', { type: 'button', class: 'aog-btn aog-btn-sm', text: 'Merge', onclick: function () {
+                                mergeHolder.replaceChildren(mergeForm(r, mergeHolder));
+                                if (mergeHolder.scrollIntoView) mergeHolder.scrollIntoView({ block: 'nearest' });
                             } })])]);
                     }))
                 ]));
@@ -372,13 +441,7 @@
             var admin = await client.rpc('is_super_admin');
             if (admin.error || !admin.data) { root.replaceChildren(el('p', { class: 'aog-bad', text: 'This page is only for MSC super admins.' })); return; }
             root.replaceChildren(tabs, status, body);
-            if (!state.data && typeof fetch === 'function') {
-                fetch('/assets/data/offer-companies.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-                    if (!d) return;
-                    state.data = d;
-                    document.body.append(el('datalist', { id: 'aog-companies' }, d.companies.map(function (n) { return el('option', { value: n }); })));
-                }).catch(function () { /* suggestions are optional */ });
-            }
+            await loadCompanies();
             try { state.counts.missing = (await rpc('admin_offer_missing_groups')).length; } catch (_) { /* shown when the tab opens */ }
             show();
         }

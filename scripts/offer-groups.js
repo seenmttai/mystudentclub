@@ -2,6 +2,10 @@
  * /offer-groups: a signed-in student shares their offer letter once and, when it is verified, gets the WhatsApp
  * group for their company. With no company group yet, the offer-verify Worker emails them when one is added.
  *
+ * The company is picked from a type-and-pick list: MSC's names (and their old or legal spellings), names the team has
+ * approved (RPC offer_company_list) and the CA firms of the review portal (RPC search_firms). A company on none of them
+ * can be added by the student; the team approves or merges it on /admin-offer-groups, without holding the student.
+ *
  * Status comes from the Supabase RPC my_offer_status() (migration 202610310001_offer_groups.sql). The letter goes to
  * the offer-verify Worker:
  *   POST https://offer.mystudentclub.com/verify   Authorization: Bearer <Supabase access token>
@@ -82,6 +86,53 @@
         return data.cityAliases[aliasKey(text)] || text;
     }
 
+    var SUFFIX = /\s+(private limited|pvt ?ltd|pvt limited|private ltd|limited|ltd|llp|inc|incorporated|plc|company|co)$/;
+    var nameWords = function (s) { return aliasKey(s).replace(/\band\b/g, ' ').replace(/\s+/g, ' ').trim(); };
+
+    /** Same rules as SQL offer_company_key(): two spellings with one key are one company. */
+    function companyKey(name) {
+        var s = nameWords(name);
+        for (var i = 0; i < 3 && SUFFIX.test(s); i++) s = s.replace(SUFFIX, '');
+        return s;
+    }
+
+    /** The listed spelling of a company, or '' when it is on no list. `extra`: approved names and CA firms. */
+    function listedCompany(value, data, extra) {
+        var key = companyKey(snapCompany(value, data));
+        var all = ((data && data.companies) || []).concat(extra || []);
+        for (var i = 0; key && i < all.length; i++) if (companyKey(all[i]) === key) return all[i];
+        return '';
+    }
+
+    /** Up to 8 listed companies for what is typed, best first. Old and legal spellings find the MSC name. */
+    function matchCompanies(query, data, extra) {
+        var typed = nameWords(query);
+        if (typed.length < 2) return [];
+        var parts = typed.split(' ');
+        var exact = companyKey(snapCompany(query, data));
+        var hit = function (text) {
+            var words = nameWords(text).split(' ');
+            return parts.every(function (p) { return words.some(function (w) { return w.indexOf(p) === 0; }); });
+        };
+        var found = {};
+        var add = function (name, score) {
+            var key = companyKey(name);
+            if (!key) return;
+            if (key === exact) score = 0;
+            if (!found[key]) found[key] = { name: name, score: score };
+            else if (score < found[key].score) found[key].score = score;
+        };
+        ((data && data.companies) || []).concat(extra || []).forEach(function (raw) {
+            var name = snapCompany(raw, data);
+            if (companyKey(name) === exact) add(name, 0);
+            else if (hit(name) || hit(raw)) add(name, nameWords(name).indexOf(typed) === 0 ? 1 : 2);
+        });
+        Object.keys((data && data.aliases) || {}).forEach(function (alias) { if (hit(alias)) add(data.aliases[alias], 3); });
+        return Object.keys(found).map(function (k) { return found[k]; })
+            .sort(function (a, b) { return a.score - b.score || a.name.length - b.name.length || a.name.localeCompare(b.name); })
+            .slice(0, 8).map(function (f) { return f.name; });
+    }
+
     function safeGroups(groups) {
         return (Array.isArray(groups) ? groups : []).filter(function (g) { return g && GROUP_LINK.test(String(g.url || '')); });
     }
@@ -116,6 +167,95 @@
 
     function canvasToBase64(canvas) {
         return canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+    }
+
+    // ---- the company dropdown ----
+
+    /**
+     * Type-and-pick under a company input. o.lists() → [offer-companies.json, other listed names]; o.search(q) may fetch
+     * more names; o.addLabel(q) words the "add as new" row (leave it out to offer listed names only); o.onPick(name,
+     * isNew) hears every change. Returns the element to place where the input would go.
+     */
+    function companyPicker(input, o) {
+        var list = el('ul', { class: 'og-suggest', id: input.id + '-list', role: 'listbox', hidden: '' });
+        var rows = [];
+        var active = -1;
+        var focused = false;
+        var timer = null;
+        input.setAttribute('role', 'combobox');
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('aria-autocomplete', 'list');
+        input.setAttribute('aria-controls', list.id);
+        input.setAttribute('aria-expanded', 'false');
+        var picked = o.onPick || function () {};
+        var typed = function () { return input.value.replace(/\s+/g, ' ').trim(); };
+
+        function close() {
+            list.hidden = true;
+            active = -1;
+            input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
+        }
+        function choose(row) {
+            input.value = row.name.slice(0, 80);
+            close();
+            picked(input.value, !!row.isNew);
+        }
+        function highlight() {
+            Array.prototype.forEach.call(list.children, function (li, i) { li.setAttribute('aria-selected', String(i === active)); });
+            if (active < 0) return;
+            input.setAttribute('aria-activedescendant', list.children[active].id);
+            if (list.children[active].scrollIntoView) list.children[active].scrollIntoView({ block: 'nearest' });
+        }
+        function render() {
+            var q = typed();
+            var lists = o.lists();
+            rows = matchCompanies(q, lists[0], lists[1]).map(function (name) { return { name: name }; });
+            if (o.addLabel && q.length >= 2 && !listedCompany(q, lists[0], lists[1])) rows.push({ name: q, isNew: true });
+            list.replaceChildren.apply(list, rows.map(function (row, i) {
+                var li = el('li', { id: list.id + '-' + i, role: 'option', class: row.isNew ? 'og-suggest-add' : '', text: row.isNew ? o.addLabel(row.name) : row.name });
+                li.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep the input focused
+                li.addEventListener('click', function () { choose(row); });
+                return li;
+            }));
+            list.hidden = !rows.length;
+            input.setAttribute('aria-expanded', String(!!rows.length));
+            active = -1;
+        }
+
+        input.addEventListener('focus', function () { focused = true; if (typed().length >= 2) render(); });
+        input.addEventListener('input', function () {
+            focused = true;
+            picked('', false);
+            render();
+            clearTimeout(timer);
+            var q = typed();
+            if (o.search && q.length >= 2) timer = setTimeout(function () {
+                o.search(q).then(function () { if (focused && typed() === q) render(); });
+            }, 250);
+        });
+        input.addEventListener('keydown', function (e) {
+            if (list.hidden) return;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                active = e.key === 'ArrowDown' ? (active + 1) % rows.length : (active > 0 ? active : rows.length) - 1;
+                highlight();
+            } else if (e.key === 'Enter' && active >= 0) {
+                e.preventDefault();
+                choose(rows[active]);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                close();
+            }
+        });
+        input.addEventListener('blur', function () {
+            focused = false;
+            close();
+            var lists = o.lists();
+            var name = listedCompany(input.value, lists[0], lists[1]);
+            if (name) { input.value = name; picked(name, false); }
+        });
+        return el('div', { class: 'og-combo' }, [input, list]);
     }
 
     // ---- "help the next student" ----
@@ -223,7 +363,7 @@
         var verifyUrl = o.verifyUrl || global.MSC_OFFER_VERIFY_URL || VERIFY_URL;
         var prepare = o.prepareFile || prepareFile;
         var now = o.now || function () { return new Date(); };
-        var state = { session: null, data: null, domains: {}, prepared: null, file: null, password: '', busy: false, values: {}, answers: null };
+        var state = { session: null, data: null, domains: {}, prepared: null, file: null, password: '', busy: false, values: {}, answers: null, approved: [], firms: [] };
 
         function client() {
             if (o.client) return o.client;
@@ -295,9 +435,22 @@
 
         // ---- the form ----
 
-        function field(label, input, hint, id) {
+        var companyLists = function () { return [state.data, state.approved.concat(state.firms)]; };
+        var listed = function (name) { var l = companyLists(); return listedCompany(name, l[0], l[1]); };
+        var isAdded = function (name) { return !!state.values.added && companyKey(name) === state.values.added; };
+
+        /** More CA firms for the dropdown, from the review portal's search. Failures just leave the list shorter. */
+        function searchFirms(q) {
+            var c = client();
+            if (!c) return Promise.resolve();
+            return Promise.resolve(c.rpc('search_firms', { q: q })).then(function (r) {
+                (r && Array.isArray(r.data) ? r.data : []).forEach(function (f) { if (f && f.name && state.firms.indexOf(f.name) < 0) state.firms.push(f.name); });
+            }, function () {});
+        }
+
+        function field(label, input, hint, id, control) {
             return el('div', { class: 'og-field', 'data-field': id }, [
-                el('label', { for: input.id, text: label }), input, hint ? el('p', { class: 'og-hint', text: hint }) : null,
+                el('label', { for: input.id, text: label }), control || input, hint ? el('p', { class: 'og-hint', text: hint }) : null,
                 el('p', { class: 'og-field-error', id: input.id + '-error', role: 'alert' })
             ]);
         }
@@ -310,7 +463,7 @@
                 if (v.category === c.id) input.checked = true;
                 return el('label', { class: 'og-chip', for: id }, [input, el('span', { text: c.label })]);
             }));
-            var company = el('input', { id: 'og-company', name: 'company', type: 'text', autocomplete: 'organization', list: 'og-company-list', maxlength: '80', placeholder: 'e.g. Deloitte, EY, HDFC Bank', required: '' });
+            var company = el('input', { id: 'og-company', name: 'company', type: 'text', maxlength: '80', placeholder: 'Start typing, then pick it', required: '' });
             var city = el('input', { id: 'og-city', name: 'city', type: 'text', autocomplete: 'address-level2', list: 'og-city-list', maxlength: '60', placeholder: 'e.g. Mumbai', required: '' });
             var domain = el('select', { id: 'og-domain', name: 'domain' });
             var date = el('input', { id: 'og-date', name: 'joining_date', type: 'date', required: '', min: addDays(todayIso(now()), -400), max: addDays(todayIso(now()), 550) });
@@ -320,9 +473,16 @@
             date.value = v.joining_date || '';
             name.value = v.name || '';
 
-            var companyList = el('datalist', { id: 'og-company-list' }, ((state.data && state.data.companies) || []).map(function (n) { return el('option', { value: n }); }));
+            var newHint = el('p', { class: 'og-hint og-new-company', text: 'New company: our team will check the name. Your letter is verified as usual.', hidden: '' });
+            var showNewHint = function () { newHint.hidden = !isAdded(company.value); };
+            var companyBox = companyPicker(company, {
+                lists: companyLists,
+                search: searchFirms,
+                addLabel: function (q) { return '+ Add "' + q + '" as my company'; },
+                onPick: function (name, isNew) { if (isNew) v.added = companyKey(name); showNewHint(); }
+            });
+            showNewHint();
             var cityList = el('datalist', { id: 'og-city-list' }, ((state.data && state.data.cities) || []).map(function (n) { return el('option', { value: n }); }));
-            company.addEventListener('blur', function () { company.value = snapCompany(company.value, state.data); });
             city.addEventListener('blur', function () { city.value = snapCity(city.value, state.data); });
 
             function fillDomains() {
@@ -409,13 +569,13 @@
                 notice || null,
                 el('div', { class: 'og-field', 'data-field': 'category' }, [el('span', { class: 'og-label', id: 'og-cat-label', text: 'You are joining as' }), chips, el('p', { class: 'og-field-error', id: 'og-cat-error', role: 'alert' })]),
                 el('div', { class: 'og-grid' }, [
-                    field('Company or firm', company, null, 'company'),
+                    field('Company or firm', company, null, 'company', el('div', {}, [companyBox, newHint])),
                     field('City', city, null, 'city'),
                     field('Domain', domain, null, 'domain'),
                     field('Joining date', date, null, 'joining_date')
                 ]),
                 field('Your full name', name, 'As it is written on the offer letter.', 'name'),
-                companyList, cityList, fileWrap,
+                cityList, fileWrap,
                 submit
             ]);
             form.addEventListener('change', function (e) { if (e.target && e.target.name === 'category') { v.domain = ''; fillDomains(); } });
@@ -430,7 +590,7 @@
 
             function collect() {
                 v.category = checkedCategory();
-                v.company = snapCompany(company.value, state.data);
+                v.company = listed(company.value) || snapCompany(company.value, state.data);
                 v.city = snapCity(city.value, state.data);
                 v.domain = domain.value;
                 v.joining_date = date.value;
@@ -450,6 +610,7 @@
                 var errors = {};
                 if (!v.category) errors.category = 'Choose what you are joining as.';
                 if (v.company.length < 2) errors.company = 'Enter the company or firm name.';
+                else if (!listed(v.company) && !isAdded(v.company)) errors.company = 'Pick your company from the list, or tap "+ Add" under it.';
                 if (v.city.length < 2) errors.city = 'Enter the city you will work in.';
                 if (!v.domain) errors.domain = 'Choose your domain.';
                 if (!/^\d{4}-\d{2}-\d{2}$/.test(v.joining_date)) errors.joining_date = 'Enter your joining date.';
@@ -706,7 +867,8 @@
                 c.rpc('my_offer_status'),
                 state.answers ? null : Promise.resolve(c.rpc('my_offer_insights')).then(function (r) { return r; }, function () { return {}; }),
                 c.from('profiles').select('profile').eq('uuid', state.session.user.id).maybeSingle().then(function (r) { return r; }, function () { return {}; }),
-                state.data ? null : loadData()
+                state.data ? null : loadData(),
+                Promise.resolve(c.rpc('offer_company_list')).then(function (r) { if (r && Array.isArray(r.data)) state.approved = r.data; }, function () {})
             ]);
             var status = results[0];
             if (status.error || !status.data) {
@@ -745,7 +907,7 @@
         return { start: start, state: state };
     }
 
-    var api = { init: init, hrWhatsAppLink: hrWhatsAppLink, successMessage: successMessage, firstName: firstName, snapCompany: snapCompany, snapCity: snapCity, safeGroups: safeGroups, prepareFile: prepareFile, PasswordNeeded: PasswordNeeded, VERIFY_URL: VERIFY_URL };
+    var api = { init: init, companyKey: companyKey, listedCompany: listedCompany, matchCompanies: matchCompanies, companyPicker: companyPicker, hrWhatsAppLink: hrWhatsAppLink, successMessage: successMessage, firstName: firstName, snapCompany: snapCompany, snapCity: snapCity, safeGroups: safeGroups, prepareFile: prepareFile, PasswordNeeded: PasswordNeeded, VERIFY_URL: VERIFY_URL };
     if (typeof module === 'object' && module.exports) module.exports = api;
     global.MSCOfferGroups = api;
     if (typeof document !== 'undefined' && !global.MSC_OFFER_GROUPS_MANUAL) {

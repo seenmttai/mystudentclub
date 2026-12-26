@@ -10,8 +10,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="/scripts/vendor/supabase.js" defer></script>
     <script src="/scripts/supabase-init.js?v=20260927.9" defer></script>
-    <script src="/scripts/offer-groups.js?v=20261227.2" defer></script>
-    <script src="/scripts/admin-offer-groups.js?v=20261227.2" defer></script>
+    <link rel="stylesheet" href="/scripts/offer-groups.css?v=20261227.3">
+    <script src="/scripts/offer-groups.js?v=20261227.3" defer></script>
+    <script src="/scripts/admin-offer-groups.js?v=20261227.3" defer></script>
     <style>
         :root { --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --brand: #4f46e5; --green: #15803d; --red: #b91c1c; --amber: #b45309; }
         * { box-sizing: border-box; }
@@ -60,6 +61,10 @@
         .aog-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
         .aog-form-grid label { display: grid; gap: 4px; font-weight: 600; font-size: 0.88rem; }
         .aog-wide { grid-column: 1 / -1; }
+        .aog-field { display: grid; gap: 4px; align-content: start; font-weight: 600; font-size: 0.88rem; }
+        .aog-field input { width: 100%; box-sizing: border-box; }
+        .aog-row-actions .aog-btn { margin-left: 6px; }
+        .aog-table .aog-chip { margin-left: 8px; }
         .aog-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         .aog-btn-link { display: inline-flex; align-items: center; text-decoration: none; }
         .aog-check { display: flex; align-items: center; gap: 6px; }
