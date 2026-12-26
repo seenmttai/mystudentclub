@@ -62,3 +62,12 @@ test('help the next student: HR contacts go as WhatsApp contact cards to the des
 test('company spelling: a dangling "and" does not hide a known name', () => {
   assert.equal(core.snapCompany('Walker Chandiok and Co LLP', companies), 'Grant Thornton Bharat');
 });
+
+test('the company list: names, old names, legal names and CA firms; one row per company', () => {
+  assert.deepEqual(core.matchCompanies('walker chan', companies, []), ['Grant Thornton Bharat']);
+  assert.equal(core.matchCompanies('delo', companies, [])[0], 'Deloitte');
+  assert.deepEqual(core.matchCompanies('mehta', companies, ['K.C. Mehta & Co LLP', 'S S Kothari Mehta & Co. LLP', 'S.S. Kothari Mehta & Co LLP']), ['K.C. Mehta & Co LLP', 'S S Kothari Mehta & Co. LLP']);
+  assert.equal(core.listedCompany('mehta associates', companies, ['Mehta & Associates']), 'Mehta & Associates');
+  assert.equal(core.listedCompany('Mehta Assocates', companies, ['Mehta & Associates']), '');
+  assert.deepEqual(core.matchCompanies('d', companies, []), [], 'two letters first');
+});

@@ -77,6 +77,15 @@ html[data-theme=dark] body.og-page {
 .og-field-error { margin: 0; font-size: 0.84rem; color: var(--og-red); min-height: 0; }
 .og-field-error:empty { display: none; }
 
+/* Company dropdown (also used on /admin-offer-groups, hence the fallback colours). */
+.og-combo { position: relative; }
+.og-suggest { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; max-height: 264px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; text-align: left; background: var(--og-surface, #fff); color: var(--og-ink, #0f172a); border: 1px solid var(--og-input-line, #cbd5e1); border-radius: 10px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18); }
+.og-suggest[hidden] { display: none; }
+.og-suggest li { padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 400; line-height: 1.35; overflow-wrap: anywhere; }
+.og-suggest li:hover, .og-suggest li[aria-selected=true] { background: var(--og-brand-soft, #eef2ff); }
+.og-suggest .og-suggest-add { color: var(--og-brand, #4f46e5); font-weight: 600; }
+.og-new-company[hidden] { display: none; }
+
 .og-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .og-chip { position: relative; display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 10px; border: 1px solid var(--og-input-line); border-radius: 10px; cursor: pointer; text-align: center; font-weight: 500; font-size: 0.92rem; background: var(--og-input); color: var(--og-ink); }
 .og-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
