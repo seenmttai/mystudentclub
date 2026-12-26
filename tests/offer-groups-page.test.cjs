@@ -117,7 +117,7 @@ test('CA Freshers get the message without the prefix line; no company group yet 
   assert.match(core.successMessage('Ravi', 'semi-qualified').join(' '), /prefix/);
   const t = page({ status: { ...OPEN, claim: { status: 'verified', name: 'Ravi', category: 'ca-fresher', company: 'KPMG', city: 'Pune' }, groups: [GROUPS[2]], has_company_group: false } });
   await until(() => t.doc.querySelector('.og-note'));
-  assert.match(t.doc.querySelector('.og-note').textContent, /KPMG · Pune group is being set up/);
+  assert.match(t.doc.querySelector('.og-note').textContent, /We will email you when your KPMG group is ready/);
 });
 
 test('review, banned and withdrawn claims each get their own screen', async () => {
@@ -401,4 +401,36 @@ test('admin: interview answers show as text; HR contacts get a WhatsApp intro an
   await until(() => calls.some((c) => c[0] === 'admin_offer_hr_mark'));
   assert.deepEqual(JSON.parse(JSON.stringify(calls.find((c) => c[0] === 'admin_offer_hr_mark')[1])), { p_id: 'h1', p_status: 'sent' });
   assert.match(w.MSCAdminOfferGroups.hrIntro('Priya Sharma'), /industrial training anytime soon/);
+});
+
+test('with no group at all the student is told we will email their address', async () => {
+  const t = page({ session: { access_token: 'tok', user: { ...USER, email: 'asha@example.test' } }, status: { ...OPEN, claim: { status: 'verified', name: 'Asha', category: 'articleship', company: 'Sharma & Co', city: 'Hubli' }, groups: [], has_company_group: false } });
+  await until(() => t.doc.querySelector('.og-note'));
+  assert.equal(t.doc.querySelector('.og-note').textContent, 'You are verified. We will email you at asha@example.test when your Sharma & Co group is ready.');
+  assert.equal(t.doc.querySelector('.og-groups-title').textContent, 'Your group is on the way');
+  assert.equal(t.doc.querySelector('.og-group'), null);
+});
+
+test('admin: missing groups shows one row per company and opens a company-wide group form', async () => {
+  const dom = new JSDOM(fs.readFileSync(path.join(root, 'admin-offer-groups.html'), 'utf8'), { url: 'https://www.mystudentclub.com/admin-offer-groups', runScripts: 'outside-only' });
+  const w = dom.window;
+  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = true;
+  w.HTMLElement.prototype.scrollIntoView = () => {};
+  w.eval(adminJs);
+  const missing = [{ company: 'Deloitte', students: 6, latest: '2026-12-20T10:00:00Z', categories: [{ category: 'industrial-training', students: 4 }, { category: 'articleship', students: 2 }] }];
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: 'a' } } } }) },
+    rpc: async (fn) => ({ data: { is_super_admin: true, admin_offer_claims: [], admin_offer_missing_groups: missing, admin_offer_groups: [] }[fn] ?? null, error: null }),
+  };
+  const rootEl = w.document.getElementById('aog-app');
+  w.MSCAdminOfferGroups.init({ root: rootEl, client });
+  await until(() => rootEl.querySelector('.aog-tab'));
+  [...rootEl.querySelectorAll('.aog-tab')].find((b) => b.textContent.startsWith('Missing groups')).click();
+  await until(() => rootEl.querySelector('.aog-table tbody tr'));
+  assert.match(rootEl.querySelector('.aog-table tbody tr').textContent, /Deloitte6Industrial Training 4, Articleship 2/);
+  rootEl.querySelector('.aog-table tbody button').click();
+  await until(() => rootEl.querySelector('.aog-form'));
+  assert.equal(rootEl.querySelector('#aog-g-cat').value, 'all');
+  assert.equal(rootEl.querySelector('#aog-g-company').value, 'Deloitte');
+  assert.equal(rootEl.querySelector('#aog-g-city').value, '');
 });

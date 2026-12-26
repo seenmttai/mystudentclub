@@ -6,6 +6,7 @@ const path=require('node:path');
 const {PGlite}=require('@electric-sql/pglite');
 const migration=fs.readFileSync(path.join(__dirname,'../supabase/migrations/202610310001_offer_groups.sql'),'utf8');
 const insightsMigration=fs.readFileSync(path.join(__dirname,'../supabase/migrations/202611170001_offer_insights.sql'),'utf8');
+const mailsMigration=fs.readFileSync(path.join(__dirname,'../supabase/migrations/202612270001_offer_group_mails.sql'),'utf8');
 const A='20000000-0000-4000-8000-00000000000a',B='20000000-0000-4000-8000-00000000000b',ADMIN='20000000-0000-4000-8000-0000000000ad';
 const WA=code=>`https://chat.whatsapp.com/${code}`;
 let shared;
@@ -28,6 +29,8 @@ async function createDB({withPlacements=true}={}){
  await db.exec(migration); // idempotent
  await db.exec(insightsMigration);
  await db.exec(insightsMigration); // idempotent
+ await db.exec(mailsMigration);
+ await db.exec(mailsMigration); // idempotent
  return db;
 }
 async function as(db,role,user=''){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);await db.exec(`set role ${role}`);}
@@ -132,7 +135,7 @@ test('admin approve writes one placement; reject frees the student to try again;
  assert.equal((await db.query('select public.admin_offer_claim_decide($1,$2,$3) x',[c.id,'approve','Letter checked by hand'])).rows[0].x.status,'verified');
  await assert.rejects(db.query('select public.admin_offer_claim_decide($1,$2,$3) x',[c.id,'approve',null]),/Cannot approve a claim that is verified/);
  const miss=(await db.query('select public.admin_offer_missing_groups() x')).rows[0].x;
- assert.deepEqual(miss.map(m=>[m.company,m.city,m.students]),[['EY','Bengaluru',1]]);
+ assert.deepEqual(miss.map(m=>[m.company,m.students,m.categories]),[['EY',1,[{category:'industrial-training',students:1}]]]);
  await save(db,null,'industrial-training','EY',null,'EY IT',WA('EyGroup00000001'),true);
  assert.deepEqual((await db.query('select public.admin_offer_missing_groups() x')).rows[0].x,[]);
  await db.exec('reset role');
@@ -258,5 +261,64 @@ test('insights admin: super admins only; HR list flags contacts already messaged
  const sent=(await db.query("select public.admin_offer_hr_contacts('sent',null,10) h")).rows[0].h;
  assert.equal(sent.length,1);
  assert.ok(sent[0].intro_sent_at);
+ await db.exec('reset role');
+});
+
+const take=async(db)=>{await as(db,'service_role');const r=(await db.query('select public.offer_take_group_mails(20) x')).rows[0].x;await db.exec('reset role');return r;};
+const addGroup=async(db,category,company,code)=>{await as(db,'authenticated',ADMIN);await save(db,null,category,company,null,company||'General',WA(code),true);await db.exec('reset role');};
+
+test('missing groups counts waiting students per company across cities and categories',async()=>{
+ const db=await createDB();
+ await claim(db,A,{company:'Deloitte',city:'Gudgaon'});
+ await claim(db,B,{company:'deloitte',city:'Hubli',category:'ca-fresher'});
+ await as(db,'authenticated',ADMIN);
+ const miss=(await db.query('select public.admin_offer_missing_groups() x')).rows[0].x;
+ await db.exec('reset role');
+ assert.equal(miss.length,1);assert.equal(miss[0].students,2);
+ assert.deepEqual(miss[0].categories.map(c=>c.category).sort(),['ca-fresher','industrial-training']);
+});
+
+test('group mails: taken once, only when a company group exists, whatever the city',async()=>{
+ const db=await createDB();
+ await claim(db,A,{company:'Deloitte',city:'Gudgaon'});
+ await addGroup(db,'all',null,'General00000001');
+ assert.deepEqual(await take(db),[],'a general group is not their company group');
+ await addGroup(db,'ca-fresher','Deloitte','Fresher00000001');
+ assert.deepEqual(await take(db),[],'another category');
+ await addGroup(db,'all','Deloitte','Deloitte000000001');
+ const due=await take(db);
+ assert.deepEqual(due.map(d=>[d.email,d.company,d.kind]),[['a@example.test','Deloitte','ready']]);
+ assert.deepEqual(await take(db),[],'never twice');
+ await as(db,'service_role');await db.query('update public.offer_claims set group_notified_at=null');await db.exec('reset role');
+ assert.equal((await take(db)).length,1,'a failed send is taken again');
+});
+
+test('group mails: a manually approved student is told once, then again when the group exists; banned and unverified never',async()=>{
+ const db=await createDB();
+ const c=await claim(db,A,{status:'review',company:'EY'});
+ await claim(db,B,{status:'rejected',company:'EY'});
+ assert.deepEqual(await take(db),[]);
+ await as(db,'authenticated',ADMIN);await db.query('select public.admin_offer_claim_decide($1,$2,$3)',[c.id,'approve',null]);await db.exec('reset role');
+ assert.deepEqual((await take(db)).map(d=>d.kind),['approved']);
+ assert.deepEqual(await take(db),[]);
+ await addGroup(db,'all','EY','EyGroup00000001');
+ assert.deepEqual((await take(db)).map(d=>d.kind),['ready']);
+ await claim(db,B,{company:'EY'});
+ await db.query(`insert into public.account_bans(user_id,reason) values('${B}','fake letter')`);
+ assert.deepEqual(await take(db),[]);
+});
+
+test('one letter check at a time; students cannot call the Worker functions',async()=>{
+ const db=await createDB();
+ const start=async()=>{await as(db,'service_role');const r=(await db.query('select public.offer_check_start($1) x',[A])).rows[0].x;await db.exec('reset role');return r;};
+ assert.equal(await start(),true);assert.equal(await start(),false);
+ await db.query("update public.offer_checks set started_at=now()-interval '6 minutes'");
+ assert.equal(await start(),true,'a check that never finished expires');
+ await as(db,'service_role');await db.query('delete from public.offer_checks where user_id=$1',[A]);await db.exec('reset role');
+ assert.equal(await start(),true);
+ await as(db,'authenticated',A);
+ await assert.rejects(db.query('select public.offer_take_group_mails(1)'),/permission denied/);
+ await assert.rejects(db.query(`select public.offer_check_start('${B}')`),/permission denied/);
+ await assert.rejects(db.query('select * from public.offer_checks'),/permission denied/);
  await db.exec('reset role');
 });

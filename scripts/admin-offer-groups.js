@@ -188,7 +188,7 @@
         function groupForm(g, done) {
             var category = el('select', { id: 'aog-g-cat', required: '' }, Object.keys(CATEGORY_LABELS).map(function (k) { return el('option', { value: k, text: CATEGORY_LABELS[k] }); }));
             var company = el('input', { id: 'aog-g-company', list: 'aog-companies', placeholder: 'Blank = not company-specific', maxlength: '80' });
-            var city = el('input', { id: 'aog-g-city', placeholder: 'Blank = any city', maxlength: '60' });
+            var city = el('input', { id: 'aog-g-city', placeholder: 'Leave blank: one group for every city', maxlength: '60' });
             var title = el('input', { id: 'aog-g-title', required: '', maxlength: '80', placeholder: 'e.g. MSC · Deloitte Gurgaon (IT 2026)' });
             var url = el('input', { id: 'aog-g-url', required: '', type: 'url', placeholder: 'https://chat.whatsapp.com/…' });
             var active = el('input', { id: 'aog-g-active', type: 'checkbox' });
@@ -209,7 +209,7 @@
                     el('label', { for: 'aog-g-url', class: 'aog-wide' }, [document.createTextNode('WhatsApp invite link'), url])
                 ]),
                 el('label', { class: 'aog-check', for: 'aog-g-active' }, [active, document.createTextNode(' Active (students get this link)')]),
-                el('p', { class: 'aog-muted aog-small', text: 'Students see every active group that fits them: company + city, company (any city), city, then the general group for their category.' }),
+                el('p', { class: 'aog-muted aog-small', text: 'Groups are company-wise: one per company with "All categories", or one per category for big firms. Students also see the general group. Anyone waiting for this group is emailed within 10 minutes.' }),
                 err,
                 el('div', { class: 'aog-actions' }, [
                     el('button', { type: 'submit', class: 'aog-btn aog-btn-ok', text: 'Save group' }),
@@ -224,7 +224,7 @@
                 if (title.value.trim().length < 2) { err.textContent = 'Give the group a name.'; title.focus(); return; }
                 try {
                     await rpc('admin_offer_group_save', { p_id: (g && g.id) || null, p_category: category.value, p_company: company.value.trim() || null, p_city: city.value.trim() || null, p_title: title.value.trim(), p_url: link, p_active: active.checked });
-                    say('Saved. Students who match see it straight away.');
+                    say('Saved. Students who match see it straight away; anyone waiting is emailed within 10 minutes.');
                     done(true);
                 } catch (e2) { err.textContent = e2.message; }
             });
@@ -267,14 +267,15 @@
             state.counts.missing = rows.length;
             renderTabs();
             if (!rows.length) { body.append(el('p', { class: 'aog-muted', text: 'Every verified student has a company group. 🎉' })); return; }
-            body.append(el('p', { class: 'aog-muted', text: 'Verified students whose company has no group yet. Make the WhatsApp group, then add its link here: they see it on their page straight away.' }),
+            var joining = function (r) { return r.categories.map(function (c) { return (CATEGORY_LABELS[c.category] || c.category) + ' ' + c.students; }).join(', '); };
+            body.append(el('p', { class: 'aog-muted', text: 'Verified students whose company has no group yet. Once about 5 are waiting, make the WhatsApp group and add its link here: they are emailed to come and join.' }),
                 el('table', { class: 'aog-table' }, [
-                    el('thead', {}, [el('tr', {}, ['Company', 'City', 'Category', 'Students', 'Latest', ''].map(function (h) { return el('th', { text: h }); }))]),
+                    el('thead', {}, [el('tr', {}, ['Company', 'Waiting', 'Joining as', 'Latest', ''].map(function (h) { return el('th', { text: h }); }))]),
                     el('tbody', {}, rows.map(function (r) {
-                        return el('tr', {}, [el('td', { text: r.company }), el('td', { text: r.city }), el('td', { text: CATEGORY_LABELS[r.category] || r.category }), el('td', { text: String(r.students) }), el('td', { text: date(r.latest) }),
+                        return el('tr', {}, [el('td', { text: r.company }), el('td', { text: String(r.students) }), el('td', { text: joining(r) }), el('td', { text: date(r.latest) }),
                             el('td', {}, [el('button', { type: 'button', class: 'aog-btn aog-btn-sm aog-btn-ok', text: 'Add group', onclick: function () {
                                 state.tab = 'groups'; renderTabs(); body.replaceChildren();
-                                showGroups({ category: r.category, company: r.company, city: r.city, title: 'MSC · ' + r.company + ' ' + r.city, active: true }).catch(function (e) { say(e.message, true); });
+                                showGroups({ category: r.categories.length === 1 ? r.categories[0].category : 'all', company: r.company, city: '', title: 'MSC · ' + r.company, active: true }).catch(function (e) { say(e.message, true); });
                             } })])]);
                     }))
                 ]));
