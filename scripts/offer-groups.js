@@ -730,7 +730,9 @@
                         document.createTextNode('Whenever you hear of a vacancy, in your organisation or any other, please share it with us: just WhatsApp '),
                         el('a', { href: 'https://wa.me/' + DESK_WHATSAPP, target: '_blank', rel: 'noopener noreferrer', text: DESK_DISPLAY }),
                         document.createTextNode(' or post it on '),
-                        el('a', { href: HIRE_URL, target: '_blank', rel: 'noopener noreferrer', text: 'hire.mystudentclub.com' }),
+                        // Plain text in the app: it treats this address as "home", closes the page and loses the answers.
+                        global.flutter_inappwebview ? el('strong', { text: 'hire.mystudentclub.com' })
+                            : el('a', { href: HIRE_URL, target: '_blank', rel: 'noopener noreferrer', text: 'hire.mystudentclub.com' }),
                         document.createTextNode('. It would be a great help for every one of us. One vacancy you pass on can shape someone\'s future, and recruiters can use our AI tools to find the right talent.')
                     ]),
                     el('div', { class: 'og-field', 'data-field': 'pledge' }, [

@@ -303,6 +303,48 @@ test('profile "Got placed?" card opens /offer-groups', () => {
   assert.doesNotMatch(html, /placed-card\.js/);
 });
 
+test('inside the app the hire address is plain text, so a tap cannot close the form', async () => {
+  const t = page({ verify: { ok: true, status: 'verified', name: 'Asha Verma', category: 'industrial-training', company: 'Deloitte', city: 'Gurgaon', groups: GROUPS, has_company_group: true } });
+  t.w.flutter_inappwebview = {}; // what the app puts on every page it loads
+  await until(() => t.doc.getElementById('og-company'));
+  fill(t);
+  pick(t);
+  await until(() => t.app.state.prepared);
+  submit(t); t.doc.getElementById('og-confirm').click(); t.doc.querySelector('.og-modal .og-btn-primary').click();
+  const d = t.doc;
+  // 1 of 3: interview questions only.
+  await until(() => d.getElementById('og-interview'));
+  assert.match(d.querySelector('.og-questions').textContent, /1 of 3.*What were you asked in your interviews\?/s);
+  assert.match(d.querySelector('.og-questions').textContent, /be detailed/);
+  assert.equal(d.getElementById('og-pledge'), null);
+  d.getElementById('og-interview').value = 'Basic.'; next(t);
+  assert.match(d.getElementById('og-interview-error').textContent, /a few lines/);
+  d.getElementById('og-interview').value = INTERVIEW; d.getElementById('og-interview').dispatchEvent(new t.w.Event('input')); next(t);
+  // 2 of 3: one WhatsApp button, no fields to fill.
+  await until(() => d.querySelector('.og-questions[data-step="1"]'));
+  const q2 = d.querySelector('.og-questions');
+  assert.equal(q2.querySelectorAll('input, textarea').length, 0);
+  const wa = q2.querySelector('.og-btn-wa');
+  assert.equal(wa.textContent, 'Share HR contacts on WhatsApp');
+  assert.match(decodeURIComponent(wa.href), /^https:\/\/wa\.me\/918104135784\?text=Hi MSC, sharing HR contacts \(I am joining Deloitte\)/);
+  assert.match(q2.textContent, /Contact, and pick the HR/);
+  assert.match(q2.querySelector('button[type=submit]').textContent, /don't have any/);
+  wa.addEventListener('click', (e) => e.preventDefault(), { once: true });
+  wa.click();
+  assert.equal(q2.querySelector('button[type=submit]').textContent, 'Done, next');
+  // Back keeps the answer.
+  q2.querySelector('.og-btn-ghost').click();
+  assert.equal(d.getElementById('og-interview').value, INTERVIEW);
+  next(t);
+  await until(() => d.querySelector('.og-questions[data-step="1"]'));
+  next(t);
+  // 3 of 3: the vacancy tick.
+  await until(() => d.getElementById('og-pledge'));
+  const q3 = d.querySelector('.og-questions');
+  assert.match(q3.textContent, /hire\.mystudentclub\.com/);
+  assert.equal([...q3.querySelectorAll('a')].some((a) => a.href.startsWith('https://hire.')), false);
+});
+
 test('help the next student: one question per screen; interview and tick required; HR goes over WhatsApp', async () => {
   const t = page({ verify: { ok: true, status: 'verified', name: 'Asha Verma', category: 'industrial-training', company: 'Deloitte', city: 'Gurgaon', groups: GROUPS, has_company_group: true } });
   await until(() => t.doc.getElementById('og-company'));
