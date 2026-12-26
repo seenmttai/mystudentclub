@@ -1,6 +1,6 @@
 /**
  * /offer-groups: a signed-in student shares their offer letter once and, when it is verified, gets the WhatsApp
- * groups for their company, city and category.
+ * group for their company. With no company group yet, the offer-verify Worker emails them when one is added.
  *
  * Status comes from the Supabase RPC my_offer_status() (migration 202610310001_offer_groups.sql). The letter goes to
  * the offer-verify Worker:
@@ -267,14 +267,15 @@
             var groups = safeGroups(r.groups);
             var paras = successMessage(r.name, r.category).map(function (t) { return el('p', { text: t }); });
             var list = el('ul', { class: 'og-groups' }, groups.map(groupCard));
-            var pending = r.has_company_group ? null : el('p', { class: 'og-note', text: 'Your ' + r.company + (r.city ? ' · ' + r.city : '') + ' group is being set up. Come back to this page in a day or two and it will be here.' });
+            var email = state.session && state.session.user.email;
+            var pending = r.has_company_group ? null : el('p', { class: 'og-note', text: 'You are verified. We will email you' + (email ? ' at ' + email : '') + ' when your ' + r.company + ' group is ready.' });
             var post = 'Happy to share that I am joining ' + r.company + (r.city ? ', ' + r.city : '') + '! Grateful to everyone who helped me along the way, including My Student Club. #CA #NewBeginnings';
             return card('og-success', [
                 el('p', { class: 'og-hogaya', 'data-autofocus': '' }, [document.createTextNode('Hogaya! '), el('span', { class: 'og-heart', 'aria-hidden': 'true', text: '❤️' })]),
                 el('div', { class: 'og-message' }, paras),
-                el('h2', { class: 'og-groups-title', text: groups.length ? 'Here are your group links' : 'Your group links' }),
-                groups.length ? list : el('p', { class: 'og-muted', text: 'Your groups are being set up. Come back to this page in a day or two.' }),
-                pending && groups.length ? pending : null,
+                el('h2', { class: 'og-groups-title', text: groups.length ? 'Here are your group links' : 'Your group is on the way' }),
+                groups.length ? list : null,
+                pending,
                 el('div', { class: 'og-share' }, [
                     el('p', { text: 'Post about your joining on LinkedIn and tag My Student Club. We will like, comment and repost it.' }),
                     el('a', { class: 'og-btn og-btn-ghost', target: '_blank', rel: 'noopener noreferrer', href: 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(post), text: 'Write my joining post' })
@@ -288,7 +289,7 @@
                 el('p', { class: 'og-big-emoji', 'aria-hidden': 'true', text: '🙌' }),
                 el('h2', { 'data-autofocus': '', text: 'Almost there, ' + firstName(r.name) + '!' }),
                 el('p', { text: 'Your ' + (r.company || '') + ' offer letter needs a quick check by the MSC team' + (why ? ' (' + why + ')' : '') + '. It happens sometimes, nothing to worry about.' }),
-                el('p', { class: 'og-muted', text: 'We will verify it within 24 hours and your groups will appear right here on this page.' })
+                el('p', { class: 'og-muted', text: 'We will check it within 24 hours. Your groups will appear right here, and we will email you too.' })
             ]);
         }
 
