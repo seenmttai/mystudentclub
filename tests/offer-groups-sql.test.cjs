@@ -43,10 +43,13 @@ async function claim(db,user,fields={}){
 const status=async(db,user)=>{await as(db,'authenticated',user);const r=(await db.query('select public.my_offer_status() s')).rows[0].s;await db.exec('reset role');return r;};
 const save=(db,...a)=>db.query('select public.admin_offer_group_save($1,$2,$3,$4,$5,$6,$7) id',a);
 
-test('keys follow msc-mail companyKey and fold city spellings',async()=>{
+test('keys fold company and city spellings students mix up',async()=>{
  const db=await createDB();
  const q=async(sql,arg)=>(await db.query(sql,[arg])).rows[0].k;
- assert.equal(await q('select public.offer_company_key($1) k','Deloitte Haskins & Sells LLP'),'deloitte-haskins-and-sells');
+ assert.equal(await q('select public.offer_company_key($1) k','Deloitte Haskins & Sells LLP'),'deloitte-haskins-sells');
+ for(const s of ['Sharma & Co','Sharma and Co','Sharma & Company','Sharma and Co.','SHARMA']) assert.equal(await q('select public.offer_company_key($1) k',s),'sharma',s);
+ for(const s of ['Mehta & Associates','Mehta Associates','Mehta and Associates LLP']) assert.equal(await q('select public.offer_company_key($1) k',s),'mehta-associates',s);
+ assert.equal(await q('select public.offer_company_key($1) k','Anderson'),'anderson');
  assert.equal(await q('select public.offer_company_key($1) k','KPMG India Pvt. Ltd.'),'kpmg-india');
  assert.equal(await q('select public.offer_company_key($1) k','  ey  '),'ey');
  assert.equal(await q('select public.offer_city_key($1) k','Gurugram'),'gurgaon');
@@ -78,7 +81,7 @@ test('one verified-or-review claim per account; rejected attempts do not count',
  await assert.rejects(claim(db,A,{status:'review'}),/offer_claims_one_active/);
  const s=await status(db,A);
  assert.equal(s.claim.status,'review');assert.equal(s.rejected_total,2);assert.equal(s.rejected_today,2);assert.deepEqual(s.groups,[]);
- assert.deepEqual(await status(db,B),{signed_in:true,banned:false,claim:null,groups:[],has_company_group:false,rejected_today:0,rejected_total:0});
+ assert.deepEqual(await status(db,B),{signed_in:true,banned:false,claim:null,rejection:null,groups:[],has_company_group:false,rejected_today:0,rejected_total:0});
 });
 
 test('verified students get the most specific links first, only for their category, and nothing else',async()=>{
@@ -321,4 +324,50 @@ test('one letter check at a time; students cannot call the Worker functions',asy
  await assert.rejects(db.query(`select public.offer_check_start('${B}')`),/permission denied/);
  await assert.rejects(db.query('select * from public.offer_checks'),/permission denied/);
  await db.exec('reset role');
+});
+
+const decide=async(db,id,decision,note=null)=>{await as(db,'authenticated',ADMIN);await db.query('select public.admin_offer_claim_decide($1,$2,$3)',[id,decision,note]);await db.exec('reset role');};
+
+test('an admin rejection is shown on the page and mailed once; the checker\'s own rejections are not',async()=>{
+ const db=await createDB();
+ await claim(db,B,{status:'rejected'});
+ assert.equal((await status(db,B)).rejection,null,'the checker said why at the time');
+ const c=await claim(db,A,{status:'review'});
+ await decide(db,c.id,'reject','Name does not match');
+ assert.deepEqual((await status(db,A)).rejection,{company:'Deloitte',note:'Name does not match'});
+ assert.deepEqual((await take(db)).map(d=>[d.email,d.kind,d.note]),[['a@example.test','rejected','Name does not match']]);
+ assert.deepEqual(await take(db),[],'once');
+ await decide(db,c.id,'approve');
+ assert.deepEqual((await take(db)).map(d=>d.kind),['approved'],'approved after a rejection is news again');
+ await decide(db,c.id,'reject');
+ assert.deepEqual((await take(db)).map(d=>d.kind),['rejected']);
+});
+
+test('no rejection mail or notice once the student has sent another letter',async()=>{
+ const db=await createDB();
+ const c=await claim(db,A,{status:'review'});
+ await decide(db,c.id,'reject','Blurred');
+ await claim(db,A,{status:'review'});
+ assert.equal((await status(db,A)).rejection,null);
+ assert.deepEqual(await take(db),[]);
+});
+
+test('a deleted or switched-off group: its students are waiting again and are mailed when a group is added',async()=>{
+ const db=await createDB();
+ await claim(db,A,{company:'Deloitte'});
+ await claim(db,B,{company:'EY'});
+ await addGroup(db,'all','Deloitte','Deloitte000000001');
+ await addGroup(db,'all','EY','EyGroup00000001');
+ assert.equal((await take(db)).length,2);
+ const id=(await db.query("select id from public.offer_groups where company='Deloitte'")).rows[0].id;
+ await as(db,'authenticated',ADMIN);await db.query('select public.admin_offer_group_delete($1)',[id]);await db.exec('reset role');
+ assert.deepEqual(await take(db),[],'nothing to send until there is a group');
+ await addGroup(db,'all','Deloitte','Deloitte000000002');
+ assert.deepEqual((await take(db)).map(d=>[d.company,d.kind]),[['Deloitte','ready']],'EY is left alone');
+ await db.query("update public.offer_groups set active=false where company='Deloitte'");
+ await db.query("update public.offer_groups set active=true where company='Deloitte'");
+ assert.equal((await take(db)).length,1);
+ await addGroup(db,'industrial-training','Deloitte','DeloitteIt0000001');
+ await db.query("delete from public.offer_groups where url like '%Deloitte000000002'");
+ assert.deepEqual(await take(db),[],'still covered by the other group');
 });

@@ -75,7 +75,7 @@
             }));
         }
 
-        async function show() {
+        async function show(done) {
             renderTabs();
             say('Loading…');
             body.replaceChildren();
@@ -86,7 +86,7 @@
                 else if (state.tab === 'answers') await showAnswers();
                 else if (state.tab === 'hr') await showHr();
                 else await showClaims('all');
-                say('');
+                say(done || '');
             } catch (e) { say(e.message, true); }
         }
 
@@ -113,7 +113,7 @@
             var letter = el('div', { class: 'aog-letter' });
             var act = function (decision) {
                 return async function () {
-                    var note = decision === 'reject' ? ask('Why is it rejected? The student can try again.', '') : '';
+                    var note = decision === 'reject' ? ask('Why is it rejected? The student sees this and can try again.', '') : '';
                     if (note === null) return;
                     try { await rpc('admin_offer_claim_decide', { p_id: c.id, p_decision: decision, p_note: note || null }); say(decision === 'approve' ? 'Approved: ' + c.name + ' now sees the groups.' : 'Done.'); reload(); }
                     catch (e) { say(e.message, true); }
@@ -198,6 +198,9 @@
             title.value = (g && g.title) || '';
             url.value = (g && g.url) || '';
             active.checked = !g || g.active !== false;
+            // The same MSC spelling students are grouped under ("Grant Thornton" → "Grant Thornton Bharat").
+            var snap = function () { return global.MSCOfferGroups ? global.MSCOfferGroups.snapCompany(company.value, state.data) : company.value.trim(); };
+            company.addEventListener('blur', function () { company.value = snap(); });
             var err = el('p', { class: 'aog-bad', role: 'alert' });
             var form = el('form', { class: 'aog-form' }, [
                 el('h3', { text: g && g.id ? 'Edit group' : 'Add a group' }),
@@ -223,9 +226,8 @@
                 if (!LINK.test(link)) { err.textContent = 'Use a WhatsApp invite link like https://chat.whatsapp.com/AbCdEf1234567890'; url.focus(); return; }
                 if (title.value.trim().length < 2) { err.textContent = 'Give the group a name.'; title.focus(); return; }
                 try {
-                    await rpc('admin_offer_group_save', { p_id: (g && g.id) || null, p_category: category.value, p_company: company.value.trim() || null, p_city: city.value.trim() || null, p_title: title.value.trim(), p_url: link, p_active: active.checked });
-                    say('Saved. Students who match see it straight away; anyone waiting is emailed within 10 minutes.');
-                    done(true);
+                    await rpc('admin_offer_group_save', { p_id: (g && g.id) || null, p_category: category.value, p_company: snap() || null, p_city: city.value.trim() || null, p_title: title.value.trim(), p_url: link, p_active: active.checked });
+                    done('Saved. Students who match see it straight away; anyone waiting is emailed within 10 minutes.');
                 } catch (e2) { err.textContent = e2.message; }
             });
             return form;
@@ -235,7 +237,10 @@
             var groups = await rpc('admin_offer_groups');
             var formHolder = el('div', {});
             var openForm = function (g) {
-                formHolder.replaceChildren(groupForm(g, function (saved) { formHolder.replaceChildren(); if (saved) show(); }));
+                formHolder.replaceChildren(groupForm(g, function (saved) {
+                    formHolder.replaceChildren();
+                    if (saved) show(saved).then(function () { if (status.scrollIntoView) status.scrollIntoView({ block: 'nearest' }); });
+                }));
                 formHolder.scrollIntoView({ behavior: 'smooth', block: 'start' });
             };
             var add = el('button', { type: 'button', class: 'aog-btn aog-btn-ok', text: '+ Add a group', onclick: function () { openForm(null); } });
@@ -251,7 +256,7 @@
                         el('td', { class: 'aog-row-actions' }, [
                             el('button', { type: 'button', class: 'aog-btn aog-btn-sm', text: 'Edit', onclick: function () { openForm(g); } }),
                             el('button', { type: 'button', class: 'aog-btn aog-btn-sm aog-btn-bad', text: 'Delete', onclick: async function () {
-                                if (!confirmBox('Delete "' + g.title + '"? Students will stop seeing it.')) return;
+                                if (!confirmBox('Delete "' + g.title + '"? Students will stop seeing it. Anyone left without a group is emailed when you add a new one.')) return;
                                 try { await rpc('admin_offer_group_delete', { p_id: g.id }); show(); } catch (e) { say(e.message, true); }
                             } })
                         ])
@@ -367,9 +372,11 @@
             var admin = await client.rpc('is_super_admin');
             if (admin.error || !admin.data) { root.replaceChildren(el('p', { class: 'aog-bad', text: 'This page is only for MSC super admins.' })); return; }
             root.replaceChildren(tabs, status, body);
-            if (!document.getElementById('aog-companies') && typeof fetch === 'function') {
+            if (!state.data && typeof fetch === 'function') {
                 fetch('/assets/data/offer-companies.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-                    if (d) document.body.append(el('datalist', { id: 'aog-companies' }, d.companies.map(function (n) { return el('option', { value: n }); })));
+                    if (!d) return;
+                    state.data = d;
+                    document.body.append(el('datalist', { id: 'aog-companies' }, d.companies.map(function (n) { return el('option', { value: n }); })));
                 }).catch(function () { /* suggestions are optional */ });
             }
             try { state.counts.missing = (await rpc('admin_offer_missing_groups')).length; } catch (_) { /* shown when the tab opens */ }

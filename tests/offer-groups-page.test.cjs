@@ -434,3 +434,46 @@ test('admin: missing groups shows one row per company and opens a company-wide g
   assert.equal(rootEl.querySelector('#aog-g-company').value, 'Deloitte');
   assert.equal(rootEl.querySelector('#aog-g-city').value, '');
 });
+
+test('a letter the team turned down: the form says why', async () => {
+  const t = page({ status: { ...OPEN, rejection: { company: 'Deloitte', note: 'Name does not match.' } } });
+  await until(() => t.doc.querySelector('.og-alert'));
+  assert.equal(t.doc.querySelector('.og-alert').textContent, 'The MSC team could not accept your Deloitte offer letter. Reason: Name does not match. Please upload it again.');
+  assert.ok(t.doc.querySelector('.og-form'));
+});
+
+test('company spelling: a dangling "and" does not hide a known name', () => {
+  assert.equal(core.snapCompany('Walker Chandiok and Co LLP', companies), 'Grant Thornton Bharat');
+});
+
+test('admin: the company is saved in the MSC spelling and the "Saved" message stays on screen', async () => {
+  const dom = new JSDOM(fs.readFileSync(path.join(root, 'admin-offer-groups.html'), 'utf8'), { url: 'https://www.mystudentclub.com/admin-offer-groups', runScripts: 'outside-only' });
+  const w = dom.window;
+  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = true;
+  w.MSC_OFFER_GROUPS_MANUAL = true;
+  w.fetch = async () => ({ ok: true, json: async () => companies });
+  w.eval(pageJs);
+  w.eval(adminJs);
+  const calls = [];
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: 'a' } } } }) },
+    rpc: async (fn, args) => { calls.push([fn, args]); return { data: { is_super_admin: true, admin_offer_claims: [], admin_offer_missing_groups: [], admin_offer_groups: [] }[fn] ?? null, error: null }; },
+  };
+  const rootEl = w.document.getElementById('aog-app');
+  w.MSCAdminOfferGroups.init({ root: rootEl, client, prompt: () => '', confirm: () => true });
+  await until(() => w.document.getElementById('aog-companies'));
+  [...rootEl.querySelectorAll('.aog-tab')].find((b) => b.textContent.startsWith('Group links')).click();
+  await until(() => rootEl.querySelector('.aog-toolbar .aog-btn-ok'));
+  w.HTMLElement.prototype.scrollIntoView = () => {};
+  rootEl.querySelector('.aog-toolbar .aog-btn-ok').click();
+  const form = rootEl.querySelector('.aog-form');
+  form.querySelector('#aog-g-company').value = 'Grant Thornton';
+  form.querySelector('#aog-g-title').value = 'MSC · Grant Thornton';
+  form.querySelector('#aog-g-url').value = 'https://chat.whatsapp.com/AbCdEf1234567890';
+  form.dispatchEvent(new w.Event('submit', { cancelable: true }));
+  await until(() => calls.some((c) => c[0] === 'admin_offer_group_save'));
+  assert.equal(calls.find((c) => c[0] === 'admin_offer_group_save')[1].p_company, 'Grant Thornton Bharat');
+  await until(() => calls.filter((c) => c[0] === 'admin_offer_groups').length === 2);
+  await wait(20);
+  assert.match(rootEl.querySelector('.aog-status').textContent, /^Saved\./);
+});

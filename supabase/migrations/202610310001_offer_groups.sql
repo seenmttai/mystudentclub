@@ -8,8 +8,8 @@
 --                     daily limit. Only the Worker (service_role) writes it.
 --   3. account_bans   Who was banned for a fake letter, why, and by whom. Banning also sets auth.users.banned_until,
 --                     which stops sign-in and token refresh on the site, the app and hire.msc.
---   4. offer_company_key() / offer_city_key(): the matching keys. offer_company_key() follows msc-mail's
---      wagroups.js companyKey(), so "Deloitte Haskins & Sells LLP" and "deloitte haskins and sells" match.
+--   4. offer_company_key() / offer_city_key(): the matching keys. "&", "and" and a trailing "Co", "Company", "LLP" or
+--      "Ltd" don't count, so "Sharma & Co" and "Sharma and Company" match.
 --   5. my_offer_status(): what /offer-groups shows the signed-in student.
 --   6. offer_groups_for(): the links for one category/company/city (service_role; the Worker calls it).
 --   7. Admin RPCs, gated by the existing public.is_super_admin(): groups, review queue, ban/unban, missing groups.
@@ -46,15 +46,16 @@ $$;
 -- Keys
 -- ---------------------------------------------------------------------------
 
--- "Deloitte Haskins & Sells LLP" → "deloitte-haskins-and-sells" (same rules as msc-mail wagroups.js companyKey).
+-- "Deloitte Haskins & Sells LLP" → "deloitte-haskins-sells". Spellings students mix up give one key: "&" and "and" are
+-- dropped, and so is a trailing "Co", "Company", "LLP", "Ltd"... ("Mehta & Associates" = "Mehta Associates").
 create or replace function public.offer_company_key(p text)
 returns text language plpgsql immutable set search_path = pg_catalog, pg_temp as $$
 declare
   s text := lower(coalesce(p, ''));
-  suffix constant text := '\s+(private\s+limited|pvt\s*ltd|pvt\s+limited|private\s+ltd|limited|ltd|llp|inc|incorporated|plc|and\s+co|co)$';
+  suffix constant text := '\s+(private\s+limited|pvt\s*ltd|pvt\s+limited|private\s+ltd|limited|ltd|llp|inc|incorporated|plc|company|co)$';
 begin
-  s := replace(s, '&', ' and ');
-  s := btrim(regexp_replace(s, '[^a-z0-9]+', ' ', 'g'));
+  s := regexp_replace(s, '[^a-z0-9]+', ' ', 'g');
+  s := btrim(regexp_replace(regexp_replace(s, '\yand\y', ' ', 'g'), '\s+', ' ', 'g'));
   for i in 1..3 loop
     exit when s !~ suffix;
     s := btrim(regexp_replace(s, suffix, ''));
@@ -209,6 +210,7 @@ returns jsonb language plpgsql stable security definer set search_path = public,
 declare
   v_uid uuid := auth.uid();
   v_claim public.offer_claims;
+  v_last public.offer_claims;
   v_banned boolean;
   v_today integer;
   v_total integer;
@@ -222,6 +224,8 @@ begin
   select * into v_claim from public.offer_claims c
    where c.user_id = v_uid and c.status in ('verified', 'review', 'revoked')
    order by (c.status <> 'revoked') desc, c.created_at desc limit 1;
+  -- An admin turned their latest letter down: the page says why. (The checker's own rejections were shown at the time.)
+  select * into v_last from public.offer_claims c where c.user_id = v_uid order by c.created_at desc limit 1;
   select count(*) filter (where c.created_at > now() - interval '24 hours'), count(*)
     into v_today, v_total
     from public.offer_claims c where c.user_id = v_uid and c.status = 'rejected';
@@ -236,6 +240,8 @@ begin
       'status', v_claim.status, 'name', v_claim.name, 'category', v_claim.category, 'company', v_claim.company,
       'city', v_claim.city, 'domain', v_claim.domain, 'joining_date', v_claim.joining_date,
       'reasons', to_jsonb(v_claim.reasons), 'created_at', v_claim.created_at) end,
+    'rejection', case when v_claim.id is null and v_last.status = 'rejected' and v_last.reviewed_at is not null
+      then jsonb_build_object('company', v_last.company, 'note', v_last.review_note) end,
     'groups', v_groups,
     'has_company_group', v_has_company_group,
     'rejected_today', v_today,

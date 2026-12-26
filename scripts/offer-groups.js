@@ -72,7 +72,7 @@
         if (!text || !data) return text;
         var hit = data.aliases[aliasKey(text)] || data.aliases[aliasKey(text.replace(/&/g, ' and '))];
         if (hit) return hit;
-        var bare = text.replace(/\b(private|pvt|limited|ltd|llp|inc|corporation|co)\b\.?/gi, ' ').replace(/[\s,.&-]+$/, '').replace(/\s+/g, ' ').trim();
+        var bare = text.replace(/\b(private|pvt|limited|ltd|llp|inc|corporation|co)\b\.?/gi, ' ').replace(/[\s,.&-]+$/, '').replace(/\s+and$/i, '').replace(/\s+/g, ' ').trim();
         return data.aliases[aliasKey(bare)] || text;
     }
 
@@ -733,6 +733,10 @@
                 return;
             }
             var notice = null;
+            if (s.rejection) {
+                var reason = String(s.rejection.note || '').trim().replace(/[.\s]+$/, '');
+                notice = el('div', { class: 'og-alert', role: 'alert', 'data-autofocus': '', text: 'The MSC team could not accept your ' + s.rejection.company + ' offer letter.' + (reason ? ' Reason: ' + reason + '.' : '') + ' Please upload it again.' });
+            }
             if (s.rejected_today >= 5) notice = el('div', { class: 'og-alert', role: 'alert', text: "You've tried a few times today. Please try again tomorrow." });
             show(formView(notice));
         }
