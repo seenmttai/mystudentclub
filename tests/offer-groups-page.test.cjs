@@ -58,3 +58,7 @@ test('help the next student: HR contacts go as WhatsApp contact cards to the des
   assert.match(decodeURIComponent(core.hrWhatsAppLink('Deloitte')), /^https:\/\/wa\.me\/918104135784\?text=Hi MSC, sharing HR contacts \(I am joining Deloitte\)/);
   assert.match(read('offer-groups.html'), /Help the next student/);
 });
+
+test('company spelling: a dangling "and" does not hide a known name', () => {
+  assert.equal(core.snapCompany('Walker Chandiok and Co LLP', companies), 'Grant Thornton Bharat');
+});
