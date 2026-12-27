@@ -8,6 +8,7 @@
   <meta name="description"
     content="Login or sign up to My Student Club - Access CA jobs, industrial training, and career resources.">
   <script src="/scripts/supabase.js"></script>
+  <script src="/scripts/auth-captcha.js?v=20261227" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/x-icon" href="https://www.mystudentclub.com/assets/icon-70x70.png">
   <style>
@@ -1233,7 +1234,8 @@
         try {
           const { data, error } = await supabaseClient.auth.signInWithPassword({
             email,
-            password
+            password,
+            options: { ...(await window.MSCAuthCaptcha?.options('login')) }
           });
 
           if (error) throw error;
@@ -1241,7 +1243,7 @@
           window.location.href = redirectUrl || '/';
 
         } catch (error) {
-          loginError.textContent = error.message;
+          loginError.textContent = window.MSCAuthCaptcha?.message(error) || error.message;
           loginError.classList.add('show');
           loginSubmit.classList.remove('loading');
           loginSubmit.disabled = false;
@@ -1279,6 +1281,7 @@
             email,
             password,
             options: {
+              ...(await window.MSCAuthCaptcha?.options('signup')),
               emailRedirectTo: `${window.location.origin}/login.html`,
               data: {
                 first_name: firstName,
@@ -1306,7 +1309,7 @@
           if (error.message.includes('User already registered')) {
             signupError.textContent = 'This email is already registered. Please log in instead.';
           } else {
-            signupError.textContent = error.message || 'Failed to sign up. Please try again.';
+            signupError.textContent = window.MSCAuthCaptcha?.message(error) || error.message || 'Failed to sign up. Please try again.';
           }
           signupError.classList.add('show');
         } finally {
@@ -1399,6 +1402,7 @@
 
         try {
           const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            ...(await window.MSCAuthCaptcha?.options('reset')),
             redirectTo: `${window.location.origin}/update-password.html`
           });
 
@@ -1409,7 +1413,7 @@
           resetEmail.value = '';
 
         } catch (error) {
-          resetMessage.textContent = error.message;
+          resetMessage.textContent = window.MSCAuthCaptcha?.message(error) || error.message;
           resetMessage.className = 'error show';
         } finally {
           sendReset.disabled = false;
