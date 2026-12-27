@@ -1,5 +1,6 @@
 import { getDaysAgo, isJobExpired, getPostedLabel } from './date-utils.js?v=20261118_1';
 import './job-seo.js';
+import { jobTitleHtml } from './job-title.js';
 import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 import { calculateProfileCompletion as calculateSharedProfileCompletion, readCachedProfile } from './profile-completion.js';
 import { checkCvOnFile } from './cv-on-file.js?v=20261125_1';
@@ -213,7 +214,7 @@ function renderJobCard(job) {
     } else {
         compText = job['Stipend Range'] || (job.Salary ? `₹${job.Salary}` : '');
     }
-    const roleLabel = job.Role || (table === 'Industrial Training Job Portal' ? 'Industrial Trainee' : table === 'Articleship Jobs' ? 'Articleship' : 'Professional');
+    const roleLabel = jobTitleHtml(job, table);
     const isRecent = job.Created_At && (Date.now() - new Date(job.Created_At).getTime()) < 3 * 24 * 60 * 60 * 1000;
     const postedClass = isExpired ? 'expired' : (isRecent ? '' : 'old');
     const descriptionText = job.Description ? job.Description.replace(/[#*_`\[\]]/g, '').trim() : '';
@@ -812,9 +813,9 @@ async function fetchJobs() {
             const PORTALS = ['Industrial Training Job Portal', 'Articleship Jobs', 'Semi Qualified Jobs', 'Fresher Jobs'];
             const tablesToFetch = state.portalType === 'all' ? PORTALS : [state.portalType];
 
-            let selectColumnsFresher = 'id, Company, Location, Salary, Description, Created_At, Category, "Application ID", application_count, Experience, yoe, posted_by, hirer_email';
-            let selectColumnsSemi = 'id, Company, Location, Salary, Description, Created_At, Category, "Application ID", application_count, Experience, posted_by, hirer_email';
-            let selectColumnsBase = 'id, Company, Location, Salary, Description, Created_At, Category, "Application ID", application_count, posted_by, hirer_email';
+            let selectColumnsFresher = 'id, Company, Job_Title, Location, Salary, Description, Created_At, Category, "Application ID", application_count, Experience, yoe, posted_by, hirer_email';
+            let selectColumnsSemi = 'id, Company, Job_Title, Location, Salary, Description, Created_At, Category, "Application ID", application_count, Experience, posted_by, hirer_email';
+            let selectColumnsBase = 'id, Company, Job_Title, Location, Salary, Description, Created_At, Category, "Application ID", application_count, posted_by, hirer_email';
 
             const queries = tablesToFetch.map(async (table) => {
                 let selectColumns = selectColumnsBase;
@@ -834,7 +835,7 @@ async function fetchJobs() {
                     if (state.keywords && state.keywords.length > 0) {
                         const keywordOrs = state.keywords.map(kw => {
                             const flexibleTerm = kw.trim().replace(/\s+/g, '%');
-                            return `Company.ilike."%${flexibleTerm}%",Description.ilike."%${flexibleTerm}%",Category.ilike."%${flexibleTerm}%",Location.ilike."%${flexibleTerm}%"`;
+                            return `Company.ilike."%${flexibleTerm}%",Job_Title.ilike."%${flexibleTerm}%",Description.ilike."%${flexibleTerm}%",Category.ilike."%${flexibleTerm}%",Location.ilike."%${flexibleTerm}%"`;
                         });
                         query = query.or(keywordOrs.join(','));
                     }
