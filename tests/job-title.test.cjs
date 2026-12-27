@@ -45,3 +45,14 @@ test('searching by job title works', () => {
   assert.match(read('scripts/portal3.js'), /`Job_Title\.ilike\.%\$\{flexibleTerm\}%`/);
   assert.match(read('scripts/portal-email.js'), /Job_Title\.ilike\."%\$\{flexibleTerm\}%"/);
 });
+
+test('a firm is found without its "&", "and" or dots', async () => {
+  const { sameWords } = await load();
+  assert.ok(sameWords('UCC & ASSOCIATES LLP Direct Tax', 'ucc associates'));
+  assert.ok(sameWords('UCC & ASSOCIATES LLP', 'ucc and associates'));
+  assert.ok(sameWords('J. Singh & Associates', 'j singh & assoc'));
+  assert.ok(!sameWords('Team Accounting', 'm&a'));
+  assert.ok(!sameWords('Tata Motors', 'motors tata'));
+  assert.ok(!sameWords('Tata Motors', '&'));
+  assert.match(read('scripts/portal3.js'), /sameWords\(structuredText, kwClean\)/);
+});

@@ -25,3 +25,11 @@ export function plainJobTitle(job) {
 export function jobTitleHtml(job, table) {
     return safeTitle(plainJobTitle(job)) || PORTAL_LABELS[table] || 'Professional';
 }
+
+// Does the text hold the searched words, whatever stands between them? "ucc associates" is in "UCC & ASSOCIATES LLP",
+// "j singh and associates" in "J. Singh & Associates". Very short searches ("m&a") need the exact text instead.
+export function sameWords(text, keyword) {
+    const plain = (value) => ` ${String(value || '').toLowerCase().replace(/&|\band\b/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()}`;
+    const words = plain(keyword);
+    return /[\p{L}\p{N}]{3}/u.test(words) && plain(text).includes(words);
+}

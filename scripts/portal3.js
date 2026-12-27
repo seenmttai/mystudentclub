@@ -1,6 +1,6 @@
 import { getDaysAgo, isJobExpired, getPostedLabel, JOB_EXPIRATION_DAYS } from './date-utils.js?v=20261118_1';
 import './job-seo.js';
-import { jobTitleHtml, plainJobTitle } from './job-title.js';
+import { jobTitleHtml, plainJobTitle, sameWords } from './job-title.js';
 import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 import { unlockJobDetails, getCachedUnlockedJob } from './browser-guard.js';
 import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
@@ -1816,7 +1816,8 @@ async function fetchJobs() {
                 for (let i = 0; i < state.keywords.length; i++) {
                     const keyword = state.keywords[i].trim();
                     // wildcard matching for spaces to find "PhonePe" from "Phone Pe"
-                    const flexibleTerm = keyword.replace(/\s+/g, '%');
+                    // (and "&" / "and" between words, so "UCC and Associates" finds "UCC & Associates LLP")
+                    const flexibleTerm = keyword.replace(/\s+(?:&|and)\s+|\s+/gi, '%');
 
                     const cols = [
                         `Company.ilike.%${flexibleTerm}%`,
@@ -2033,7 +2034,7 @@ async function fetchJobs() {
                     const structuredText = `${company} ${role} ${category} ${location} ${primaryDomain} ${secondaryDomain} ${companyType} ${industryType} ${tags} ${funcTags} ${techTags}`;
 
                     // Direct match in structured fields (Company, Role, Category, Location, Domain, Tags)
-                    if (structuredText.includes(kwClean) || (kwNoSpace && structuredText.includes(kwNoSpace))) {
+                    if (structuredText.includes(kwClean) || (kwNoSpace && structuredText.includes(kwNoSpace)) || sameWords(structuredText, kwClean)) {
                         return true;
                     }
 
