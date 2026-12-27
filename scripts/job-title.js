@@ -7,7 +7,7 @@ const PORTAL_LABELS = {
     'Articleship Jobs': 'Articleship'
 };
 
-const escapeHtml = text => text.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const safeTitle = text => text.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
 /** Plain text, for search and messages. '' when the vacancy has no usable title. */
 export function plainJobTitle(job) {
@@ -23,5 +23,5 @@ export function plainJobTitle(job) {
 
 /** HTML-safe title, or the portal's label when there is none. */
 export function jobTitleHtml(job, table) {
-    return escapeHtml(plainJobTitle(job)) || PORTAL_LABELS[table] || 'Professional';
+    return safeTitle(plainJobTitle(job)) || PORTAL_LABELS[table] || 'Professional';
 }

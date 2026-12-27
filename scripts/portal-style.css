@@ -4158,16 +4158,17 @@ body:has(.portal-nav-bar) {
   }
 
   .dv2-has-rail .job-card-role-title {
-    display: block;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     order: 2;
     font-size: 0.8rem;
     font-weight: 500;
     color: var(--text-secondary);
     line-height: 1.3;
     margin-bottom: 0;
-    white-space: nowrap;
+    white-space: normal;
     overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .dv2-has-rail .job-card-header .job-card-posted {
