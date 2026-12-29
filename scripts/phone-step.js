@@ -35,8 +35,8 @@ function writeNote(key, note) {
     } catch (_) { /* storage blocked: the profile itself is what counts */ }
 }
 
-// '98123 45678', '+91-98123-45678', '098123 45678' -> '9812345678'; '+971 50 123 4567' -> '+971501234567'.
-// '' when it is not a number anyone could be reached on.
+// '98123 45678', '+91-98123-45678', '098123 45678' -> '+919812345678'; '+971 50 123 4567' -> '+971501234567'. Always
+// with the country code: WhatsApp links need it. '' when it is not a number anyone could be reached on.
 export function normalizeMobile(raw) {
     const text = String(raw ?? '')
         .replace(/[०-९]/g, (digit) => digit.charCodeAt(0) - 0x966)
@@ -49,10 +49,11 @@ export function normalizeMobile(raw) {
     const indian = /^(?:(?:\+|00?)?910?|0|(?:\+|00)(?!91|6[4-9]|959|96[01])0?)?([6-9]\d{9})$/.exec(text)?.[1];
     // Elsewhere: + or 00, then the country code and the number.
     const abroad = /^(?:\+|00)(?!91)([1-9]\d{7,14})$/.exec(text)?.[1];
-    const number = indian || (abroad ? `+${abroad}` : '');
+    const number = indian || abroad || '';
     // 9999999999, 9000000000 and 9876543210 are what people type to get past a form. Anything else, however neat, can
     // be someone's real number.
-    return /^\+?(\d)\1+$|^\d0{9}$|^9876543210$/.test(number) ? '' : number;
+    if (!number || /^(\d)\1+$|^\d0{9}$|^9876543210$/.test(number)) return '';
+    return `+${indian ? 91 : ''}${number}`;
 }
 
 const isNumber = (value) => String(value ?? '').replace(/\D/g, '').length >= 8;
