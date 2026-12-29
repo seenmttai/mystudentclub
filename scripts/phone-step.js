@@ -233,9 +233,10 @@ function openStep({ submitLabel, laterLabel, onSubmit }) {
         if (!stepOpen) return; // a second tap while the step fades out
         const phone = normalizeMobile(input.value);
         if (!phone) {
-            error.textContent = input.value.trim()
-                ? 'Enter a valid 10-digit mobile number. Outside India, start with + and your country code.'
-                : 'Enter your mobile number.';
+            const typed = input.value.trim();
+            error.textContent = !typed ? 'Enter your mobile number.'
+                : /^\W*(\+|00)/.test(typed) ? 'Type the country code and the full number. For India, that is +91 and 10 digits.'
+                    : 'Enter a valid 10-digit mobile number. Outside India, start with + and your country code.';
             input.setAttribute('aria-invalid', 'true');
             input.focus();
             return;
