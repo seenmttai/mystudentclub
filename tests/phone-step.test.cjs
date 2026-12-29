@@ -11,6 +11,7 @@ const source = fs.readFileSync(path.resolve(__dirname, '..', 'scripts', 'phone-s
 
 const USER = { id: 'student-1', email: 'asha@example.com', user_metadata: { full_name: 'Asha Example' } };
 const PHONE = '9812345670';
+const SAVED = '+919812345670'; // the same number as the step saves it
 
 // A `profiles` table with one row, answering the way Supabase does. An update lands only on the row it names, and
 // every write changes updated_at (the on_profile_update trigger).
@@ -96,14 +97,14 @@ const nextPage = (t, page, table, options) => { t.mock.timers.reset(); return op
 
 const noPhone = () => fakeSupabase({ row: { profile: { name: 'Asha Example', email: 'asha@example.com', looking_for: 'CA Freshers' } } });
 
-test('a mobile number is read the way people type it, and saved as 10 digits', (t) => {
+test('a mobile number is read the way people type it, and saved with its country code', (t) => {
   const { normalizeMobile } = openPage(t, noPhone());
   for (const typed of ['9812345670', '98123 45670', '98123-45670', ' 9812345670 ', '09812345670', '919812345670', '+919812345670', '+91 98123 45670',
     '+91-98123-45670', '(+91) 98123 45670', '+91 098123 45670', '0091 98123 45670', '091 98123 45670', '+91 (0) 98123 45670', '+9812345670', '\u202a+91 98123 45670\u202c', '९८१२३४५६७०']) {
-    assert.equal(normalizeMobile(typed), PHONE, JSON.stringify(typed));
+    assert.equal(normalizeMobile(typed), SAVED, JSON.stringify(typed));
   }
-  assert.equal(normalizeMobile('9198123456'), '9198123456', 'a 10-digit number that happens to start with 91');
-  assert.equal(normalizeMobile('6000123456'), '6000123456');
+  assert.equal(normalizeMobile('9198123456'), '+919198123456', 'a 10-digit number that happens to start with 91');
+  assert.equal(normalizeMobile('6000123456'), '+916000123456');
 });
 
 test('a number outside India needs its country code', (t) => {
@@ -123,9 +124,10 @@ test('a number outside India needs its country code', (t) => {
 
 test('a neat number is still someone\'s number: refusing it would stop them applying', (t) => {
   const { normalizeMobile } = openPage(t, noPhone());
-  for (const typed of ['9888888888', '9999999990', '9999988888', '9000000001', '8888888889', '9123456789', '9876543211', '+971 55 555 5555']) {
-    assert.equal(normalizeMobile(typed), typed.replace(/ /g, ''), typed);
+  for (const typed of ['9888888888', '9999999990', '9999988888', '9000000001', '8888888889', '9123456789', '9876543211']) {
+    assert.equal(normalizeMobile(typed), `+91${typed}`, typed);
   }
+  assert.equal(normalizeMobile('+971 55 555 5555'), '+971555555555');
 });
 
 test('what is not a reachable number is refused', (t) => {
@@ -201,7 +203,7 @@ for (const [who, row] of [
     page.prime();
     await page.settle();
     page.apply();
-    assert.equal(page.step().querySelector('input').value, PHONE);
+    assert.equal(page.step().querySelector('input').value, SAVED);
     assert.match(page.step().querySelector('h3').textContent, /^Confirm /);
     page.step().click();
     await page.settle(300);
@@ -213,7 +215,7 @@ for (const [who, row] of [
     page.press('Save and apply');
     assert.equal(page.sent, 1);
     await page.settle();
-    assert.equal(table.db.row.profile.contact_number, PHONE);
+    assert.equal(table.db.row.profile.contact_number, SAVED);
     assert.equal(table.db.row.profile.looking_for, row?.profile?.looking_for);
   });
 }
@@ -223,15 +225,15 @@ test('the number filled in from sign-up can be corrected first', async (t) => {
   const page = openPage(t, table, signedUpWith(PHONE));
   page.prime();
   await page.askPhoneOnce();
-  assert.equal(page.step().querySelector('input').value, PHONE);
+  assert.equal(page.step().querySelector('input').value, SAVED);
   page.type('981234567');
   page.step().click();
   assert.equal(page.step().querySelector('input').value, '981234567', 'a stray tap outside keeps the correction');
   page.type('9812345679');
   page.press('Save number');
   await page.settle();
-  assert.equal(table.db.row.profile.contact_number, '9812345679');
-  assert.deepEqual(page.shown, ['9812345679']);
+  assert.equal(table.db.row.profile.contact_number, '+919812345679');
+  assert.deepEqual(page.shown, ['+919812345679']);
 });
 
 test('no number: Apply asks, saves it to the profile and sends the application in the same click', async (t) => {
@@ -254,10 +256,10 @@ test('no number: Apply asks, saves it to the profile and sends the application i
   assert.equal(page.sent, 1, 'sent inside the click, so the browser lets the link open');
   await page.settle(300);
   assert.equal(page.step(), null);
-  assert.deepEqual(table.db.row.profile, { name: 'Asha Example', email: 'asha@example.com', looking_for: 'CA Freshers', contact_number: PHONE }, 'added to the profile, nothing else changed');
+  assert.deepEqual(table.db.row.profile, { name: 'Asha Example', email: 'asha@example.com', looking_for: 'CA Freshers', contact_number: SAVED }, 'added to the profile, nothing else changed');
   assert.deepEqual(Object.keys(table.db.writes[0]).sort(), ['profile', 'updated_at']);
-  assert.deepEqual(page.shown, [PHONE]);
-  assert.deepEqual(JSON.parse(page.localStorage.getItem('userProfileData')), { name: 'Asha Example', key_skills: 'GST', contact_number: PHONE });
+  assert.deepEqual(page.shown, [SAVED]);
+  assert.deepEqual(JSON.parse(page.localStorage.getItem('userProfileData')), { name: 'Asha Example', key_skills: 'GST', contact_number: SAVED });
 
   page.apply();
   assert.equal(page.sent, 2);
@@ -287,7 +289,7 @@ test('a bad number says so and nothing goes out; the corrected one does', async 
   page.press('Save and apply');
   await page.settle();
   assert.equal(page.sent, 1);
-  assert.equal(table.db.row.profile.contact_number, PHONE);
+  assert.equal(table.db.row.profile.contact_number, SAVED);
 });
 
 test('closing the step sends nothing, and Apply asks again', async (t) => {
@@ -385,7 +387,7 @@ test('a check that fails or is slow never holds the application back', async (t)
   second.type(PHONE);
   second.press('Save number');
   await second.settle();
-  assert.equal(slow.db.row.profile.contact_number, PHONE);
+  assert.equal(slow.db.row.profile.contact_number, SAVED);
   assert.equal(second.sent, 1, 'the application is not sent again');
 });
 
@@ -426,7 +428,7 @@ test('a plain link waits for the number, then opens once as the page wrote it', 
   page.press('Save and apply');
   assert.deepEqual(seen, { opened: 1, noted: 1 }, 'inside the click on "Save and apply"');
   await page.settle();
-  assert.equal(table.db.row.profile.contact_number, PHONE);
+  assert.equal(table.db.row.profile.contact_number, SAVED);
   link.click();
   assert.deepEqual(seen, { opened: 2, noted: 2 });
 });
@@ -450,7 +452,7 @@ test('a plain link opens by itself while we do not know yet, and the step follow
   page.type(PHONE);
   page.press('Save number');
   await page.settle();
-  assert.equal(table.db.row.profile.contact_number, PHONE);
+  assert.equal(table.db.row.profile.contact_number, SAVED);
   assert.deepEqual(seen, { opened: 2, noted: 2 }, 'the link is not opened again');
 });
 
@@ -479,7 +481,7 @@ test('a save that fails is tried again; the application has already gone', async
   assert.equal(table.db.writes.length, 0);
   await page.settle(1500);
   await page.settle(3000);
-  assert.equal(table.db.row.profile.contact_number, PHONE);
+  assert.equal(table.db.row.profile.contact_number, SAVED);
   assert.equal(page.note('msc_phone_pending'), null);
 });
 
@@ -501,7 +503,7 @@ test('a number that could not be saved is saved by the next page, without asking
   const next = nextPage(t, page, table);
   next.prime();
   await next.settle();
-  assert.equal(table.db.row.profile.contact_number, PHONE);
+  assert.equal(table.db.row.profile.contact_number, SAVED);
   next.apply();
   assert.equal(next.sent, 1);
   assert.equal(next.step(), null);
@@ -519,7 +521,7 @@ test('an edit saved at the same moment is kept', async (t) => {
   await page.settle();
   await page.settle(1500);
   assert.equal(table.db.row.profile.key_skills, 'Audit');
-  assert.equal(table.db.row.profile.contact_number, PHONE);
+  assert.equal(table.db.row.profile.contact_number, SAVED);
 });
 
 test('a late retry never puts back a number they have corrected meanwhile', async (t) => {
@@ -551,7 +553,7 @@ test('a profile that has no updated_at takes the number too', async (t) => {
   page.type(PHONE);
   page.press('Save and apply');
   await page.settle();
-  assert.deepEqual(table.db.row.profile, { name: 'Asha Example', contact_number: PHONE });
+  assert.deepEqual(table.db.row.profile, { name: 'Asha Example', contact_number: SAVED });
 });
 
 test('someone with no profile row yet gets one', async (t) => {
@@ -565,20 +567,20 @@ test('someone with no profile row yet gets one', async (t) => {
   await page.settle();
   assert.equal(page.sent, 1);
   assert.equal(table.db.row.uuid, USER.id);
-  assert.deepEqual(table.db.row.profile, { email: 'asha@example.com', contact_number: PHONE }, 'no name, or the phone site\'s first-time wizard would never open');
+  assert.deepEqual(table.db.row.profile, { email: 'asha@example.com', contact_number: SAVED }, 'no name, or the phone site\'s first-time wizard would never open');
 });
 
 test('the check waits for the page\'s own profile load, which writes the profile back', async (t) => {
   const table = noPhone();
   const page = openPage(t, table);
-  page.localStorage.setItem('msc_phone_pending', JSON.stringify({ uid: USER.id, phone: PHONE })); // from the last page
+  page.localStorage.setItem('msc_phone_pending', JSON.stringify({ uid: USER.id, phone: SAVED })); // from the last page
   let loaded;
   page.prime({ after: new Promise((done) => { loaded = done; }) });
   await page.settle();
   assert.equal(table.db.writes.length, 0, 'nothing written while the profile load runs');
   loaded();
   await page.settle();
-  assert.equal(table.db.row.profile.contact_number, PHONE);
+  assert.equal(table.db.row.profile.contact_number, SAVED);
 });
 
 test('notes left by another account in this browser are ignored', async (t) => {
@@ -594,7 +596,7 @@ test('notes left by another account in this browser are ignored', async (t) => {
   page.type(PHONE);
   page.press('Save and apply');
   await page.settle();
-  assert.equal(table.db.row.profile.contact_number, PHONE);
+  assert.equal(table.db.row.profile.contact_number, SAVED);
   assert.deepEqual(JSON.parse(page.localStorage.getItem('userProfileData')), { name: 'Someone Else' });
 });
 
@@ -676,8 +678,8 @@ test('the profile page saves the number and shows it', async (t) => {
   page.type('098123 45670');
   page.press('Save number');
   await page.settle();
-  assert.equal(table.db.row.profile.contact_number, PHONE);
-  assert.deepEqual(page.shown, [PHONE]);
+  assert.equal(table.db.row.profile.contact_number, SAVED);
+  assert.deepEqual(page.shown, [SAVED]);
 });
 
 test('Tab stays inside the step', async (t) => {
