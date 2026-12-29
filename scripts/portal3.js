@@ -8,6 +8,7 @@ import {
 } from "./ai-helper.js?v=20261213_2";
 import { unlockJobDetails, getCachedUnlockedJob } from "./browser-guard.js";
 import { openApplyLinks, openQueuedApplyLink } from "./apply-links.js";
+import { primePhoneStep, withPhone } from "./phone-step.js?v=20261229_1";
 import { jobTitleHtml, plainJobTitle } from "./job-title.js";
 import {
   portalFor,
@@ -1698,7 +1699,11 @@ function showJobDetail(job) {
   const jdApplyNowLockedBtn = document.getElementById("jdApplyNowLockedBtn");
   if (jdApplyNowLockedBtn) {
     jdApplyNowLockedBtn.addEventListener("click", () => {
-      handleUnlockAndApply(jdApplyNowLockedBtn);
+      withPhone(() => {
+        // The link can arrive while they type their number, and then the sheet has a new Apply button: press that one.
+        const shown = document.getElementById("jdExternalApplyBtn") || document.getElementById("jdSimpleApplyBtn");
+        return shown ? shown.click() : handleUnlockAndApply(jdApplyNowLockedBtn);
+      });
     });
   }
 
@@ -1713,24 +1718,30 @@ function showJobDetail(job) {
     if (isMailto) {
       document
         .getElementById("jdSimpleApplyBtn")
-        ?.addEventListener("click", async (e) => {
-          if (await recordApplication(unlockedJob, e.currentTarget)) openMailtoLink(applyLink);
+        ?.addEventListener("click", (e) => {
+          const button = e.currentTarget;
+          withPhone(async () => {
+            if (await recordApplication(unlockedJob, button)) openMailtoLink(applyLink);
+          });
         });
       document
         .getElementById("jdAiApplyBtn")
-        ?.addEventListener("click", async (e) => {
-          await handleAiApplyClick(unlockedJob, e.currentTarget, currentTable, applyLink);
+        ?.addEventListener("click", (e) => {
+          const button = e.currentTarget;
+          withPhone(() => handleAiApplyClick(unlockedJob, button, currentTable, applyLink));
         });
     } else {
       document
         .getElementById("jdExternalApplyBtn")
-        ?.addEventListener("click", async (e) => {
+        ?.addEventListener("click", (e) => {
           e.preventDefault();
           const button = e.currentTarget;
           // A 2nd/3rd link the browser held back: this tap only opens it.
           if (openQueuedApplyLink(button)) return;
-          // Several links go through the shared opener; a job with no link never opens a blank "#" tab.
-          if (await recordApplication(unlockedJob, button) && applyLink && applyLink !== "#") openApplyLinks(effectiveApplicationId, applyLink, button);
+          withPhone(async () => {
+            // Several links go through the shared opener; a job with no link never opens a blank "#" tab.
+            if (await recordApplication(unlockedJob, button) && applyLink && applyLink !== "#") openApplyLinks(effectiveApplicationId, applyLink, button);
+          });
         });
     }
   }
@@ -2112,6 +2123,7 @@ async function checkAuth() {
     data: { session },
   } = await supabaseClient.auth.getSession();
   currentSession = session;
+  primePhoneStep({ session, supabaseClient });
   if (session?.user?.id && !localStorage.getItem("userProfileData"))
     fetchAndCacheProfileData();
   return session;
@@ -2227,6 +2239,8 @@ window.handleLogout = async () => {
     "subscribedTopics",
     "newUserSignup",
     "newUserEmail",
+    "msc_phone_on_file",
+    "msc_phone_pending",
   ].forEach((k) => localStorage.removeItem(k));
   const keysToRemove = [];
   for (let i = 0; i < localStorage.length; i++) {
