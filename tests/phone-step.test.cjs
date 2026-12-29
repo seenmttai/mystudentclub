@@ -100,7 +100,7 @@ const noPhone = () => fakeSupabase({ row: { profile: { name: 'Asha Example', ema
 test('a mobile number is read the way people type it, and saved with its country code', (t) => {
   const { normalizeMobile } = openPage(t, noPhone());
   for (const typed of ['9812345670', '98123 45670', '98123-45670', ' 9812345670 ', '09812345670', '919812345670', '+919812345670', '+91 98123 45670',
-    '+91-98123-45670', '(+91) 98123 45670', '+91 098123 45670', '0091 98123 45670', '091 98123 45670', '+91 (0) 98123 45670', '+9812345670', '\u202a+91 98123 45670\u202c', '९८१२३४५६७०']) {
+    '+91-98123-45670', '(+91) 98123 45670', '+91 098123 45670', '0091 98123 45670', '091 98123 45670', '+91 (0) 98123 45670', '\u202a+91 98123 45670\u202c', '९८१२३४५६७०']) {
     assert.equal(normalizeMobile(typed), SAVED, JSON.stringify(typed));
   }
   assert.equal(normalizeMobile('9198123456'), '+919198123456', 'a 10-digit number that happens to start with 91');
@@ -119,6 +119,15 @@ test('a number outside India needs its country code', (t) => {
     const digits = typed.replace(/\D/g, '');
     assert.equal(normalizeMobile(typed), `+${digits}`, typed);
     assert.equal(normalizeMobile(`00${digits}`), `+${digits}`, `00${digits}`);
+  }
+});
+
+test('a + with 10 digits is asked again, not guessed: it could be a stranger\'s number', (t) => {
+  const { normalizeMobile } = openPage(t, noPhone());
+  // An Emirates and an Australian number with digits missing, and an Indian one without its 91.
+  for (const typed of ['+971 50 123 45', '+61 412 345 67', '+9812345670', '+0 98123 45670']) {
+    assert.equal(normalizeMobile(typed), '', typed);
+    assert.equal(normalizeMobile(typed.replace('+', '00')), '', typed.replace('+', '00'));
   }
 });
 

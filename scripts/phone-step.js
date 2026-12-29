@@ -43,12 +43,12 @@ export function normalizeMobile(raw) {
         .replace(/\(0\)/g, '') // +44 (0)20 7946 0958: that 0 is only for calls inside the country
         // Spaces, brackets, dots, dashes, and the invisible marks a number copied from a contact card carries.
         .replace(/[\s().\-\u2010-\u2015\u200b-\u200f\u202a-\u202e\u2060-\u2069]/g, '');
-    // India: 10 digits from 6 to 9, after nothing, 0, 91, +91, or a stray + or 00. Not +91 with two digits missing, nor
-    // a full number from +64 to +69 (New Zealand, Singapore, the Pacific), +95 9 (Myanmar), +960 or +961, which has 10
-    // digits too.
-    const indian = /^(?:(?:\+|00?)?910?|0|(?:\+|00)(?!91|6[4-9]|959|96[01])0?)?([6-9]\d{9})$/.exec(text)?.[1];
-    // Elsewhere: + or 00, then the country code and the number.
-    const abroad = /^(?:\+|00)(?!91)([1-9]\d{7,14})$/.exec(text)?.[1];
+    // India: 10 digits starting 6 to 9, after nothing, 0, 91 or +91.
+    const indian = /^(?:(?:\+|00?)?910?|0)?([6-9]\d{9})$/.exec(text)?.[1];
+    // Elsewhere: + or 00, then the country code and the number. With 10 digits starting 6 to 9 it is either an Indian
+    // number without its 91 or one with digits missing, so ask again: a guess could save a stranger's number. Whole
+    // numbers are that short only from +64 to +69 (New Zealand, Singapore, the Pacific), +95 9 (Myanmar), +960 and +961.
+    const abroad = /^(?:\+|00)(?!91|(?!6[4-9]|959|96[01])[6-9]\d{9}$)([1-9]\d{7,14})$/.exec(text)?.[1];
     const number = indian || abroad || '';
     // 9999999999, 9000000000 and 9876543210 are what people type to get past a form. Anything else, however neat, can
     // be someone's real number.
