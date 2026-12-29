@@ -290,10 +290,12 @@ test('a bad number says so and nothing goes out; the corrected one does', async 
   assert.match(page.error(), /valid 10-digit mobile number/);
   assert.equal(page.step().querySelector('input').getAttribute('aria-invalid'), 'true');
   assert.equal(page.step().querySelector('input').value, '12345', 'what was typed stays');
-  for (const typed of ['+98123 45670', '(+971) 50 123 45', '0098123 45670', '+91 98123 456']) {
+  // A + without 91 gets told about the country code; with +91 the number itself is wrong (short, a landline, a bad digit).
+  for (const [typed, message] of [['+98123 45670', /For India, that is \+91/], ['(+971) 50 123 45', /For India, that is \+91/], ['0098123 45670', /For India, that is \+91/],
+    ['+91 98123 456', /valid 10-digit mobile/], ['+91 22 2345 6789', /valid 10-digit mobile/], ['(+91) 58123 45670', /valid 10-digit mobile/], ['0091 22 2345 6789', /valid 10-digit mobile/]]) {
     page.type(typed);
     page.press('Save and apply');
-    assert.match(page.error(), /country code and the full number. For India, that is \+91/, typed);
+    assert.match(page.error(), message, typed);
   }
   await page.settle();
   assert.equal(page.sent, 0);
