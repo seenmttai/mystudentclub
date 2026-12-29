@@ -9,6 +9,7 @@ import { checkCvOnFile } from './cv-on-file.js?v=20261125_1';
 import { ARTICLESHIP_TABLE, getExclusiveKind, isExclusiveLocked, renderCardNote, renderModalNote, renderLockScreen, showExclusiveAppliedPopup, fetchMyProgramRegistrations, applyExclusiveDemo, ensureExclusiveStyles } from './exclusive-vacancy.js';
 import { portalFor, extraSelectColumns, companyTypeFilter, applyJobFilters, describeJobFilters, withoutFilterValue, renderJobFilters, syncJobFilters, formatPayRange, formatDeadline, FIRM_TIERS } from './job-filters.js';
 import { assessmentGate, stoppedByCriteria, pendingAssessmentAfterApply } from './apply-assessment.js';
+import { primePhoneStep, withPhone } from './phone-step.js?v=20261229_1';
 
 function isSalaryDisclosed(val) {
     if (!val) return false;
@@ -1406,7 +1407,7 @@ function showModal(job) {
     const modalApplyNowLockedBtn = document.getElementById('modalApplyNowLockedBtn');
     if (modalApplyNowLockedBtn) {
         modalApplyNowLockedBtn.addEventListener('click', () => {
-            handleUnlockAndApply(modalApplyNowLockedBtn);
+            withPhone(() => handleUnlockAndApply(modalApplyNowLockedBtn));
         });
     }
 
@@ -1473,9 +1474,12 @@ function showModal(job) {
                 if (recruiterPosted) {
                     await recordApplication(job, e.currentTarget);
                 } else {
-                    // Open the mail first, inside the click, then note the application.
-                    window.open(applyLink, '_blank');
-                    if (currentSession) recordApplication(job, e.currentTarget);
+                    const button = e.currentTarget;
+                    withPhone(() => {
+                        // Open the mail first, inside the click, then note the application.
+                        window.open(applyLink, '_blank');
+                        if (currentSession) recordApplication(job, button);
+                    });
                 }
             });
         }
@@ -1504,11 +1508,13 @@ function showModal(job) {
                 if (recruiterPosted) {
                     await recordApplication(job, button);
                 } else {
-                    // Open the company's link first, inside the click (a tab opened after waiting on the
-                    // database can be blocked), then note the application.
-                    // Several links go through master's opener; a job with no link never opens a blank "#" tab.
-                    if (applyLink && applyLink !== '#') openApplyLinks(effectiveApplicationId, applyLink, button);
-                    if (currentSession) recordApplication(job, button);
+                    withPhone(() => {
+                        // Open the company's link first, inside the click (a tab opened after waiting on the
+                        // database can be blocked), then note the application.
+                        // Several links go through master's opener; a job with no link never opens a blank "#" tab.
+                        if (applyLink && applyLink !== '#') openApplyLinks(effectiveApplicationId, applyLink, button);
+                        if (currentSession) recordApplication(job, button);
+                    });
                 }
             });
         }
@@ -2823,6 +2829,10 @@ async function checkAuth() {
         // before rendering prompts so signup values cannot be asked again.
         window.MSCProfileState.prepareUserCache(session.user.id);
         profileHydrationPromise = fetchAndCacheProfileData();
+        primePhoneStep({
+            session, supabaseClient, after: profileHydrationPromise,
+            onSaved: () => { renderProfileCompletionBanner(); dv2UpdateProfileWidgets(); }
+        });
     }
 
     return session;
@@ -2891,6 +2901,8 @@ window.handleLogout = async () => {
     localStorage.removeItem('subscribedTopics');
     localStorage.removeItem('newUserSignup');
     localStorage.removeItem('newUserEmail');
+    localStorage.removeItem('msc_phone_on_file');
+    localStorage.removeItem('msc_phone_pending');
 
     const keysToRemove = [];
     for (let i = 0; i < localStorage.length; i++) {

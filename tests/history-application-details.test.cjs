@@ -13,7 +13,7 @@ const source = fs.readFileSync(path.join(root, 'scripts', 'history.js'), 'utf8')
 const jobTitleSource = fs.readFileSync(path.join(root, 'scripts', 'job-title.js'), 'utf8').replace(/^export /gm, '');
 const applyLinksSource = fs.readFileSync(path.join(root, 'scripts', 'apply-links.js'), 'utf8').replace(/^export /gm, '');
 
-function loadTracker({ unlock }) {
+function loadTracker({ unlock, withPhone = (proceed) => proceed() }) {
   const dom = new JSDOM(`<!doctype html><body>
     <div id="modal" style="display:none"><div id="modal-body-content"></div></div>
     <button id="appliedToggleBtn"></button><button id="savedToggleBtn"></button>
@@ -31,6 +31,8 @@ function loadTracker({ unlock }) {
       return result;
     },
     getCachedUnlockedJob: (id, table) => cache.get(`${table}:${id}`) || null,
+    primePhoneStep: () => {},
+    withPhone,
   };
   window.supabase = {
     createClient: () => ({
@@ -51,6 +53,7 @@ function loadTracker({ unlock }) {
       'const { unlockJobDetails, getCachedUnlockedJob } = window.__stubs;')
     .replace("import { openApplyLinks } from './apply-links.js';", () => applyLinksSource)
     .replace("import { jobTitleHtml } from './job-title.js';", () => jobTitleSource)
+    .replace(/import \{ primePhoneStep, withPhone \} from '\.\/phone-step\.js\?v=\w+';/, 'const { primePhoneStep, withPhone } = window.__stubs;')
     .replace("document.addEventListener('DOMContentLoaded', initializePage);", '');
   assert.doesNotMatch(body, /^import /m, 'every import should be stubbed');
 
@@ -227,4 +230,24 @@ test('applying from saved for a job already in Applied does not list it twice', 
   await flush();
   await flush();
   assert.equal(tracker.getApplications().length, 1);
+});
+
+test('Apply Now on a saved job waits for a missing mobile number, then applies as usual', async () => {
+  let numberGiven;
+  const { window, calls, tracker } = loadTracker({
+    unlock: async () => ({ applicationId: 'https://acme.example/apply' }),
+    withPhone: (proceed) => { numberGiven = proceed; },
+  });
+  tracker.showJobModal({ ...appliedJob, id: undefined, isSaved: true });
+  await flush();
+  window.document.querySelector('#modalApplyNowBtn').click();
+  await flush();
+  assert.equal(calls.inserts.length, 0);
+  assert.equal(calls.opened.length, 0);
+  assert.equal(window.document.querySelector('#modalApplyNowBtn').disabled, false, 'the button stays usable if the step is closed');
+  numberGiven();
+  await flush();
+  await flush();
+  assert.equal(calls.inserts.length, 1);
+  assert.equal(calls.opened.length, 1);
 });

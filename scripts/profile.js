@@ -1,6 +1,7 @@
 import { calculateProfileCompletion, getProfileCompletionItems, hasResumeEvidence, formatSchoolScore, isSchoolEducationComplete, normalizeSchoolScoreType, normalizeSchoolScoreValue } from './profile-completion.js?v=20261125_1';
 import { checkCvOnFile, markCvOnFile, readCvOnFile } from './cv-on-file.js?v=20261125_1';
 import { sendCvToStorage, cvUploadFailureMessage } from './cv-upload.js?v=20261207_1';
+import { askPhoneOnce, primePhoneStep } from './phone-step.js?v=20261229_1';
 
 const supabaseUrl = 'https://auth.mystudentclub.com';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0';
@@ -31,6 +32,7 @@ let currentLookingFor = null;
 // This tab's view of the profile when it last loaded or saved it. Saves overwrite only the keys
 // that changed since then, so edits made in the app or another tab meanwhile are kept.
 let profileSaveBaseline = null;
+let profileInSave = null; // the form as the latest save read it
 // True once this tab has new resume text (an upload or a Storer sync here). Only then does a save
 // send ocr_cv, so a stale or cached copy never overwrites a resume uploaded from the app.
 let ocrChangedInTab = false;
@@ -93,6 +95,17 @@ function buildTabProfile() {
 function takeProfileSaveBaseline() {
     if (!profileForm) return;
     try { profileSaveBaseline = buildTabProfile(); } catch (_) { profileSaveBaseline = null; }
+}
+
+// The phone step (phone-step.js) saved a mobile number: show it here, unless the field is being edited, and hand it to a
+// save under way that read the form before this.
+function showSavedPhone(phone) {
+    const field = profileForm.elements.contact_number;
+    const before = String(profileSaveBaseline?.contact_number ?? '');
+    if (field.value === before) field.value = phone;
+    if (profileInSave?.contact_number === before) profileInSave.contact_number = phone;
+    if (profileSaveBaseline) profileSaveBaseline.contact_number = phone;
+    refreshHeader();
 }
 
 // A resume this account already has on file: uploaded in this browser, synced to the cloud,
@@ -3598,6 +3611,7 @@ async function askCvConsentAfterUpload() {
 
 // =================== SAVE ===================
 function persistProfileRecord(profileData, ocrText, extraColumns = {}) {
+    profileInSave = profileData;
     const run = profileWriteChain.then(() => writeProfileRecord(profileData, ocrText, extraColumns));
     profileWriteChain = run.catch(() => {});
     return run;
@@ -5033,6 +5047,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (deepLinkSection) {
             window.setTimeout(() => navigateToMissingDetail(deepLinkSection, deepLink.get('form') || ''), 400);
         }
+        // No mobile number yet: ask once, but not over the wizard (it asks too) or the section a link just opened.
+        primePhoneStep({ session: { user: currentUser }, supabaseClient, onSaved: showSavedPhone });
+        const wizardOpen = document.getElementById('profile-wizard')?.style.display !== 'none';
+        if (!wizardOpen && !deepLinkSection) askPhoneOnce();
     });
 
     // ----- File uploads -----

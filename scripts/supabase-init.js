@@ -32,6 +32,7 @@
             });
             ['userProfileData', 'msc_profile_cache_owner', 'userCVText', 'userCVFileName', 'userCVImages', 'userCVPdf',
               'userCoverLetterText', 'userCoverLetterFileName', 'cv_cloud_synced', 'cv_images_synced', 'msc_cv_on_file',
+              'msc_phone_on_file', 'msc_phone_pending',
               'userJobPreference', 'newUserSignup', 'newUserEmail',
               // The Work Simulation's own copies belong to the browser, not the account: the next student on this
               // phone must not inherit them (articleship-program/work-simulation INTEGRATION.md §2).
