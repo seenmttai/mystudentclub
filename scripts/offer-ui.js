@@ -91,11 +91,12 @@
             document.addEventListener('pointerdown', outside, true);
             return panel;
         };
-        /** Opens upwards when there is no room below. Call it once the panel is filled. */
+        /** Opens upwards when there is no room below, and leftwards when it would leave the screen. Call it once the panel is filled. */
         self.place = function () {
             var box = button.getBoundingClientRect();
             var below = global.innerHeight - box.bottom;
             if (below < panel.offsetHeight + 16 && box.top > below) panel.classList.add('ou-up');
+            if (panel.getBoundingClientRect().right > document.documentElement.clientWidth - 8) panel.classList.add('ou-right');
         };
         wrap.addEventListener('focusout', function (e) { if (panel && e.relatedTarget && !wrap.contains(e.relatedTarget)) self.close(); });
         return self;

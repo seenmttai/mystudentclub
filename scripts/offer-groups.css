@@ -210,13 +210,13 @@ body.og-page .auth-icon-btn, body.og-page .menu-button-style { color: var(--og-b
 .og-privacy svg { width: 18px; height: 18px; flex: none; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 body:not([data-view=form]) .og-privacy { display: none; }
 
-@media (max-height: 800px) and (min-width: 901px) {
+@media (max-height: 800px) and (min-width: 1101px) {
   .og-wall h1 { font-size: 1.5rem; }
   .og-lanyard { height: 78px; margin-bottom: -10px; }
   #og-badge { min-height: 390px; }
 }
 /* Tablets and phones: the wall is a band on top; the badge shows where there is room for it. */
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .og-main { display: block; }
   .og-wall { position: static; height: auto; min-height: 0; padding: 22px 20px 24px; }
   .og-wall-text { width: 100%; max-width: 640px; margin: 0; padding: 0; }
