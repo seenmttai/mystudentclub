@@ -41,7 +41,7 @@ for (const [file, tab] of Object.entries(PAGES)) {
   });
 
   test(`${file}: loads the stylesheet version that has the Post a job styles`, () => {
-    // 2.4 adds the Industrial Training joining pill on top of the Post a job styles (2.3).
-    assert.ok(html.includes('/scripts/portal-style.css?v=2.4'));
+    // 2.5 shows the job title on every card; 2.4 added the joining pill on top of the Post a job styles (2.3).
+    assert.ok(html.includes('/scripts/portal-style.css?v=2.5'));
   });
 }

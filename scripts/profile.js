@@ -1,6 +1,6 @@
 import { calculateProfileCompletion, getProfileCompletionItems, hasResumeEvidence, formatSchoolScore, isSchoolEducationComplete, normalizeSchoolScoreType, normalizeSchoolScoreValue } from './profile-completion.js?v=20261125_1';
 import { checkCvOnFile, markCvOnFile, readCvOnFile } from './cv-on-file.js?v=20261125_1';
-import { sendCvToStorage, readCvForProfile, listStoredCvPages, cvUploadFailureMessage, newUploadId, checkCvUpload, removeStoredCv, UPLOAD_ID_RETRY_MS } from './cv-upload.js?v=20261211_1';
+import { sendCvToStorage, readCvForProfile, listStoredCvPages, cvUploadFailureMessage, newUploadId, checkCvUpload, removeStoredCv, UPLOAD_ID_RETRY_MS } from './cv-upload.js?v=20261231_1';
 
 const supabaseUrl = 'https://auth.mystudentclub.com';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0';
@@ -537,7 +537,8 @@ const WZ_QUESTION_CONFIGS = {
             { label: 'Female', value: 'Female' },
             { label: 'Other', value: 'Other' }
         ],
-        profileKey: 'gender', optional: true
+        // Not skippable: gender counts towards 100%, which Easy Apply needs (Padam, 22 Nov 2026).
+        profileKey: 'gender', optional: false
     }
 };
 
@@ -1618,6 +1619,8 @@ const WZ = (() => {
             goTo('prefs', 'forward');
         } else if (phase === 'prefs') {
             collectPrefAnswer();
+            // Continue must not skip gender: Easy Apply needs it.
+            if (st.prefQueue[st.prefIdx] === 'gender' && !st.answers.gender) { showToast('Please select your gender.', 'warning'); return; }
             advancePref('collected');
         } else if (phase === 'missing') {
             const field = st.missingQueue[st.missingIdx];

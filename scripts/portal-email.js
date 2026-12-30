@@ -1,12 +1,13 @@
 import { getDaysAgo, isJobExpired, getPostedLabel } from './date-utils.js?v=20261118_1';
 import './job-seo.js';
-import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast } from './ai-helper.js';
+import { jobTitleHtml } from './job-title.js';
+import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 import { calculateProfileCompletion as calculateSharedProfileCompletion, readCachedProfile } from './profile-completion.js';
 import { checkCvOnFile } from './cv-on-file.js?v=20261125_1';
 import { ARTICLESHIP_TABLE, isExclusiveLocked, showExclusiveLockPopup } from './exclusive-vacancy.js';
 import { assessmentGate, stoppedByCriteria, pendingAssessmentAfterApply } from './apply-assessment.js';
 import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
-import { sendCvToStorage } from './cv-upload.js?v=20261211_1';
+import { sendCvToStorage } from './cv-upload.js?v=20261231_1';
 
 function isSalaryDisclosed(val) {
     if (!val) return false;
@@ -60,7 +61,7 @@ async function handleAiApplyClick(job, btnElement, tableName, simpleMailtoLink) 
         openMailtoLink(`mailto:${email}?subject=${subject}&body=${encodeURIComponent(emailBody)}`);
     } catch (error) {
         console.error("AI Apply Failed:", error);
-        showToast("Server busy, reverting to simple apply", "error");
+        showToast(aiApplyFailMessage(error), "error");
         const rawLink = job['Application ID'];
         const emailMatch = rawLink.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
         const email = emailMatch ? emailMatch[0] : '';
@@ -213,7 +214,7 @@ function renderJobCard(job) {
     } else {
         compText = job['Stipend Range'] || (job.Salary ? `₹${job.Salary}` : '');
     }
-    const roleLabel = job.Role || (table === 'Industrial Training Job Portal' ? 'Industrial Trainee' : table === 'Articleship Jobs' ? 'Articleship' : 'Professional');
+    const roleLabel = jobTitleHtml(job, table);
     const isRecent = job.Created_At && (Date.now() - new Date(job.Created_At).getTime()) < 3 * 24 * 60 * 60 * 1000;
     const postedClass = isExpired ? 'expired' : (isRecent ? '' : 'old');
     const descriptionText = job.Description ? job.Description.replace(/[#*_`\[\]]/g, '').trim() : '';
@@ -427,20 +428,27 @@ function checkConnectLink(job) {
     return null;
 }
 
+// Easy Apply vacancies (posted on hire.msc or by MSC's own team account) send the student's profile and CV
+// to the hirer dashboard. Every other vacancy, exclusive or not, is applied to on the company's own link or
+// email: the click handler opens that itself, and this only notes the job as applied, with no dashboard message.
 async function recordApplication(job, btnElement) {
     if (!currentSession) {
         window.location.href = `/login.html?redirect=${encodeURIComponent(window.location.href)}`;
         return false;
     }
 
-    const recruiterPosted = isRecruiterPostedJob(job);
-    if (recruiterPosted) await confirmCvOnFile();
-    if (recruiterPosted && !isProfileComplete()) {
+    if (!isRecruiterPostedJob(job)) {
+        await markJobAsApplied(job);
+        return true;
+    }
+
+    await confirmCvOnFile();
+    if (!isProfileComplete()) {
         showRecruiterProfileWarningPopup(job, calculateProfileCompletion());
         return false;
     }
     const applicationKey = `${job.source_table || state.portalType}:${job.id}`;
-    if (recruiterPosted && (pendingRecruiterApplications.has(applicationKey) || completedRecruiterApplications.has(applicationKey) || appliedJobIds.has(job.id))) {
+    if (pendingRecruiterApplications.has(applicationKey) || completedRecruiterApplications.has(applicationKey) || appliedJobIds.has(job.id)) {
         if (pendingRecruiterApplications.has(applicationKey)) return false;
         // Already applied: if the recruiter's mandatory assessment is still pending (applied from an app build without
         // the gate, or hire was unreachable), open it now instead of a dead "Already applied".
@@ -456,24 +464,24 @@ async function recordApplication(job, btnElement) {
     }
 
     const originalText = btnElement.innerHTML;
-    if (recruiterPosted) {
-        pendingRecruiterApplications.add(applicationKey);
-        btnElement.style.pointerEvents = 'none';
-        if ('disabled' in btnElement) btnElement.disabled = true;
-    }
+    pendingRecruiterApplications.add(applicationKey);
+    btnElement.style.pointerEvents = 'none';
+    if ('disabled' in btnElement) btnElement.disabled = true;
     btnElement.innerHTML = '<div class="loader-spinner" style="width: 20px; height: 20px; border-width: 2px;"></div>';
-
-    // The recruiter's mandatory assessment, when the vacancy has one: taken before the application is saved.
-    if (recruiterPosted && !(await assessmentGate({ table: job.source_table || state.portalType, job, supabaseClient, session: currentSession }))) {
-        pendingRecruiterApplications.delete(applicationKey);
+    const restoreButton = () => {
         btnElement.style.pointerEvents = '';
         if ('disabled' in btnElement) btnElement.disabled = false;
         btnElement.innerHTML = originalText;
-        if (!stoppedByCriteria()) showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
-        return false;
-    }
+    };
 
     try {
+        // The recruiter's mandatory assessment, when the vacancy has one: taken before the application is saved.
+        if (!(await assessmentGate({ table: job.source_table || state.portalType, job, supabaseClient, session: currentSession }))) {
+            restoreButton();
+            if (!stoppedByCriteria()) showToast('Your application is not sent yet. Complete the assessment to apply.', 'info');
+            return false;
+        }
+
         const { error } = await supabaseClient
             .from('job_applications')
             .insert({
@@ -482,38 +490,25 @@ async function recordApplication(job, btnElement) {
                 job_table: job.source_table || state.portalType,
                 applied_at: new Date().toISOString()
             });
+        // 23505 = already applied (unique key): the application is in the dashboard either way.
+        if (error && error.code !== '23505') throw error;
 
-        if (error) {
-            if (error.code === '23505') { // Unique violation (already applied)
-                // Just proceed
-            } else {
-                throw error;
-            }
-        } else {
-            // Success
-            appliedJobIds.add(job.id);
-            // Update local count if possible for immediate feedback (optional)
-        }
-
-        if (recruiterPosted) {
-            completedRecruiterApplications.add(applicationKey);
-            appliedJobIds.add(job.id);
-        }
-
+        completedRecruiterApplications.add(applicationKey);
+        appliedJobIds.add(job.id);
+        // Keep the completed state visible while allowing the guarded click
+        // handler to explain why another application will not be submitted.
+        restoreButton();
         btnElement.classList.add('applied');
-        btnElement.innerHTML = recruiterPosted ? '<i class="fas fa-check"></i> Applied' : originalText;
+        btnElement.innerHTML = '<i class="fas fa-check"></i> Applied';
         showToast('Application submitted to the hirer dashboard.', 'success');
         return true;
     } catch (e) {
         console.error('Application exception:', e);
-        if (recruiterPosted) {
-            btnElement.style.pointerEvents = '';
-            if ('disabled' in btnElement) btnElement.disabled = false;
-        }
-        btnElement.innerHTML = originalText;
+        restoreButton();
+        showToast('Your application could not be sent. Please try again.', 'error');
         return false;
     } finally {
-        if (recruiterPosted) pendingRecruiterApplications.delete(applicationKey);
+        pendingRecruiterApplications.delete(applicationKey);
     }
 }
 
@@ -649,8 +644,9 @@ function showModal(job) {
                 if (recruiterPosted) {
                     await recordApplication(job, e.currentTarget);
                 } else {
-                    if (currentSession) await recordApplication(job, e.currentTarget);
+                    // Open the mail first, inside the click, then note the application.
                     window.open(applyLink, '_blank');
+                    if (currentSession) recordApplication(job, e.currentTarget);
                 }
             });
         }
@@ -680,8 +676,10 @@ function showModal(job) {
                 if (recruiterPosted) {
                     await recordApplication(job, button);
                 } else {
-                    if (currentSession) await recordApplication(job, button);
+                    // Open the company's link first, inside the click (a tab opened after waiting on the
+                    // database can be blocked), then note the application.
                     openApplyLinks(job['Application ID'], applyLink, button);
+                    if (currentSession) recordApplication(job, button);
                 }
             });
         }
@@ -815,9 +813,9 @@ async function fetchJobs() {
             const PORTALS = ['Industrial Training Job Portal', 'Articleship Jobs', 'Semi Qualified Jobs', 'Fresher Jobs'];
             const tablesToFetch = state.portalType === 'all' ? PORTALS : [state.portalType];
 
-            let selectColumnsFresher = 'id, Company, Location, Salary, Description, Created_At, Category, "Application ID", application_count, Experience, yoe, posted_by, hirer_email';
-            let selectColumnsSemi = 'id, Company, Location, Salary, Description, Created_At, Category, "Application ID", application_count, Experience, posted_by, hirer_email';
-            let selectColumnsBase = 'id, Company, Location, Salary, Description, Created_At, Category, "Application ID", application_count, posted_by, hirer_email';
+            let selectColumnsFresher = 'id, Company, Job_Title, Location, Salary, Description, Created_At, Category, "Application ID", application_count, Experience, yoe, posted_by, hirer_email';
+            let selectColumnsSemi = 'id, Company, Job_Title, Location, Salary, Description, Created_At, Category, "Application ID", application_count, Experience, posted_by, hirer_email';
+            let selectColumnsBase = 'id, Company, Job_Title, Location, Salary, Description, Created_At, Category, "Application ID", application_count, posted_by, hirer_email';
 
             const queries = tablesToFetch.map(async (table) => {
                 let selectColumns = selectColumnsBase;
@@ -837,7 +835,7 @@ async function fetchJobs() {
                     if (state.keywords && state.keywords.length > 0) {
                         const keywordOrs = state.keywords.map(kw => {
                             const flexibleTerm = kw.trim().replace(/\s+/g, '%');
-                            return `Company.ilike."%${flexibleTerm}%",Description.ilike."%${flexibleTerm}%",Category.ilike."%${flexibleTerm}%",Location.ilike."%${flexibleTerm}%"`;
+                            return `Company.ilike."%${flexibleTerm}%",Job_Title.ilike."%${flexibleTerm}%",Description.ilike."%${flexibleTerm}%",Category.ilike."%${flexibleTerm}%",Location.ilike."%${flexibleTerm}%"`;
                         });
                         query = query.or(keywordOrs.join(','));
                     }
@@ -1608,9 +1606,18 @@ async function executeActualApply(job, buttonElement, isAiApply = false) {
     return true;
 }
 
-async function markJobAsApplied(job) {
-    if (!currentSession || appliedJobIds.has(job.id)) return;
+// Applications this page has saved, by portal and id.
+const recordedApplicationKeys = new Set();
 
+async function markJobAsApplied(job) {
+    if (!currentSession) return;
+    const jobTable = job.source_table || state.portalType;
+    const recordKey = `${jobTable}:${job.id}`;
+    // appliedJobIds mixes every portal, and numeric ids repeat across portals, so it can only vouch for a UUID
+    // (unique everywhere). A repeat numeric application is caught by the database's unique key instead.
+    if (recordedApplicationKeys.has(recordKey) || (isNaN(job.id) && appliedJobIds.has(job.id))) return;
+
+    recordedApplicationKeys.add(recordKey);
     appliedJobIds.add(job.id);
 
     // Update modal buttons
@@ -1634,7 +1641,7 @@ async function markJobAsApplied(job) {
 
     // Hack for UUIDs in BigInt column (Frontend-only solution)
     let dbJobId = job.id;
-    let dbJobTable = job.source_table || state.portalType;
+    let dbJobTable = jobTable;
 
     // Check if ID is UUID/String (non-numeric)
     if (isNaN(job.id)) {
@@ -1642,17 +1649,19 @@ async function markJobAsApplied(job) {
         // Using timestamp + random to minimize collision
         dbJobId = Date.now() + Math.floor(Math.random() * 1000);
 
-        // Store the REAL UUID in the table name column (Piggyback)
-        dbJobTable = `${currentTable}|${job.id}`;
+        // Store the REAL UUID in the table name column (Piggyback), under the job's own portal.
+        dbJobTable = `${jobTable}|${job.id}`;
     }
 
     try {
         const { error } = await supabaseClient
             .from('job_applications')
             .insert({ user_id: currentSession.user.id, job_id: dbJobId, job_table: dbJobTable });
-        if (error) throw error;
+        // 23505 = already applied (unique key).
+        if (error && error.code !== '23505') throw error;
     } catch (error) {
         console.error('Failed to save application status:', error);
+        recordedApplicationKeys.delete(recordKey); // a later click may save it
     }
 }
 

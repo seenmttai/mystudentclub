@@ -4069,10 +4069,38 @@ body:has(.portal-nav-bar) {
    Matches the reference: role title as headline with company small
    below, pills (incl. experience) under those, salary + posted date
    on the right, compact buttons to their right. Uses three renderer
-   elements that are hidden everywhere else: .job-card-role-title,
-   .job-tag-exp, .job-card-side. Mobile (<1024px) and the other portal
+   elements that are hidden everywhere else: .job-tag-exp, .job-card-side
+   (the role title shows on every card since 27 Dec 2026). Mobile (<1024px) and the other portal
    pages (no .dv2-has-rail ancestor) keep the stacked card unchanged. */
-.job-card-role-title,
+.job-card-header {
+  display: flex;
+  flex-direction: column;
+}
+
+.job-card-header .job-card-posted {
+  order: 2;
+}
+
+.job-card-header .job-card-role-title {
+  order: 1;
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* The posted date has its own line on the stacked card; the desktop rail card shows it beside the title. */
+.job-card-header .job-card-role-posted {
+  display: none;
+}
+
+.modal-title-group .modal-job-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
 .job-tag-exp,
 .job-tag-location,
 .job-tag-industry,
@@ -4130,20 +4158,25 @@ body:has(.portal-nav-bar) {
   }
 
   .dv2-has-rail .job-card-role-title {
-    display: block;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     order: 2;
     font-size: 0.8rem;
     font-weight: 500;
     color: var(--text-secondary);
     line-height: 1.3;
     margin-bottom: 0;
-    white-space: nowrap;
+    white-space: normal;
     overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .dv2-has-rail .job-card-header .job-card-posted {
     display: none;
+  }
+
+  .dv2-has-rail .job-card-header .job-card-role-posted {
+    display: inline;
   }
 
   /* Salary / Stipend Side - top right, aligned closely above buttons */

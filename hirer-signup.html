@@ -14,6 +14,7 @@
   
   <!-- Supabase -->
   <script src="/scripts/supabase.js"></script>
+  <script src="/scripts/auth-captcha.js?v=20261227" defer></script>
   <script src="/scripts/supabase-init.js"></script>
   <script src="/scripts/error-reporter.js"></script>
 
@@ -923,6 +924,7 @@
           email,
           password,
           options: {
+            ...(await window.MSCAuthCaptcha?.options('signup')),
             emailRedirectTo: `${window.location.origin}/post-a-job.html`,
             data: {
               role: 'hirer',
@@ -965,7 +967,7 @@
         if (err.message && err.message.includes("User already registered")) {
           showError("This email is already registered. Please sign in to your existing account.");
         } else {
-          showError(err.message || "Failed to create hirer account. Please try again.");
+          showError(window.MSCAuthCaptcha?.message(err) || err.message || "Failed to create hirer account. Please try again.");
         }
       } finally {
         submitBtn.disabled = false;

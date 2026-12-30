@@ -209,13 +209,119 @@
         };
     }
 
+    function scoreRealityCheck(domainId, ratings, data) {
+        const d = getData(data);
+        const dom = d.DOMAINS.find(item => item.id === domainId);
+        if (!dom) return null;
+
+        const checks = Array.isArray(dom.realityChecks) ? dom.realityChecks : [];
+        const map = (ratings && typeof ratings === 'object') ? ratings : {};
+        let likeCount = 0;
+        let dislikeCount = 0;
+        let coreLikes = 0;
+        let coreDislikes = 0;
+        let tradeoffLikes = 0;
+        let tradeoffDislikes = 0;
+
+        checks.forEach(item => {
+            const val = map[item.id];
+            if (val === 'like') {
+                likeCount += 1;
+                if (item.kind === 'tradeoff') tradeoffLikes += 1;
+                else coreLikes += 1;
+            } else if (val === 'dislike') {
+                dislikeCount += 1;
+                if (item.kind === 'tradeoff') tradeoffDislikes += 1;
+                else coreDislikes += 1;
+            }
+        });
+
+        const ratedCount = likeCount + dislikeCount;
+        const total = checks.length;
+        const fitPct = ratedCount > 0 ? Math.round((likeCount / ratedCount) * 100) : null;
+
+        const altList = (Array.isArray(dom.altDomains) ? dom.altDomains : [])
+            .map(entry => {
+                const altDom = d.DOMAINS.find(x => x.id === entry.id);
+                return altDom ? { id: altDom.id, name: altDom.name, shortName: altDom.shortName, why: entry.why } : null;
+            })
+            .filter(Boolean);
+
+        let status = 'empty';
+        let headline = `Tap Like or Dislike on ${dom.shortName} work realities`;
+        let summary = 'Rate at least 3 daily realities above to see whether you genuinely enjoy this domain — not just its title.';
+        let suggestedVerdict = null;
+
+        if (ratedCount > 0 && ratedCount < 3) {
+            status = 'partial';
+            headline = `${ratedCount} of ${total} realities rated — keep going`;
+            summary = `Rate ${3 - ratedCount} more statement${3 - ratedCount === 1 ? '' : 's'} to unlock your clear fit verdict for ${dom.shortName}.`;
+        } else if (ratedCount >= 3) {
+            if (fitPct >= 67 && coreDislikes <= 1) {
+                status = 'strong';
+                suggestedVerdict = 'like';
+                headline = `Strong Fit — You genuinely like ${dom.shortName}`;
+                summary = `You liked ${likeCount} of ${ratedCount} real day-to-day moments. Shortlist ${dom.shortName} and start your first free upskilling project below.`;
+            } else if (coreLikes >= 2 && tradeoffDislikes >= 2 && fitPct >= 40) {
+                status = 'tradeoff_warning';
+                suggestedVerdict = 'maybe';
+                headline = `You like the work, but watch ${dom.shortName}’s trade-offs`;
+                summary = `The core work appeals to you, yet ${tradeoffDislikes} real-world trade-offs gave you pause. Test 1 free simulation below and compare the close alternatives before committing.`;
+            } else if (fitPct >= 40) {
+                status = 'mixed';
+                suggestedVerdict = 'maybe';
+                headline = `Mixed Signal — Test ${dom.shortName} before locking in`;
+                summary = `You are split (${likeCount} liked vs ${dislikeCount} disliked). Try one 3-hour free simulation below or take the 2-minute interest test to compare against other CA domains.`;
+            } else {
+                status = 'rethink';
+                suggestedVerdict = 'dislike';
+                headline = `Good Catch — ${dom.shortName} may drain you`;
+                summary = `You disliked ${dislikeCount} of ${ratedCount} day-to-day realities. Better to discover this now — check the alternatives below or take the 2-minute test to find a stronger fit.`;
+            }
+        }
+
+        return {
+            domainId: dom.id,
+            total,
+            ratedCount,
+            likeCount,
+            dislikeCount,
+            coreLikes,
+            coreDislikes,
+            tradeoffLikes,
+            tradeoffDislikes,
+            fitPct,
+            status,
+            headline,
+            summary,
+            suggestedVerdict,
+            alternatives: altList
+        };
+    }
+
+    function summarizePreferences(preferences, data) {
+        const d = getData(data);
+        const map = (preferences && typeof preferences === 'object') ? preferences : {};
+        const liked = [];
+        const disliked = [];
+        const unmarked = [];
+        d.DOMAINS.forEach(dom => {
+            if (map[dom.id] === 'like') liked.push(dom);
+            else if (map[dom.id] === 'dislike') disliked.push(dom);
+            else unmarked.push(dom);
+        });
+        return { liked, disliked, unmarked };
+    }
+
     const ENGINE = {
         computeMaxScores,
         normalizeStage,
         scoreAssessment,
         compareDomains,
         encodeShareState,
-        decodeShareState
+        decodeShareState,
+        scoreRealityCheck,
+        summarizePreferences
     };
 
     if (typeof module !== 'undefined' && module.exports) {

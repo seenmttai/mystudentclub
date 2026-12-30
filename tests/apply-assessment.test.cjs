@@ -129,7 +129,7 @@ test('apply assessment: the listing pages offer a pending assessment instead of 
     const source = read(file);
     const start = source.indexOf('async function recordApplication(');
     const body = source.slice(start, source.indexOf('\n}\n', start));
-    const already = body.indexOf('appliedJobIds.has(job.id))) {');
+    const already = body.search(/appliedJobIds\.has\(job\.id\)\)+ \{/);
     assert.ok(already > 0, file);
     assert.ok(body.indexOf('pendingAssessmentAfterApply(', already) > already && body.indexOf('pendingAssessmentAfterApply(') < body.indexOf('assessmentGate('), `${file}: already-applied path checks the assessment`);
   }

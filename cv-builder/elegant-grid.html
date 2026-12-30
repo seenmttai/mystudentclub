@@ -630,7 +630,7 @@
         </div>
     </div>
 
-    <script src="cv-common.js"></script>
+    <script src="cv-common.js?v=20261223-group-heading"></script>
     <script>
         // Subsection entries (editor "Subsection" merge): this template's grey
         // title bar shows role/firm/category together, so simply re-show the
@@ -678,14 +678,16 @@
             }
         }
 
-        function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
         var _lastPersonal = null, _lastSectionOrder = null, _lastSectionLabels = {}, _lastCustomSections = [];
         window.addEventListener('message', function (ev) {
             try {
-                var d = (typeof ev.data === 'string') ? JSON.parse(ev.data) : ev.data;
-                if (!d) return;
-                if (d.type === 'update-cv' && d.payload) d = d.payload;
+                // Only the builder's { type:'update-cv', payload } object: cv-common.js has already origin-checked and
+                // sanitised that payload in place. Strings and other shapes skip the sanitiser, so they are ignored.
+                var d = ev.data;
+                if (!d || typeof d !== 'object' || d.type !== 'update-cv' || !d.payload || typeof d.payload !== 'object') return;
+                d = d.payload;
                 if (d.personal) _lastPersonal = d.personal;
                 if (Array.isArray(d.sectionOrder)) _lastSectionOrder = d.sectionOrder;
                 if (d.sectionLabels && typeof d.sectionLabels === 'object') _lastSectionLabels = d.sectionLabels;

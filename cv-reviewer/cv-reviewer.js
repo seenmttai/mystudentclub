@@ -182,14 +182,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     ['btnFixInBuilder', 'menuFixInBuilderBtn'].forEach(id => {
         const btn = document.getElementById(id);
         if (btn) {
-            btn.addEventListener('click', () => {
-                // Ensure they are saved in localStorage
-                if (pdfImages && pdfImages.length > 0) {
-                    localStorage.setItem('import_cv_images', JSON.stringify(pdfImages));
-                    localStorage.setItem('import_cv_filename', (selectedFile ? selectedFile.name : '') || activeReviewFileName || 'Resume');
-                }
-
-                if (localStorage.getItem('import_cv_images')) {
+            btn.addEventListener('click', async () => {
+                // Ensure they are saved in localStorage, under the account logged in now
+                if (await sendCvToBuilder()) {
                     window.location.href = '/cv-builder/?import_from_reviewer=true';
                 } else {
                     showNoticeModal('Upload Required', 'Please upload and analyze a CV first before importing it to the CV Builder.', false);
@@ -315,6 +310,11 @@ function openReviewBuyModal() {
     }
     const overlay = document.getElementById('reviewBuyOverlay');
     if (overlay) overlay.classList.add('active');
+}
+function openFreeReviewsUsedModal() {
+    openReviewBuyModal();
+    const titleEl = document.getElementById('reviewBuyTitle');
+    if (titleEl) titleEl.textContent = "You've used all 3 free reviews";
 }
 function closeReviewBuyModal() {
     const overlay = document.getElementById('reviewBuyOverlay');
@@ -780,14 +780,36 @@ async function convertPdfToImages() {
             pdfImages.push(imageDataUrl.split(',')[1]);
         }
         // Save to localStorage immediately so it survives page reloads or logins
-        localStorage.setItem('import_cv_images', JSON.stringify(pdfImages));
-        localStorage.setItem('import_cv_filename', (selectedFile ? selectedFile.name : '') || 'Resume');
+        stageCvForBuilder((selectedFile ? selectedFile.name : '') || 'Resume');
     } catch (error) {
         pdfImages = [];
-        localStorage.removeItem('import_cv_images');
-        localStorage.removeItem('import_cv_filename');
+        clearStagedCvForBuilder();
         throw error;
     }
+}
+
+// The CV Builder imports these images later from this browser's storage. import_cv_owner is the account logged in
+// when they were left here ('' when unknown), so the Builder never imports them into another account unasked.
+function stageCvForBuilder(filename) {
+    localStorage.setItem('import_cv_images', JSON.stringify(pdfImages));
+    localStorage.setItem('import_cv_filename', filename || 'Resume');
+    localStorage.setItem('import_cv_owner', authUser?.id || '');
+}
+
+function clearStagedCvForBuilder() {
+    localStorage.removeItem('import_cv_images');
+    localStorage.removeItem('import_cv_filename');
+    localStorage.removeItem('import_cv_owner');
+}
+
+// "Fix in Builder": stage the CV under the account logged in right now (not one remembered from earlier).
+async function sendCvToBuilder() {
+    try { await refreshAuthUser(); } catch (_) { /* the Builder asks when the owner is unknown */ }
+    if (pdfImages && pdfImages.length > 0) {
+        stageCvForBuilder((selectedFile ? selectedFile.name : '') || activeReviewFileName || 'Resume');
+    }
+    // Images kept from an earlier visit keep the owner they were saved with (unknown = the Builder asks).
+    return !!localStorage.getItem('import_cv_images');
 }
 
 removeFileBtn.addEventListener('click', resetUpload);
@@ -796,8 +818,7 @@ function resetUpload() {
     selectedFile = null;
     pdfDocument = null;
     pdfImages = [];
-    localStorage.removeItem('import_cv_images');
-    localStorage.removeItem('import_cv_filename');
+    clearStagedCvForBuilder();
     fileInput.value = '';
     previewArea.style.display = 'none';
     dropArea.style.display = 'block';
@@ -953,6 +974,8 @@ async function analyzeCv() {
         await refreshAuthUser();
         updateAuthUI();
 
+        // Guest (logged out): 1 review per browser, sent with no login at all. Free student: 3 for ever.
+        // Paid: unlimited here. The Worker enforces its own limits too (guest 3 per network per day).
         if (!authUser) {
             if (getIpReviewCount() >= IP_REVIEW_LIMIT) {
                 loadingSection.style.display = 'none';
@@ -965,9 +988,7 @@ async function analyzeCv() {
             if (lifetimeCount >= FREE_USER_LIFETIME_LIMIT) {
                 loadingSection.style.display = 'none';
                 landingSection.style.display = 'block';
-                openReviewBuyModal();
-                const titleEl = document.getElementById('reviewBuyTitle');
-                if (titleEl) titleEl.textContent = "You've used all 3 free reviews";
+                openFreeReviewsUsedModal();
                 return;
             }
         }
@@ -990,20 +1011,34 @@ async function analyzeCv() {
                 'Origin': window.location.origin,
                 ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {})
             },
-            body: JSON.stringify({ images: pdfImages, isPremium: isPremiumEnrolled })
+            body: JSON.stringify({ images: pdfImages })
         });
 
         stopLoadingAnimation();
 
         if (!response.ok) {
-            const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response.' }));
-            throw new Error(`Analysis failed: ${response.status} - ${errorData.error || response.statusText}`);
+            const errorData = await response.json().catch(() => ({}));
+            // 401 login_required, or 429 daily_guest_ip (this network used its guest reviews today): log in.
+            if (response.status === 401 || errorData.error === 'login_required' || errorData.error === 'daily_guest_ip') {
+                loadingSection.style.display = 'none';
+                landingSection.style.display = 'block';
+                openReviewLoginModal();
+                return;
+            }
+            // 429 free_used: this student has used the 3 free reviews.
+            if (errorData.error === 'free_used') {
+                loadingSection.style.display = 'none';
+                landingSection.style.display = 'block';
+                openFreeReviewsUsedModal();
+                return;
+            }
+            throw new Error(errorData.message || errorData.error || 'Something went wrong. Please try again.');
         }
 
         const data = await response.json();
 
         if (!data.ok || !data.response) {
-            throw new Error(`Analysis unsuccessful: ${data.error || 'Received invalid data from server.'}`);
+            throw new Error(data.message || data.error || 'Received invalid data from server.');
         }
 
         analysisResultText = data.response;
@@ -1592,11 +1627,10 @@ document.getElementById('menuAnalyzeAnotherBtn')?.addEventListener('click', () =
     document.getElementById('expandedMenu')?.classList.remove('active');
     resetToUploadStage();
 });
-document.getElementById('menuFixInBuilderBtn')?.addEventListener('click', () => {
+document.getElementById('menuFixInBuilderBtn')?.addEventListener('click', async () => {
     document.getElementById('expandedMenu')?.classList.remove('active');
     if (pdfImages && pdfImages.length > 0) {
-        localStorage.setItem('import_cv_images', JSON.stringify(pdfImages));
-        localStorage.setItem('import_cv_filename', (selectedFile ? selectedFile.name : '') || activeReviewFileName || 'Resume');
+        await sendCvToBuilder();
         window.location.href = '/cv-builder/?import_from_reviewer=true';
     } else {
         alert('Please upload a CV to analyze first before importing it to the CV Builder.');
