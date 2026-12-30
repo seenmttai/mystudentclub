@@ -591,12 +591,13 @@ test('admin: a company a student added is marked New, and can be approved or mer
   w.MSC_ADMIN_OFFER_GROUPS_MANUAL = w.MSC_OFFER_GROUPS_MANUAL = true;
   w.fetch = async () => ({ ok: true, json: async () => companies });
   w.eval(adminJs);
+  const asked = [];
   const calls = [];
   const row = (company) => ({ company, students: 1, latest: '2026-12-27T10:00:00Z', categories: [{ category: 'articleship', students: 1 }] });
   const data = { is_super_admin: true, admin_offer_claims: [], admin_offer_missing_groups: [row('Mehta Assocates'), row('Wipro')], offer_company_list: ['Mehta & Associates'], admin_list_firms: [], admin_offer_company_merge: 1 };
   const client = { auth: { getSession: async () => ({ data: { session: { user: { id: 'a' } } } }) }, rpc: async (fn, args) => { calls.push([fn, args]); return { data: data[fn] ?? null, error: null }; } };
   const rootEl = w.document.getElementById('aog-app');
-  w.MSCAdminOfferGroups.init({ root: rootEl, client, prompt: () => 'Mehta Associates LLP', confirm: () => true });
+  w.MSCAdminOfferGroups.init({ root: rootEl, client, prompt: () => 'Mehta Associates LLP', confirm: (q) => asked.push(q) > 1 }); // says no the first time
   await until(() => rootEl.querySelector('.aog-tab'));
   [...rootEl.querySelectorAll('.aog-tab')].find((b) => b.textContent.startsWith('Missing groups')).click();
   await until(() => rootEl.querySelector('.aog-table tbody tr'));
@@ -614,6 +615,10 @@ test('admin: a company a student added is marked New, and can be approved or mer
   form.dispatchEvent(new w.Event('submit', { cancelable: true }));
   assert.equal(form.querySelector('.aog-bad').textContent, 'Pick a company from the list.');
   to.value = 'mehta and associates';
+  form.dispatchEvent(new w.Event('submit', { cancelable: true }));
+  await wait(5);
+  assert.deepEqual(asked, ['Move "Mehta Assocates" into "Mehta & Associates"?']);
+  assert.ok(!calls.some((c) => c[0] === 'admin_offer_company_merge'), 'nothing moves until they say yes');
   form.dispatchEvent(new w.Event('submit', { cancelable: true }));
   await until(() => calls.some((c) => c[0] === 'admin_offer_company_merge'));
   assert.deepEqual(JSON.parse(JSON.stringify(calls.find((c) => c[0] === 'admin_offer_company_merge')[1])), { p_from: 'Mehta Assocates', p_to: 'Mehta & Associates' });
@@ -745,9 +750,39 @@ test('admin: differences are marked, and reject and ban ask in our own dialog', 
   await until(() => last('admin_offer_ban'));
   assert.deepEqual(last('admin_offer_ban')[1], { p_claim_id: 'Ravi', p_reason: 'Fake / edited offer letter' });
   await until(() => rootEl.querySelector('.aog-card h2').textContent === 'Zoya');
+  press1('Approve'); // a stray second click, just after the next letter opened in the same place
+  await wait(20);
+  assert.equal(last('admin_offer_claim_decide')[1].p_id, 'Asha', 'the next student is not approved by it');
+  await wait(850);
+  press1('Approve');
   press1('Approve');
   await until(() => rootEl.querySelector('.aog-empty:not([hidden])'));
   assert.match(rootEl.querySelector('.aog-empty').textContent, /Nothing to review/);
+  assert.equal(calls.filter((c) => c[0] === 'admin_offer_claim_decide' && c[1].p_id === 'Zoya').length, 1);
+  await until(() => rootEl.querySelector('.aog-status-x'));
+  rootEl.querySelector('.aog-status-x').click();
+  assert.equal(rootEl.querySelector('.aog-status').textContent, '', 'the message can be closed');
+});
+
+test('admin: letter links are renewed while the letter stays open', async () => {
+  const dom = new JSDOM(read('admin-offer-groups.html'), { url: 'https://www.mystudentclub.com/admin-offer-groups', runScripts: 'outside-only' });
+  const w = dom.window;
+  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = w.MSC_OFFER_GROUPS_MANUAL = true;
+  w.fetch = async () => ({ ok: true, json: async () => companies });
+  let renew = null; const later = w.setTimeout.bind(w);
+  w.setTimeout = (fn, ms) => (ms === 540000 ? ((renew = fn), 0) : later(fn, ms));
+  w.eval(adminJs);
+  let n = 0;
+  const claim = { id: 'c', user_id: 'u', email: 'a@example.test', name: 'Asha', category: 'articleship', company: 'EY', city: 'Pune', status: 'review', reasons: [], notes: [], ai: {}, page_paths: ['p1.jpg'], file_path: 'letter.pdf', created_at: '2026-10-31T10:00:00Z', attempts: 1 };
+  const client = { auth: { getSession: async () => ({ data: { session: { user: { id: 'a' } } } }) }, storage: { from: () => ({ createSignedUrl: async (p) => ({ data: { signedUrl: `https://signed.test/${p}?n=${++n}` }, error: null }) }) },
+    rpc: async (fn) => ({ data: { is_super_admin: true, admin_offer_claims: [claim], admin_offer_missing_groups: [] }[fn] ?? null, error: null }) };
+  const rootEl = w.document.getElementById('aog-app');
+  w.MSCAdminOfferGroups.init({ root: rootEl, client });
+  await until(() => renew);
+  const links = () => [rootEl.querySelector('.aog-sheet').href, rootEl.querySelector('.aog-letter-head a').href];
+  assert.deepEqual(links(), ['https://signed.test/p1.jpg?n=1', 'https://signed.test/letter.pdf?n=2']);
+  await renew();
+  assert.deepEqual(links(), ['https://signed.test/p1.jpg?n=3', 'https://signed.test/letter.pdf?n=4']);
 });
 
 test('admin: the group name follows the company until someone types their own', async () => {
@@ -773,6 +808,8 @@ test('admin: the group name follows the company until someone types their own', 
   typeIn('company', 'deloitte');
   rootEl.querySelector('#aog-g-company-list [role=option]').click();
   assert.equal(field('title').value, 'KPMG 2027 batch');
+  typeIn('title', '');
+  assert.equal(field('title').value, '', 'the name can be emptied to type a new one');
   press(field('url'), 'Escape');
   assert.equal(rootEl.querySelector('.aog-form'), null, 'Escape closes the panel');
 });
@@ -792,4 +829,10 @@ test('a file we cannot read: the reason stays on screen, and goes once a good fi
   pick(t);
   await until(() => d.querySelector('.og-thumb'));
   assert.equal(d.getElementById('og-file-error').textContent, '');
+});
+
+test('admin: a name that looks like a formula stays text in the downloaded CSV', () => {
+  const { csv } = require(path.join(root, 'scripts/admin-offer-groups.js'));
+  const line = csv([{ name: '=HYPERLINK("http://x")', company: '+Sum', city: 'Pune', email: '@a', reasons: ['name_mismatch'] }]).split('\n')[1];
+  assert.equal(line, ',,"\'=HYPERLINK(""http://x"")",\'@a,,\'+Sum,Pune,,,name_mismatch,');
 });

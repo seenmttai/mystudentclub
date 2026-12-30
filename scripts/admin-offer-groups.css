@@ -25,8 +25,13 @@ body.aog-page { margin: 0; background: var(--og-bg); color: var(--og-ink); font-
 .aog-gate h1 { font-size: 22px; font-weight: 600; }
 .aog-gate p { color: var(--og-muted); }
 
-.aog-status { position: fixed; z-index: 1600; right: 24px; bottom: 24px; display: flex; gap: 10px; max-width: min(460px, calc(100vw - 32px)); padding: 14px 18px; border-radius: 12px; background: #06152f; color: #fff; box-shadow: var(--og-shadow); }
+/* At the top: the bottom of the screen has the Approve, Reject and Ban buttons. */
+.aog-status { position: fixed; z-index: 1600; right: 16px; top: 16px; display: flex; gap: 10px; max-width: min(460px, calc(100vw - 32px)); padding: 14px 18px; border-radius: 12px; background: #06152f; color: #fff; box-shadow: var(--og-shadow); }
 .aog-status:empty { display: none; }
+.aog-status-x { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin: -7px -10px -7px 0; border: 0; border-radius: 9px; background: none; color: inherit; cursor: pointer; }
+.aog-status-x:hover { background: rgba(255, 255, 255, .14); }
+.aog-status-x:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.aog-status .aog-status-x .ou-icon { width: 18px; height: 18px; margin: 0; color: #fff; }
 .aog-status .ou-icon { color: #5fd699; margin-top: 1px; }
 .aog-status.aog-bad { background: #9e1820; }
 .aog-status.aog-bad .ou-icon { color: #fff; }

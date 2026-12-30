@@ -21,6 +21,7 @@
     var REJECT_REASONS = ['The name on the letter is different from your MSC name', 'We could not read the letter clearly', 'The letter is from a different company', 'This is not an offer letter'];
     var BAN_REASONS = ['Fake / edited offer letter', 'Someone else\'s offer letter', 'Not joining this company'];
     var ENOUGH = 5; // students waiting before a company group is worth making
+    var QUIET_MS = 800; // after an action, before the next one is taken
     var LINK = /^https:\/\/(chat\.whatsapp\.com\/[A-Za-z0-9]{10,40}|(www\.)?whatsapp\.com\/channel\/[A-Za-z0-9]{10,40})\/?(\?[A-Za-z0-9_=&.-]*)?$/;
 
     function el(tag, attrs, children) {
@@ -50,7 +51,7 @@
 
     function csv(rows) {
         var cols = ['created_at', 'status', 'name', 'email', 'category', 'company', 'city', 'domain', 'joining_date', 'reasons', 'notes'];
-        var esc = function (v) { var s = Array.isArray(v) ? v.join('; ') : String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+        var esc = function (v) { var s = Array.isArray(v) ? v.join('; ') : String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; /* else Excel runs it as a formula */ return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
         return [cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return esc(r[c]); }).join(','); })).join('\n');
     }
 
@@ -83,10 +84,26 @@
             status.replaceChildren();
             status.className = 'aog-status' + (bad ? ' aog-bad' : '');
             if (!text) return;
-            status.append(icon(bad ? 'alert' : 'check'), document.createTextNode(text));
+            status.append(icon(bad ? 'alert' : 'check'), el('span', { text: text }), el('button', { type: 'button', class: 'aog-status-x', 'aria-label': 'Close message', onclick: function () { say(''); } }, [icon('x')]));
             if (!bad) hideTimer = setTimeout(function () { say(''); }, 9000);
         }
         var fail = function (e) { say(e.message, true); };
+        /**
+         * One action at a time. The next letter (or contact) opens with its buttons in the very same place, so a second
+         * click on "Approve" must not land on it: clicks are ignored while an action runs and for a moment after.
+         * `asked`: they already answered a dialog about this one, so it is not a stray click.
+         */
+        var working = false, quietUntil = 0;
+        async function act(box, fn, asked) {
+            if (working || (!asked && Date.now() < quietUntil)) return;
+            var buttons = Array.prototype.filter.call(box.querySelectorAll('button'), function (b) { return !b.disabled; });
+            working = true;
+            buttons.forEach(function (b) { b.disabled = true; });
+            try { await fn(); } catch (e) { fail(e); }
+            buttons.forEach(function (b) { b.disabled = false; });
+            working = false;
+            quietUntil = Date.now() + QUIET_MS;
+        }
         async function rpc(fn, args) {
             var r = await client.rpc(fn, args || {});
             if (r.error) throw new Error(r.error.message || 'Something went wrong');
@@ -164,7 +181,8 @@
             var all = pages.concat(c.file_path ? [c.file_path] : []);
             if (!all.length) { holder.replaceChildren(el('p', { class: 'aog-muted', text: 'No file was saved with this letter.' })); return; }
             holder.replaceChildren(el('p', { class: 'aog-muted', text: 'Opening the letter…' }));
-            var signed = await Promise.all(all.map(function (p) { return client.storage.from('offer-letters').createSignedUrl(p, 600); }));
+            var sign = function () { return Promise.all(all.map(function (p) { return client.storage.from('offer-letters').createSignedUrl(p, 600); })); };
+            var signed = await sign();
             var bad = signed.filter(function (r) { return r.error; })[0];
             if (bad) { holder.replaceChildren(el('p', { class: 'aog-bad', text: 'Could not open the letter: ' + bad.error.message })); return; }
             var link = function (url, cls, children) { return el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: cls }, children); };
@@ -173,6 +191,16 @@
             ].concat(pages.map(function (p, i) {
                 return link(signed[i].data.signedUrl, 'aog-sheet', [el('img', { src: signed[i].data.signedUrl, alt: 'Page ' + (i + 1) + ' of the letter, open full size' })]);
             })));
+            // The links last 10 minutes: renew them for as long as the letter stays open.
+            var sheets = Array.prototype.slice.call(holder.querySelectorAll('.aog-sheet')).concat(Array.prototype.slice.call(holder.querySelectorAll('.aog-letter-head a')));
+            (function renew() {
+                setTimeout(async function () {
+                    if (!holder.isConnected) return;
+                    var fresh = await sign().catch(function () { return []; });
+                    sheets.forEach(function (a, i) { if (fresh[i] && fresh[i].data) a.href = fresh[i].data.signedUrl; });
+                    renew();
+                }, 9 * 60 * 1000);
+            })();
         }
 
         /** What the student typed next to what the checker read, with the differences it found marked. */
@@ -202,8 +230,8 @@
         function claimCard(c, reload, back) {
             var ai = c.ai || {};
             var letter = el('div', { class: 'aog-letter' });
-            var decide = async function (decision, note, done) {
-                try { await rpc('admin_offer_claim_decide', { p_id: c.id, p_decision: decision, p_note: note || null }); await reload(); say(done); } catch (e) { fail(e); }
+            var decide = function (decision, note, done) {
+                return act(card, async function () { await rpc('admin_offer_claim_decide', { p_id: c.id, p_decision: decision, p_note: note || null }); await reload(); say(done); }, decision !== 'approve');
             };
             var reject = async function () {
                 var note = await ask({ title: 'Reject this letter?', text: 'The student sees your reason, gets it by email, and can upload again.', label: 'Reason', value: '', choices: REJECT_REASONS, confirm: 'Reject letter', danger: true });
@@ -215,15 +243,15 @@
             var ban = async function () {
                 var reason = await ask({ title: 'Ban ' + c.name + ' permanently?', text: 'This blocks sign-in on the site, the app and hire.msc for ' + c.email + '.', label: 'Reason (only the team sees it)', value: 'Fake / edited offer letter', choices: BAN_REASONS, confirm: 'Ban account', danger: true });
                 if (!reason) return;
-                try {
+                act(card, async function () {
                     var r = await rpc('admin_offer_ban', { p_claim_id: c.id, p_reason: reason });
                     await reload();
                     say(r && r.auth_banned ? 'Banned ' + c.email + '.' : 'Recorded as banned, but Supabase Auth did not take the ban. Ban the user in Supabase → Authentication too.', !(r && r.auth_banned));
-                } catch (e) { fail(e); }
+                }, true);
             };
             var unban = async function () {
                 if (!(await sure({ title: 'Lift the ban on ' + c.email + '?', text: 'They can sign in again.', confirm: 'Lift ban' }))) return;
-                try { await rpc('admin_offer_unban', { p_user_id: c.user_id }); await reload(); say('Ban lifted.'); } catch (e) { fail(e); }
+                act(card, async function () { await rpc('admin_offer_unban', { p_user_id: c.user_id }); await reload(); say('Ban lifted.'); }, true);
             };
             var why = (c.reasons || []).map(function (r) { return REASONS[r] || r; }).concat((c.notes || []).map(function (n) { return NOTES[n] || n; }));
             var card = el('article', { class: 'aog-card' }, [
@@ -322,10 +350,13 @@
             active.checked = !g || g.active !== false;
 
             // The name follows the company until someone types their own.
-            var suggested = '';
+            var named = company.value.trim();
+            var suggested = named && name.value === 'MSC · ' + named ? name.value : '';
             var preview = el('div', { class: 'aog-preview' });
             var refresh = function () {
-                if (company.value.trim() && (!name.value || name.value === suggested)) name.value = suggested = 'MSC · ' + company.value.trim();
+                var now = company.value.trim();
+                if (now !== named && (!name.value || name.value === suggested)) name.value = suggested = now ? 'MSC · ' + now : '';
+                named = now;
                 preview.replaceChildren(el('p', { class: 'aog-hint', text: 'What students see' }), el('div', { class: 'og-group' }, [
                     el('span', { class: 'og-group-icon' }, [icon(company.value.trim() ? 'building' : 'users')]),
                     el('div', { class: 'og-group-text' }, [el('strong', { text: name.value.trim() || 'Group name' }), el('span', { class: 'og-muted', text: [company.value.trim(), city.value.trim()].filter(Boolean).join(', ') || 'Every MSC student who got placed' })]),
@@ -412,22 +443,26 @@
         function openMerge(r) {
             var to = el('input', { id: 'aog-m-to', maxlength: '80', placeholder: 'Start typing the right company' });
             var err = el('p', { class: 'aog-bad', role: 'alert' });
+            var move = el('button', { type: 'submit', class: 'aog-btn aog-btn-ok', text: 'Move students' });
             var form = el('form', { class: 'aog-form', novalidate: '' }, [
                 el('p', { text: r.students + (r.students === 1 ? ' student' : ' students') + ' typed "' + r.company + '". Pick the company it should be: they move there and get its group.' }),
                 fieldBox('Right company', withDropdown(to), to),
                 err,
-                el('div', { class: 'aog-actions' }, [el('button', { type: 'submit', class: 'aog-btn aog-btn-ok', text: 'Move students' }), el('button', { type: 'button', class: 'aog-btn aog-cancel', text: 'Cancel' })])
+                el('div', { class: 'aog-actions' }, [move, el('button', { type: 'button', class: 'aog-btn aog-cancel', text: 'Cancel' })])
             ]);
             form.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 var target = listed(to.value.trim());
                 if (!target) { err.textContent = 'Pick a company from the list.'; to.focus(); return; }
                 if (sameCompany(target, r.company)) { err.textContent = 'That is the same company.'; to.focus(); return; }
+                if (move.disabled) return;
+                move.disabled = true;
+                if (!(await sure({ title: 'Move "' + r.company + '" into "' + target + '"?', text: 'This cannot be undone. ' + (r.students === 1 ? 'The student gets' : 'All ' + r.students + ' students get') + ' the group for ' + target + '.', confirm: 'Yes, move them', danger: true }))) { move.disabled = false; return; }
                 try {
                     var moved = await rpc('admin_offer_company_merge', { p_from: r.company, p_to: target });
                     await loadApproved();
                     show('Moved ' + moved + (moved === 1 ? ' student' : ' students') + ' to "' + target + '". If it has a group, they are emailed within 10 minutes.');
-                } catch (e2) { err.textContent = e2.message; }
+                } catch (e2) { err.textContent = e2.message; move.disabled = false; }
             });
             openDrawer('Merge "' + r.company + '"', form);
         }
@@ -501,9 +536,8 @@
         async function showHr(page) {
             var filter = el('select', { id: 'aog-hr-filter', 'aria-label': 'Status' }, [['new', 'Not messaged yet'], ['sent', 'Messaged'], ['skip', 'Skipped'], ['all', 'All']].map(function (x) { return el('option', { value: x[0], text: x[1] }); }));
             var list = el('div', { class: 'aog-list aog-contacts' });
-            async function mark(h, to) {
-                try { await rpc('admin_offer_hr_mark', { p_id: h.id, p_status: to }); await load(); say(to === 'sent' ? 'Marked as messaged: ' + (h.name || h.phone || h.email) + '.' : to === 'skip' ? 'Skipped.' : 'Moved back.'); }
-                catch (e) { fail(e); }
+            function mark(h, to) {
+                return act(list, async function () { await rpc('admin_offer_hr_mark', { p_id: h.id, p_status: to }); await load(); say(to === 'sent' ? 'Marked as messaged: ' + (h.name || h.phone || h.email) + '.' : to === 'skip' ? 'Skipped.' : 'Moved back.'); });
             }
             function hrCard(h) {
                 var intro = hrIntro(h.name);
