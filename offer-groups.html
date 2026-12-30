@@ -15,16 +15,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/scripts/airy-header.css?v=20261017.1">
-  <link rel="stylesheet" href="/scripts/offer-groups.css?v=20261227.3">
+  <link rel="stylesheet" href="/scripts/offer-ui.css?v=20261231.1">
+  <link rel="stylesheet" href="/scripts/offer-groups.css?v=20261231.1">
   <style>
     /* The Airy Flow header is fixed and body.airy-page already reserves its height. */
-    body.airy-page .og-main { padding-top: 16px; }
+    body.airy-page { --og-header: calc(var(--af-header-h) + var(--msc-sai-top)); }
   </style>
   <script src="/scripts/program-chrome.js?v=20261017.1"></script>
   <script src="/scripts/vendor/supabase.js" defer></script>
   <script src="/scripts/supabase-init.js" defer></script>
   <script src="/scripts/vendor/pdf.min.js" defer></script>
-  <script src="/scripts/offer-groups.js?v=20261227.3" defer></script>
+  <script src="/scripts/offer-ui.js?v=20261231.1" defer></script>
+  <script src="/scripts/offer-groups.js?v=20261231.1" defer></script>
 </head>
 <body class="airy-page og-page">
   <!-- Airy Flow mobile header (same chrome as the program pages; scripts/program-chrome.js drives it) -->
@@ -140,22 +142,25 @@
   <div class="expanded-menu-backdrop" id="menuBackdrop"></div>
 
   <main class="og-main" id="main-content">
-    <section class="og-hero" aria-labelledby="og-title">
-      <p class="og-eyebrow">Got placed? 🎉</p>
-      <h1 id="og-title">Share your offer letter, get your company group</h1>
-      <p>Once your letter is verified, you get the WhatsApp group for your company, plus the MSC student group.</p>
-      <ol class="og-how" aria-label="How it works">
-        <li><b>1</b>Tell us where you are joining</li>
-        <li><b>2</b>Upload your offer letter</li>
-        <li><b>3</b>Help the next student</li>
-        <li><b>4</b>Join your groups</li>
-      </ol>
+    <section class="og-wall" aria-labelledby="og-title">
+      <div id="og-badge" aria-hidden="true"></div>
+      <div class="og-wall-text">
+        <h1 id="og-title">Share your offer letter, get your company group</h1>
+        <p>Once your letter is verified, you get the WhatsApp group for your company, plus the MSC student group.</p>
+      </div>
     </section>
-    <div id="offer-app" aria-live="polite" aria-busy="true">
-      <section class="og-card og-center"><div class="og-spinner" aria-hidden="true"></div><p class="og-muted">Loading…</p></section>
+    <div class="og-pane">
+      <ol class="og-stepper" id="og-stepper" aria-label="Steps" hidden>
+        <li>Your joining</li>
+        <li>Help the next student</li>
+        <li>Your groups</li>
+      </ol>
+      <div id="offer-app" aria-live="polite" aria-busy="true">
+        <section class="og-card og-plain"><div class="og-spinner" aria-hidden="true"></div><p class="og-muted">Loading…</p></section>
+      </div>
+      <p class="og-privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 18 20H6a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 6 11z"/></svg><span>Your offer letter is used only to check it: an AI service reads it, and the MSC team can see it. You can hide the stipend or salary before uploading.</span></p>
+      <noscript><p>Please enable JavaScript to share your offer letter.</p></noscript>
     </div>
-    <p class="og-privacy">Your offer letter is used only to check it: an AI service reads it, and the MSC team can see it. You can hide the stipend or salary before uploading.</p>
-    <noscript><p>Please enable JavaScript to share your offer letter.</p></noscript>
   </main>
 </body>
 </html>

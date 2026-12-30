@@ -20,6 +20,9 @@
  * per screen: the interview questions they were asked, HR contacts (forwarded as WhatsApp contact cards to the desk),
  * and a tick to pass on vacancies. Those go to the RPC
  * save_offer_insights() (migration 202611170001_offer_insights.sql) first; only then is the letter checked.
+ *
+ * The page has a blue wall with an MSC badge that fills in as they type (#og-badge), and three steps (#og-stepper).
+ * Load offer-ui.js first: it has the dropdown, calendar, icons and focus trap.
  */
 (function (global) {
     'use strict';
@@ -127,10 +130,28 @@
             if (companyKey(name) === exact) add(name, 0);
             else if (hit(name) || hit(raw)) add(name, nameWords(name).indexOf(typed) === 0 ? 1 : 2);
         });
-        Object.keys((data && data.aliases) || {}).forEach(function (alias) { if (hit(alias)) add(data.aliases[alias], 3); });
+        // A short query matches old names from their start only: "del" is not Bharat Petroleum, Delhi.
+        Object.keys((data && data.aliases) || {}).forEach(function (alias) { if (typed.length < 4 ? nameWords(alias).indexOf(typed) === 0 : hit(alias)) add(data.aliases[alias], 3); });
         return Object.keys(found).map(function (k) { return found[k]; })
             .sort(function (a, b) { return a.score - b.score || a.name.length - b.name.length || a.name.localeCompare(b.name); })
             .slice(0, 8).map(function (f) { return f.name; });
+    }
+
+    /** Up to 8 listed cities for what is typed; old spellings (Bombay, Gurugram) find the current name. */
+    function matchCities(query, data) {
+        var typed = aliasKey(query);
+        var out = [];
+        if (!typed || !data) return out;
+        var add = function (name) { if (out.indexOf(name) < 0) out.push(name); };
+        data.cities.forEach(function (c) { if (aliasKey(c).indexOf(typed) === 0) add(c); });
+        Object.keys(data.cityAliases).forEach(function (k) { if (k.indexOf(typed) === 0) add(data.cityAliases[k]); });
+        data.cities.forEach(function (c) { if (aliasKey(c).indexOf(' ' + typed) >= 0) add(c); });
+        return out.slice(0, 8);
+    }
+
+    function initials(name) {
+        var parts = String(name || '').replace(/[^\p{L}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+        return parts.length ? (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase() : '';
     }
 
     function safeGroups(groups) {
@@ -169,14 +190,15 @@
         return canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
     }
 
-    // ---- the company dropdown ----
+    // ---- type-and-pick lists ----
 
     /**
-     * Type-and-pick under a company input. o.lists() → [offer-companies.json, other listed names]; o.search(q) may fetch
-     * more names; o.addLabel(q) words the "add as new" row (leave it out to offer listed names only); o.onPick(name,
-     * isNew) hears every change. Returns the element to place where the input would go.
+     * A suggestion list under a text input. o.match(q) → names to offer; o.known(q) → the listed spelling, or '';
+     * o.first() → names offered before anything is typed; o.search(q) may fetch more names; o.addLabel(q) words the row
+     * for a name that is not listed (leave it out to offer listed names only); o.onPick(name, isNew) hears every change.
+     * Returns the element to place where the input would go.
      */
-    function companyPicker(input, o) {
+    function picker(input, o) {
         var list = el('ul', { class: 'og-suggest', id: input.id + '-list', role: 'listbox', hidden: '' });
         var rows = [];
         var active = -1;
@@ -202,28 +224,35 @@
             picked(input.value, !!row.isNew);
         }
         function highlight() {
-            Array.prototype.forEach.call(list.children, function (li, i) { li.setAttribute('aria-selected', String(i === active)); });
+            rows.forEach(function (row, i) { row.li.setAttribute('aria-selected', String(i === active)); });
             if (active < 0) return;
-            input.setAttribute('aria-activedescendant', list.children[active].id);
-            if (list.children[active].scrollIntoView) list.children[active].scrollIntoView({ block: 'nearest' });
+            input.setAttribute('aria-activedescendant', rows[active].li.id);
+            if (rows[active].li.scrollIntoView) rows[active].li.scrollIntoView({ block: 'nearest' });
         }
         function render() {
             var q = typed();
-            var lists = o.lists();
-            rows = matchCompanies(q, lists[0], lists[1]).map(function (name) { return { name: name }; });
-            if (o.addLabel && q.length >= 2 && !listedCompany(q, lists[0], lists[1])) rows.push({ name: q, isNew: true });
-            list.replaceChildren.apply(list, rows.map(function (row, i) {
-                var li = el('li', { id: list.id + '-' + i, role: 'option', class: row.isNew ? 'og-suggest-add' : '', text: row.isNew ? o.addLabel(row.name) : row.name });
-                li.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep the input focused
-                li.addEventListener('click', function () { choose(row); });
-                return li;
-            }));
+            var first = !q && o.first ? o.first() : [];
+            rows = (q ? o.match(q) : first).map(function (name) { return { name: name }; });
+            if (o.addLabel && q.length >= 2 && !o.known(q)) rows.push({ name: q, isNew: true });
+            list.replaceChildren();
+            list.classList.toggle('og-suggest-quick', !!first.length);
+            rows.forEach(function (row, i) {
+                row.li = el('li', { id: list.id + '-' + i, role: 'option', class: row.isNew ? 'og-suggest-add' : '', text: row.isNew ? o.addLabel(row.name) : row.name });
+                row.li.addEventListener('click', function () { choose(row); });
+                list.append(row.li);
+            });
             list.hidden = !rows.length;
             input.setAttribute('aria-expanded', String(!!rows.length));
             active = -1;
         }
 
-        input.addEventListener('focus', function () { focused = true; if (typed().length >= 2) render(); });
+        list.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep the input focused
+        input.addEventListener('focus', function () {
+            focused = true;
+            render();
+            // On a phone the keyboard takes half the screen: bring the field up so the list fits above it.
+            if (o.first && global.matchMedia && global.matchMedia('(max-width: 640px)').matches) setTimeout(function () { if (focused) input.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 250);
+        });
         input.addEventListener('input', function () {
             focused = true;
             picked('', false);
@@ -245,17 +274,26 @@
                 choose(rows[active]);
             } else if (e.key === 'Escape') {
                 e.preventDefault();
+                e.stopPropagation();
                 close();
             }
         });
         input.addEventListener('blur', function () {
             focused = false;
             close();
-            var lists = o.lists();
-            var name = listedCompany(input.value, lists[0], lists[1]);
+            var name = o.known(input.value);
             if (name) { input.value = name; picked(name, false); }
         });
         return el('div', { class: 'og-combo' }, [input, list]);
+    }
+
+    /** The company list. o.lists() → [offer-companies.json, other listed names]; the rest as in picker(). */
+    function companyPicker(input, o) {
+        return picker(input, {
+            match: function (q) { var l = o.lists(); return matchCompanies(q, l[0], l[1]); },
+            known: function (q) { var l = o.lists(); return listedCompany(q, l[0], l[1]); },
+            first: o.first, search: o.search, addLabel: o.addLabel, onPick: o.onPick
+        });
     }
 
     // ---- "help the next student" ----
@@ -355,36 +393,87 @@
 
     // ---- the page ----
 
+    var STEP = { form: 0, questions: 1, checking: 2, review: 2 }; // the other screens have no steps
+    var BADGE_STATUS = {
+        none: ['file', 'Offer letter not added yet'], added: ['check', 'Offer letter added'], checking: ['clock', 'Being checked'],
+        review: ['clock', 'With the MSC team'], verified: ['check', 'Verified']
+    };
+    var LANYARD = '<svg class="og-lanyard" viewBox="0 0 150 116" aria-hidden="true"><path class="og-strap-back" d="M116 0h26L88 92H68z"/><path class="og-strap" d="M8 0h26l48 92H62z"/><rect class="og-clip" x="60" y="82" width="30" height="16" rx="5"/><path class="og-hook" d="M75 98v13"/></svg>';
+    var QUICK_COMPANIES = ['Deloitte', 'EY', 'KPMG', 'PwC', 'Grant Thornton Bharat', 'BDO India'];
+    var QUICK_CITIES = ['Mumbai', 'Delhi', 'Bangalore', 'Gurgaon', 'Hyderabad', 'Pune'];
+    var categoryLabel = function (id) { return (CATEGORIES.filter(function (c) { return c.id === id; })[0] || {}).label || ''; };
+
     function init(opts) {
         var o = opts || {};
         var root = o.root || document.getElementById('offer-app');
         if (!root) return null;
+        var ui = global.MSCOfferUI;
+        var icon = ui.icon;
         var fetchImpl = o.fetch || global.fetch.bind(global);
         var verifyUrl = o.verifyUrl || global.MSC_OFFER_VERIFY_URL || VERIFY_URL;
         var prepare = o.prepareFile || prepareFile;
         var now = o.now || function () { return new Date(); };
         var state = { session: null, data: null, domains: {}, prepared: null, file: null, password: '', busy: false, values: {}, answers: null, approved: [], firms: [] };
+        var wall = document.getElementById('og-badge');
+        var stepper = document.getElementById('og-stepper');
 
         function client() {
             if (o.client) return o.client;
             return global.supabaseClient || (typeof global.getSupabaseClient === 'function' ? global.getSupabaseClient() : null);
         }
 
-        function show(node) {
+        /** Swaps the screen. `view` drives the steps and what the wall shows (offer-groups.css, body[data-view]). */
+        function show(node, view) {
             root.replaceChildren(node);
             root.setAttribute('aria-busy', 'false');
+            document.body.setAttribute('data-view', view || 'message');
+            if (stepper) {
+                stepper.hidden = !(view in STEP);
+                Array.prototype.forEach.call(stepper.children, function (li, i) {
+                    li.className = i < STEP[view] ? 'og-done' : i === STEP[view] ? 'og-now' : '';
+                    if (i === STEP[view]) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+                });
+            }
             var focus = node.querySelector('[data-autofocus]') || node.querySelector('h1, h2');
-            if (focus && o.focus !== false) { focus.setAttribute('tabindex', '-1'); focus.focus({ preventScroll: false }); }
+            if (focus && o.focus !== false) {
+                focus.setAttribute('tabindex', '-1');
+                focus.focus({ preventScroll: true });
+                global.scrollTo(0, 0);
+            }
+        }
+
+        /** The MSC badge on the wall. v: { name, category, company, city, domain, joining_date }. */
+        function paintBadge(v, status) {
+            if (!wall) return;
+            var line = function (label, value) { return el('div', {}, [el('dt', { text: label }), el('dd', value ? { text: value } : { class: 'og-blank' })]); };
+            var s = BADGE_STATUS[status];
+            var badge = el('div', { class: 'og-badge', 'data-status': status }, [
+                el('span', { class: 'og-slot' }),
+                el('img', { src: '/assets/logo.png', alt: '', class: 'og-badge-logo' }),
+                el('div', { class: 'og-badge-who' }, [
+                    el('span', { class: 'og-face' }, [initials(v.name) || icon('users')]),
+                    el('div', {}, [el('strong', { class: v.name ? '' : 'og-faint', text: v.name || 'Your name' }), el('span', { text: categoryLabel(v.category) || 'Newly placed' })])
+                ]),
+                el('p', { class: 'og-badge-company' + (v.company ? '' : ' og-faint'), text: v.company || 'Your company' }),
+                el('dl', {}, [line('City', v.city), line('Domain', v.domain), line('Joining', ui.longDate(v.joining_date))]),
+                el('p', { class: 'og-badge-status' }, [icon(s[0]), el('span', { text: s[1] })])
+            ]);
+            var old = wall.querySelector('.og-badge');
+            if (old) { old.replaceWith(badge); return; }
+            var hang = el('div', { class: 'og-hang' });
+            hang.innerHTML = LANYARD;
+            hang.append(badge);
+            wall.replaceChildren(hang);
         }
 
         function card(cls, children) { return el('section', { class: 'og-card ' + (cls || '') }, children); }
 
         function loadingView(text) {
-            return card('og-center', [el('div', { class: 'og-spinner', 'aria-hidden': 'true' }), el('p', { class: 'og-muted', text: text || 'Loading…' })]);
+            return card('og-plain', [el('div', { class: 'og-spinner', 'aria-hidden': 'true' }), el('p', { class: 'og-muted', text: text || 'Loading…' })]);
         }
 
         function messageView(title, body, action) {
-            return card('og-center', [el('h2', { text: title }), el('p', { class: 'og-muted', text: body }), action || null]);
+            return card('og-plain', [el('h2', { text: title }), el('p', { class: 'og-muted', text: body }), action || null]);
         }
 
         function signInView() {
@@ -394,42 +483,39 @@
         }
 
         function groupCard(g) {
-            var icon = { company_city: '🏢', company: '🏢', city: '📍', general: '🎓' }[g.kind] || '💬';
-            var where = [g.company, g.city].filter(Boolean).join(' · ');
+            var where = [g.company, g.city].filter(Boolean).join(', ') || 'Every MSC student who got placed';
             return el('li', { class: 'og-group' }, [
-                el('span', { class: 'og-group-icon', 'aria-hidden': 'true', text: icon }),
-                el('div', { class: 'og-group-text' }, [el('strong', { text: g.title }), where ? el('span', { class: 'og-muted', text: where }) : null]),
+                el('span', { class: 'og-group-icon' }, [icon(g.kind === 'general' ? 'users' : 'building')]),
+                el('div', { class: 'og-group-text' }, [el('strong', { text: g.title }), el('span', { class: 'og-muted', text: where })]),
                 el('a', { class: 'og-btn og-btn-wa', href: g.url, target: '_blank', rel: 'noopener noreferrer', text: 'Join' })
             ]);
         }
 
         function successView(r) {
             var groups = safeGroups(r.groups);
-            var paras = successMessage(r.name, r.category).map(function (t) { return el('p', { text: t }); });
-            var list = el('ul', { class: 'og-groups' }, groups.map(groupCard));
             var email = state.session && state.session.user.email;
-            var pending = r.has_company_group ? null : el('p', { class: 'og-note', text: 'You are verified. We will email you' + (email ? ' at ' + email : '') + ' when your ' + r.company + ' group is ready.' });
             var post = 'Happy to share that I am joining ' + r.company + (r.city ? ', ' + r.city : '') + '! Grateful to everyone who helped me along the way, including My Student Club. #CA #NewBeginnings';
+            paintBadge(r, 'verified');
             return card('og-success', [
-                el('p', { class: 'og-hogaya', 'data-autofocus': '' }, [document.createTextNode('Hogaya! '), el('span', { class: 'og-heart', 'aria-hidden': 'true', text: '❤️' })]),
-                el('div', { class: 'og-message' }, paras),
-                el('h2', { class: 'og-groups-title', text: groups.length ? 'Here are your group links' : 'Your group is on the way' }),
-                groups.length ? list : null,
-                pending,
+                el('h2', { class: 'og-hogaya', 'data-autofocus': '' }, [document.createTextNode('Hogaya! '), el('span', { 'aria-hidden': 'true', text: '❤️' })]),
+                el('h3', { class: 'og-groups-title', text: groups.length ? 'Here are your group links' : 'Your group is on the way' }),
+                groups.length ? el('ul', { class: 'og-groups' }, groups.map(groupCard)) : null,
+                r.has_company_group ? null : el('p', { class: 'og-note' }, [icon('clock'), el('span', { text: 'You are verified. We will email you' + (email ? ' at ' + email : '') + ' when your ' + r.company + ' group is ready.' })]),
+                el('div', { class: 'og-message' }, successMessage(r.name, r.category).map(function (t) { return el('p', { text: t }); })),
                 el('div', { class: 'og-share' }, [
                     el('p', { text: 'Post about your joining on LinkedIn and tag My Student Club. We will like, comment and repost it.' }),
-                    el('a', { class: 'og-btn og-btn-ghost', target: '_blank', rel: 'noopener noreferrer', href: 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(post), text: 'Write my joining post' })
+                    el('a', { class: 'og-btn og-btn-ghost', target: '_blank', rel: 'noopener noreferrer', href: 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(post) }, [document.createTextNode('Write my joining post'), icon('out')])
                 ])
             ]);
         }
 
         function reviewView(r) {
             var why = (r.reasons || []).map(function (x) { return REVIEW_REASONS[x]; }).filter(Boolean)[0];
-            return card('og-center og-review', [
-                el('p', { class: 'og-big-emoji', 'aria-hidden': 'true', text: '🙌' }),
+            paintBadge(r, 'review');
+            return card('og-plain og-review', [
                 el('h2', { 'data-autofocus': '', text: 'Almost there, ' + firstName(r.name) + '!' }),
                 el('p', { text: 'Your ' + (r.company || '') + ' offer letter needs a quick check by the MSC team' + (why ? ' (' + why + ')' : '') + '. It happens sometimes, nothing to worry about.' }),
-                el('p', { class: 'og-muted', text: 'We will check it within 24 hours. Your groups will appear right here, and we will email you too.' })
+                el('p', { class: 'og-note' }, [icon('clock'), el('span', { text: 'We will check it within 24 hours. Your groups will appear right here, and we will email you too.' })])
             ]);
         }
 
@@ -448,9 +534,9 @@
             }, function () {});
         }
 
-        function field(label, input, hint, id, control) {
+        function field(label, input, id, control, hint) {
             return el('div', { class: 'og-field', 'data-field': id }, [
-                el('label', { for: input.id, text: label }), control || input, hint ? el('p', { class: 'og-hint', text: hint }) : null,
+                el('label', { for: input.id, id: input.id + '-label', text: label }), control || input, hint ? el('p', { class: 'og-hint', text: hint }) : null,
                 el('p', { class: 'og-field-error', id: input.id + '-error', role: 'alert' })
             ]);
         }
@@ -464,7 +550,7 @@
                 return el('label', { class: 'og-chip', for: id }, [input, el('span', { text: c.label })]);
             }));
             var company = el('input', { id: 'og-company', name: 'company', type: 'text', maxlength: '80', placeholder: 'Start typing, then pick it', required: '' });
-            var city = el('input', { id: 'og-city', name: 'city', type: 'text', autocomplete: 'address-level2', list: 'og-city-list', maxlength: '60', placeholder: 'e.g. Mumbai', required: '' });
+            var city = el('input', { id: 'og-city', name: 'city', type: 'text', maxlength: '60', placeholder: 'City you will work in', required: '' });
             var domain = el('select', { id: 'og-domain', name: 'domain' });
             var date = el('input', { id: 'og-date', name: 'joining_date', type: 'date', required: '', min: addDays(todayIso(now()), -400), max: addDays(todayIso(now()), 550) });
             var name = el('input', { id: 'og-name', name: 'name', type: 'text', autocomplete: 'name', maxlength: '100', required: '' });
@@ -472,50 +558,67 @@
             city.value = v.city || '';
             date.value = v.joining_date || '';
             name.value = v.name || '';
+            var checkedCategory = function () { var r = chips.querySelector('input[name=category]:checked'); return r ? r.value : ''; };
+            var preview = function () {
+                paintBadge({ name: name.value.trim(), category: checkedCategory(), company: company.value.trim(), city: city.value.trim(), domain: domain.value, joining_date: date.value }, state.prepared ? 'added' : 'none');
+            };
 
             var newHint = el('p', { class: 'og-hint og-new-company', text: 'New company: our team will check the name. Your letter is verified as usual.', hidden: '' });
             var showNewHint = function () { newHint.hidden = !isAdded(company.value); };
             var companyBox = companyPicker(company, {
                 lists: companyLists,
+                first: function () { return state.data ? QUICK_COMPANIES : []; },
                 search: searchFirms,
                 addLabel: function (q) { return '+ Add "' + q + '" as my company'; },
-                onPick: function (name, isNew) { if (isNew) v.added = companyKey(name); showNewHint(); }
+                onPick: function (picked, isNew) { if (isNew) v.added = companyKey(picked); showNewHint(); preview(); }
             });
             showNewHint();
-            var cityList = el('datalist', { id: 'og-city-list' }, ((state.data && state.data.cities) || []).map(function (n) { return el('option', { value: n }); }));
-            city.addEventListener('blur', function () { city.value = snapCity(city.value, state.data); });
+            var cityBox = picker(city, {
+                match: function (q) { return matchCities(q, state.data); },
+                known: function (q) { return snapCity(q, state.data); },
+                first: function () { return state.data ? QUICK_CITIES : []; },
+                onPick: preview
+            });
 
             function fillDomains() {
                 var cat = CATEGORIES.filter(function (c) { return c.id === checkedCategory(); })[0];
-                var items = cat ? state.domains[cat.domains] || [] : [];
-                domain.replaceChildren(el('option', { value: '', text: cat ? 'Choose your domain' : 'Choose what you are joining as first' }));
-                items.forEach(function (d) { domain.append(el('option', { value: d, text: d })); });
+                domain.replaceChildren(el('option', { value: '', text: cat ? 'Choose your domain' : 'Pick “Joining as” first' }));
+                (cat ? state.domains[cat.domains] || [] : []).forEach(function (d) {
+                    domain.append(typeof d === 'string' ? el('option', { value: d, text: d })
+                        : el('optgroup', { label: d.group || '' }, (d.items || []).map(function (i) { return el('option', { value: i, text: i }); })));
+                });
                 domain.disabled = !cat;
-                if (v.domain && items.indexOf(v.domain) >= 0) domain.value = v.domain;
+                domain.value = v.domain || '';
+                if (domain.selectedIndex < 0) domain.selectedIndex = 0;
             }
+            fillDomains();
 
             // The file picker and its states.
-            var fileInput = el('input', { id: 'og-file', name: 'offer_letter', type: 'file', accept: 'application/pdf,image/png,image/jpeg,image/heic,image/webp,.pdf,.jpg,.jpeg,.png,.heic,.webp', class: 'og-file-input' });
+            var fileInput = el('input', { id: 'og-file', name: 'offer_letter', type: 'file', accept: 'application/pdf,image/png,image/jpeg,image/heic,image/webp,.pdf,.jpg,.jpeg,.png,.heic,.webp', class: 'og-file-input', 'aria-labelledby': 'og-letter-title', 'aria-describedby': 'og-file-error' });
             var drop = el('label', { class: 'og-drop', for: 'og-file' }, [
-                el('span', { class: 'og-drop-icon', 'aria-hidden': 'true', text: '📄' }),
-                el('strong', { text: 'Upload your offer letter' }),
-                el('span', { class: 'og-muted', text: 'PDF, JPG or PNG, up to 10 MB. A screenshot of the offer email works too.' })
+                el('span', { class: 'og-drop-icon' }, [icon('file')]),
+                el('span', { class: 'og-drop-text' }, [
+                    el('strong', { text: 'Upload your offer letter' }),
+                    el('span', { class: 'og-muted', text: 'PDF, JPG or PNG, up to 10 MB. A screenshot of the offer email works too.' })
+                ])
             ]);
             var fileBox = el('div', { class: 'og-file-box', hidden: '' });
             var passwordBox = el('div', { class: 'og-password', hidden: '' });
             var fileStatus = el('p', { class: 'og-field-error', id: 'og-file-error', role: 'alert' });
-            var fileWrap = el('div', { class: 'og-field', 'data-field': 'file' }, [el('span', { class: 'og-label', text: 'Offer letter' }), fileInput, drop, fileBox, passwordBox, fileStatus]);
+            var fileWrap = el('div', { class: 'og-field', 'data-field': 'file' }, [fileInput, drop, fileBox, passwordBox, fileStatus]);
 
             function showFile() {
                 var p = state.prepared;
+                preview();
                 if (!p) { fileBox.hidden = true; drop.hidden = false; return; }
                 drop.hidden = true;
                 fileBox.hidden = false;
+                fileStatus.textContent = '';
                 var thumb = el('img', { class: 'og-thumb', alt: 'First page of your offer letter', src: 'data:image/jpeg;base64,' + p.pages[0] });
-                var more = p.totalPages > MAX_PAGES ? ' (first ' + MAX_PAGES + ' of ' + p.totalPages + ' pages are checked)' : (p.totalPages > 1 ? ' · ' + p.totalPages + ' pages' : '');
+                var more = p.totalPages > MAX_PAGES ? ' (first ' + MAX_PAGES + ' of ' + p.totalPages + ' pages are checked)' : (p.totalPages > 1 ? ', ' + p.totalPages + ' pages' : '');
                 var change = el('button', { type: 'button', class: 'og-link', text: 'Change file' });
                 change.addEventListener('click', function () { fileInput.value = ''; state.prepared = null; state.file = null; showFile(); fileInput.click(); });
-                fileBox.replaceChildren(thumb, el('div', {}, [el('strong', { text: state.file.name }), el('span', { class: 'og-muted', text: (p.encrypted ? 'Unlocked' : 'Ready') + more }), change]));
+                fileBox.replaceChildren(thumb, el('div', {}, [el('strong', { text: state.file.name }), el('span', { class: 'og-ready' }, [icon('check'), document.createTextNode((p.encrypted ? 'Unlocked' : 'Ready') + more)]), change]));
             }
 
             async function handleFile(file, password) {
@@ -532,8 +635,7 @@
                     showFile();
                 } catch (e) {
                     state.prepared = null;
-                    fileBox.hidden = true;
-                    drop.hidden = false;
+                    showFile();
                     if (e instanceof PasswordNeeded || (e && e.passwordNeeded)) {
                         askPassword(file, e.wrong);
                     } else {
@@ -549,12 +651,11 @@
                 go.addEventListener('click', unlock);
                 pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); unlock(); } });
                 passwordBox.replaceChildren(
-                    el('label', { for: 'og-pdf-password', text: wrong ? 'That password did not open it. Try again:' : 'This PDF is locked. Enter its password:' }),
+                    el('label', { for: 'og-pdf-password' }, [icon('lock'), document.createTextNode(wrong ? 'That password did not open it. Try again:' : 'This PDF is locked. Enter its password:')]),
                     el('div', { class: 'og-row' }, [pw, go]),
                     el('p', { class: 'og-hint', id: 'og-pdf-password-hint', text: 'Offer letters are often locked with your PAN or date of birth (check the email it came with). The password stays on your phone or laptop.' })
                 );
                 passwordBox.hidden = false;
-                drop.hidden = false;
                 pw.focus();
             }
 
@@ -563,24 +664,34 @@
             ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('og-drag'); }); });
             drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) handleFile(f); });
 
-            var checkedCategory = function () { var r = chips.querySelector('input[name=category]:checked'); return r ? r.value : ''; };
-            var submit = el('button', { type: 'submit', class: 'og-btn og-btn-primary og-btn-block', text: 'Verify my offer letter' });
+            var submit = el('button', { type: 'submit', class: 'og-btn og-btn-primary og-btn-block og-btn-big', text: 'Verify my offer letter' });
             var form = el('form', { class: 'og-form', novalidate: '' }, [
                 notice || null,
-                el('div', { class: 'og-field', 'data-field': 'category' }, [el('span', { class: 'og-label', id: 'og-cat-label', text: 'You are joining as' }), chips, el('p', { class: 'og-field-error', id: 'og-cat-error', role: 'alert' })]),
-                el('div', { class: 'og-grid' }, [
-                    field('Company or firm', company, null, 'company', el('div', {}, [companyBox, newHint])),
-                    field('City', city, null, 'city'),
-                    field('Domain', domain, null, 'domain'),
-                    field('Joining date', date, null, 'joining_date')
+                el('section', { class: 'og-section', 'aria-labelledby': 'og-joining-title' }, [
+                    el('h2', { id: 'og-joining-title', text: 'Where are you joining?' }),
+                    el('div', { class: 'og-field', 'data-field': 'category' }, [el('span', { class: 'og-label', id: 'og-cat-label', text: 'You are joining as' }), chips, el('p', { class: 'og-field-error', id: 'og-cat-error', role: 'alert' })]),
+                    el('div', { class: 'og-grid' }, [
+                        field('Company or firm', company, 'company', el('div', {}, [companyBox, newHint])),
+                        field('City', city, 'city', cityBox),
+                        field('Domain', domain, 'domain', ui.select(domain, { labelId: 'og-domain-label', title: 'Domain' })),
+                        field('Joining date', date, 'joining_date', ui.date(date, { labelId: 'og-date-label', title: 'Joining date', today: todayIso(now()) }))
+                    ]),
+                    field('Your full name', name, 'name', null, 'As it is written on the offer letter.')
                 ]),
-                field('Your full name', name, 'As it is written on the offer letter.', 'name'),
-                cityList, fileWrap,
+                el('section', { class: 'og-section', 'aria-labelledby': 'og-letter-title' }, [
+                    el('h2', { id: 'og-letter-title', text: 'Your offer letter' }),
+                    fileWrap
+                ]),
                 submit
             ]);
-            form.addEventListener('change', function (e) { if (e.target && e.target.name === 'category') { v.domain = ''; fillDomains(); } });
-            fillDomains();
-            if (state.prepared && state.file) showFile();
+            form.addEventListener('change', function (e) {
+                if (e.target && e.target.name === 'category') { v.domain = ''; fillDomains(); }
+                var box = e.target && e.target.closest ? e.target.closest('[data-field]') : null;
+                if (box && e.target.value && e.target.type !== 'file') setError(box.getAttribute('data-field'), ''); // fixed: the message can go
+                preview();
+            });
+            form.addEventListener('input', preview);
+            if (state.prepared && state.file) showFile(); else preview();
 
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
@@ -597,6 +708,7 @@
                 v.name = name.value.replace(/\s+/g, ' ').trim();
                 company.value = v.company;
                 city.value = v.city;
+                preview();
             }
 
             function setError(fieldName, message) {
@@ -620,37 +732,39 @@
                 ['category', 'company', 'city', 'domain', 'joining_date', 'name', 'file'].forEach(function (k) { setError(k, errors[k]); });
                 var first = Object.keys(errors)[0];
                 if (first) {
-                    var target = form.querySelector('[data-field="' + first + '"] input, [data-field="' + first + '"] select, [data-field="' + first + '"] .og-drop');
-                    if (target && target.focus) target.focus();
+                    var target = form.querySelector('[data-field="' + first + '"] input, [data-field="' + first + '"] select');
+                    if (target) target.focus();
                     return false;
                 }
                 return true;
             }
 
             function confirmDialog() {
-                var label = CATEGORIES.filter(function (c) { return c.id === v.category; })[0].label;
                 var tick = el('input', { type: 'checkbox', id: 'og-confirm' });
                 var yes = el('button', { type: 'button', class: 'og-btn og-btn-primary', text: 'Yes, verify it', disabled: '' });
                 var back = el('button', { type: 'button', class: 'og-btn og-btn-ghost', text: 'Go back' });
-                var dialog = el('div', { class: 'og-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'og-confirm-title' }, [
-                    el('div', { class: 'og-modal-card' }, [
-                        el('p', { class: 'og-big-emoji', 'aria-hidden': 'true', text: '⚠️' }),
+                var fact = function (label, value) { return el('div', {}, [el('dt', { text: label }), el('dd', { text: value })]); };
+                var dialog = el('div', { class: 'og-modal ou-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'og-confirm-title' }, [
+                    el('div', { class: 'og-modal-card ou-dialog' }, [
                         el('h2', { id: 'og-confirm-title', text: 'Before you send it' }),
-                        el('p', { class: 'og-warn', text: 'You can do this only once.' }),
-                        el('p', { text: "Please don't share the offer letter of a company you are not going to join, or a fake offer letter. That will permanently ban your MSC account." }),
-                        el('div', { class: 'og-summary' }, [
-                            el('span', { text: label }), el('strong', { text: v.company }), el('span', { text: v.city + ' · joining ' + v.joining_date.split('-').reverse().join('/') })
+                        el('dl', { class: 'og-summary' }, [
+                            fact('Company', v.company), fact('Joining as', categoryLabel(v.category)), fact('City', v.city), fact('Joining date', ui.longDate(v.joining_date))
                         ]),
+                        el('div', { class: 'og-warn' }, [icon('alert'), el('div', {}, [
+                            el('strong', { text: 'You can do this only once.' }),
+                            el('p', { text: "Please don't share the offer letter of a company you are not going to join, or a fake offer letter. That will permanently ban your MSC account." })
+                        ])]),
                         el('label', { class: 'og-check', for: 'og-confirm' }, [tick, el('span', { text: 'This is my own offer letter and I am joining ' + v.company + '.' })]),
-                        el('div', { class: 'og-row og-row-end' }, [back, yes])
+                        el('div', { class: 'ou-dialog-actions' }, [back, yes])
                     ])
                 ]);
                 var close = function () { dialog.remove(); document.removeEventListener('keydown', onKey); submit.focus(); };
                 var onKey = function (e) { if (e.key === 'Escape') close(); };
                 tick.addEventListener('change', function () { yes.disabled = !tick.checked; });
                 back.addEventListener('click', close);
-                yes.addEventListener('click', function () { dialog.remove(); document.removeEventListener('keydown', onKey); show(questionsView()); });
+                yes.addEventListener('click', function () { dialog.remove(); document.removeEventListener('keydown', onKey); show(questionsView(), 'questions'); });
                 document.addEventListener('keydown', onKey);
+                ui.trap(dialog);
                 document.body.append(dialog);
                 tick.focus();
             }
@@ -665,34 +779,33 @@
             var v = state.values;
             var a = state.answers || (state.answers = { interview: '', sharedHr: false, pledge: false });
             step = step || 0;
-            var go = function (n) { show(questionsView(n)); };
+            var go = function (n) { show(questionsView(n), 'questions'); };
 
             var error = el('div', { class: 'og-alert', role: 'alert', hidden: '' });
             var back = el('button', { type: 'button', class: 'og-btn og-btn-ghost', text: 'Back' });
-            back.addEventListener('click', function () { if (step === 0) show(formView()); else go(step - 1); });
-            var head = [
-                el('p', { class: 'og-eyebrow', text: 'Help the next student 🙏 · ' + (step + 1) + ' of 3' }),
-                el('div', { class: 'og-progress', 'aria-hidden': 'true' }, [0, 1, 2].map(function (i) { return el('span', { class: i <= step ? 'og-progress-on' : '' }); }))
-            ];
+            back.addEventListener('click', function () { if (step === 0) show(formView(), 'form'); else go(step - 1); });
+            var count = el('p', { class: 'og-qcount', text: 'Question ' + (step + 1) + ' of 3' });
             var form;
 
             if (step === 0) {
                 var interview = el('textarea', { id: 'og-interview', name: 'interview_questions', rows: '9', maxlength: '8000', required: '', 'aria-describedby': 'og-interview-hint',
                     placeholder: v.company + ', Round 1 (technical): Explain Ind AS 115. What is deferred tax?…\nRound 2 (HR): Why ' + v.company + '? Where do you see yourself in 3 years?…\n\nOther companies, e.g. KPMG, Round 1: …' });
                 interview.value = a.interview || '';
-                var count = el('span', { class: 'og-count', 'aria-live': 'polite' });
+                var left = el('span', { class: 'og-count', 'aria-live': 'polite' });
                 var updateCount = function () {
                     var n = interview.value.trim().length;
-                    count.textContent = n < MIN_INTERVIEW ? (MIN_INTERVIEW - n) + ' more characters, please' : 'Thank you! Add anything else you remember.';
+                    left.textContent = n < MIN_INTERVIEW ? (MIN_INTERVIEW - n) + ' more characters, please' : 'Thank you! Add anything else you remember.';
+                    left.classList.toggle('og-count-ok', n >= MIN_INTERVIEW);
                 };
                 interview.addEventListener('input', function () { a.interview = interview.value; updateCount(); });
                 updateCount();
-                form = el('form', { class: 'og-form og-questions', novalidate: '', 'data-step': '0' }, head.concat([
+                form = el('form', { class: 'og-form og-questions', novalidate: '', 'data-step': '0' }, [
+                    count,
                     el('h2', { 'data-autofocus': '' }, [el('label', { for: 'og-interview', text: 'What were you asked in your interviews?' })]),
-                    el('p', { class: 'og-muted', id: 'og-interview-hint', text: 'Someone is preparing for the same interview you just cleared. Please be detailed: every question you remember, round by round, technical and HR. Add the other companies you interviewed with too, with their names. We share questions with students without your name.' }),
-                    el('div', { class: 'og-field', 'data-field': 'interview' }, [interview, count, el('p', { class: 'og-field-error', id: 'og-interview-error', role: 'alert' })]),
+                    el('p', { class: 'og-lead', id: 'og-interview-hint', text: 'Someone is preparing for the same interview you just cleared. Please be detailed: every question you remember, round by round, technical and HR. Add the other companies you interviewed with too, with their names. We share questions with students without your name.' }),
+                    el('div', { class: 'og-field', 'data-field': 'interview' }, [interview, left, el('p', { class: 'og-field-error', id: 'og-interview-error', role: 'alert' })]),
                     el('div', { class: 'og-row og-row-end' }, [back, el('button', { type: 'submit', class: 'og-btn og-btn-primary', text: 'Next' })])
-                ]));
+                ]);
                 form.addEventListener('submit', function (e) {
                     e.preventDefault();
                     a.interview = interview.value;
@@ -705,28 +818,30 @@
                     go(1);
                 });
             } else if (step === 1) {
-                var share = el('a', { class: 'og-btn og-btn-wa og-btn-block og-btn-big', href: hrWhatsAppLink(v.company), target: '_blank', rel: 'noopener noreferrer', text: 'Share HR contacts on WhatsApp' });
+                var share = el('a', { class: 'og-btn og-btn-wa og-btn-block og-btn-big', href: hrWhatsAppLink(v.company), target: '_blank', rel: 'noopener noreferrer' }, [icon('chat'), document.createTextNode('Share HR contacts on WhatsApp')]);
                 var next = el('button', { type: 'submit', class: 'og-btn og-btn-primary', text: a.sharedHr ? 'Done, next' : 'I don\'t have any, next' });
                 share.addEventListener('click', function () { a.sharedHr = true; next.textContent = 'Done, next'; });
-                form = el('form', { class: 'og-form og-questions', novalidate: '', 'data-step': '1' }, head.concat([
+                form = el('form', { class: 'og-form og-questions', novalidate: '', 'data-step': '1' }, [
+                    count,
                     el('h2', { 'data-autofocus': '', text: 'Have an HR\'s number? Share it with us' }),
-                    el('p', { class: 'og-muted', text: 'The HR or recruiter you spoke to here, or at any company you interviewed with. It would be really, really helpful for someone in need. We only message them to help with their hiring, and we never mention you.' }),
+                    el('p', { class: 'og-lead', text: 'The HR or recruiter you spoke to here, or at any company you interviewed with. It would be really, really helpful for someone in need. We only message them to help with their hiring, and we never mention you.' }),
                     share,
                     el('ol', { class: 'og-howto' }, [
                         el('li', { text: 'Tap the button. WhatsApp opens a chat with MSC (' + DESK_DISPLAY + ').' }),
                         el('li', { text: 'Tap 📎 (or +), then Contact, and pick the HR. Send as many as you have.' })
                     ]),
                     el('div', { class: 'og-row og-row-end' }, [back, next])
-                ]));
+                ]);
                 form.addEventListener('submit', function (e) { e.preventDefault(); go(2); });
             } else {
                 var pledge = el('input', { type: 'checkbox', id: 'og-pledge' });
                 pledge.checked = !!a.pledge;
                 pledge.addEventListener('change', function () { a.pledge = pledge.checked; });
                 var submitBtn = el('button', { type: 'submit', class: 'og-btn og-btn-primary', text: 'Submit and get my groups' });
-                form = el('form', { class: 'og-form og-questions', novalidate: '', 'data-step': '2' }, head.concat([
+                form = el('form', { class: 'og-form og-questions', novalidate: '', 'data-step': '2' }, [
+                    count,
                     el('h2', { 'data-autofocus': '', text: 'One last thing: pass on vacancies' }),
-                    el('p', { class: 'og-muted' }, [
+                    el('p', { class: 'og-lead' }, [
                         document.createTextNode('Whenever you hear of a vacancy, in your organisation or any other, please share it with us: just WhatsApp '),
                         el('a', { href: 'https://wa.me/' + DESK_WHATSAPP, target: '_blank', rel: 'noopener noreferrer', text: DESK_DISPLAY }),
                         document.createTextNode(' or post it on '),
@@ -741,7 +856,7 @@
                     ]),
                     error,
                     el('div', { class: 'og-row og-row-end' }, [back, submitBtn])
-                ]));
+                ]);
                 form.addEventListener('submit', async function (e) {
                     e.preventDefault();
                     if (state.busy) return;
@@ -785,7 +900,15 @@
                 Array.prototype.forEach.call(list.children, function (li, n) { li.className = n < i ? 'og-step-done' : (n === i ? 'og-step-on' : ''); });
                 if (i === steps.length - 1) clearInterval(timer);
             }, 6000);
-            var view = card('og-center', [el('div', { class: 'og-spinner', 'aria-hidden': 'true' }), el('h2', { text: 'Checking your offer letter…' }), list, el('p', { class: 'og-muted', text: 'This takes up to a minute. Please keep this page open.' })]);
+            paintBadge(state.values, 'checking');
+            var view = card('og-plain og-checking', [
+                el('h2', { text: 'Checking your offer letter…' }),
+                el('p', { class: 'og-lead', text: 'This takes up to a minute. Please keep this page open.' }),
+                el('div', { class: 'og-checking-body' }, [
+                    el('div', { class: 'og-scan', 'aria-hidden': 'true' }, [el('img', { alt: '', src: 'data:image/jpeg;base64,' + state.prepared.pages[0] })]),
+                    list
+                ])
+            ]);
             view._stop = function () { clearInterval(timer); };
             return view;
         }
@@ -794,7 +917,7 @@
             if (state.busy) return;
             state.busy = true;
             var view = verifyingView();
-            show(view);
+            show(view, 'checking');
             var v = state.values;
             var p = state.prepared;
             var result;
@@ -830,8 +953,9 @@
         }
 
         function handleResult(r) {
-            if (r.ok && r.status === 'verified') { show(successView(r)); return; }
-            if (r.ok && r.status === 'review') { show(reviewView({ name: state.values.name, company: r.company || state.values.company })); return; }
+            var v = state.values;
+            if (r.ok && r.status === 'verified') { show(successView(Object.assign({}, v, r)), 'verified'); return; }
+            if (r.ok && r.status === 'review') { show(reviewView(Object.assign({}, v, { company: r.company || v.company })), 'review'); return; }
             if (r.error === 'sign_in') { show(signInView()); return; }
             if (r.error === 'already_done' || r.error === 'banned' || r.error === 'revoked') { start(); return; }
             var message = r.message || 'Something went wrong. Please try again.';
@@ -843,28 +967,29 @@
                     state.file = null;
                 }
             }
-            show(formView(el('div', { class: 'og-alert', role: 'alert', 'data-autofocus': '', text: message })));
+            show(formView(alertBox(message)), 'form');
         }
+
+        function alertBox(text) { return el('div', { class: 'og-alert', role: 'alert', 'data-autofocus': '' }, [icon('alert'), el('span', { text: text })]); }
 
         // ---- start ----
 
         async function loadData() {
             var get = function (url) { return fetchImpl(url, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
-            var both = await Promise.all([get('/assets/data/offer-companies.json'), get('/categories.json')]);
+            var both = await Promise.all([get('/assets/data/offer-companies.json'), get('/assets/data/offer-domains.json')]);
             state.data = both[0];
-            Object.keys(both[1] || {}).forEach(function (k) {
-                state.domains[k] = (both[1][k] || []).reduce(function (all, g) { return all.concat(typeof g === 'string' ? [g] : (g.items || [])); }, []);
-            });
+            state.domains = both[1] || {};
         }
 
         async function start() {
             root.setAttribute('aria-busy', 'true');
-            show(loadingView());
+            paintBadge({}, 'none');
+            show(loadingView(), 'loading');
             var c = client();
             if (!c) { show(messageView('Something did not load', 'Please refresh the page.', null)); return; }
             var sess = await c.auth.getSession();
             state.session = sess && sess.data ? sess.data.session : null;
-            if (!state.session) { show(signInView()); return; }
+            if (!state.session) { show(signInView(), 'signin'); return; }
             var results = await Promise.all([
                 c.rpc('my_offer_status'),
                 state.answers ? null : Promise.resolve(c.rpc('my_offer_insights')).then(function (r) { return r; }, function () { return {}; }),
@@ -890,8 +1015,8 @@
                 return;
             }
             var claim = s.claim;
-            if (claim && claim.status === 'verified') { show(successView({ name: claim.name, category: claim.category, company: claim.company, city: claim.city, groups: s.groups, has_company_group: s.has_company_group })); return; }
-            if (claim && claim.status === 'review') { show(reviewView(claim)); return; }
+            if (claim && claim.status === 'verified') { show(successView(Object.assign({}, claim, { groups: s.groups, has_company_group: s.has_company_group })), 'verified'); return; }
+            if (claim && claim.status === 'review') { show(reviewView(claim), 'review'); return; }
             if (claim && claim.status === 'revoked') {
                 show(messageView('Your earlier offer letter was withdrawn', 'The MSC team withdrew your earlier claim. Please write to us to sort it out.', el('a', { class: 'og-btn og-btn-ghost', href: '/contact.html', text: 'Contact us' })));
                 return;
@@ -899,17 +1024,17 @@
             var notice = null;
             if (s.rejection) {
                 var reason = String(s.rejection.note || '').trim().replace(/[.\s]+$/, '');
-                notice = el('div', { class: 'og-alert', role: 'alert', 'data-autofocus': '', text: 'The MSC team could not accept your ' + s.rejection.company + ' offer letter.' + (reason ? ' Reason: ' + reason + '.' : '') + ' Please upload it again.' });
+                notice = alertBox('The MSC team could not accept your ' + s.rejection.company + ' offer letter.' + (reason ? ' Reason: ' + reason + '.' : '') + ' Please upload it again.');
             }
-            if (s.rejected_today >= 5) notice = el('div', { class: 'og-alert', role: 'alert', text: "You've tried a few times today. Please try again tomorrow." });
-            show(formView(notice));
+            if (s.rejected_today >= 5) notice = alertBox("You've tried a few times today. Please try again tomorrow.");
+            show(formView(notice), 'form');
         }
 
         start();
         return { start: start, state: state };
     }
 
-    var api = { init: init, companyKey: companyKey, listedCompany: listedCompany, matchCompanies: matchCompanies, companyPicker: companyPicker, hrWhatsAppLink: hrWhatsAppLink, successMessage: successMessage, firstName: firstName, snapCompany: snapCompany, snapCity: snapCity, safeGroups: safeGroups, prepareFile: prepareFile, PasswordNeeded: PasswordNeeded, VERIFY_URL: VERIFY_URL };
+    var api = { init: init, companyKey: companyKey, listedCompany: listedCompany, matchCompanies: matchCompanies, matchCities: matchCities, companyPicker: companyPicker, picker: picker, hrWhatsAppLink: hrWhatsAppLink, successMessage: successMessage, firstName: firstName, initials: initials, snapCompany: snapCompany, snapCity: snapCity, safeGroups: safeGroups, prepareFile: prepareFile, PasswordNeeded: PasswordNeeded, VERIFY_URL: VERIFY_URL };
     if (typeof module === 'object' && module.exports) module.exports = api;
     global.MSCOfferGroups = api;
     if (typeof document !== 'undefined' && !global.MSC_OFFER_GROUPS_MANUAL) {

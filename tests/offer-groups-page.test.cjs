@@ -15,11 +15,12 @@ test('page uses the Airy Flow header and drawer, loads the shared scripts, and i
   assert.match(html, /<body class="airy-page og-page">/);
   assert.match(html, /<header class="app-header" id="appHeader">/);
   assert.match(html, /<div class="greeting-sub">MSC<\/div>\s*<div class="greeting-name">Offer Groups<\/div>/);
-  for (const src of ['/scripts/airy-header.css', '/scripts/program-chrome.js', '/scripts/vendor/supabase.js', '/scripts/supabase-init.js', '/scripts/vendor/pdf.min.js', '/scripts/offer-groups.js', '/scripts/offer-groups.css']) {
+  for (const src of ['/scripts/airy-header.css', '/scripts/program-chrome.js', '/scripts/vendor/supabase.js', '/scripts/supabase-init.js', '/scripts/vendor/pdf.min.js', '/scripts/offer-ui.js', '/scripts/offer-ui.css', '/scripts/offer-groups.js', '/scripts/offer-groups.css']) {
     assert.ok(html.includes(src), src);
     assert.ok(fs.existsSync(path.join(root, src.slice(1))), `${src} exists`);
   }
   assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.ok(html.indexOf('/scripts/offer-ui.js') < html.indexOf('/scripts/offer-groups.js'), 'the shared controls load first');
   assert.match(html, /<div id="offer-app"/);
   assert.doesNotMatch(html, /aria-current="page"/, 'no drawer entry is the current page');
 });
