@@ -1,4 +1,5 @@
 import { getDaysAgo } from './date-utils.js';
+import { jobTitleHtml, plainJobTitle } from './job-title.js';
 
 const supabaseUrl = 'https://auth.mystudentclub.com';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0';
@@ -151,7 +152,7 @@ async function fetchApplications() {
                 };
                 targetTable = TABLE_NAME_ALIASES[targetTable] || targetTable;
 
-                let sel = 'id, Company, Location, Category, Salary, Description, Created_At, "Primary Domain", "Company Type", "Industry Type"';
+                let sel = 'id, Company, Job_Title, Location, Category, Salary, Description, Created_At, "Primary Domain", "Company Type", "Industry Type"';
                 if (targetTable === 'Fresher Jobs') {
                     sel += ', Experience, yoe, "Secondary Domain", Tags, "CTC Range"';
                 } else if (targetTable === 'Semi Qualified Jobs') {
@@ -213,6 +214,7 @@ function renderAppliedCard(app) {
             <div class="jc-avatar" style="background:${colors.bg};color:${colors.fg}">${initials}</div>
             <div class="jc-info">
                 <div class="jc-role">${job.Company || 'N/A'}</div>
+                ${plainJobTitle(job) ? `<div class="jc-title">${jobTitleHtml(job, job.table)}</div>` : ''}
                 ${job.Location ? `<div class="jc-company">${job.Location.split(',')[0]}</div>` : ''}
             </div>
             <span class="hist-applied-badge">✓ Applied</span>
@@ -277,6 +279,7 @@ function renderSavedCard(bm) {
             <div class="jc-avatar" style="background:${colors.bg};color:${colors.fg}">${initials}</div>
             <div class="jc-info">
                 <div class="jc-role">${bm.Company || 'N/A'}</div>
+                ${plainJobTitle(bm) ? `<div class="jc-title">${jobTitleHtml(bm, bm.table)}</div>` : ''}
                 ${bm.Location ? `<div class="jc-company">${bm.Location.split(',')[0]}</div>` : ''}
             </div>
             <button class="jc-bookmark saved" data-id="${bm.id}" data-table="${bm.table || ''}" aria-label="Remove saved">
@@ -485,6 +488,7 @@ function showJobDetail(job, meta) {
                     <div class="jd-hero-avatar" style="background:${colors.bg};color:${colors.fg}">${initials}</div>
                     <div class="jd-hero-info">
                         <div class="jd-hero-company">${job.Company || ''}</div>
+                        ${plainJobTitle(job) ? `<div class="jd-hero-title">${jobTitleHtml(job, job.table)}</div>` : ''}
                         <div class="jd-hero-location">${job.Location || ''}</div>
                         ${job.Category ? `<div class="jd-hero-category"><i class="fas fa-briefcase" style="font-size:10px;"></i>${job.Category}</div>` : ''}
                     </div>

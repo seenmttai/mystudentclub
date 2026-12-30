@@ -723,7 +723,7 @@
         </div>
     </div>
 
-    <script src="cv-common.js"></script>
+    <script src="cv-common.js?v=20261223-group-heading"></script>
     <script>
         // ── Template-specific post-processing over the shared renderer ──
         const originalRenderCV = window.renderCV;
@@ -888,19 +888,32 @@
                 // Unwrap a lone <p>/<div> wrapper (rich-text storage format)
                 const blocks = Array.from(li.children).filter(el => /^(P|DIV)$/i.test(el.tagName));
                 if (blocks.length === 1 && blocks[0].textContent.trim() === li.textContent.trim()) {
-                    li.innerHTML = blocks[0].innerHTML;
+                    li.replaceChildren(...Array.from(blocks[0].childNodes));
                 }
 
-                const html = li.innerHTML;
-                // "(date)" possibly containing inline tags, followed only by closing
-                // tags / <br> / whitespace until the end of the item
-                const m = html.match(/\(\s*((?:<[^>]+>|[^()<>]){1,60}?)\s*\)\s*((?:<\/[a-zA-Z]+>|<br\s*\/?>|&nbsp;|\s)*)$/);
-                if (!m) return;
-                const dateText = m[1].replace(/<[^>]*>/g, '');
-                if (!/\d/.test(dateText)) return; // only date-like tails, e.g. "(May 2022)"
-                const before = html.slice(0, m.index).replace(/(?:<br\s*\/?>|&nbsp;|\s)+$/, '');
-                const closers = (m[2] || '').replace(/<br\s*\/?>|&nbsp;|\s/g, '');
-                li.innerHTML = `<span class="li-date-right">(${m[1]})</span>${before}${closers}`;
+                // "(date)" possibly wrapped in inline tags, followed only by whitespace / <br> until the end of
+                // the item. Found in the text and moved with a DOM Range, so markup is never re-sliced as a string.
+                const m = li.textContent.match(/\(\s*([^()]{1,60}?)\s*\)\s*$/);
+                if (!m || !/\d/.test(m[1])) return; // only date-like tails, e.g. "(May 2022)"
+                const walker = document.createTreeWalker(li, NodeFilter.SHOW_TEXT);
+                let offset = m.index, node;
+                while ((node = walker.nextNode()) && offset >= node.nodeValue.length) offset -= node.nodeValue.length;
+                if (!node) return;
+                const range = document.createRange();
+                range.setStart(node, offset);
+                range.setEnd(li, li.childNodes.length);
+                const tail = range.extractContents();
+                const trimEnd = (parent) => {
+                    let n = parent.lastChild;
+                    while (n && ((n.nodeType === 3 && !n.nodeValue.trim()) || n.nodeName === 'BR')) { n.remove(); n = parent.lastChild; }
+                    if (n && n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/\s+$/, '');
+                };
+                trimEnd(tail);
+                trimEnd(li);
+                const span = document.createElement('span');
+                span.className = 'li-date-right';
+                span.appendChild(tail);
+                li.insertBefore(span, li.firstChild);
             });
         }
 
@@ -941,7 +954,7 @@
                     lines = brParts;
                 } else {
                     const commaParts = text.split(',').map(s => s.trim()).filter(Boolean);
-                    lines = commaParts.length >= 3 ? commaParts : [html];
+                    lines = commaParts.length >= 3 ? commaParts.map(escapeHTML) : [html];  // textContent is decoded text: escape it again
                 }
             }
             host.innerHTML = '<ul class="bullet-list">' + lines.map(l => '<li>' + l + '</li>').join('') + '</ul>';

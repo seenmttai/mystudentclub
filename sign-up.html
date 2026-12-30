@@ -7,6 +7,7 @@
   <title>Sign Up - My Student Club</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/scripts/supabase.js"></script>
+  <script src="/scripts/auth-captcha.js?v=20261227" defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/x-icon" href="https://www.mystudentclub.com/assets/icon-70x70.png">
@@ -440,7 +441,8 @@
       try {
         const { data, error } = await supabaseClient.auth.signUp({
           email: email,
-          password: password
+          password: password,
+          options: { ...(await window.MSCAuthCaptcha?.options('signup')) }
         });
 
         if (error) {
@@ -465,7 +467,7 @@
         } else if (error.message.includes("Password should be at least 6 characters")) {
           errorMessage.textContent = "Password must be at least 6 characters long.";
         } else {
-          errorMessage.textContent = error.message || 'Failed to sign up. Please try again.';
+          errorMessage.textContent = window.MSCAuthCaptcha?.message(error) || error.message || 'Failed to sign up. Please try again.';
         }
         errorMessage.classList.add('show');
       } finally {

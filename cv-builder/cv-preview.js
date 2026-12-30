@@ -457,7 +457,7 @@
 
     function sendEnlargedPreviewData() {
         if (!zoomFrame.contentWindow || typeof buildPreviewPayload !== 'function') return;
-        zoomFrame.contentWindow.postMessage({ type: 'update-cv', payload: buildPreviewPayload({ useDemoFallback: false }) }, '*');
+        zoomFrame.contentWindow.postMessage({ type: 'update-cv', payload: buildPreviewPayload({ useDemoFallback: false }) }, window.location.origin);
     }
 
     function syncEnlargedPreview() {

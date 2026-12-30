@@ -1,5 +1,5 @@
 import { checkCvOnFile, markCvOnFile, readCvOnFile } from './cv-on-file.js?v=20261125_1';
-import { sendCvToStorage, readCvForProfile, listStoredCvPages, cvUploadFailureMessage, newUploadId, checkCvUpload, removeStoredCv, UPLOAD_ID_RETRY_MS } from './cv-upload.js?v=20261211_1';
+import { sendCvToStorage, readCvForProfile, listStoredCvPages, cvUploadFailureMessage, newUploadId, checkCvUpload, removeStoredCv, UPLOAD_ID_RETRY_MS } from './cv-upload.js?v=20261231_1';
 const supabaseUrl = "https://auth.mystudentclub.com";
 const supabaseKey =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0";
@@ -1791,6 +1791,13 @@ function refreshHeader() {
       icon: "fa-map-marker-alt",
       filled: !!(d.current_location || "").trim(),
       boost: 2,
+    },
+    // Gender counts towards 100% here too, as on www, where it gates Easy Apply (Padam, 22 Nov 2026).
+    {
+      label: "Add gender",
+      icon: "fa-venus-mars",
+      filled: !!String(d.gender || "").trim(),
+      boost: 3,
     },
     {
       // A CV that never reached storage is no CV (scripts/cv-on-file.js, 25 Nov 2026): recruiters cannot see it.
