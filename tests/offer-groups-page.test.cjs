@@ -1,14 +1,19 @@
 // /offer-groups and /admin-offer-groups in jsdom: status screens, the form, the one-time warning, the request sent to
 // the offer-verify Worker, and that only WhatsApp links reach the page.
-const { test } = require('node:test');
+const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { JSDOM } = require('jsdom');
+const jsdom = require('jsdom');
+
+const doms = [];
+class JSDOM extends jsdom.JSDOM { constructor(...a) { super(...a); doms.push(this); } }
+after(() => doms.forEach((d) => d.window.close())); // stops their timers
 
 const root = path.join(__dirname, '..');
-const pageJs = fs.readFileSync(path.join(root, 'scripts/offer-groups.js'), 'utf8');
-const adminJs = fs.readFileSync(path.join(root, 'scripts/admin-offer-groups.js'), 'utf8');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const pageJs = read('scripts/offer-ui.js') + read('scripts/offer-groups.js');
+const adminJs = pageJs + read('scripts/admin-offer-groups.js'); // the admin page loads all three
 const companies = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/offer-companies.json'), 'utf8'));
 const categories = JSON.parse(fs.readFileSync(path.join(root, 'categories.json'), 'utf8'));
 const core = require(path.join(root, 'scripts/offer-groups.js'));
@@ -43,12 +48,13 @@ function page({ session = { access_token: 'tok', user: USER }, status = OPEN, ve
   };
   const fetch = async (url, init) => {
     if (url === '/assets/data/offer-companies.json') return { ok: true, json: async () => companies };
-    if (url === '/categories.json') return { ok: true, json: async () => categories };
+    if (url === '/assets/data/offer-domains.json') return { ok: true, json: async () => categories };
     sent.push({ url, init, body: JSON.parse(init.body) });
     const r = typeof verify === 'function' ? verify(JSON.parse(init.body)) : verify;
     return { ok: true, json: async () => r };
   };
   const prepareFile = async (file, password) => {
+    if (/docx$/.test(file.name)) throw new Error('Word files: save as PDF first.');
     if (file.name === 'locked.pdf' && password !== 'PAN123') throw new w.MSCOfferGroups.PasswordNeeded(!!password);
     return { pages: ['QUFB'.repeat(400)], text: 'Dear Asha', totalPages: 2, encrypted: !!password, original: { name: file.name, type: 'application/pdf', data: 'JVBERg==' } };
   };
@@ -242,6 +248,10 @@ test('worker errors: busy keeps the form and the file', async () => {
   assert.ok(t.app.state.prepared);
 });
 
+test('the domains are the website’s job categories (the mobile site keeps an older categories.json)', () => {
+  assert.deepEqual(JSON.parse(read('assets/data/offer-domains.json')), categories);
+});
+
 test('company and city snapping', () => {
   assert.equal(core.snapCompany('S.R. Batliboi & Co. LLP', companies), 'EY');
   assert.equal(core.snapCompany('Walker Chandiok & Co LLP', companies), 'Grant Thornton Bharat');
@@ -254,7 +264,7 @@ test('company and city snapping', () => {
 test('admin: only super admins get in; review card shows the AI reasons as text; group links are checked', async () => {
   const dom = new JSDOM(fs.readFileSync(path.join(root, 'admin-offer-groups.html'), 'utf8'), { url: 'https://www.mystudentclub.com/admin-offer-groups', runScripts: 'outside-only' });
   const w = dom.window;
-  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = true;
+  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = w.MSC_OFFER_GROUPS_MANUAL = true;
   w.eval(adminJs);
   const calls = [];
   let admin = false;
@@ -270,11 +280,12 @@ test('admin: only super admins get in; review card shows the AI reasons as text;
   admin = true;
   w.MSCAdminOfferGroups.init({ root: rootEl, client, prompt: () => 'Edited letter', confirm: () => true });
   await until(() => rootEl.querySelector('.aog-card'));
-  assert.equal(rootEl.querySelector('img'), null);
+  assert.equal(rootEl.querySelector('img[src="x"]'), null, 'the name is shown as text');
+  assert.match(rootEl.querySelector('.aog-card h2').textContent, /Rohan <img/);
   assert.match(rootEl.querySelector('.aog-card').textContent, /Looks fake/);
   assert.match(rootEl.querySelector('.aog-tamper').textContent, /different font/);
-  [...rootEl.querySelectorAll('.aog-btn')].find((b) => b.textContent === 'View letter').click();
-  await until(() => rootEl.querySelector('.aog-letter a'));
+  await until(() => rootEl.querySelector('.aog-letter img')); // the letter opens by itself, next to what was typed
+  assert.equal(rootEl.querySelector('.aog-letter img').src, 'https://signed.test/p1.jpg');
   assert.equal(rootEl.querySelector('.aog-letter a').href, 'https://signed.test/p1.jpg');
   [...rootEl.querySelectorAll('.aog-btn')].find((b) => b.textContent === 'Ban account').click();
   await until(() => calls.some((c) => c[0] === 'admin_offer_ban'));
@@ -420,7 +431,7 @@ test('help the next student: a failed save shows the error and sends nothing; ea
 test('admin: interview answers show as text; HR contacts get a WhatsApp intro and can be marked messaged', async () => {
   const dom = new JSDOM(fs.readFileSync(path.join(root, 'admin-offer-groups.html'), 'utf8'), { url: 'https://www.mystudentclub.com/admin-offer-groups', runScripts: 'outside-only' });
   const w = dom.window;
-  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = true;
+  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = w.MSC_OFFER_GROUPS_MANUAL = true;
   w.eval(adminJs);
   const calls = [];
   const answers = [{ user_id: 'u2', name: 'Rohan', email: 'r@example.test', category: 'industrial-training', company: 'Deloitte', city: 'Gurgaon', interview_questions: 'Round 1 <img src=x onerror=alert(1)>\nRound 2', vacancy_pledge: true, claim_status: 'verified', hr_count: 1, updated_at: '2026-11-17T10:00:00Z' }];
@@ -434,7 +445,7 @@ test('admin: interview answers show as text; HR contacts get a WhatsApp intro an
   await until(() => rootEl.querySelector('.aog-tab'));
   [...rootEl.querySelectorAll('.aog-tab')].find((b) => b.textContent.startsWith('Interview answers')).click();
   await until(() => rootEl.querySelector('.aog-pre'));
-  assert.equal(rootEl.querySelector('img'), null);
+  assert.equal(rootEl.querySelector('img[src="x"]'), null);
   assert.match(rootEl.querySelector('.aog-pre').textContent, /Round 1 <img/);
   [...rootEl.querySelectorAll('.aog-tab')].find((b) => b.textContent.startsWith('HR contacts')).click();
   await until(() => [...rootEl.querySelectorAll('a')].some((a) => a.textContent === 'WhatsApp intro'));
@@ -458,8 +469,8 @@ test('with no group at all the student is told we will email their address', asy
 test('admin: missing groups shows one row per company and opens a company-wide group form', async () => {
   const dom = new JSDOM(fs.readFileSync(path.join(root, 'admin-offer-groups.html'), 'utf8'), { url: 'https://www.mystudentclub.com/admin-offer-groups', runScripts: 'outside-only' });
   const w = dom.window;
-  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = true;
-  w.HTMLElement.prototype.scrollIntoView = () => {};
+  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = w.MSC_OFFER_GROUPS_MANUAL = true;
+  w.fetch = async () => ({ ok: true, json: async () => companies });
   w.eval(adminJs);
   const missing = [{ company: 'Deloitte', students: 6, latest: '2026-12-20T10:00:00Z', categories: [{ category: 'industrial-training', students: 4 }, { category: 'articleship', students: 2 }] }];
   const client = {
@@ -493,10 +504,8 @@ test('company spelling: a dangling "and" does not hide a known name', () => {
 test('admin: the company is saved in the MSC spelling and the "Saved" message stays on screen', async () => {
   const dom = new JSDOM(fs.readFileSync(path.join(root, 'admin-offer-groups.html'), 'utf8'), { url: 'https://www.mystudentclub.com/admin-offer-groups', runScripts: 'outside-only' });
   const w = dom.window;
-  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = true;
-  w.MSC_OFFER_GROUPS_MANUAL = true;
+  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = w.MSC_OFFER_GROUPS_MANUAL = true;
   w.fetch = async () => ({ ok: true, json: async () => companies });
-  w.eval(pageJs);
   w.eval(adminJs);
   const calls = [];
   const client = {
@@ -579,10 +588,8 @@ test('company dropdown: CA firms from the review portal search join the list; ar
 test('admin: a company a student added is marked New, and can be approved or merged into a listed one', async () => {
   const dom = new JSDOM(fs.readFileSync(path.join(root, 'admin-offer-groups.html'), 'utf8'), { url: 'https://www.mystudentclub.com/admin-offer-groups', runScripts: 'outside-only' });
   const w = dom.window;
-  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = true;
-  w.MSC_OFFER_GROUPS_MANUAL = true;
+  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = w.MSC_OFFER_GROUPS_MANUAL = true;
   w.fetch = async () => ({ ok: true, json: async () => companies });
-  w.eval(pageJs);
   w.eval(adminJs);
   const calls = [];
   const row = (company) => ({ company, students: 1, latest: '2026-12-27T10:00:00Z', categories: [{ category: 'articleship', students: 1 }] });
@@ -616,4 +623,173 @@ test('admin: a company a student added is marked New, and can be approved or mer
   button(rows()[0], 'Approve').click();
   await until(() => calls.some((c) => c[0] === 'admin_offer_company_approve'));
   assert.deepEqual(JSON.parse(JSON.stringify(calls.find((c) => c[0] === 'admin_offer_company_approve')[1])), { p_company: 'Mehta Assocates', p_name: 'Mehta Associates LLP' });
+});
+
+const click = (e) => e.dispatchEvent(new (e.ownerDocument.defaultView.MouseEvent)('click', { bubbles: true, cancelable: true }));
+const press = (e, key) => e.dispatchEvent(new (e.ownerDocument.defaultView.KeyboardEvent)('keydown', { key, bubbles: true, cancelable: true }));
+
+test('the domain dropdown and the calendar fill the real fields, and the badge follows', async () => {
+  const t = page();
+  await until(() => t.doc.getElementById('og-company'));
+  const d = t.doc;
+  const badge = () => d.querySelector('.og-badge').textContent;
+  assert.match(badge(), /Asha Verma.*Your company.*Offer letter not added yet/s);
+  assert.equal(d.getElementById('og-domain-button').disabled, true);
+  d.getElementById('og-cat-ca-fresher').click();
+  await until(() => !d.getElementById('og-domain-button').disabled);
+  click(d.getElementById('og-domain-button'));
+  const names = () => [...d.querySelectorAll('.ou-option')].map((o) => o.textContent);
+  assert.ok([...d.querySelectorAll('.ou-heading')].some((h) => h.textContent === 'Audit, Risk & Compliance'), 'CA Fresher domains keep their headings');
+  const search = d.querySelector('.ou-search');
+  search.value = 'internal'; search.dispatchEvent(new t.w.Event('input', { bubbles: true }));
+  assert.ok(names().length && names().every((n) => /internal/i.test(n)));
+  press(search, 'Enter');
+  assert.equal(d.getElementById('og-domain').value, names()[0] || 'Internal Audit');
+  assert.equal(d.querySelector('.ou-pop'), null, 'closes after a pick');
+  assert.equal(d.getElementById('og-domain-value').textContent, 'Internal Audit');
+
+  click(d.getElementById('og-date-button'));
+  assert.equal(d.querySelector('.ou-cal-title').textContent, 'October 2026');
+  click(d.querySelector('[aria-label="Next month"]'));
+  click(d.querySelector('[data-date="2026-11-16"]'));
+  assert.equal(d.getElementById('og-date').value, '2026-11-16');
+  assert.match(badge(), /CA Fresher.*Internal Audit.*16 November 2026/s);
+  pick(t);
+  await until(() => /Offer letter added/.test(badge()));
+});
+
+test('the calendar: arrow keys, months, and nothing outside the allowed dates', async () => {
+  const t = page();
+  await until(() => t.doc.getElementById('og-date-button'));
+  const d = t.doc;
+  const date = d.getElementById('og-date');
+  click(d.getElementById('og-date-button'));
+  assert.equal(d.activeElement.getAttribute('data-date'), '2026-10-31');
+  press(d.activeElement, 'ArrowRight');
+  assert.equal(d.activeElement.getAttribute('data-date'), '2026-11-01');
+  press(d.activeElement, 'ArrowDown');
+  assert.equal(d.activeElement.getAttribute('data-date'), '2026-11-08');
+  press(d.activeElement, 'Escape');
+  assert.equal(d.querySelector('.ou-pop'), null);
+  assert.equal(date.value, '');
+  date.value = date.max; date.dispatchEvent(new t.w.Event('change', { bubbles: true }));
+  click(d.getElementById('og-date-button'));
+  assert.equal(d.querySelector('[aria-label="Next month"]').disabled, true);
+  press(d.activeElement, 'ArrowDown');
+  assert.equal(d.activeElement.getAttribute('data-date'), date.max, 'stops at the last allowed day');
+  click(d.querySelector('.ou-cal-title'));
+  click(d.querySelector('[aria-label^="January"]'));
+  assert.equal(d.activeElement.getAttribute('data-date'), date.max.slice(0, 4) + '-01-01');
+});
+
+test('company and city: a tap shows the common ones; old city names find the new one', async () => {
+  const t = page();
+  await until(() => t.doc.getElementById('og-company'));
+  const d = t.doc;
+  d.getElementById('og-company').focus();
+  assert.deepEqual(options(t), ['Deloitte', 'EY', 'KPMG', 'PwC', 'Grant Thornton Bharat', 'BDO India']);
+  options(t).forEach((n) => assert.equal(core.listedCompany(n, companies, []), n));
+  click(d.querySelector('#og-company-list [role=option]'));
+  assert.equal(d.getElementById('og-company').value, 'Deloitte');
+  const city = d.getElementById('og-city');
+  city.focus();
+  city.value = 'bomb'; city.dispatchEvent(new t.w.Event('input', { bubbles: true }));
+  assert.deepEqual([...d.querySelectorAll('#og-city-list [role=option]')].map((o) => o.textContent), ['Mumbai']);
+  city.value = 'Hubli'; city.dispatchEvent(new t.w.Event('input', { bubbles: true })); city.blur();
+  assert.equal(city.value, 'Hubli', 'a city that is not listed is fine');
+  assert.deepEqual(core.matchCompanies('del', companies, []).slice(0, 2), ['Deloitte', 'Deloitte USI']);
+  assert.ok(!core.matchCompanies('del', companies, []).includes('BPCL'));
+});
+
+test('admin: differences are marked, and reject and ban ask in our own dialog', async () => {
+  const dom = new JSDOM(read('admin-offer-groups.html'), { url: 'https://www.mystudentclub.com/admin-offer-groups', runScripts: 'outside-only' });
+  const w = dom.window;
+  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = w.MSC_OFFER_GROUPS_MANUAL = true;
+  w.fetch = async () => ({ ok: true, json: async () => companies });
+  w.eval(adminJs);
+  const calls = [];
+  const claim = (id, o) => ({ id, user_id: 'u', email: id + '@example.test', name: id, category: 'articleship', company: 'EY', city: 'Pune', joining_date: '2026-11-16', status: 'review', reasons: [], notes: [], ai: {}, page_paths: [], created_at: '2026-10-31T10:00:00Z', attempts: 1, ...o });
+  let queue = [claim('Asha', { reasons: ['name_mismatch'], notes: ['joining_date_differs'], ai: { candidate_name: 'Neha', joining_date: '2026-12-01' } }), claim('Ravi'), claim('Zoya')];
+  const client = { auth: { getSession: async () => ({ data: { session: { user: { id: 'a' } } } }) }, rpc: async (fn, args) => {
+    calls.push([fn, JSON.parse(JSON.stringify(args || {}))]);
+    if (fn === 'admin_offer_claim_decide' || fn === 'admin_offer_ban') queue = queue.filter((c) => c.id !== (args.p_id || args.p_claim_id));
+    return { data: { is_super_admin: true, admin_offer_claims: queue, admin_offer_missing_groups: [], admin_offer_ban: { auth_banned: true } }[fn] ?? null, error: null };
+  } };
+  const rootEl = w.document.getElementById('aog-app');
+  w.MSCAdminOfferGroups.init({ root: rootEl, client });
+  await until(() => rootEl.querySelector('.aog-card'));
+  assert.deepEqual([...rootEl.querySelectorAll('.aog-differs th')].map((x) => x.textContent), ['Name', 'Joining']);
+  assert.match(rootEl.querySelector('.aog-letter').textContent, /No file was saved/);
+  const press1 = (label) => [...rootEl.querySelectorAll('.aog-card .aog-btn')].find((b) => b.textContent === label).click();
+  const dialog = () => w.document.querySelector('.ou-dialog');
+  const last = (fn) => calls.filter((c) => c[0] === fn).pop();
+
+  press1('Reject (can retry)');
+  await until(dialog);
+  [...dialog().querySelectorAll('button')].find((b) => b.textContent === 'Cancel').click();
+  await wait(5);
+  assert.equal(last('admin_offer_claim_decide'), undefined, 'Cancel does nothing');
+  press1('Reject (can retry)');
+  await until(dialog);
+  dialog().querySelector('.ou-choice').click();
+  dialog().querySelector('[type=submit]').click();
+  await until(() => last('admin_offer_claim_decide'));
+  assert.deepEqual(last('admin_offer_claim_decide')[1], { p_id: 'Asha', p_decision: 'reject', p_note: 'The name on the letter is different from your MSC name' });
+  await until(() => rootEl.querySelector('.aog-card h2').textContent === 'Ravi'); // the next one opens
+  assert.match(rootEl.querySelector('.aog-status').textContent, /Rejected\. Asha can upload again/);
+
+  press1('Ban account');
+  await until(dialog);
+  assert.match(dialog().textContent, /blocks sign-in on the site, the app and hire\.msc for Ravi@example\.test/);
+  dialog().querySelector('[type=submit]').click();
+  await until(() => last('admin_offer_ban'));
+  assert.deepEqual(last('admin_offer_ban')[1], { p_claim_id: 'Ravi', p_reason: 'Fake / edited offer letter' });
+  await until(() => rootEl.querySelector('.aog-card h2').textContent === 'Zoya');
+  press1('Approve');
+  await until(() => rootEl.querySelector('.aog-empty:not([hidden])'));
+  assert.match(rootEl.querySelector('.aog-empty').textContent, /Nothing to review/);
+});
+
+test('admin: the group name follows the company until someone types their own', async () => {
+  const dom = new JSDOM(read('admin-offer-groups.html'), { url: 'https://www.mystudentclub.com/admin-offer-groups', runScripts: 'outside-only' });
+  const w = dom.window;
+  w.MSC_ADMIN_OFFER_GROUPS_MANUAL = w.MSC_OFFER_GROUPS_MANUAL = true;
+  w.fetch = async () => ({ ok: true, json: async () => companies });
+  w.eval(adminJs);
+  const client = { auth: { getSession: async () => ({ data: { session: { user: { id: 'a' } } } }) }, rpc: async (fn) => ({ data: { is_super_admin: true, admin_offer_claims: [], admin_offer_missing_groups: [], admin_offer_groups: [] }[fn] ?? null, error: null }) };
+  const rootEl = w.document.getElementById('aog-app');
+  w.MSCAdminOfferGroups.init({ root: rootEl, client });
+  await until(() => rootEl.querySelector('.aog-tab'));
+  [...rootEl.querySelectorAll('.aog-tab')].find((b) => b.textContent.startsWith('Group links')).click();
+  await until(() => rootEl.querySelector('.aog-toolbar .aog-btn-ok'));
+  rootEl.querySelector('.aog-toolbar .aog-btn-ok').click();
+  const field = (id) => rootEl.querySelector('#aog-g-' + id);
+  const typeIn = (id, v) => { field(id).focus(); field(id).value = v; field(id).dispatchEvent(new w.Event('input', { bubbles: true })); };
+  typeIn('company', 'kpmg');
+  rootEl.querySelector('#aog-g-company-list [role=option]').click();
+  assert.equal(field('title').value, 'MSC · KPMG');
+  assert.match(rootEl.querySelector('.aog-preview').textContent, /MSC · KPMG/);
+  typeIn('title', 'KPMG 2027 batch');
+  typeIn('company', 'deloitte');
+  rootEl.querySelector('#aog-g-company-list [role=option]').click();
+  assert.equal(field('title').value, 'KPMG 2027 batch');
+  press(field('url'), 'Escape');
+  assert.equal(rootEl.querySelector('.aog-form'), null, 'Escape closes the panel');
+});
+
+test('a file we cannot read: the reason stays on screen, and goes once a good file is picked', async () => {
+  const t = page();
+  await until(() => t.doc.getElementById('og-company'));
+  t.app.state.prepared = null;
+  const d = t.doc;
+  const input = d.getElementById('og-file');
+  Object.defineProperty(input, 'value', { get: () => 'C:\\fakepath\\locked.pdf', set() {}, configurable: true }); // jsdom leaves it empty
+  submit(t);
+  assert.equal(d.getElementById('og-file-error').textContent, 'Upload your offer letter.');
+  pick(t, 'bad.docx');
+  await wait(20);
+  assert.match(d.getElementById('og-file-error').textContent, /save as PDF first/);
+  pick(t);
+  await until(() => d.querySelector('.og-thumb'));
+  assert.equal(d.getElementById('og-file-error').textContent, '');
 });
