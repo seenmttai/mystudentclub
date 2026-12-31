@@ -10,6 +10,7 @@ const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'scripts', 'history.js'), 'utf8');
 // apply-links.js is inlined as-is (its exports become plain functions), so Apply Now runs the real opener.
+const jobTitleSource = fs.readFileSync(path.join(root, 'scripts', 'job-title.js'), 'utf8').replace(/^export /gm, '');
 const applyLinksSource = fs.readFileSync(path.join(root, 'scripts', 'apply-links.js'), 'utf8').replace(/^export /gm, '');
 
 function loadTracker({ unlock }) {
@@ -49,6 +50,7 @@ function loadTracker({ unlock }) {
     .replace("import { unlockJobDetails, getCachedUnlockedJob } from './browser-guard.js';",
       'const { unlockJobDetails, getCachedUnlockedJob } = window.__stubs;')
     .replace("import { openApplyLinks } from './apply-links.js';", () => applyLinksSource)
+    .replace("import { jobTitleHtml } from './job-title.js';", () => jobTitleSource)
     .replace("document.addEventListener('DOMContentLoaded', initializePage);", '');
   assert.doesNotMatch(body, /^import /m, 'every import should be stubbed');
 

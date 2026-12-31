@@ -1,5 +1,6 @@
 import { getDaysAgo, isJobExpired, getPostedLabel, JOB_EXPIRATION_DAYS } from './date-utils.js?v=20261118_1';
 import './job-seo.js';
+import { jobTitleHtml, plainJobTitle, sameWords } from './job-title.js';
 import { isProfileComplete, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 import { unlockJobDetails, getCachedUnlockedJob } from './browser-guard.js';
 import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
@@ -8,6 +9,7 @@ import { checkCvOnFile } from './cv-on-file.js?v=20261125_1';
 import { ARTICLESHIP_TABLE, getExclusiveKind, isExclusiveLocked, renderCardNote, renderModalNote, renderLockScreen, showExclusiveAppliedPopup, fetchMyProgramRegistrations, applyExclusiveDemo, ensureExclusiveStyles } from './exclusive-vacancy.js';
 import { portalFor, extraSelectColumns, companyTypeFilter, applyJobFilters, describeJobFilters, withoutFilterValue, renderJobFilters, syncJobFilters, formatPayRange, formatDeadline, FIRM_TIERS } from './job-filters.js';
 import { assessmentGate, stoppedByCriteria, pendingAssessmentAfterApply } from './apply-assessment.js';
+import { sendCvToStorage } from './cv-upload.js?v=20261231_1';
 
 function isSalaryDisclosed(val) {
     if (!val) return false;
@@ -81,7 +83,6 @@ const supabaseUrl = 'https://auth.mystudentclub.com';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6c2dnZHRkaWFjeGRzampuY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg1OTEzNjUsImV4cCI6MjA1NDE2NzM2NX0.FVKBJG-TmXiiYzBDjGIRBM2zg-DYxzNP--WM6q2UMt0';
 const supabaseClient = window.supabaseClient || (typeof getSupabaseClient === 'function' ? getSupabaseClient() : supabase.createClient(supabaseUrl, supabaseKey));
 const BROWSER_GUARD_WORKER_URL = window.BROWSER_GUARD_WORKER_URL || 'https://browser-guard-unlock.bhansalimanan55.workers.dev';
-const WORKER_URL = window.WORKER_URL || 'https://storer.bhansalimanan55.workers.dev';
 
 // Signed-in students see the application link as soon as a job opens, with no "View Application
 // Details" tap. The link still goes through BrowserGuard (challenge, proof-of-work and the device
@@ -190,7 +191,7 @@ function getPublicJobSelectColumns(tableName) {
     // Keep recruiter metadata available for shared /job.html links.  The
     // Application ID remains protected, but without these fields a shared
     // Easy Apply vacancy is incorrectly rendered as an ordinary vacancy.
-    let columns = 'id, Company, Location, Salary, Description, Created_At, Category, application_count, posts_link, "Primary Domain", posted_by, hirer_email, reposted_at';
+    let columns = 'id, Company, Job_Title, Location, Salary, Description, Created_At, Category, application_count, posts_link, "Primary Domain", posted_by, hirer_email, reposted_at';
     if (tableName === 'Fresher Jobs') {
         columns += ', Experience, yoe, "Secondary Domain", Tags, "Company Type", "Industry Type", "CTC Range"';
     } else if (tableName === 'Semi Qualified Jobs') {
@@ -618,7 +619,7 @@ function renderJobCard(job) {
     const industryType = job['Industry Type'];
     const deadlineText = formatDeadline(job);
     const compLabel = (currentTable === 'Semi Qualified Jobs' || currentTable === 'Fresher Jobs') ? 'Salary' : 'Stipend';
-    const roleLabel = job.Role || (currentTable === 'Industrial Training Job Portal' ? 'Industrial Trainee' : currentTable === 'Articleship Jobs' ? 'Articleship' : 'Professional');
+    const roleLabel = jobTitleHtml(job, currentTable);
 
     let compText = '';
     if (currentTable === 'Fresher Jobs') {
@@ -990,6 +991,7 @@ function showExclusiveLockedModal(job) {
             <div class="modal-logo">${companyInitial}</div>
             <div class="modal-title-group">
                 <h2>${job.Company || 'Company'}</h2>
+                ${plainJobTitle(job) ? `<p class="modal-job-title">${jobTitleHtml(job, currentTable)}</p>` : ''}
                 <p>${job.Location || ''}</p>
             </div>
         </div>
@@ -1292,6 +1294,7 @@ function showModal(job) {
             <div class="modal-logo">${companyInitial}</div>
             <div class="modal-title-group">
                 <h2>${job.Company}</h2>
+                ${plainJobTitle(job) ? `<p class="modal-job-title">${jobTitleHtml(job, currentTable)}</p>` : ''}
                 ${modalRatingHtml}
                 <p>${job.Location}</p>
             </div>
@@ -1790,7 +1793,7 @@ async function fetchJobs() {
     }
 
     try {
-        let selectColumns = 'id, Company, Location, Salary, Created_At, Category, application_count, posts_link, "Primary Domain", posted_by, hirer_email, reposted_at';
+        let selectColumns = 'id, Company, Job_Title, Location, Salary, Created_At, Category, application_count, posts_link, "Primary Domain", posted_by, hirer_email, reposted_at';
         if (currentTable === "Fresher Jobs") {
             selectColumns += ', Experience, yoe, "Secondary Domain", Tags, "Company Type", "Industry Type", "CTC Range"';
         } else if (currentTable === "Semi Qualified Jobs") {
@@ -1813,10 +1816,12 @@ async function fetchJobs() {
                 for (let i = 0; i < state.keywords.length; i++) {
                     const keyword = state.keywords[i].trim();
                     // wildcard matching for spaces to find "PhonePe" from "Phone Pe"
-                    const flexibleTerm = keyword.replace(/\s+/g, '%');
+                    // (and "&" / "and" between words, so "UCC and Associates" finds "UCC & Associates LLP")
+                    const flexibleTerm = keyword.replace(/\s+(?:&|and)\s+|\s+/gi, '%');
 
                     const cols = [
                         `Company.ilike.%${flexibleTerm}%`,
+                        `Job_Title.ilike.%${flexibleTerm}%`,
                         `Description.ilike.%${flexibleTerm}%`,
                         `Category.ilike.%${flexibleTerm}%`,
                         `Location.ilike.%${flexibleTerm}%`,
@@ -2015,7 +2020,7 @@ async function fetchJobs() {
                     const kwNoSpace = kwClean.replace(/\s+/g, '');
 
                     const company = (job.Company || '').toLowerCase();
-                    const role = (job.Role || '').toLowerCase();
+                    const role = plainJobTitle(job).toLowerCase();
                     const category = (job.Category || '').toLowerCase();
                     const location = (job.Location || '').toLowerCase();
                     const primaryDomain = (job['Primary Domain'] || '').toLowerCase();
@@ -2029,7 +2034,7 @@ async function fetchJobs() {
                     const structuredText = `${company} ${role} ${category} ${location} ${primaryDomain} ${secondaryDomain} ${companyType} ${industryType} ${tags} ${funcTags} ${techTags}`;
 
                     // Direct match in structured fields (Company, Role, Category, Location, Domain, Tags)
-                    if (structuredText.includes(kwClean) || (kwNoSpace && structuredText.includes(kwNoSpace))) {
+                    if (structuredText.includes(kwClean) || (kwNoSpace && structuredText.includes(kwNoSpace)) || sameWords(structuredText, kwClean)) {
                         return true;
                     }
 
@@ -4857,70 +4862,20 @@ async function checkAndSyncCVBackground() {
     }
 
     try {
-        console.log("Background Sync: Uploading cached CV to storer...");
+        // The resume Worker takes the student from the login token, and answers a CV it already has as "unchanged"
+        // without storing or reading it again. (Until Dec 2026 this checked a field storer never sent, so the CV
+        // kept in the browser was re-sent, and read by AI, on every visit.)
         const images = JSON.parse(userCVImages);
-
-        const payload = {
-            user_id: currentSession.user.id,
-            images: images,
-            pdf_text: userCVText || ""
-        };
-
-        const response = await fetch(WORKER_URL, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) {
-            clearCloudSyncFlag();
-            return false;
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        const result = await sendCvToStorage({ token: session?.access_token || '', images, pdfText: userCVText || '' });
+        if (result.stored) {
+            if (result.ocrText) localStorage.setItem('userCVText', result.ocrText);
+            setCloudSyncFlag();
+            return true;
         }
-
-        const data = await response.json();
-
-        if (data.ok && data.response) {
-            if (data.uploaded) {
-                let finalOcrText = userCVText || "";
-                if (data.ocr_text) {
-                    finalOcrText = data.ocr_text;
-                    localStorage.setItem('userCVText', finalOcrText);
-                }
-
-                // Get cached profile and update cv_cloud_synced
-                const cachedProfile = localStorage.getItem('userProfileData');
-                let profileObj = {};
-                if (cachedProfile) {
-                    try {
-                        profileObj = JSON.parse(cachedProfile);
-                    } catch (e) { }
-                }
-                profileObj.cv_cloud_synced = true;
-                if (!profileObj.email && currentSession.user.email) profileObj.email = currentSession.user.email;
-                localStorage.setItem('userProfileData', JSON.stringify(profileObj));
-
-                // Update Supabase
-                await supabaseClient.from('profiles').upsert({
-                    uuid: currentSession.user.id,
-                    profile: profileObj,
-                    ocr_cv: finalOcrText,
-                    updated_at: new Date().toISOString()
-                });
-
-                setCloudSyncFlag();
-                console.log("Background Sync: Complete.");
-                return true;
-            } else {
-                console.error("Background Sync: Worker returned uploaded=false", data.storage_error);
-                clearCloudSyncFlag();
-                return false;
-            }
-        } else {
-            clearCloudSyncFlag();
-            return false;
-        }
+        console.error('Background Sync: CV not stored', result.reason, result.detail);
+        clearCloudSyncFlag();
+        return false;
     } catch (e) {
         console.error("Background Sync Failed:", e);
         clearCloudSyncFlag();

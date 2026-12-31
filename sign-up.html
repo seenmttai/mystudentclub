@@ -7,6 +7,7 @@
   <title>Sign Up - My Student Club</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/scripts/supabase.js"></script>
+  <script src="/scripts/auth-captcha.js?v=20261227" defer></script>
   <script src="/scripts/supabase-init.js"></script>
   <script src="/scripts/career-profile.js?v=20261108.1"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -593,7 +594,7 @@
     </div>
   </div>
 
-  <script src="/scripts/profile-state.js"></script>
+  <script src="/scripts/profile-state.js?v=20261231_1"></script>
   <script>
     // Reuse shared Supabase client
     const supabaseClient = window.supabaseClient || (typeof getSupabaseClient === 'function' ? getSupabaseClient() : null);
@@ -721,7 +722,9 @@
               phone: document.getElementById('signup-phone')?.value.trim() || '',
               // Which consent boxes were ticked; recorded with server time once the account is signed in.
               msc_signup_consent: signupConsent.read()
-            }
+            },
+            // Last, so the details above are the ones on the form when it was submitted.
+            ...(await window.MSCAuthCaptcha?.options('signup'))
           }
         });
 
@@ -748,7 +751,7 @@
         } else if (error.message.includes("Password should be at least 6 characters")) {
           errorMessage.textContent = "Password must be at least 6 characters long.";
         } else {
-          errorMessage.textContent = error.message || 'Failed to sign up. Please try again.';
+          errorMessage.textContent = window.MSCAuthCaptcha?.message(error) || error.message || 'Failed to sign up. Please try again.';
         }
         errorMessage.classList.add('show');
       } finally {

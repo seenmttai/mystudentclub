@@ -1,4 +1,5 @@
 import { getDaysAgo } from './date-utils.js';
+import { jobTitleHtml } from './job-title.js';
 import { unlockJobDetails, getCachedUnlockedJob } from './browser-guard.js';
 import { openApplyLinks } from './apply-links.js';
 
@@ -166,7 +167,7 @@ async function fetchApplications() {
 
                     // "Application ID" is intentionally excluded — it is protected by
                     // column-level RLS and served only through the BrowserGuard unlock flow.
-                    let selectQuery = 'id, Company, Location, Category, Salary, Description, Created_At, posts_link';
+                    let selectQuery = 'id, Company, Job_Title, Location, Category, Salary, Description, Created_At, posts_link';
                     if (targetTable === 'Fresher Jobs') selectQuery += ', Experience';
 
                     let queryCols = selectQuery;
@@ -255,7 +256,7 @@ async function fetchSavedJobs() {
     const results = await Promise.all(refs.map(async (ref) => {
         try {
             // "Application ID" excluded — protected column served via BrowserGuard only.
-            let selectQuery = 'id, Company, Location, Category, Salary, Description, Created_At, posts_link';
+            let selectQuery = 'id, Company, Job_Title, Location, Category, Salary, Description, Created_At, posts_link';
             if (ref.table === 'Fresher Jobs') selectQuery += ', Experience';
             if (ref.table === 'Industrial Training Job Portal') selectQuery += ', is_exclusive';
 
@@ -268,7 +269,7 @@ async function fetchSavedJobs() {
             if (error && error.message && error.message.includes('is_exclusive')) {
                 const retryRes = await supabaseClient
                     .from(ref.table)
-                    .select('id, Company, Location, Category, Salary, Description, Created_At, posts_link')
+                    .select('id, Company, Job_Title, Location, Category, Salary, Description, Created_At, posts_link')
                     .eq('id', ref.id)
                     .single();
                 data = retryRes.data;
@@ -325,7 +326,7 @@ function renderApplicationCard(application) {
         card.dataset.jobTable = application.job_table;
     }
 
-    const roleLabel = job.Role || (application.job_table === 'Industrial Training Job Portal' ? 'Industrial Trainee' : application.job_table === 'Articleship Jobs' ? 'Articleship' : 'Professional');
+    const roleLabel = jobTitleHtml(job, application.job_table);
     const compText = job.Salary ? `${job.Salary}` : '';
     const descriptionText = job.Description ? job.Description.replace(/[#*_`\[\]]/g, '').trim() : '';
     const snippet = descriptionText ? `${descriptionText.slice(0, 110)}${descriptionText.length > 110 ? '...' : ''}` : 'No description available.';
