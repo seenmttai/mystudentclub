@@ -172,7 +172,8 @@
                 profile: merged.profile,
                 updated_at: new Date().toISOString()
             };
-            if (data?.ocr_cv !== undefined) upsertData.ocr_cv = data.ocr_cv;
+            // ocr_cv is left out: the upsert keeps the column as it is. Writing back the copy read above could put an
+            // older text over one the resume Worker saved in between.
             if (data?.looking_for !== undefined) upsertData.looking_for = data.looking_for;
 
             const { data: saved, error: saveError } = await client
@@ -181,7 +182,7 @@
                 .select('profile, ocr_cv, updated_at, looking_for, articleship_1yr_end_date, ca_inter_attempt, ca_final_attempt, years_of_experience')
                 .maybeSingle();
             if (saveError) throw saveError;
-            record = saved || { ...upsertData };
+            record = saved || { ...upsertData, ocr_cv: data?.ocr_cv };
         }
 
         const profile = merged.profile;
