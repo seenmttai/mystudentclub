@@ -1,4 +1,4 @@
-// Contract checks for the MSC Industrial Training Program next-batch banner and eligibility window.
+// Contract checks for the MSC Industrial Training Program open state and eligibility window.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,42 +9,25 @@ const html = fs.readFileSync(path.join(root, 'ca-industrial-training-program/ind
 const css = fs.readFileSync(path.join(root, 'ca-industrial-training-program/sections.css'), 'utf8');
 const stripTags = (s) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
-test('IT page hero top banner announces 1st January batch and 1st December to 31st March window above closed pill', () => {
-  const bannerMatch = html.match(/<p class="hero-next-batch hero-next-batch--top">([\s\S]*?)<\/p>/);
-  assert.ok(bannerMatch, 'missing .hero-next-batch--top banner');
-  const bannerIdx = html.indexOf(bannerMatch[0]);
-  const statusIdx = html.indexOf('<div class="hero-status-row">');
-  assert.ok(statusIdx > bannerIdx, 'next-batch banner must appear above .hero-status-row');
-  assert.equal(
-    stripTags(bannerMatch[1]),
-    'Next batch starts 1st January for students completing 1st year between 1st December to 31st March'
-  );
-  assert.match(bannerMatch[1], /<strong>1st January<\/strong>/);
-});
-
-test('IT page hero subtitle and enrollment card stay aligned on 1st January and 1st December to 31st March', () => {
+test('IT page hero shows registrations live for the 1st December to 31st March window', () => {
+  assert.doesNotMatch(html, /class="hero-next-batch/, 'the "Next batch starts" note is only for the closed state');
+  const statusMatch = html.match(/<div class="hero-status-row">([\s\S]*?)<\/div>/);
+  assert.ok(statusMatch, 'missing .hero-status-row');
+  assert.match(stripTags(statusMatch[1]), /REGISTRATION LIVE/);
   const descMatch = html.match(/<p class="hero-description">([\s\S]*?)<\/p>/);
   assert.ok(descMatch, 'missing .hero-description');
   assert.equal(
     stripTags(descMatch[1]),
     'For Students Completing 1st Year Between 1st December to 31st March'
   );
-
-  const badgeMatch = html.match(/<div class="limited-seats-badge">([\s\S]*?)<\/div>/);
-  assert.ok(badgeMatch, 'missing .limited-seats-badge');
-  assert.equal(stripTags(badgeMatch[1]), 'NEXT BATCH STARTS 1ST JANUARY');
-
-  const statusMatch = html.match(/<p id="notifyStatus"[^>]*>([\s\S]*?)<\/p>/);
-  assert.ok(statusMatch, 'missing #notifyStatus');
-  assert.match(stripTags(statusMatch[1]), /1st January/);
 });
 
-test('IT page keeps closed waitlist state with no stale batch dates or PayU links', () => {
+test('IT page is open: every register button goes to the PayU page, no waitlist or closed wording left', () => {
   const body = html.slice(html.indexOf('<body'));
-  assert.doesNotMatch(body, /1st Nov|28th Feb|Dec 1st|31st January|NEXT BATCH COMING SOON/i);
-  assert.doesNotMatch(body, /payu\.in/i);
-  assert.match(body, /REGISTRATION CLOSED/);
-  assert.match(body, /js-notify-btn/);
+  const payu = body.match(/href="https:\/\/payu\.in\/web\/7E80331D7E5F8BB45DA0DE0AA870BB70"/g) || [];
+  assert.equal(payu.length, 3, 'hero, pricing card and bottom bar');
+  assert.doesNotMatch(body, /REGISTRATION CLOSED|NEXT BATCH STARTS|NEXT BATCH COMING SOON|js-notify-btn|notifyStatus|waitlist\.js/i);
+  assert.doesNotMatch(body, /1st Nov|28th Feb|Dec 1st|31st January/i);
 });
 
 test('IT page styles define hero-next-batch, top modifier, and nowrap helper', () => {
@@ -52,4 +35,12 @@ test('IT page styles define hero-next-batch, top modifier, and nowrap helper', (
   assert.match(css, /\.hero-next-batch--top\s*\{/);
   assert.match(css, /\.nowrap\s*\{\s*white-space:\s*nowrap;\s*\}/);
   assert.match(html, /sections\.css\?v=20261211\.jan-batch/);
+});
+
+test('Paid students get one batch WhatsApp group: success page and /it-community point to the same link', () => {
+  const links = (s) => [...new Set(s.match(/https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+/g) || [])];
+  const success = links(fs.readFileSync(path.join(root, 'payment-success.html'), 'utf8'));
+  const redirect = links(fs.readFileSync(path.join(root, '_redirects'), 'utf8').split('\n').filter((l) => l.startsWith('/it-community')).join('\n'));
+  assert.equal(success.length, 1);
+  assert.deepEqual(redirect, success);
 });
