@@ -8,6 +8,7 @@ import { ARTICLESHIP_TABLE, isExclusiveLocked, showExclusiveLockPopup } from './
 import { assessmentGate, stoppedByCriteria, pendingAssessmentAfterApply } from './apply-assessment.js';
 import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
 import { sendCvToStorage } from './cv-upload.js?v=20261231_1';
+import { holdLink, primePhoneStep, withPhone } from './phone-step.js?v=20261229_1';
 
 function isSalaryDisclosed(val) {
     if (!val) return false;
@@ -280,7 +281,7 @@ function renderJobCard(job) {
             if (recruiterPosted) {
                 e.preventDefault();
                 handleApplyClick(job, applyBtn);
-            } else {
+            } else if (!holdLink(e)) {
                 // Mark as applied after a short delay (allows the legacy link to open first)
                 setTimeout(() => markJobAsApplied(job), 500);
             }
@@ -644,9 +645,12 @@ function showModal(job) {
                 if (recruiterPosted) {
                     await recordApplication(job, e.currentTarget);
                 } else {
-                    // Open the mail first, inside the click, then note the application.
-                    window.open(applyLink, '_blank');
-                    if (currentSession) recordApplication(job, e.currentTarget);
+                    const button = e.currentTarget;
+                    withPhone(() => {
+                        // Open the mail first, inside the click, then note the application.
+                        window.open(applyLink, '_blank');
+                        if (currentSession) recordApplication(job, button);
+                    });
                 }
             });
         }
@@ -676,10 +680,12 @@ function showModal(job) {
                 if (recruiterPosted) {
                     await recordApplication(job, button);
                 } else {
-                    // Open the company's link first, inside the click (a tab opened after waiting on the
-                    // database can be blocked), then note the application.
-                    openApplyLinks(job['Application ID'], applyLink, button);
-                    if (currentSession) recordApplication(job, button);
+                    withPhone(() => {
+                        // Open the company's link first, inside the click (a tab opened after waiting on the
+                        // database can be blocked), then note the application.
+                        openApplyLinks(job['Application ID'], applyLink, button);
+                        if (currentSession) recordApplication(job, button);
+                    });
                 }
             });
         }
@@ -1241,6 +1247,7 @@ async function checkAuth() {
         // before rendering prompts so signup values cannot be asked again.
         window.MSCProfileState.prepareUserCache(session.user.id);
         profileHydrationPromise = fetchAndCacheProfileData();
+        primePhoneStep({ session, supabaseClient, after: profileHydrationPromise, onSaved: renderProfileCompletionBanner });
     }
 
     return session;
@@ -1309,6 +1316,8 @@ window.handleLogout = async () => {
     localStorage.removeItem('subscribedTopics');
     localStorage.removeItem('newUserSignup');
     localStorage.removeItem('newUserEmail');
+    localStorage.removeItem('msc_phone_on_file');
+    localStorage.removeItem('msc_phone_pending');
 
     const keysToRemove = [];
     for (let i = 0; i < localStorage.length; i++) {

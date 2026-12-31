@@ -2,6 +2,7 @@ import { getDaysAgo } from './date-utils.js';
 import { jobTitleHtml } from './job-title.js';
 import { unlockJobDetails, getCachedUnlockedJob } from './browser-guard.js';
 import { openApplyLinks } from './apply-links.js';
+import { primePhoneStep, withPhone } from './phone-step.js?v=20261229_1';
 
 function isSalaryDisclosed(val) {
     if (!val) return false;
@@ -102,6 +103,7 @@ async function checkAuth() {
         return false;
     }
 
+    primePhoneStep({ session, supabaseClient });
     await prefetchEnrollmentStatus(session.user.id);
 
     updateAuthUI();
@@ -716,7 +718,7 @@ function showJobModal(application) {
     // Apply Now (saved view): unlock here, record the application, open the link.
     const applyNowBtn = dom.modalBody.querySelector('#modalApplyNowBtn');
     if (application.isSaved && applyNowBtn) {
-        applyNowBtn.addEventListener('click', async () => {
+        const applyFromSaved = async () => {
             if (applyNowBtn.disabled) return;
             applyNowBtn.disabled = true;
             applyNowBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size:0.9rem;"></i> Applying...';
@@ -758,7 +760,8 @@ function showJobModal(application) {
 
             // Keep the popup open (unless the student closed it meanwhile), now as an applied job.
             if (isCurrentModal()) showJobModal(newApp);
-        });
+        };
+        applyNowBtn.addEventListener('click', () => withPhone(applyFromSaved));
     }
 }
 
