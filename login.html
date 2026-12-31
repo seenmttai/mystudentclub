@@ -1293,6 +1293,10 @@
 
           if (error) throw error;
 
+          // For an email that already has an account, Supabase sends no mail and reports no error: it answers with a user
+          // that has no identities.
+          if (data.user?.identities?.length === 0) throw new Error('User already registered');
+
           if (data.user && !data.session) {
             // Mark as new user for resume prompt on first login
             localStorage.setItem('newUserSignup', 'true');
@@ -1307,7 +1311,7 @@
 
         } catch (error) {
           if (error.message.includes('User already registered')) {
-            signupError.textContent = 'This email is already registered. Please log in instead.';
+            signupError.textContent = 'This email already has an account. Log in, or continue with Google.';
           } else {
             signupError.textContent = window.MSCAuthCaptcha?.message(error) || error.message || 'Failed to sign up. Please try again.';
           }
