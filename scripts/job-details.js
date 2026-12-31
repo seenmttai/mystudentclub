@@ -1,5 +1,5 @@
 
-import { getDaysAgo, getPostedLabel } from './date-utils.js?v=20261118_1';
+import { getDaysAgo, getPostedLabel } from './date-utils.js?v=20261227_1';
 import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 import { getApplyUrls, openApplyLinks, openQueuedApplyLink } from './apply-links.js';
 

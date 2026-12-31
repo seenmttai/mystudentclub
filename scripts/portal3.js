@@ -1,4 +1,4 @@
-import { getDaysAgo, getPostedLabel } from "./date-utils.js?v=20261118_1";
+import { getDaysAgo, getPostedLabel, isJobExpired, JOB_EXPIRATION_DAYS } from "./date-utils.js?v=20261227_1";
 import {
   ensureCvAvailable,
   generateEmailBody,
@@ -8,6 +8,7 @@ import {
 } from "./ai-helper.js?v=20261213_2";
 import { unlockJobDetails, getCachedUnlockedJob } from "./browser-guard.js";
 import { openApplyLinks, openQueuedApplyLink } from "./apply-links.js";
+import { jobTitleHtml, plainJobTitle } from "./job-title.js";
 import {
   portalFor,
   extraSelectColumns,
@@ -20,6 +21,7 @@ import {
   formatDeadline,
 } from "./job-filters.js";
 import { assessmentGate, stoppedByCriteria } from "./apply-assessment.js";
+import { sendCvToStorage } from "./cv-upload.js?v=20261231_1";
 
 // config
 const supabaseUrl = "https://auth.mystudentclub.com";
@@ -28,7 +30,6 @@ const supabaseKey =
 const supabaseClient =
   window._mscSupabaseClient || supabase.createClient(supabaseUrl, supabaseKey, { auth: { storageKey: 'sb-izsggdtdiacxdsjjncdq-auth-token' } });
 window._mscSupabaseClient = supabaseClient;
-const WORKER_URL = "https://storer.bhansalimanan55.workers.dev";
 const BROWSER_GUARD_WORKER_URL =
   (typeof window !== "undefined" && window.BROWSER_GUARD_WORKER_URL) ||
   "https://browser.mystudentclub.com";
@@ -421,7 +422,7 @@ function expandLocationTerms(locations) {
 
 function getPublicJobSelectColumns(tableName) {
   let columns =
-    'id, Company, Location, Salary, Description, Created_At, Category, application_count, posts_link, "Primary Domain", reposted_at';
+    'id, Company, Job_Title, Location, Salary, Description, Created_At, Category, application_count, posts_link, "Primary Domain", reposted_at';
   if (tableName === "Fresher Jobs") {
     columns += ', Experience, yoe, "Secondary Domain", Tags, "CTC Range", "Company Type", "Industry Type"';
   } else if (tableName === "Semi Qualified Jobs") {
@@ -480,6 +481,8 @@ async function fetchTrendingJobs() {
     const trendingQuery = (cols) => excludeHidden(supabaseClient
       .from(currentTable)
       .select(cols))
+      // "Trending Today" is about open vacancies: without this, all-time counts put months-old jobs on top.
+      .gte("Created_At", new Date(Date.now() - JOB_EXPIRATION_DAYS * 24 * 60 * 60 * 1000).toISOString())
       .order("application_count", { ascending: false, nullsFirst: false })
       .limit(8);
     const selectCols = getPublicJobSelectColumns(currentTable);
@@ -663,7 +666,7 @@ function renderTrendingCard(job, _idx) {
             </div>
             <div class="tc-body">
                 <div class="tc-name">${job.Company || "Company"}</div>
-                <div class="tc-role">${job.Category || ""}</div>
+                <div class="tc-role">${plainJobTitle(job) ? jobTitleHtml(job, currentTable) : job.Category || ""}</div>
             </div>
             <div class="tc-footer-row">
                 ${meta ? `<div class="tc-meta" style="margin-top:0">${meta}</div>` : "<div></div>"}
@@ -703,6 +706,7 @@ function renderJobCard(job) {
             <div class="jc-avatar" style="background:${colors.bg};color:${colors.fg}">${initials}</div>
             <div class="jc-info">
                 <div class="jc-role">${job.Company || "N/A"}</div>
+                ${plainJobTitle(job) ? `<div class="jc-title">${jobTitleHtml(job, currentTable)}</div>` : ''}
                 ${job.Location ? `<div class="jc-company">${job.Location.split(",")[0]}</div>` : ""}
             </div>
             <button class="jc-bookmark${isBookmarked(job.id, currentTable) ? " saved" : ""}" aria-label="Save">
@@ -712,7 +716,8 @@ function renderJobCard(job) {
             </button>
         </div>
         <div class="jc-chips">
-            ${formatDeadline(job) ? `<span class="jc-chip jc-chip-deadline">${formatDeadline(job)}</span>` : ""}
+            ${isJobExpired(job.Created_At) ? `<span class="jc-chip jc-chip-expired">Expired</span>` : ""}
+            ${formatDeadline(job) && !isJobExpired(job.Created_At) ? `<span class="jc-chip jc-chip-deadline">${formatDeadline(job)}</span>` : ""}
             ${isExclusive ? `<span class="jc-chip" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border-color: #d97706; font-weight: 700;">⭐ Exclusive</span>` : ""}
             ${hasReviewRating(ratingInfo) ? `<a href="/articleship-firm-review.html?firm=${encodeURIComponent(ratingInfo.firmName || job.Company || '')}" class="jc-chip jc-chip-rating" style="background: #fef9c3; color: #854d0e; border-color: #fde047; font-weight: 700; text-decoration: none;" onclick="event.stopPropagation();"><i class="fa-solid fa-star" style="color: #ca8a04; margin-right: 4px;"></i>${ratingInfo.avgOverall.toFixed(1)} (${ratingInfo.count})</a>` : ""}
             ${primaryDomain ? `<span class="jc-chip jc-chip-domain">${primaryDomain}</span>` : ""}
@@ -785,7 +790,7 @@ async function fetchJobs() {
     if (state.keywords.length > 0) {
       const ors = state.keywords.map((k) => {
         const t = k.trim().replace(/\s+/g, "%");
-        return `Company.ilike."%${t}%",Description.ilike."%${t}%",Category.ilike."%${t}%",Location.ilike."%${t}%"`;
+        return `Company.ilike."%${t}%",Job_Title.ilike."%${t}%",Description.ilike."%${t}%",Category.ilike."%${t}%",Location.ilike."%${t}%"`;
       });
       query = query.or(ors.join(","));
     }
@@ -1351,6 +1356,7 @@ function showExclusiveLockedModal(job) {
                 <div class="jd-hero-avatar" style="background:${colors.bg};color:${colors.fg}">${initials}</div>
                 <div class="jd-hero-info">
                     <div class="jd-hero-company">${job.Company || "Company"}</div>
+                    ${plainJobTitle(job) ? `<div class="jd-hero-title">${jobTitleHtml(job, currentTable)}</div>` : ''}
                     <div class="jd-hero-location">${job.Location || ""}</div>
                 </div>
             </div>
@@ -1552,6 +1558,7 @@ function showJobDetail(job) {
                             ${job.Company || ""}
                             ${hasReviewRating(ratingInfo) ? `<span style="display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#ca8a04;background:#fef9c3;padding:2px 7px;border-radius:6px;margin-left:6px;border:1px solid #fde047;vertical-align:middle;"><i class="fa-solid fa-star" style="font-size:10px;"></i>${ratingInfo.avgOverall.toFixed(1)}</span>` : ""}
                         </div>
+                        ${plainJobTitle(job) ? `<div class="jd-hero-title">${jobTitleHtml(job, currentTable)}</div>` : ''}
                         <div class="jd-hero-location">${job.Location || ""}</div>
                     </div>
                 </div>
@@ -2487,34 +2494,18 @@ async function checkAndSyncCVBackground() {
     return isCloudSynced() ? true : false;
   }
   try {
+    // The resume Worker takes the student from the login token, and answers a CV it already has as "unchanged"
+    // without storing or reading it again. (Until Dec 2026 this checked a field storer never sent, so the CV
+    // kept in the browser was re-sent, and read by AI, on every visit.)
     const images = JSON.parse(userCVImages);
-    const response = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        user_id: currentSession.user.id,
-        images,
-        pdf_text: userCVText || "",
-      }),
-    });
-    if (!response.ok) {
-      clearCloudSyncFlag();
-      return false;
-    }
-    const data = await response.json();
-    if (data.ok && data.response && data.uploaded) {
-      const finalText = data.ocr_text || userCVText || "";
-      if (data.ocr_text) localStorage.setItem("userCVText", finalText);
-      await supabaseClient
-        .from("profiles")
-        .upsert({
-          uuid: currentSession.user.id,
-          ocr_cv: finalText,
-          updated_at: new Date().toISOString(),
-        });
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const result = await sendCvToStorage({ token: session?.access_token || '', images, pdfText: userCVText || '' });
+    if (result.stored) {
+      if (result.ocrText) localStorage.setItem('userCVText', result.ocrText);
       setCloudSyncFlag();
       return true;
     }
+    console.error('Background Sync: CV not stored', result.reason, result.detail);
     clearCloudSyncFlag();
     return false;
   } catch (_) {
@@ -3707,6 +3698,7 @@ function toggleBookmark(job, table) {
     id: job.id,
     table,
     Company: job.Company,
+    Job_Title: job.Job_Title,
     Category: job.Category,
     Location: job.Location,
     Salary: job.Salary,
