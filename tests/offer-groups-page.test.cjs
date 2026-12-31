@@ -230,10 +230,29 @@ test('rejections show the reason and tries left; a wrong company keeps the file,
   assert.equal(t.saved.length, 1);
   assert.ok(t.app.state.prepared, 'file kept');
   assert.equal(t.doc.getElementById('og-company').value, 'Deloitte');
+  reply = { ok: true, status: 'rejected', code: 'form_mismatch', fields: ['domain', 'city'], message: "Your form doesn't match your letter.", tries_left_today: 3 };
+  await send();
+  assert.ok(t.app.state.prepared, 'file kept: only the form was wrong');
+  assert.deepEqual([...t.doc.querySelectorAll('.og-field-error')].filter((e) => e.textContent).map((e) => e.closest('[data-field]').dataset.field).sort(), ['city', 'domain']);
   reply = { ok: true, status: 'rejected', code: 'not_offer_letter', message: 'Not an offer letter.', tries_left_today: 0 };
   await send();
   assert.match(t.doc.querySelector('.og-alert').textContent, /You can try again tomorrow/);
   assert.equal(t.app.state.prepared, null, 'file cleared');
+});
+
+test('the LinkedIn post sits under the badge once verified, and nowhere else', async () => {
+  const t = page({ verify: { ok: true, status: 'verified', name: 'Asha Verma', category: 'industrial-training', company: 'Deloitte', city: 'Gurgaon', groups: [], has_company_group: false } });
+  await until(() => t.doc.getElementById('og-company'));
+  assert.equal(t.doc.querySelector('.og-share'), null);
+  fill(t);
+  pick(t);
+  await until(() => t.app.state.prepared);
+  await confirmAndAnswer(t);
+  await until(() => t.doc.querySelector('.og-success'));
+  const share = t.doc.querySelector('.og-share');
+  assert.equal(t.doc.getElementById('og-badge').nextElementSibling, share);
+  assert.match(decodeURIComponent(share.querySelector('.og-share-btn').href), /linkedin\.com\/feed.*joining Deloitte, Gurgaon/);
+  assert.equal(t.doc.querySelector('.og-success .og-share'), null, 'not in the message any more');
 });
 
 test('worker errors: busy keeps the form and the file', async () => {

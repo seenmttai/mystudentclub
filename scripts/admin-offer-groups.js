@@ -14,9 +14,9 @@
     var REASONS = {
         company_unclear: 'Issuer not clear', name_mismatch: 'Name differs from account', suspected_edit: 'Looks edited',
         suspected_fake: 'Looks fake', duplicate_letter: 'Same letter on another account', not_clearly_an_offer: 'Not clearly an offer',
-        needs_human: 'Checker could not finish', company_mismatch: 'Different company', not_offer_letter: 'Not an offer letter', unreadable: 'Unreadable'
+        needs_human: 'Checker could not finish', company_mismatch: 'Different company', not_offer_letter: 'Not an offer letter', unreadable: 'Unreadable', form_mismatch: 'Form differs from letter'
     };
-    var NOTES = { company_related: 'Group company', category_differs: 'Category differs', joining_date_differs: 'Joining date differs', city_differs: 'City differs' };
+    var NOTES = { company_related: 'Group company', category_differs: 'Category differs', joining_date_differs: 'Joining date differs', city_differs: 'City differs', domain_differs: 'Domain differs' };
     var STATUS = { verified: ['Verified', 'green'], review: ['To review', 'amber'], rejected: ['Rejected', 'red'], revoked: ['Withdrawn', 'red'] };
     var REJECT_REASONS = ['The name on the letter is different from your MSC name', 'We could not read the letter clearly', 'The letter is from a different company', 'This is not an offer letter'];
     var BAN_REASONS = ['Fake / edited offer letter', 'Someone else\'s offer letter', 'Not joining this company'];
@@ -214,7 +214,7 @@
                 ['Company', c.company, ai.issuer_as_printed, has('company_unclear') || has('company_mismatch') || has('company_related')],
                 ['City', c.city, ai.work_city, has('city_differs')],
                 ['Joining', date(c.joining_date), /^\d{4}-\d\d-\d\d$/.test(ai.joining_date || '') ? date(ai.joining_date) : ai.joining_date, has('joining_date_differs')],
-                ['Role', role, ai.designation, has('category_differs')]
+                ['Role', role, ai.designation, has('category_differs') || has('domain_differs')]
             ];
             return el('table', { class: 'aog-compare' }, [
                 el('thead', {}, [el('tr', {}, [el('td', {}), el('th', { scope: 'col', text: 'Student typed' }), el('th', { scope: 'col', text: 'On the letter' })])]),

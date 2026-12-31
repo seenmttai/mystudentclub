@@ -58,6 +58,61 @@
         return first === first.toUpperCase() || first === first.toLowerCase() ? titleCase(first) : first;
     }
 
+    /** The verified MSC badge as a square picture for a LinkedIn post. → PNG Blob, or null where it cannot be drawn. */
+    async function cardImage(v, joining) {
+        try {
+            var S = 1080, W = 640, X = (S - W) / 2, PAD = 46;
+            var F = function (weight, size) { return weight + ' ' + size + "px Poppins, 'Segoe UI', Roboto, sans-serif"; };
+            if (document.fonts && document.fonts.load) await Promise.all(['500', '600', '700'].map(function (w) { return document.fonts.load(F(w, 30)); }));
+            var logo = new Image();
+            await new Promise(function (ok, bad) { logo.onload = ok; logo.onerror = bad; logo.src = '/assets/logo.png'; });
+            var canvas = document.createElement('canvas');
+            canvas.width = canvas.height = S;
+            var g = canvas.getContext('2d');
+            var text = function (s, x, y, font, color, max) {
+                g.font = font; g.fillStyle = color;
+                var t = String(s || '');
+                if (max && g.measureText(t).width > max) { while (t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1); t = t.trim() + '…'; }
+                g.fillText(t, x, y);
+            };
+            var wrap = function (s, font, max, most) {
+                g.font = font;
+                var lines = [''];
+                String(s || '').split(' ').forEach(function (w) {
+                    var next = (lines[lines.length - 1] + ' ' + w).trim();
+                    if (g.measureText(next).width <= max || !lines[lines.length - 1]) lines[lines.length - 1] = next; else lines.push(w);
+                });
+                if (lines.length > most) lines = lines.slice(0, most - 1).concat(lines.slice(most - 1).join(' '));
+                return lines;
+            };
+            var box = function (x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+            var company = wrap(v.company, F('700', 46), W - PAD * 2, 2);
+            var rows = [['City', v.city], ['Domain', v.domain], ['Joining', joining]].filter(function (r) { return r[1]; });
+            var H = 318 + company.length * 56 + rows.length * 50 + 34 + 92;
+            var Y = Math.round((S - H) / 2) + 50;
+
+            g.fillStyle = '#0057ff'; g.fillRect(0, 0, S, S);
+            var strap = function (color, a, b) { g.fillStyle = color; g.beginPath(); g.moveTo(a, 0); g.lineTo(a + 58, 0); g.lineTo(b + 26, Y - 26); g.lineTo(b - 26, Y - 26); g.closePath(); g.fill(); };
+            strap('#0b2350', S / 2 + 84, S / 2 + 6);
+            strap('#06152f', S / 2 - 142, S / 2 - 6);
+            g.save(); g.shadowColor = 'rgba(2,20,66,.38)'; g.shadowBlur = 60; g.shadowOffsetY = 30; g.fillStyle = '#fff'; box(X, Y, W, H, 36); g.fill(); g.restore();
+            g.fillStyle = '#dfe6f2'; box(S / 2 - 25, Y - 34, 50, 26, 8); g.fill(); g.fillRect(S / 2 - 4, Y - 10, 8, 34);
+            g.fillStyle = '#0057ff'; box(S / 2 - 52, Y + 24, 104, 18, 9); g.fill();
+            g.drawImage(logo, X + PAD, Y + 76, 50 * logo.naturalWidth / logo.naturalHeight, 50);
+            g.fillStyle = '#e9f0ff'; box(X + PAD, Y + 156, 118, 130, 20); g.fill();
+            g.textAlign = 'center'; text(initials(v.name), X + PAD + 59, Y + 238, F('700', 48), '#0057ff'); g.textAlign = 'left';
+            text(v.name, X + PAD + 144, Y + 214, F('600', 36), '#06152f', W - PAD * 2 - 144);
+            text((CATEGORIES.filter(function (c) { return c.id === v.category; })[0] || {}).label || '', X + PAD + 144, Y + 258, F('500', 28), '#56647c');
+            var y = Y + 318;
+            company.forEach(function (l) { y += 40; text(l, X + PAD, y, F('700', 46), '#06152f', W - PAD * 2); y += 16; });
+            rows.forEach(function (r) { y += 40; text(r[0], X + PAD, y, F('500', 29), '#56647c'); text(r[1], X + PAD + 164, y, F('600', 29), '#06152f', W - PAD * 2 - 164); y += 10; });
+            g.save(); box(X, Y, W, H, 36); g.clip(); g.fillStyle = '#0f7f43'; g.fillRect(X, Y + H - 92, W, 92); g.restore();
+            g.strokeStyle = '#fff'; g.lineWidth = 6; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(S / 2 - 98, Y + H - 45); g.lineTo(S / 2 - 87, Y + H - 34); g.lineTo(S / 2 - 66, Y + H - 57); g.stroke();
+            text('Verified', S / 2 - 42, Y + H - 34, F('600', 34), '#fff');
+            return await new Promise(function (done) { canvas.toBlob(done, 'image/png'); });
+        } catch (e) { return null; }
+    }
+
     /** Padam's message, as paragraphs. CA Freshers already have the prefix, so their middle line is different. */
     function successMessage(name, category) {
         var middle = category === 'ca-fresher'
@@ -416,6 +471,7 @@
         var state = { session: null, data: null, domains: {}, prepared: null, file: null, password: '', busy: false, values: {}, answers: null, approved: [], firms: [] };
         var wall = document.getElementById('og-badge');
         var stepper = document.getElementById('og-stepper');
+        var sharing = null; // the LinkedIn post under the verified badge
 
         function client() {
             if (o.client) return o.client;
@@ -425,6 +481,7 @@
         /** Swaps the screen. `view` drives the steps and what the wall shows (offer-groups.css, body[data-view]). */
         function show(node, view) {
             root.replaceChildren(node);
+            if (view !== 'verified' && sharing) { sharing.remove(); sharing = null; }
             root.setAttribute('aria-busy', 'false');
             document.body.setAttribute('data-view', view || 'message');
             if (stepper) {
@@ -491,21 +548,63 @@
             ]);
         }
 
+        /** Under the verified badge: a LinkedIn post with the badge as its picture. LinkedIn takes text from a link but
+         *  no picture, so phones get the share sheet and computers get the picture copied (or saved) to add to the post. */
+        function shareView(r) {
+            var post = 'Happy to share that I am joining ' + r.company + (r.city ? ', ' + r.city : '') + '! Grateful to everyone who helped me along the way, including My Student Club. #CA #NewBeginnings';
+            var url = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(post);
+            var phone = !!(global.matchMedia && global.matchMedia('(pointer: coarse)').matches);
+            var nav = global.navigator || {};
+            var file = null, saveUrl = '';
+            var write = el('a', { class: 'og-btn og-share-btn', target: '_blank', rel: 'noopener noreferrer', href: url });
+            write.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 2H3.6A1.6 1.6 0 0 0 2 3.6v16.8A1.6 1.6 0 0 0 3.6 22h16.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 20.4 2zM8 19H5V9.5h3V19zM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5zM19 19h-3v-4.7c0-1.2-.4-2-1.5-2-1.2 0-1.8.8-1.8 2V19h-3V9.5h3v1.3c.4-.7 1.4-1.6 3-1.6 2.1 0 3.3 1.4 3.3 4V19z"/></svg>';
+            write.append(document.createTextNode('Post it on LinkedIn'));
+            var hint = el('p', { role: 'status', text: 'Tag My Student Club. We will like, comment and repost it.' });
+            var save = el('a', { class: 'og-share-save', download: 'my-msc-card.png', text: 'Save card as a picture', hidden: '' });
+            var canShare = function () { try { return !!(phone && file && nav.canShare && nav.canShare({ files: [file] })); } catch (e) { return false; } };
+            cardImage(r, ui.longDate(r.joining_date)).then(function (blob) {
+                if (!blob) return;
+                file = typeof File === 'function' ? new File([blob], 'my-msc-card.png', { type: 'image/png' }) : null;
+                if (global.flutter_inappwebview) return; // the app cannot save a picture from a page
+                saveUrl = URL.createObjectURL(blob);
+                save.href = saveUrl;
+                save.hidden = false;
+            });
+            write.addEventListener('click', function (e) {
+                if (canShare()) {
+                    e.preventDefault();
+                    nav.share({ files: [file], text: post }).catch(function () {});
+                    return;
+                }
+                if (!file || phone || global.flutter_inappwebview) { hint.textContent = 'Add a picture of your card to the post, and tag My Student Club.'; return; } // plain link
+                e.preventDefault();
+                var copied = global.ClipboardItem && nav.clipboard && nav.clipboard.write
+                    ? nav.clipboard.write([new global.ClipboardItem({ 'image/png': file })]).then(function () { return true; }, function () { return false; })
+                    : Promise.resolve(false);
+                var slow = new Promise(function (done) { setTimeout(function () { done(false); }, 1500); });
+                Promise.race([copied, slow]).then(function (ok) { // the tab opens after the copy: a page without focus may not copy
+                    if (!ok && saveUrl) save.click();
+                    hint.textContent = ok ? 'Your card is copied. Paste it into the post and tag My Student Club.' : 'Your card is in Downloads. Add it to the post and tag My Student Club.';
+                    var tab = global.open(url, '_blank');
+                    if (tab) tab.opener = null; else file = null; // blocked: the next click is a plain link
+                });
+            });
+            return el('div', { class: 'og-share' }, [write, hint, save]);
+        }
+
         function successView(r) {
             var groups = safeGroups(r.groups);
             var email = state.session && state.session.user.email;
-            var post = 'Happy to share that I am joining ' + r.company + (r.city ? ', ' + r.city : '') + '! Grateful to everyone who helped me along the way, including My Student Club. #CA #NewBeginnings';
             paintBadge(r, 'verified');
+            if (sharing) sharing.remove();
+            sharing = shareView(r);
+            if (wall) wall.after(sharing);
             return card('og-success', [
                 el('h2', { class: 'og-hogaya', 'data-autofocus': '' }, [document.createTextNode('Hogaya! '), el('span', { 'aria-hidden': 'true', text: '❤️' })]),
                 el('h3', { class: 'og-groups-title', text: groups.length ? 'Here are your group links' : 'Your group is on the way' }),
                 groups.length ? el('ul', { class: 'og-groups' }, groups.map(groupCard)) : null,
                 r.has_company_group ? null : el('p', { class: 'og-note' }, [icon('clock'), el('span', { text: 'You are verified. We will email you' + (email ? ' at ' + email : '') + ' when your ' + r.company + ' group is ready.' })]),
-                el('div', { class: 'og-message' }, successMessage(r.name, r.category).map(function (t) { return el('p', { text: t }); })),
-                el('div', { class: 'og-share' }, [
-                    el('p', { text: 'Post about your joining on LinkedIn and tag My Student Club. We will like, comment and repost it.' }),
-                    el('a', { class: 'og-btn og-btn-ghost', target: '_blank', rel: 'noopener noreferrer', href: 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(post) }, [document.createTextNode('Write my joining post'), icon('out')])
-                ])
+                el('div', { class: 'og-message' }, successMessage(r.name, r.category).map(function (t) { return el('p', { text: t }); }))
             ]);
         }
 
@@ -961,13 +1060,17 @@
             var message = r.message || 'Something went wrong. Please try again.';
             if (r.ok && r.status === 'rejected') {
                 if (typeof r.tries_left_today === 'number') message += r.tries_left_today > 0 ? ' (' + r.tries_left_today + ' more ' + (r.tries_left_today === 1 ? 'try' : 'tries') + ' today.)' : ' You can try again tomorrow.';
-                // A wrong company means the letter was fine: keep it so only the company needs changing.
-                if (r.code !== 'company_mismatch') {
+                // The letter was fine, the form was not: keep the letter so only the form needs changing.
+                if (r.code !== 'company_mismatch' && r.code !== 'form_mismatch') {
                     state.prepared = null;
                     state.file = null;
                 }
             }
             show(formView(alertBox(message)), 'form');
+            (r.code === 'form_mismatch' && Array.isArray(r.fields) ? r.fields : []).forEach(function (f) {
+                var note = root.querySelector('[data-field="' + String(f).replace(/\W/g, '') + '"] .og-field-error');
+                if (note) note.textContent = 'This is different on your letter.';
+            });
         }
 
         function alertBox(text) { return el('div', { class: 'og-alert', role: 'alert', 'data-autofocus': '' }, [icon('alert'), el('span', { text: text })]); }
