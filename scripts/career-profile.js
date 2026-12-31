@@ -70,7 +70,7 @@
   function loadStyles() {
     if (document.querySelector('link[data-msc-career]')) return;
     const link = document.createElement('link');
-    link.rel = 'stylesheet'; link.href = '/scripts/career-profile.css?v=20261108.1'; link.dataset.mscCareer = 'true';
+    link.rel = 'stylesheet'; link.href = '/scripts/career-profile.css?v=20261231.1'; link.dataset.mscCareer = 'true';
     document.head.appendChild(link);
   }
   function select(name, label, options, selected = '') {
@@ -81,6 +81,32 @@
   }
   function input(name, label, type = 'text', value = '', extra = '') {
     return `<label class="msc-career-field">${label}<input name="${name}" type="${type}" value="${escapeHTML(value)}" required ${extra}></label>`;
+  }
+  // The rules, result (+919812345678) and messages of the step before an application, scripts/phone-step.js, which
+  // explains each rule. That file is a module and this one is a plain script, so it cannot be imported here:
+  // tests/signup-popup-phone.test.cjs fails when the two differ.
+  function normalizeMobile(raw) {
+    const text = String(raw ?? '')
+        .replace(/[०-९]/g, (digit) => digit.charCodeAt(0) - 0x966)
+        .replace(/\(0\)/g, '')
+        .replace(/[\s().\-\u2010-\u2015\u200b-\u200f\u202a-\u202e\u2060-\u2069]/g, '');
+    const indian = /^(?:(?:\+|00?)?910?|0)?([6-9]\d{9})$/.exec(text)?.[1];
+    const abroad = /^(?:\+|00)(?!91|(?!6[4-9]|959|96[01])[6-9]\d{9}$)([1-9]\d{7,14})$/.exec(text)?.[1];
+    const number = indian || abroad || '';
+    if (!number || /^(\d)\1+$|^\d0{9}$|^9876543210$/.test(number)) return '';
+    return `+${indian ? 91 : ''}${number}`;
+  }
+  function mobileProblem(raw) {
+    const typed = String(raw ?? '').trim();
+    if (normalizeMobile(typed)) return '';
+    return !typed ? 'Enter your mobile number.'
+      : /^\W*(\+|00)(?!\W*91)/.test(typed) ? 'Type the country code and the full number. For India, that is +91 and 10 digits.'
+      : 'Enter a valid 10-digit mobile number. Outside India, start with + and your country code.';
+  }
+  // phone-step.js reads this note on the next page: it adds the number if the profile has none, then clears the note.
+  // Until then this page knows not to ask for it again.
+  function notePhone(user, phone) {
+    try { localStorage.setItem('msc_phone_pending', JSON.stringify({ phone, uid: user.id })); } catch (_) {}
   }
   function stageFields(stage, values = {}) {
     const years = Array.from({ length: 27 }, (_, i) => String(2024 + i));
@@ -219,12 +245,14 @@
     const google = user?.app_metadata?.provider === 'google' || user?.identities?.some(item=>item.provider === 'google');
     const googleIdentity = Boolean(google && user?.email && String(meta.full_name || meta.name || '').trim());
     const identityFields = googleIdentity ? '<p class="msc-career-account">Your name and email are supplied by your Google account.</p>' : `${input('name','Name','text',meta.full_name || meta.name || '', 'autocomplete="name" maxlength="160"')}${user?.email ? '' : input('email','Email','email','','autocomplete="email"')}`;
-    // The sign-up popup asks only the portal and its questions: no name, phone or consent (given on the sign-up page).
+    // The sign-up popup asks the portal, its questions and a mobile number: no name or consent (given on the sign-up page).
+    // The number comes after the portal cards, so a phone's keyboard does not cover them when the popup opens.
     const personalFields = options.signupIntake ? '' : `${identityFields}${input('phone','Phone Number','tel',meta.phone || '', 'autocomplete="tel" pattern="[+]?[0-9]{10,15}" maxlength="16"')}`;
+    const signupPhone = options.signupIntake ? `${input('phone','Mobile Number','tel',normalizeMobile(meta.phone),'inputmode="tel" autocomplete="tel" placeholder="10-digit number" aria-describedby="msc-signup-phone-note"')}<p class="msc-career-note" id="msc-signup-phone-note">Recruiters and the MSC team use it to reach you about your applications.</p>` : '';
     const closeButton = options.required ? '' : '<button type="button" class="msc-career-close" aria-label="Close">×</button>';
     // A new account that never saw the sign-up page (Google "Login") answers the sign-up boxes here, same wording.
     const signupBoxes = options.askSignupConsent ? `<div class="msc-signup-consent msc-popup-consent"><label class="msc-career-consent"><input type="checkbox" name="msc_consent_age" required><span>By using this platform, you declare that you are <strong>18 years of age or older</strong> and agree to our <a href="/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>${SIGNUP_CONSENT.boxes.map(box => `<label class="msc-career-consent"><input type="checkbox" name="msc_consent_${box.name}"${SIGNUP_CONSENT.defaultChecked ? ' checked' : ''}><span>${escapeHTML(box.text)}</span></label>`).join('')}</div>` : '';
-    backdrop.innerHTML = `<section class="msc-career-dialog" role="dialog" aria-modal="true" aria-labelledby="msc-career-title">${closeButton}<h2 id="msc-career-title">${escapeHTML(options.title || 'Access Resource')}</h2><p>${escapeHTML(options.subtitle || 'Share your details to access free resources and relevant opportunities.')}</p><form class="msc-career-form">${personalFields}<div data-career-fields></div>${signupBoxes}<p class="msc-career-error" role="alert" hidden></p><button type="submit" class="msc-career-primary">${escapeHTML(options.submitLabel || 'Continue')}</button></form></section>`;
+    backdrop.innerHTML = `<section class="msc-career-dialog" role="dialog" aria-modal="true" aria-labelledby="msc-career-title">${closeButton}<h2 id="msc-career-title">${escapeHTML(options.title || 'Access Resource')}</h2><p>${escapeHTML(options.subtitle || 'Share your details to access free resources and relevant opportunities.')}</p><form class="msc-career-form">${personalFields}<div data-career-fields></div>${signupPhone}${signupBoxes}<p class="msc-career-error" role="alert" hidden></p><button type="submit" class="msc-career-primary">${escapeHTML(options.submitLabel || 'Continue')}</button></form></section>`;
     document.body.appendChild(backdrop); document.body.style.overflow = 'hidden';
     const fields = mountFields(backdrop.querySelector('[data-career-fields]'),{ stage:options.stage,allowOther:options.allowOther,label:options.stageLabel,values:options.values,noConsent:options.signupIntake,stageCards:options.signupIntake });
     // Continue stays greyed out until the 18+ box is ticked, as on the sign-up page.
@@ -232,6 +260,8 @@
     const submitButton = backdrop.querySelector('button[type="submit"]');
     const syncAge = () => { if (ageBox) submitButton.disabled = !ageBox.checked; };
     ageBox?.addEventListener('change', syncAge); syncAge();
+    const signupPhoneInput = options.signupIntake ? backdrop.querySelector('[name="phone"]') : null;
+    signupPhoneInput?.addEventListener('input', () => signupPhoneInput.setCustomValidity(''));
     let resolve;
     const promise = new Promise(done => { resolve = done; });
     const close = result => {
@@ -250,20 +280,23 @@
     backdrop.querySelector('form').addEventListener('submit', async event => {
       event.preventDefault();
       const form = event.currentTarget, button = form.querySelector('button[type="submit"]'), error = form.querySelector('[role="alert"]');
+      signupPhoneInput?.setCustomValidity(mobileProblem(signupPhoneInput.value));
       if (!form.reportValidity()) return;
       button.disabled = true; button.textContent = 'Saving…'; error.hidden = true;
       try {
         const data = new FormData(form), details = fields.read();
         if (options.signupIntake) {
-          // Name from the account (sign-up form or Google); email from the session; no phone.
+          // Name from the account (sign-up form or Google); email from the session.
           details.name = String(meta.full_name || meta.name || '').trim();
           details.email = user?.email || '';
+          details.phone = normalizeMobile(signupPhoneInput.value);
           if (options.askSignupConsent) {
             if (!ageBox.checked) throw new Error('Please confirm you are 18 or older to continue.');
             const consent = { promotional: Boolean(form.querySelector('[name="msc_consent_promotional"]')?.checked), version: SIGNUP_CONSENT.version };
             if (!(await saveSignupConsent(consent))) throw new Error('We could not save your answers. Please try again.');
           }
-          const saved = await persist(details,options.source,user,'submit_signup_career_intake'); close(saved);
+          const saved = await persist(details,options.source,user,'submit_signup_career_intake');
+          notePhone(user,details.phone); close(saved);
           return;
         }
         details.name = googleIdentity ? String(meta.full_name || meta.name).trim() : String(data.get('name') || '').trim();
