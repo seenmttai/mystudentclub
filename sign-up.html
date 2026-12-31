@@ -732,6 +732,10 @@
           throw error;
         }
 
+        // For an email that already has an account, Supabase sends no mail and reports no error: it answers with a user
+        // that has no identities.
+        if (data.user?.identities?.length === 0) throw new Error('User already registered');
+
         if (data.user && !data.session) {
           successMessage.textContent = 'Sign up successful! Please check your email to confirm your account.';
           successMessage.classList.add('show');
@@ -747,7 +751,7 @@
       } catch (error) {
         console.error('Signup Error:', error);
         if (error.message.includes("User already registered")) {
-          errorMessage.textContent = "This email is already registered. Please log in instead.";
+          errorMessage.textContent = "This email already has an account. Log in, or continue with Google.";
         } else if (error.message.includes("Password should be at least 6 characters")) {
           errorMessage.textContent = "Password must be at least 6 characters long.";
         } else {
