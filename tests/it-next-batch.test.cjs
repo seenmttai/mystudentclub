@@ -5,8 +5,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
-const closedHtml = fs.readFileSync(path.join(root, 'ca-industrial-training-program/index.html'), 'utf8');
-const html = fs.readFileSync(path.join(root, 'ca-industrial-training-program/open.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'ca-industrial-training-program/index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'ca-industrial-training-program/sections.css'), 'utf8');
 const stripTags = (s) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
@@ -44,46 +43,4 @@ test('Paid students get one batch WhatsApp group: success page and /it-community
   const redirect = links(fs.readFileSync(path.join(root, '_redirects'), 'utf8').split('\n').filter((l) => l.startsWith('/it-community')).join('\n'));
   assert.equal(success.length, 1);
   assert.deepEqual(redirect, success);
-});
-
-// Registrations open by themselves at 1 Jan 2027, 12:00 AM IST: index.html (closed) hands over to open.html.
-const vm = require('node:vm');
-const OPEN_AT = Date.UTC(2026, 11, 31, 18, 30, 0);
-function runGate(source, now) {
-  const script = source.match(/<script>\s*\/\/ (?:Registrations open|Not before)[\s\S]*?<\/script>/)[0].replace(/<\/?script>/g, '');
-  const out = { to: null, timers: [], shown: null };
-  let clock = now;
-  class FakeDate extends Date { static now() { return clock; } }
-  const ctx = {
-    Date: FakeDate, Math,
-    location: { search: '?utm=x', hash: '', replace: (u) => { out.to = u; } },
-    history: { state: null, replaceState: (_s, _t, u) => { out.shown = u; } },
-    document: { hidden: false, addEventListener() {} },
-    window: { addEventListener: (_e, fn) => fn() },
-    setTimeout: (fn, ms) => out.timers.push([fn, ms]),
-  };
-  vm.runInNewContext(script, ctx);
-  out.advance = () => { const [fn, ms] = out.timers.shift(); clock += ms; fn(); return clock; };
-  return out;
-}
-
-test('Before 12:00 AM the page is closed, with Notify Me and no payment link', () => {
-  const body = closedHtml.slice(closedHtml.indexOf('<body'));
-  assert.match(body, /REGISTRATION CLOSED/);
-  assert.match(body, /js-notify-btn/);
-  assert.doesNotMatch(body, /payu\.in/);
-  assert.equal(runGate(closedHtml, OPEN_AT - 1).to, null);
-  assert.equal(runGate(html, OPEN_AT - 1).to, '/ca-industrial-training-program/?utm=x');
-});
-
-test('At 12:00:00 AM sharp the closed page hands over, also for someone already on it', () => {
-  assert.equal(runGate(closedHtml, OPEN_AT).to, '/ca-industrial-training-program/open?utm=x');
-  const waiting = runGate(closedHtml, OPEN_AT - 95_000);
-  let at = 0;
-  for (let i = 0; i < 10 && !waiting.to; i++) at = waiting.advance();
-  assert.equal(waiting.to, '/ca-industrial-training-program/open?utm=x');
-  assert.equal(at, OPEN_AT);
-  const open = runGate(html, OPEN_AT);
-  assert.equal(open.to, null, 'no loop back');
-  assert.equal(open.shown, '/ca-industrial-training-program/?utm=x');
 });
