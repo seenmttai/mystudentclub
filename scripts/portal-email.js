@@ -2,6 +2,7 @@ import { getDaysAgo } from './date-utils.js';
 import { jobTitleHtml, plainJobTitle } from './job-title.js';
 import { assessmentGate, stoppedByCriteria } from './apply-assessment.js';
 import { openApplyLinks, openQueuedApplyLink } from './apply-links.js';
+import { holdLink, primePhoneStep, withPhone } from './phone-step.js?v=20261229_1';
 import { ensureCvAvailable, generateEmailBody, generateFallbackEmail, showResumeRedirectModal, showToast, aiApplyFailMessage } from './ai-helper.js?v=20261213_2';
 import { sendCvToStorage } from './cv-upload.js?v=20261231_1';
 
@@ -213,6 +214,7 @@ function renderJobCard(job) {
     if (applyBtn) {
         applyBtn.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (holdLink(e)) return;
             // Mark as applied after a short delay (allows link to open first)
             setTimeout(() => markJobAsApplied(job), 500);
         });
@@ -531,35 +533,41 @@ function showModal(job) {
         const modalAiApplyBtn = document.getElementById('modalAiApplyBtn');
 
         if (modalSimpleApplyBtn) {
-            modalSimpleApplyBtn.addEventListener('click', async (e) => {
+            modalSimpleApplyBtn.addEventListener('click', (e) => {
                 e.preventDefault(); // Prevent default mailto behavior initially
-                const shouldProceed = await recordApplication(job, e.currentTarget);
-                if (shouldProceed) {
-                    window.open(applyLink, '_blank'); // Open mailto link
-                }
+                const button = e.currentTarget;
+                withPhone(async () => {
+                    const shouldProceed = await recordApplication(job, button);
+                    if (shouldProceed) {
+                        window.open(applyLink, '_blank'); // Open mailto link
+                    }
+                });
             });
         }
         if (modalAiApplyBtn) {
             // Import the helper dynamically or assume it's available via module
             // Since this is a module, we should import at top, but for inline replacement:
-            modalAiApplyBtn.addEventListener('click', async (e) => {
+            modalAiApplyBtn.addEventListener('click', (e) => {
                 e.preventDefault();
-                await handleAiApplyClick(job, e.currentTarget, currentTable, applyLink);
+                const button = e.currentTarget;
+                withPhone(() => handleAiApplyClick(job, button, currentTable, applyLink));
             });
         }
     } else {
         const modalExternalApplyBtn = document.getElementById('modalExternalApplyBtn');
         if (modalExternalApplyBtn) {
-            modalExternalApplyBtn.addEventListener('click', async (e) => {
+            modalExternalApplyBtn.addEventListener('click', (e) => {
                 e.preventDefault(); // Prevent default navigation initially
                 const button = e.currentTarget;
                 // A 2nd/3rd link the browser held back: this tap only opens it.
                 if (openQueuedApplyLink(button)) return;
-                const shouldProceed = await recordApplication(job, button);
-                if (shouldProceed) {
-                    // Several comma-separated links: each opens in its own tab.
-                    openApplyLinks(job['Application ID'], applyLink, button);
-                }
+                withPhone(async () => {
+                    const shouldProceed = await recordApplication(job, button);
+                    if (shouldProceed) {
+                        // Several comma-separated links: each opens in its own tab.
+                        openApplyLinks(job['Application ID'], applyLink, button);
+                    }
+                });
             });
         }
     }
@@ -1066,6 +1074,7 @@ function processAndApplySearch(inputElement) {
 async function checkAuth() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     currentSession = session;
+    primePhoneStep({ session, supabaseClient });
 
     // If logged in, fetch and cache profile data
     if (session?.user?.id) {
@@ -1135,6 +1144,8 @@ window.handleLogout = async () => {
     localStorage.removeItem('subscribedTopics');
     localStorage.removeItem('newUserSignup');
     localStorage.removeItem('newUserEmail');
+    localStorage.removeItem('msc_phone_on_file');
+    localStorage.removeItem('msc_phone_pending');
 
     const keysToRemove = [];
     for (let i = 0; i < localStorage.length; i++) {
