@@ -203,8 +203,34 @@ body.og-page .auth-icon-btn, body.og-page .menu-button-style { color: var(--og-b
 .og-message { display: grid; gap: 12px; margin-top: 14px; }
 .og-message p { margin: 0; line-height: 1.65; color: var(--og-ink-2); }
 .og-message p:first-child { font-weight: 600; color: var(--og-ink); }
-.og-share { display: grid; gap: 14px; justify-items: start; padding-top: 6px; }
-.og-share p { margin: 0; line-height: 1.55; color: var(--og-ink-2); }
+.og-share { display: grid; gap: 9px; justify-items: center; width: 290px; max-width: 100%; margin: 22px auto 0; text-align: center; }
+.og-share-btn { width: 100%; background: #fff; color: #0a66c2; }
+.og-share-btn:hover { background: #e9f0ff; }
+.og-share-btn:focus-visible, .og-share-save:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.og-share-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.og-share-save { color: #fff; font-size: .9rem; font-weight: 500; text-underline-offset: 3px; }
+.og-share-save[hidden] { display: none; }
+.og-share p { margin: 0; font-size: .9rem; line-height: 1.5; }
+
+/* Laptops: the verified page is one screen. It grows (and scrolls) only when a long name leaves no room. */
+@media (min-width: 1101px) {
+  [data-view=verified] .og-main { min-height: calc(100vh - var(--og-header)); align-items: stretch; }
+  [data-view=verified] .og-wall { position: static; height: auto; min-height: 0; padding-bottom: 20px; }
+  [data-view=verified] #og-badge { min-height: 0; }
+  [data-view=verified] .og-pane { display: grid; align-content: center; padding-top: 20px; padding-bottom: 20px; }
+  [data-view=verified] .og-hogaya { font-size: clamp(2.2rem, 7.5vh, 3.6rem) !important; }
+  [data-view=verified] .og-group { padding: 10px 14px; }
+  [data-view=verified] .og-note { padding: 11px 16px; }
+  [data-view=verified] .og-message { gap: 9px; margin-top: 6px; }
+  [data-view=verified] .og-message p { font-size: clamp(.9rem, 2.1vh, 1rem); line-height: 1.55; }
+}
+@media (min-width: 1101px) and (max-height: 700px) {
+  [data-view=verified] .og-lanyard { height: 52px; margin-bottom: -8px; }
+  [data-view=verified] .og-share { margin-top: 14px; gap: 6px; }
+  [data-view=verified] .og-success { gap: 10px; }
+  [data-view=verified] .og-badge-who { margin: 10px 0 9px; }
+  [data-view=verified] .og-badge-status { margin-top: 11px; padding: 8px; }
+}
 
 .og-privacy { display: flex; gap: 10px; margin: 18px 0 0; color: var(--og-muted); font-size: .9rem; line-height: 1.55; }
 .og-privacy svg { width: 18px; height: 18px; flex: none; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
