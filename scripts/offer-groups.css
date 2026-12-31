@@ -3,6 +3,10 @@
    comes from resource-library.css (www) or airy-header.css (mobile). body[data-view] is set by offer-groups.js. */
 body.og-page { --og-header: 63px; margin: 0; padding-bottom: 0; background: var(--og-surface); color: var(--og-ink); font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
 body.og-page:not(.airy-page) { padding-top: var(--og-header); }
+/* Mobile header. In the app this page sits under the app's own title bar, but Android still reports the status bar's height
+   (env), so trust the height the app sends (0 there) and use env only in a browser. border-box: that height counts once. */
+body.og-page.airy-page { --msc-sai-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); }
+body.og-page.airy-page .app-header { box-sizing: border-box; height: calc(var(--af-header-h) + var(--msc-sai-top)); padding-top: var(--msc-sai-top); }
 body.og-page .auth-icon-btn, body.og-page .menu-button-style { color: var(--og-brand); background: var(--og-brand-soft); border-color: transparent; }
 .og-main { display: grid; grid-template-columns: minmax(380px, 5fr) 7fr; align-items: start; }
 .og-main::before { content: ''; grid-area: 1 / 1; align-self: stretch; background: var(--og-wall); } /* the wall runs to the end of the form */
