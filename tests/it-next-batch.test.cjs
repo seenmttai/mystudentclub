@@ -46,9 +46,9 @@ test('Paid students get one batch WhatsApp group: success page and /it-community
   assert.deepEqual(redirect, success);
 });
 
-// Registrations open by themselves at 1 Jan 2027, 12:00 AM IST: index.html (closed) hands over to open.html.
+// Registrations open by themselves at 31 Dec 2026, 11:55 PM IST: index.html (closed) hands over to open.html.
 const vm = require('node:vm');
-const OPEN_AT = Date.UTC(2026, 11, 31, 18, 30, 0);
+const OPEN_AT = Date.UTC(2026, 11, 31, 18, 25, 0);
 function runGate(source, now) {
   const script = source.match(/<script>\s*\/\/ (?:Registrations open|Not before)[\s\S]*?<\/script>/)[0].replace(/<\/?script>/g, '');
   const out = { to: null, timers: [], shown: null };
@@ -67,7 +67,7 @@ function runGate(source, now) {
   return out;
 }
 
-test('Before 12:00 AM the page is closed, with Notify Me and no payment link', () => {
+test('Before 11:55 PM the page is closed, with Notify Me and no payment link', () => {
   const body = closedHtml.slice(closedHtml.indexOf('<body'));
   assert.match(body, /REGISTRATION CLOSED/);
   assert.match(body, /js-notify-btn/);
@@ -76,7 +76,7 @@ test('Before 12:00 AM the page is closed, with Notify Me and no payment link', (
   assert.equal(runGate(html, OPEN_AT - 1).to, '/ca-industrial-training-program/?utm=x');
 });
 
-test('At 12:00:00 AM sharp the closed page hands over, also for someone already on it', () => {
+test('At 11:55:00 PM sharp the closed page hands over, also for someone already on it', () => {
   assert.equal(runGate(closedHtml, OPEN_AT).to, '/ca-industrial-training-program/open?utm=x');
   const waiting = runGate(closedHtml, OPEN_AT - 95_000);
   let at = 0;

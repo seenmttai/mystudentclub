@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <script>
-    // Not before 1 Jan 2027, 12:00 AM IST; after that, show the programme's normal address.
+    // Not before 31 Dec 2026, 11:55 PM IST; after that, show the programme's normal address.
     (function () {
       var home = '/ca-industrial-training-program/';
-      if (Date.now() < Date.parse('2027-01-01T00:00:00+05:30')) { location.replace(home + location.search + location.hash); return; }
+      if (Date.now() < Date.parse('2026-12-31T23:55:00+05:30')) { location.replace(home + location.search + location.hash); return; }
       window.addEventListener('load', function () { history.replaceState(history.state, '', home + location.search + location.hash); });
     })();
   </script>
