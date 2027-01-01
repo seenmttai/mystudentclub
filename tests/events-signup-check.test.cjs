@@ -27,7 +27,7 @@ async function open({ key }) {
     if (init.method !== 'POST') return json(200, { ok: true, sessions: [session], series: [], turnstile_site_key: key });
     const body = JSON.parse(init.body);
     posts.push({ url: String(url), body });
-    return key && !body.turnstile_token ? json(403, { ok: false, error: 'turnstile_failed', message: 'The security check did not pass.' }) : json(201, { ok: true });
+    return key && (!body.turnstile_token || body.turnstile_token === 'bad') ? json(403, { ok: false, error: 'turnstile_failed', message: 'The security check did not pass. Please refresh the page and try again.' }) : json(201, { ok: true });
   };
   const ts = {
     token: '',
@@ -73,5 +73,19 @@ test('check off: no widget, and the sign-up goes through without a token', async
   await p.submit();
   assert.equal(p.posts.length, 1);
   assert.equal('turnstile_token' in p.posts[0].body, false);
+  assert.ok(p.doc.querySelector('.success'));
+});
+
+test('a refused token: keep what was typed and ask for Register again, not a page refresh', async () => {
+  const p = await open({ key: KEY });
+  p.ts.token = 'bad';
+  await p.submit();
+  const form = p.doc.querySelector('form.reg');
+  assert.match(form.textContent, /did not pass\. Please press Register again/);
+  assert.doesNotMatch(form.textContent, /refresh the page/i);
+  assert.equal(form.querySelector('[name="email"]').value, 'riya@example.com');
+  p.ts.token = 'tok-2';
+  await p.submit();
+  assert.equal(p.posts.length, 2);
   assert.ok(p.doc.querySelector('.success'));
 });
