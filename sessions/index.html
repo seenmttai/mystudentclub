@@ -224,6 +224,32 @@
       box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
     }
 
+    /* ── MSC Industrial Training Program banner ───────────
+       The home page's own banner (sessions/program-banner.js adds it). It waits for the events, so the page moves once.
+       With a single event on a wide screen it takes the empty half beside the event; otherwise it sits above the list. */
+    .program-banner {
+      display: block;
+      max-width: 738px;
+      margin: 0 auto 1.75rem;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.2s ease;
+    }
+    .program-banner:hover { transform: translateY(-2px); }
+    .program-banner:focus-visible { border-radius: var(--radius); }
+    .program-banner img { display: block; width: 100%; height: auto; }
+    .events-list:has(> [data-msc-sessions][aria-busy="true"]) .program-banner { display: none; }
+    @media (min-width: 1024px) {
+      .events-list:has(.program-banner):has(.session:only-child) {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; align-items: start;
+      }
+      .events-list:has(.session:only-child) .program-banner { order: 1; margin: 0; }
+    }
+    @media (max-width: 640px) {
+      .program-banner { margin-bottom: 1.25rem; border-radius: 12px; }
+    }
+
     /* ── Sessions Grid ──────────────────────────────────── */
     .sessions {
       display: grid;
@@ -948,21 +974,24 @@
 
         <p id="sessions-status" class="visually-hidden" role="status" aria-live="polite"></p>
 
-        <!-- Sessions Grid / Fallback State -->
-        <div class="sessions" id="upcoming" data-msc-sessions aria-busy="true" tabindex="-1">
-          <div class="skeleton" aria-hidden="true"><div></div><div></div></div>
-          <noscript>
-            <div class="state">
-              <div class="state-icon-wrap"><i class="fas fa-code"></i></div>
-              <span class="state-badge"><span class="badge-dot"></span> JavaScript Required</span>
-              <p class="state-title">This page needs JavaScript to show live events</p>
-              <p class="state-text">You can catch 100+ past session recordings on <a href="https://www.youtube.com/@capadambhansali" target="_blank" rel="noopener">YouTube</a> or find every official MSC community on our <a href="/links/">links hub</a>.</p>
-              <div class="actions">
-                <a class="btn btn-youtube" href="https://www.youtube.com/@capadambhansali" target="_blank" rel="noopener"><i class="fab fa-youtube"></i> Watch on YouTube</a>
-                <a class="btn btn-secondary" href="/links/">All MSC links</a>
+        <!-- The home page's Industrial Training Program banner goes first in here (sessions/program-banner.js) -->
+        <div class="events-list" data-msc-program-banner="app">
+          <!-- Sessions Grid / Fallback State -->
+          <div class="sessions" id="upcoming" data-msc-sessions aria-busy="true" tabindex="-1">
+            <div class="skeleton" aria-hidden="true"><div></div><div></div></div>
+            <noscript>
+              <div class="state">
+                <div class="state-icon-wrap"><i class="fas fa-code"></i></div>
+                <span class="state-badge"><span class="badge-dot"></span> JavaScript Required</span>
+                <p class="state-title">This page needs JavaScript to show live events</p>
+                <p class="state-text">You can catch 100+ past session recordings on <a href="https://www.youtube.com/@capadambhansali" target="_blank" rel="noopener">YouTube</a> or find every official MSC community on our <a href="/links/">links hub</a>.</p>
+                <div class="actions">
+                  <a class="btn btn-youtube" href="https://www.youtube.com/@capadambhansali" target="_blank" rel="noopener"><i class="fab fa-youtube"></i> Watch on YouTube</a>
+                  <a class="btn btn-secondary" href="/links/">All MSC links</a>
+                </div>
               </div>
-            </div>
-          </noscript>
+            </noscript>
+          </div>
         </div>
       </div>
     </div>
@@ -1041,6 +1070,9 @@
     </div>
   </footer>
 
+  <script src="/scripts/supabase-init.js?v=20261015.1" defer></script>
+  <script src="/scripts/program-enrolled.js?v=20261116-r3" defer></script>
   <script type="module" src="/sessions/sessions.js?v=2027-01-01"></script>
+  <script type="module" src="/sessions/program-banner.js"></script>
 </body>
 </html>
