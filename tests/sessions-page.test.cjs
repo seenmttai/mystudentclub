@@ -27,7 +27,7 @@ test('the Events page calls the msc-mail Worker from every host', async () => {
 
 test('the Events page loads its script from an absolute path and is canonical at /sessions/', () => {
   const html = read('sessions/index.html');
-  assert.match(html, /<script type="module" src="\/sessions\/sessions\.js"><\/script>/);
+  assert.match(html, /<script type="module" src="\/sessions\/sessions\.js\?v=[\d-]+"><\/script>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/www\.mystudentclub\.com\/sessions\/">/);
   assert.match(html, /data-msc-sessions/);
 });

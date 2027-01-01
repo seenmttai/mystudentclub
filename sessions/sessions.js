@@ -9,9 +9,8 @@
 
 export const CONFIG = {
   // 'auto' = same origin when served from notify.* or a local dev host, else MAIL_HOST. Or a full origin, no trailing slash.
-  // www always calls the Worker (its CORS allows www, the bare domain and localhost), so a local `npx serve` shows live events.
+  // www and the app site always call the Worker (its CORS allows both, the bare domain and localhost), so a local `npx serve` shows live events.
   API_BASE: 'https://notify.mystudentclub.com',
-  // Cloudflare Turnstile site key. Empty = no widget. The Worker enforces it only when TURNSTILE_SECRET is set.
   TURNSTILE_SITE_KEY: '',
   MAIL_HOST: 'https://notify.mystudentclub.com',
   SITE: 'https://www.mystudentclub.com',
@@ -270,7 +269,7 @@ export function normalizeSeries(payload, now = new Date()) {
       days,
       openDays: open.filter((d) => !d.full).length,
       startsAt: open[0].startsAt,
-      endsAt: days.at(-1).endsAt,
+      endsAt: days[days.length - 1].endsAt, // not .at(-1): older in-app browsers lack it
       full: open.every((d) => d.full),
       registrationOpen: true,
     });
@@ -410,7 +409,7 @@ export function interpretRegisterResponse(status, body) {
     return { ok: false, kind: 'rate', message: human || 'Too many attempts from this device. Please wait a few minutes and try again.' };
   }
   if (/turnstile|captcha|challenge|bot/.test(code) || (status === 403 && !code)) {
-    return { ok: false, kind: 'captcha', message: human || 'The security check did not pass. Please try again.' };
+    return { ok: false, kind: 'captcha', message: human || 'The security check did not pass. Please refresh the page and try again.' };
   }
   if (status === 400 || status === 422 || /invalid|required|missing/.test(code)) {
     const field = FIELDS.includes(b.field) ? b.field : FIELDS.find((f) => code.includes(f)) || null;
@@ -429,13 +428,19 @@ async function withTimeout(fetchImpl, url, init, ms) {
   }
 }
 
-/** GET /api/sessions → {ok, sessions, series} | {ok: false, error}. */
-export async function fetchSessions(fetchImpl, apiBase, { now = new Date(), timeoutMs = CONFIG.FETCH_TIMEOUT_MS } = {}) {
+/**
+ * GET /api/sessions → {ok, sessions, series, turnstileSiteKey} | {ok: false, error}. turnstileSiteKey is '' while
+ * the Worker does not check tokens. reload: true skips the browser cache (after the Worker asked for a token).
+ */
+export async function fetchSessions(fetchImpl, apiBase, { now = new Date(), timeoutMs = CONFIG.FETCH_TIMEOUT_MS, reload = false } = {}) {
   try {
-    const res = await withTimeout(fetchImpl, `${apiBase}/api/sessions`, { headers: { accept: 'application/json' }, credentials: 'omit' }, timeoutMs);
+    const init = { headers: { accept: 'application/json' }, credentials: 'omit' };
+    if (reload) init.cache = 'reload';
+    const res = await withTimeout(fetchImpl, `${apiBase}/api/sessions`, init, timeoutMs);
     if (!res.ok) return { ok: false, error: `http ${res.status}` };
     const payload = await res.json();
-    return { ok: true, sessions: normalizeSessions(payload, now), series: normalizeSeries(payload, now) };
+    const key = payload && typeof payload === 'object' && typeof payload.turnstile_site_key === 'string' ? payload.turnstile_site_key.trim() : '';
+    return { ok: true, sessions: normalizeSessions(payload, now), series: normalizeSeries(payload, now), turnstileSiteKey: key.slice(0, 200) };
   } catch (e) {
     return { ok: false, error: e?.name === 'AbortError' ? 'timeout' : 'network' };
   }
@@ -708,20 +713,73 @@ export function renderSuccess(kind, email, { delayed = false, fullDays = [], ser
 
 // ---------- Browser glue ----------
 
-let turnstileLoad = null;
-function loadTurnstile(doc, win) {
+const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+/** What a form says about the Turnstile check. */
+export const TURNSTILE_TEXT = {
+  loadFailed: 'The security check could not load. Check your connection, allow challenges.cloudflare.com in any blocker, then refresh the page.',
+  loading: 'The security check is still loading. Please try again in a moment.',
+  incomplete: 'Please complete the security check above the button.',
+  added: 'Please complete the security check above the button, then press Register again.',
+  timedOut: 'The security check timed out. Please complete it again, then press Register.',
+  refused: 'The security check did not pass. Please press Register again in a moment.',
+};
+
+/**
+ * What a form says when the widget reports an error (Cloudflare client error codes such as 110200, 200500, 300xxx,
+ * often an in-app browser or a blocked network). Turnstile retries some of them by itself.
+ */
+export function turnstileErrorText(code) {
+  const c = String(code ?? '').replace(/[^0-9a-z]/gi, '').slice(0, 12);
+  return (
+    `The security check could not finish${c ? ` (error ${c})` : ''}. Please refresh the page and try again. ` +
+    'If this page opened inside another app, open it in Chrome or Safari instead.'
+  );
+}
+
+/** Turnstile's normal widget is a fixed 300px wide; a narrower box (phones under about 374px) gets the 150px compact one. */
+export function turnstileSize(boxWidth) {
+  return typeof boxWidth === 'number' && boxWidth > 0 && boxWidth < 300 ? 'compact' : 'normal';
+}
+
+/** The Turnstile site key to use: CONFIG.TURNSTILE_SITE_KEY when set (an override), else the one the API sent, else ''. */
+export function turnstileKeyFor(apiKey, configured = CONFIG.TURNSTILE_SITE_KEY) {
+  const own = typeof configured === 'string' ? configured.trim() : '';
+  if (own) return own;
+  return typeof apiKey === 'string' ? apiKey.trim() : '';
+}
+
+const turnstileLoads = new WeakMap(); // window → the pending script load
+/**
+ * Adds the Turnstile script (explicit rendering) once, the first time a form needs a widget. Rejects when it fails or
+ * takes longer than timeoutMs; the next call then tries again with a fresh script tag.
+ */
+function loadTurnstile(doc, win, timeoutMs = CONFIG.FETCH_TIMEOUT_MS) {
   if (win.turnstile) return Promise.resolve(win.turnstile);
-  if (!turnstileLoad) {
-    turnstileLoad = new Promise((resolve, reject) => {
+  if (!turnstileLoads.has(win)) {
+    const load = new Promise((resolve, reject) => {
       const s = doc.createElement('script');
-      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      let timer = null;
+      const done = (err) => {
+        clearTimeout(timer);
+        s.onload = null;
+        s.onerror = null;
+        if (!err && win.turnstile) resolve(win.turnstile);
+        else reject(err || new Error('turnstile missing'));
+      };
+      timer = setTimeout(() => done(new Error('turnstile timeout')), timeoutMs);
+      s.src = TURNSTILE_SRC;
       s.async = true;
-      s.onload = () => (win.turnstile ? resolve(win.turnstile) : reject(new Error('turnstile missing')));
-      s.onerror = () => reject(new Error('turnstile failed to load'));
+      s.onload = () => done(null);
+      s.onerror = () => done(new Error('turnstile failed to load'));
       doc.head.appendChild(s);
+    }).catch((e) => {
+      turnstileLoads.delete(win);
+      throw e;
     });
+    turnstileLoads.set(win, load);
   }
-  return turnstileLoad;
+  return turnstileLoads.get(win);
 }
 
 /** Wire the page. deps lets a test inject fetch/now. */
@@ -734,8 +792,13 @@ export function init(win = globalThis.window, doc = globalThis.document, deps = 
   const now = () => (deps.now ? deps.now() : new Date());
   const storage = safeStorage(win);
   const apiBase = resolveApiBase(win.location);
-  const useTurnstile = Boolean(CONFIG.TURNSTILE_SITE_KEY);
-  const widgets = new Map();
+  // Turnstile site key (turnstileKeyFor), known once the list has loaded. '' = no widget and no script request.
+  let siteKey = '';
+  const widgets = new Map(); // form id → Turnstile widget id; null while the script loads
+  const tsFailed = new Set(); // forms showing TURNSTILE_TEXT.loadFailed
+  const tsErrors = new Map(); // form id → the error code its widget reported (cleared when it later hands out a token)
+  const tsNotes = new Map(); // form id → the message a widget callback put under the form
+  let paints = 0; // bumped on every repaint: a widget load that finishes after one belongs to a form that is gone
   let sessions = []; // the rendered items: events and series cards
   let all = [];
   let filter = null;
@@ -749,23 +812,76 @@ export function init(win = globalThis.window, doc = globalThis.document, deps = 
     if (status) status.textContent = text;
   };
 
+  /** One widget per open form, rendered into its .turnstile box (added above the button when the form has none). */
   async function mountTurnstile(form) {
-    if (!useTurnstile || widgets.has(form.id)) return;
-    const box = form.querySelector('.turnstile');
-    if (!box) return;
+    if (!siteKey || widgets.has(form.id)) return;
+    let box = form.querySelector('.turnstile');
+    if (!box) {
+      box = doc.createElement('div');
+      box.className = 'turnstile';
+      box.id = form.id.replace(/-form$/, '-turnstile');
+      const button = form.querySelector('button[type="submit"]');
+      if (button) button.before(box);
+      else form.appendChild(box);
+    }
+    const painted = paints;
     widgets.set(form.id, null);
+    // Callbacks from a widget whose form a repaint replaced are ignored.
+    const note = (text) => {
+      if (painted !== paints) return;
+      tsNotes.set(form.id, text);
+      showResult(form, text, 'error');
+    };
     try {
       const ts = await loadTurnstile(doc, win);
-      widgets.set(form.id, ts.render(box, { sitekey: CONFIG.TURNSTILE_SITE_KEY, action: 'session-register' }));
+      if (painted !== paints) return; // a new id-alike form may own form.id by now
+      const id = ts.render(box, {
+        sitekey: siteKey,
+        action: 'session-register',
+        size: turnstileSize(box.clientWidth),
+        callback: () => {
+          if (painted !== paints) return;
+          tsErrors.delete(form.id);
+          const shown = tsNotes.get(form.id);
+          tsNotes.delete(form.id);
+          if (shown && form.querySelector('.result')?.textContent === shown) showResult(form, '', null);
+        },
+        'error-callback': (code) => {
+          if (painted === paints) tsErrors.set(form.id, String(code ?? ''));
+          note(turnstileErrorText(code));
+          return true; // handled: no console error from Turnstile
+        },
+        'timeout-callback': () => note(TURNSTILE_TEXT.timedOut),
+      });
+      widgets.set(form.id, id);
+      if (tsFailed.delete(form.id)) showResult(form, '', null);
     } catch {
-      widgets.delete(form.id); // the Worker decides; without a secret it ignores the token
+      if (painted !== paints) return;
+      widgets.delete(form.id); // pressing Register tries again
+      tsFailed.add(form.id);
+      showResult(form, TURNSTILE_TEXT.loadFailed, 'error');
     }
+  }
+
+  function dropWidgets() {
+    paints += 1;
+    for (const id of widgets.values()) {
+      try {
+        if (id !== null && win.turnstile?.remove) win.turnstile.remove(id);
+      } catch {
+        /* the widget went with its form */
+      }
+    }
+    widgets.clear();
+    tsFailed.clear();
+    tsErrors.clear();
+    tsNotes.clear();
   }
 
   function paint() {
     if (filters) filters.innerHTML = renderChips(filter);
     const audience = filter || initialAudience({ search: win.location.search, storage });
-    widgets.clear();
+    dropWidgets();
     if (all.length === 0) {
       sessions = [];
       root.innerHTML = renderEmpty();
@@ -778,7 +894,7 @@ export function init(win = globalThis.window, doc = globalThis.document, deps = 
       announce('No event for this group right now.');
       return false;
     }
-    root.innerHTML = renderList(sessions, { now: now(), audience, hash: win.location.hash, turnstile: useTurnstile });
+    root.innerHTML = renderList(sessions, { now: now(), audience, hash: win.location.hash, turnstile: Boolean(siteKey) });
     announce(`${sessions.length} upcoming event${sessions.length === 1 ? '' : 's'}.`);
     root.querySelectorAll('form.reg:not([hidden])').forEach(mountTurnstile);
     return true;
@@ -819,6 +935,7 @@ export function init(win = globalThis.window, doc = globalThis.document, deps = 
       announce("We couldn't load the events right now.");
     } else {
       all = buildItems(res.sessions, res.series ?? []);
+      siteKey = turnstileKeyFor(res.turnstileSiteKey);
       if (paint()) {
         let target = null;
         try {
@@ -896,14 +1013,32 @@ export function init(win = globalThis.window, doc = globalThis.document, deps = 
       return;
     }
 
+    // With a site key every submit carries a token; the button never posts a form the Worker is bound to refuse. The
+    // one exception: the check failed on this device (script blocked, widget error) and the Worker no longer asks for a
+    // token (Turnstile switched off since this page loaded), which only a fresh look at the list can tell.
     let token = '';
     const widgetId = widgets.get(form.id);
-    const hasWidget = useTurnstile && widgetId !== undefined && widgetId !== null && win.turnstile;
-    if (hasWidget) {
-      token = win.turnstile.getResponse(widgetId) || '';
-      if (!token) {
-        showResult(form, 'Please complete the security check above the button.', 'error');
+    if (siteKey) {
+      if (widgetId === undefined) {
+        await mountTurnstile(form); // its script failed earlier: one more try (it shows why when it fails again)
+        if (widgets.get(form.id) !== undefined) {
+          showResult(form, TURNSTILE_TEXT.incomplete, 'error');
+          return;
+        }
+        if (await turnstileStillAsked(form)) return;
+      } else if (widgetId === null || !win.turnstile) {
+        showResult(form, TURNSTILE_TEXT.loading, 'error');
         return;
+      } else {
+        token = win.turnstile.getResponse(widgetId) || '';
+        if (!token && !tsErrors.has(form.id)) {
+          showResult(form, TURNSTILE_TEXT.incomplete, 'error');
+          return;
+        }
+        if (!token && (await turnstileStillAsked(form))) {
+          showResult(form, turnstileErrorText(tsErrors.get(form.id)), 'error');
+          return;
+        }
       }
     }
 
@@ -940,9 +1075,36 @@ export function init(win = globalThis.window, doc = globalThis.document, deps = 
       setFieldError(form, r.field, r.message);
       el.namedItem(r.field)?.focus();
     }
-    showResult(form, r.message, 'error');
-    if (hasWidget) win.turnstile.reset(widgetId);
+    // The Worker says "refresh the page" when it refuses a token, but the form stays filled and gets a fresh token below.
+    const refused = token && r.kind === 'captcha' && /refresh the page/i.test(r.message);
+    showResult(form, refused ? TURNSTILE_TEXT.refused : r.message, 'error');
+    if (token) win.turnstile.reset(widgetId); // a token works once: the next try needs a fresh one
+    else if (r.kind === 'captcha') await recoverTurnstile(form);
   });
+
+  // The check failed on this device and the form has no token: is the Worker still asking for one? Reads the list past
+  // the browser cache; when it no longer names a key, siteKey is cleared and forms post without a token from then on.
+  // Unsure (the list did not load) counts as yes.
+  async function turnstileStillAsked(form) {
+    form.dataset.busy = '1';
+    const fresh = await fetchSessions(fetchImpl, apiBase, { now: now(), reload: true });
+    form.dataset.busy = '';
+    if (!fresh.ok || turnstileKeyFor(fresh.turnstileSiteKey)) return true;
+    siteKey = '';
+    return false;
+  }
+
+  // The Worker asked for a token but this page had no key (a list cached from before Turnstile was switched on, or
+  // a copy of the page from before the API sent the key): fetch the list again past the browser cache and, if it
+  // now names a key, add the widget to this form without clearing what was typed.
+  async function recoverTurnstile(form) {
+    const fresh = await fetchSessions(fetchImpl, apiBase, { now: now(), reload: true });
+    const key = fresh.ok ? turnstileKeyFor(fresh.turnstileSiteKey) : '';
+    if (!key) return;
+    siteKey = key;
+    await mountTurnstile(form);
+    if (widgets.get(form.id) !== undefined) showResult(form, TURNSTILE_TEXT.added, 'error');
+  }
 
   load();
   return { reload: load };
