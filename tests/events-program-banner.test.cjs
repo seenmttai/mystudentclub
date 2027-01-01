@@ -102,3 +102,15 @@ test('the page loads what the banner needs, in order', () => {
   assert.ok(at('/scripts/program-enrolled.js') < at('src="/sessions/program-banner.js"'));
   assert.match(html, /<div class="events-list" data-msc-program-banner="(?:web|app)">/);
 });
+
+test('only the loading list hides the banner, not a form that is being sent', () => {
+  const rule = html.match(/([^\n{}]*aria-busy[^{]*)\.program-banner \{ display: none; \}/);
+  assert.ok(rule, 'the rule that hides the banner while events load');
+  const inner = rule[1].match(/:has\(> (.*)\)\s*$/)[1];
+  const { document: doc } = new JSDOM(html).window;
+  const list = doc.querySelector('.events-list > [data-msc-sessions]');
+  assert.ok(list.matches(inner), 'hidden while the list loads');
+  list.setAttribute('aria-busy', 'false');
+  list.innerHTML = '<form class="reg" aria-busy="true"></form>'; // sessions.js marks a form this way while it posts
+  assert.equal([...doc.querySelectorAll('.events-list > *')].some((el) => el.matches(inner)), false);
+});
