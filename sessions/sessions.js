@@ -722,6 +722,7 @@ export const TURNSTILE_TEXT = {
   incomplete: 'Please complete the security check above the button.',
   added: 'Please complete the security check above the button, then press Register again.',
   timedOut: 'The security check timed out. Please complete it again, then press Register.',
+  refused: 'The security check did not pass. Please press Register again in a moment.',
 };
 
 /**
@@ -1074,7 +1075,9 @@ export function init(win = globalThis.window, doc = globalThis.document, deps = 
       setFieldError(form, r.field, r.message);
       el.namedItem(r.field)?.focus();
     }
-    showResult(form, r.message, 'error'); // a 403 shows the Worker's own words
+    // The Worker says "refresh the page" when it refuses a token, but the form stays filled and gets a fresh token below.
+    const refused = token && r.kind === 'captcha' && /refresh the page/i.test(r.message);
+    showResult(form, refused ? TURNSTILE_TEXT.refused : r.message, 'error');
     if (token) win.turnstile.reset(widgetId); // a token works once: the next try needs a fresh one
     else if (r.kind === 'captcha') await recoverTurnstile(form);
   });
