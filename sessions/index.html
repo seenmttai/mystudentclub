@@ -237,7 +237,7 @@
     .program-banner:hover { transform: translateY(-2px); }
     .program-banner:focus-visible { border-radius: var(--radius); }
     .program-banner img { display: block; width: 100%; height: auto; }
-    .events-list:has([aria-busy="true"]) .program-banner { display: none; }
+    .events-list:has(> [data-msc-sessions][aria-busy="true"]) .program-banner { display: none; }
     @media (min-width: 1024px) {
       .events-list:has(.program-banner):has(.session:only-child) {
         display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; align-items: start;
