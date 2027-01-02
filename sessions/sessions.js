@@ -1035,12 +1035,15 @@ export function init(win = globalThis.window, doc = globalThis.document, deps = 
     return validateRegistration(input, { eventAudience: session?.audience, now: now() });
   }
 
-  // A field marked wrong clears as soon as it is right; nothing turns red while someone is still typing.
+  // A field marked wrong clears as soon as it is right; nothing turns red while someone is still typing. Only the field
+  // being edited: the Worker may have refused another one that looks fine here.
   function clearFixed(e) {
     const form = e.target.closest('form.reg');
     if (!form?.querySelector('[aria-invalid="true"]')) return;
     const { errors } = checkForm(form, sessions[Number(form.dataset.sessionIndex)]);
-    for (const name of FIELDS) if (!errors[name]) setFieldError(form, name, '');
+    for (const name of e.target.name === 'audience' ? ['audience', 'it_eligible_on'] : [e.target.name]) {
+      if (FIELDS.includes(name) && !errors[name]) setFieldError(form, name, '');
+    }
     if (!form.querySelector('[aria-invalid="true"]') && form.querySelector('.result')?.textContent === FIX_FIELDS) showResult(form, '', null);
   }
   root.addEventListener('input', clearFixed);

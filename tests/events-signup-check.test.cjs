@@ -14,7 +14,7 @@ const KEY = '0xTESTKEY';
 const ELIGIBLE_ON = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0)); };
 
-async function open({ key }) {
+async function open({ key, answer }) {
   const copy = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'msc-signup-')), 'sessions.mjs');
   fs.copyFileSync(path.join(root, 'sessions', 'sessions.js'), copy);
   const mod = await import(pathToFileURL(copy).href);
@@ -28,6 +28,7 @@ async function open({ key }) {
     if (init.method !== 'POST') return json(200, { ok: true, sessions: [session], series: [], turnstile_site_key: key });
     const body = JSON.parse(init.body);
     posts.push({ url: String(url), body });
+    if (answer) return json(answer.status, answer.body);
     return key && (!body.turnstile_token || body.turnstile_token === 'bad') ? json(403, { ok: false, error: 'turnstile_failed', message: 'The security check did not pass. Please refresh the page and try again.' }) : json(201, { ok: true });
   };
   const ts = {
@@ -128,4 +129,15 @@ test('the eligibility date is not asked of a CA Fresher', async () => {
   assert.equal(box.hidden, true);
   assert.equal(p.posts[0].body.it_eligible_on, null);
   assert.equal(p.posts[0].body.question, null);
+});
+
+test('an address the events API refused stays marked until the address itself changes', async () => {
+  const p = await open({ key: null, answer: { status: 400, body: { ok: false, error: 'invalid_email', field: 'email', message: 'This address cannot receive mail.' } } });
+  const wrong = () => [...p.doc.querySelectorAll('form.reg [aria-invalid="true"]')].map((el) => el.name);
+  await p.submit();
+  assert.deepEqual(wrong(), ['email']);
+  p.type({ phone: '9876543211', question: 'Hello', audience: 'articleship' });
+  assert.deepEqual(wrong(), ['email']);
+  p.type({ email: 'riya.shah@example.com' });
+  assert.deepEqual(wrong(), []);
 });
