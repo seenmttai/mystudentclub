@@ -23,7 +23,15 @@
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MSCProgramEnrolled = api;
-    if (typeof window !== 'undefined' && window === root && root.document) api.autoStart();
+    if (typeof window !== 'undefined' && window === root && root.document) {
+        try {
+            if (typeof root.__mscOnProgramEnrolledReady === 'function') root.__mscOnProgramEnrolledReady(api);
+            if (typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function') {
+                root.dispatchEvent(new root.CustomEvent('msc:program-enrolled-ready'));
+            }
+        } catch (_) { /* ignore */ }
+        api.autoStart();
+    }
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
     'use strict';
 
@@ -36,7 +44,7 @@
         },
         fresher: {
             slug: 'msc-ca-freshers-program',
-            name: 'MSC CA Freshers Program',
+            name: 'MSC CA Fresher Program',
             aliases: ['ca-freshers', 'freshers', 'ca-freshers-program', 'msc-ca-freshers']
         },
         articleship: {
@@ -140,7 +148,9 @@
         link.href = url;
         link.className = (original.className || '').replace(/\bjs-notify-btn\b/g, '').replace(/\s+/g, ' ').trim() + ' msc-open-course';
         if (original.id) link.id = original.id;
-        link.innerHTML = '<span>Open your course</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>';
+        link.innerHTML = original.querySelector && original.querySelector('.notify-footer-text')
+            ? '<span class="notify-footer-text">Open course</span>'
+            : '<span>Open your course</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>';
         return link;
     }
 
@@ -234,6 +244,38 @@
         return panel;
     }
 
+    function cleanupEnrolledFaq(doc) {
+        const nextBatchFaq = doc.getElementById('faqItemNextBatch');
+        if (nextBatchFaq) {
+            const wasActive = nextBatchFaq.classList.contains('is-active');
+            nextBatchFaq.hidden = true;
+            nextBatchFaq.classList.remove('is-active');
+            const btn = nextBatchFaq.querySelector('.pk-btn');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            if (wasActive) {
+                const firstVisible = [...doc.querySelectorAll('#faq .pk-item')].find(el => !el.hidden);
+                if (firstVisible) {
+                    firstVisible.classList.add('is-active');
+                    const firstBtn = firstVisible.querySelector('.pk-btn');
+                    if (firstBtn) firstBtn.setAttribute('aria-expanded', 'true');
+                }
+            }
+        }
+        const visibleFaqs = [...doc.querySelectorAll('#faq .pk-item')].filter(el => !el.hidden);
+        if (visibleFaqs.length) {
+            const totalStr = String(visibleFaqs.length).padStart(2, '0');
+            visibleFaqs.forEach((item, idx) => {
+                const numStr = String(idx + 1).padStart(2, '0');
+                const numEl = item.querySelector('.pk-num');
+                const eyeEl = item.querySelector('.day-eyebrow');
+                if (numEl) numEl.textContent = numStr;
+                if (eyeEl) eyeEl.textContent = 'Question ' + numStr + ' of ' + totalStr;
+            });
+            const faqRoot = doc.querySelector('#faq .pk');
+            if (faqRoot) faqRoot.style.setProperty('--n', String(visibleFaqs.length));
+        }
+    }
+
     /**
      * Turns a program page into its "already enrolled" version. Safe to call twice. For a program that is still
      * launching, the version is "registered, on the waitlist" and nothing links to the course.
@@ -242,6 +284,31 @@
         if (!PROGRAMS[key] || doc.documentElement.classList.contains('msc-enrolled')) return false;
         const url = courseUrl(key);
         const soon = Boolean(PROGRAMS[key].launchSoon);
+
+        // Capture focused element BEFORE destructive DOM replacement so keyboard focus is preserved across all CTAs, fallbacks & sections
+        const prevFocused = doc.activeElement;
+        const prevFocusedId = prevFocused && prevFocused.id ? prevFocused.id : null;
+        const wasInNotifySection = Boolean(
+            prevFocused && prevFocused.closest && (
+                prevFocused.closest('section.notify-section') ||
+                prevFocused.closest('#waitlistFallbackNote')
+            )
+        );
+        const wasHeroFallback = prevFocusedId === 'heroFallbackWaitlistLink';
+        const wasFooterFallback = prevFocusedId === 'footerFallbackWaitlistLink';
+        const wasInNextBatchFaq = Boolean(prevFocused && prevFocused.closest && prevFocused.closest('#faqItemNextBatch'));
+        let nearestRemainingFaqBtn = null;
+        if (wasInNextBatchFaq) {
+            const nextBatchItem = doc.getElementById('faqItemNextBatch');
+            const allFaqItems = [...doc.querySelectorAll('#faq .pk-item')];
+            const idx = nextBatchItem ? allFaqItems.indexOf(nextBatchItem) : -1;
+            const neighbor = (idx >= 0 && allFaqItems.slice(idx + 1).find(el => !el.hidden))
+                || (idx > 0 && allFaqItems.slice(0, idx).reverse().find(el => !el.hidden))
+                || allFaqItems.find(el => el !== nextBatchItem && !el.hidden);
+            nearestRemainingFaqBtn = neighbor ? neighbor.querySelector('.pk-btn') : null;
+        }
+        let replacedFocusTarget = null;
+
         injectStyle(doc);
         doc.documentElement.classList.add('msc-enrolled');
 
@@ -253,10 +320,38 @@
 
         doc.querySelectorAll(CTA_SELECTOR).forEach(button => {
             if (!button.isConnected || button.closest('.msc-enrolled-panel')) return;
-            button.replaceWith(soon ? launchSoonButton(doc, button) : openCourseLink(doc, button, url));
+            const nextEl = soon ? launchSoonButton(doc, button) : openCourseLink(doc, button, url);
+            if (button === prevFocused) replacedFocusTarget = nextEl;
+            button.replaceWith(nextEl);
         });
         doc.querySelectorAll(LABEL_SELECTOR).forEach(label => { label.textContent = soon ? REGISTERED_LABEL : ENROLLED_LABEL; });
         doc.querySelectorAll(HIDE_SELECTOR).forEach(note => { note.hidden = true; note.style.display = 'none'; });
+        cleanupEnrolledFaq(doc);
+
+        const resolveMainFallback = () => {
+            const el = doc.getElementById('mainContent') || doc.querySelector('main');
+            if (el && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+            return el;
+        };
+
+        let target = null;
+        if (wasInNotifySection) {
+            target = doc.querySelector('section.notify-section .msc-open-course-btn') || resolveMainFallback();
+        } else if (wasHeroFallback) {
+            target = doc.getElementById('heroNotifyBtn') || doc.querySelector('section.notify-section .msc-open-course-btn') || resolveMainFallback();
+        } else if (wasFooterFallback) {
+            target = doc.getElementById('notifyMeFooterBtn') || doc.querySelector('section.notify-section .msc-open-course-btn') || resolveMainFallback();
+        } else if (replacedFocusTarget && replacedFocusTarget.isConnected) {
+            target = replacedFocusTarget;
+        } else if (wasInNextBatchFaq) {
+            target = (nearestRemainingFaqBtn && nearestRemainingFaqBtn.isConnected && !nearestRemainingFaqBtn.closest('[hidden]') ? nearestRemainingFaqBtn : null)
+                || doc.querySelector('#faq .pk-item.is-active:not([hidden]) .pk-btn')
+                || doc.querySelector('#faq .pk-item:not([hidden]) .pk-btn')
+                || resolveMainFallback();
+        } else if (prevFocused && prevFocused !== doc.body && (!prevFocused.isConnected || (prevFocused.closest && prevFocused.closest('[hidden]')))) {
+            target = doc.querySelector('section.notify-section .msc-open-course-btn') || resolveMainFallback();
+        }
+        if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
         return true;
     }
 
@@ -322,7 +417,11 @@
     }
 
     function autoStart() {
-        const start = () => { run(root.document); };
+        const start = () => {
+            // Skip duplicate startup when a page controller has claimed enrollment ownership.
+            if (root.document.documentElement && root.document.documentElement.dataset.enrolledOwner === 'controller') return;
+            run(root.document);
+        };
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', start);
         else start();
     }

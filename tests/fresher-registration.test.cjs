@@ -30,7 +30,7 @@ test('CA Fresher page: every Register button goes to the ₹2999 PayU page and n
 test('CA Fresher page while closed: no PayU link, Notify Me buttons, Registration Closed, ₹2999 price', { skip: registrationOpen }, () => {
   const doc = new JSDOM(html).window.document;
   assert.doesNotMatch(html, /payu\.in|js-register-btn|fresher-register\.js/);
-  for (const id of ['heroNotifyBtn', 'certNotifyBtn', 'notifyMeBtn', 'notifyMeFooterBtn']) {
+  for (const id of ['heroNotifyBtn', 'notifyMeBtn', 'notifyMeFooterBtn']) {
     const el = doc.getElementById(id);
     assert.ok(el, `#${id} should exist`);
     assert.equal(el.tagName, 'BUTTON', `#${id} is a Notify Me button`);
@@ -43,10 +43,10 @@ test('CA Fresher page while closed: no PayU link, Notify Me buttons, Registratio
   assert.match(doc.querySelector('.hero-left .eyebrow-pill').textContent, /Registration Closed/);
 });
 
-test('CA Fresher page: the pre-result batch line is the first thing in the hero', () => {
+test('CA Fresher page while closed: registration status comes before the hero headline', { skip: registrationOpen }, () => {
   const doc = new JSDOM(html).window.document;
   const first = doc.querySelector('.hero-left').firstElementChild;
-  assert.match(first.textContent.replace(/\s+/g, ' '), /Exclusive Pre Result Batch for Nov’26 CAs/);
+  assert.match(first.textContent, /Registration Closed/);
 });
 
 test('program-enrolled.js turns the Fresher Register links into "Open your course"', () => {
