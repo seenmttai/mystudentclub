@@ -20,7 +20,7 @@ export const CONFIG = {
   CONTACT_EMAIL: 'contact@mystudentclub.com',
   SOURCE: 'sessions-page',
   // Stored with the consent record (email_consents.text_version): which version of this page someone registered on.
-  CONSENT_VERSION: 'events-2026-10-01',
+  CONSENT_VERSION: 'events-2027-01-02',
   STORAGE_KEY: 'msc_audience',
   FETCH_TIMEOUT_MS: 12000,
 };
@@ -335,31 +335,54 @@ const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i;
 // Same rules as validateRegistration() in worker/src/sessions.js, so the visitor hears about a problem before sending.
 const URLISH_RE = /(:\/\/|www\.|@|\.(com|in|net|org|info|xyz|ru|io|co|biz|top|link)\b)/i;
 const INDIAN_MOBILE_RE = /^(?:\+?91|0)?[6-9]\d{9}$/;
+const FOREIGN_PHONE_RE = /^\+(?!91)[1-9]\d{7,14}$/;
 
 const FIELD_MESSAGES = {
   name: 'Please enter your name (2 to 80 letters).',
   email: 'Please enter a valid email address.',
-  phone: 'Please enter a 10-digit Indian mobile number, or leave it empty.',
+  phone: 'Please enter your 10-digit mobile number. Outside India? Start with + and the country code.',
   audience: 'Please choose the option that fits you best.',
+  it_eligible_on: 'Please pick the date you complete 1 year of articleship.',
 };
 const FIELDS = Object.keys(FIELD_MESSAGES);
+const FIX_FIELDS = 'Please fix the highlighted fields.';
+const QUESTION_MAX = 500;
 
-/** Form values → {ok, errors: {field: message}, values: cleaned}. */
-export function validateRegistration(input) {
+/**
+ * Who is asked when they complete 1 year of articleship: everyone here for industrial training, and articleship
+ * students (or someone who has not picked yet) on an industrial training event. Same rule as the Worker's asksEligibility().
+ */
+export const asksEligibility = (audience, eventAudience = null) =>
+  audience === 'industrial-training' || (eventAudience === 'industrial-training' && (!audience || audience === 'articleship'));
+
+/** The eligibility dates the form takes: within 5 years of today, so a slip like year 0027 is caught. */
+export function eligibilityRange(now = new Date()) {
+  const day = (years) => new Date(Date.UTC(now.getUTCFullYear() + years, now.getUTCMonth(), now.getUTCDate())).toISOString().slice(0, 10);
+  return { min: day(-5), max: day(5) };
+}
+
+/** Form values → {ok, errors: {field: message}, values: cleaned}. eventAudience = the audience of the event they register for. */
+export function validateRegistration(input, { eventAudience = null, now = new Date() } = {}) {
   const name = String(input?.name ?? '').replace(/\s+/g, ' ').trim();
   const email = String(input?.email ?? '').trim();
   const phoneRaw = String(input?.phone ?? '').trim();
   const phone = phoneRaw.replace(/[\s().-]/g, '');
   const audience = String(input?.audience ?? '');
+  const asked = asksEligibility(audience, eventAudience);
+  const eligibleOn = asked ? String(input?.it_eligible_on ?? '').trim() : '';
+  const range = eligibilityRange(now);
   const errors = {};
   if (name.length < 2 || name.length > 80 || !/\p{L}/u.test(name) || URLISH_RE.test(name)) errors.name = FIELD_MESSAGES.name;
   if (email.length > 254 || !EMAIL_RE.test(email)) errors.email = FIELD_MESSAGES.email;
-  if (phoneRaw && !INDIAN_MOBILE_RE.test(phone)) errors.phone = FIELD_MESSAGES.phone;
+  if (!INDIAN_MOBILE_RE.test(phone) && !FOREIGN_PHONE_RE.test(phone)) errors.phone = FIELD_MESSAGES.phone;
   if (!isAudience(audience)) errors.audience = FIELD_MESSAGES.audience;
+  if (asked && !(/^\d{4}-\d{2}-\d{2}$/.test(eligibleOn) && eligibleOn >= range.min && eligibleOn <= range.max)) {
+    errors.it_eligible_on = FIELD_MESSAGES.it_eligible_on;
+  }
   return {
     ok: Object.keys(errors).length === 0,
     errors,
-    values: { name, email, phone: phoneRaw ? phone : '', audience },
+    values: { name, email, phone, audience, it_eligible_on: eligibleOn, question: String(input?.question ?? '').trim().slice(0, QUESTION_MAX) },
   };
 }
 
@@ -373,6 +396,8 @@ export function buildRegisterBody(values, turnstileToken = '') {
     email: values.email,
     phone: values.phone || null,
     audience: values.audience,
+    it_eligible_on: values.it_eligible_on || null, // always sent: it tells the Worker this form asks for it
+    question: values.question || null,
     consent_version: CONFIG.CONSENT_VERSION,
     source: CONFIG.SOURCE,
   };
@@ -504,9 +529,9 @@ function audienceOptions(selected) {
 }
 
 // labelHtml is static markup from this file, never user data.
-function field(p, name, labelHtml, input) {
+function field(p, name, labelHtml, input, { hidden = false } = {}) {
   return (
-    `<div class="field field-${name}">` +
+    `<div class="field field-${name}"${hidden ? ' hidden' : ''}>` +
     `<label for="${p}-${name}">${labelHtml}</label>` +
     input.replace('%ARIA%', `aria-describedby="${p}-${name}-err"`) +
     `<p class="field-error" id="${p}-${name}-err" hidden></p>` +
@@ -520,18 +545,32 @@ export function submitLabel(item) {
 }
 
 /** Registration form for item i (an event or a series). audience = the visitor's preselected audience (?a= or last choice). */
-export function renderForm(session, i, { audience = null, hidden = false, turnstile = false } = {}) {
+export function renderForm(session, i, { audience = null, hidden = false, turnstile = false, now = new Date() } = {}) {
   const p = `s${i}`;
   const selected = isAudience(audience) ? audience : null;
   const isSeries = session?.kind === 'series';
+  const range = eligibilityRange(now);
   return (
     `<form class="reg" id="${p}-form" data-session-index="${i}" novalidate${hidden ? ' hidden' : ''} aria-labelledby="${p}-form-title">` +
     `<h4 class="reg-title" id="${p}-form-title">${isSeries ? (session.openDays > 1 ? `Register once for all ${session.openDays} days` : 'Register for the series') : 'Register for this event'}</h4>` +
     `<div class="grid">` +
     field(p, 'name', 'Full name', `<input id="${p}-name" name="name" type="text" autocomplete="name" maxlength="80" required %ARIA%>`) +
     field(p, 'email', 'Email', `<input id="${p}-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" spellcheck="false" required %ARIA%>`) +
-    field(p, 'phone', 'Phone <span class="optional">(optional)</span>', `<input id="${p}-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" %ARIA%>`) +
+    field(p, 'phone', 'Mobile number', `<input id="${p}-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required %ARIA%>`) +
     field(p, 'audience', 'I am a', `<select id="${p}-audience" name="audience" required %ARIA%>${audienceOptions(selected)}</select>`) +
+    field(
+      p,
+      'it_eligible_on',
+      'Eligibility date <span class="optional">(when are you completing 1 year of articleship?)</span>',
+      `<input id="${p}-it_eligible_on" name="it_eligible_on" type="date" min="${range.min}" max="${range.max}" required %ARIA%>`,
+      { hidden: !asksEligibility(selected, session?.audience) },
+    ) +
+    field(
+      p,
+      'question',
+      'Any questions for the speakers? <span class="optional">(optional)</span>',
+      `<textarea id="${p}-question" name="question" rows="3" maxlength="${QUESTION_MAX}" %ARIA%></textarea>`,
+    ) +
     `</div>` +
     (turnstile ? `<div class="turnstile" id="${p}-turnstile"></div>` : '') +
     `<button type="submit" class="btn btn-primary btn-block">${esc(submitLabel(session))}</button>` +
@@ -556,7 +595,7 @@ export function renderSessionCard(session, i, { now = new Date(), audience = nul
   } else {
     action =
       (expanded ? '' : `<button type="button" class="btn btn-primary" data-action="expand" aria-expanded="false" aria-controls="${p}-form">Register</button>`) +
-      renderForm(session, i, { audience, hidden: !expanded, turnstile });
+      renderForm(session, i, { audience, hidden: !expanded, turnstile, now });
   }
   return (
     `<article class="session" id="${esc(session.anchor)}" aria-labelledby="${p}-title">` +
@@ -600,7 +639,7 @@ export function renderSeriesCard(series, i, { now = new Date(), audience = null,
   } else {
     action =
       (expanded ? '' : `<button type="button" class="btn btn-primary" data-action="expand" aria-expanded="false" aria-controls="${p}-form">${esc(submitLabel(series))}</button>`) +
-      renderForm(series, i, { audience, hidden: !expanded, turnstile });
+      renderForm(series, i, { audience, hidden: !expanded, turnstile, now });
   }
   const count = series.days.length;
   return (
@@ -991,6 +1030,30 @@ export function init(win = globalThis.window, doc = globalThis.document, deps = 
     }
   });
 
+  function checkForm(form, session) {
+    const input = Object.fromEntries(FIELDS.map((name) => [name, form.elements.namedItem(name)?.value]));
+    return validateRegistration(input, { eventAudience: session?.audience, now: now() });
+  }
+
+  // A field marked wrong clears as soon as it is right; nothing turns red while someone is still typing.
+  function clearFixed(e) {
+    const form = e.target.closest('form.reg');
+    if (!form?.querySelector('[aria-invalid="true"]')) return;
+    const { errors } = checkForm(form, sessions[Number(form.dataset.sessionIndex)]);
+    for (const name of FIELDS) if (!errors[name]) setFieldError(form, name, '');
+    if (!form.querySelector('[aria-invalid="true"]') && form.querySelector('.result')?.textContent === FIX_FIELDS) showResult(form, '', null);
+  }
+  root.addEventListener('input', clearFixed);
+
+  // The eligibility date is asked only of the people it applies to.
+  root.addEventListener('change', (e) => {
+    const select = e.target.closest('select[name="audience"]');
+    const form = select?.closest('form.reg');
+    const box = form?.querySelector('.field-it_eligible_on');
+    if (box) box.hidden = !asksEligibility(select.value, sessions[Number(form.dataset.sessionIndex)]?.audience);
+    clearFixed(e);
+  });
+
   root.addEventListener('submit', async (e) => {
     const form = e.target.closest('form.reg');
     if (!form) return;
@@ -1000,15 +1063,10 @@ export function init(win = globalThis.window, doc = globalThis.document, deps = 
     if (!session) return;
 
     const el = form.elements;
-    const v = validateRegistration({
-      name: el.namedItem('name')?.value,
-      email: el.namedItem('email')?.value,
-      phone: el.namedItem('phone')?.value,
-      audience: el.namedItem('audience')?.value,
-    });
+    const v = checkForm(form, session);
     for (const name of FIELDS) setFieldError(form, name, v.errors[name]);
     if (!v.ok) {
-      showResult(form, 'Please fix the highlighted fields.', 'error');
+      showResult(form, FIX_FIELDS, 'error');
       el.namedItem(Object.keys(v.errors)[0])?.focus();
       return;
     }

@@ -68,7 +68,9 @@ main { overflow-x: clip; }
 :root[data-theme="dark"] .btn-secondary:hover { background: #1c2a49; color: #fff; border-color: #3b5a93; }
 :root[data-theme="dark"] .btn-youtube { background: #17223a; color: #e8eefb; border-color: #3b4a6b; }
 :root[data-theme="dark"] .btn-youtube:hover { background: #2a1417; border-color: #4a1f24; color: #fca5a5; }
-:root[data-theme="dark"] .field input, :root[data-theme="dark"] .field select { background: #0f1729; color: #e8eefb; }
+:root[data-theme="dark"] .field input, :root[data-theme="dark"] .field textarea { background: #0f1729; color: #e8eefb; }
+:root[data-theme="dark"] .field select { background-color: #0f1729; color: #e8eefb; }
+:root[data-theme="dark"] .field input[type="date"] { color-scheme: dark; } /* light calendar icon and picker */
 :root[data-theme="dark"] .state { background: #111a2e; background-image: none; border-color: #27324a; box-shadow: none; }
 :root[data-theme="dark"] .state-icon-wrap { background: #17223a; border-color: #3b5a93; color: #7db0ff; box-shadow: none; }
 :root[data-theme="dark"] .state-icon-wrap.state-icon-empty { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.3); color: #34d399; }
