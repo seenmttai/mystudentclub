@@ -11,6 +11,7 @@ const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'sessions', 'index.html'), 'utf8');
 const KEY = '0xTESTKEY';
+const ELIGIBLE_ON = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0)); };
 
 async function open({ key }) {
@@ -39,16 +40,22 @@ async function open({ key }) {
   win.turnstile = ts;
   await mod.init(win, doc, { fetch: fetchImpl });
   await settle();
-  const submit = async () => {
+  const type = (fields) => {
     const form = doc.querySelector('form.reg');
-    for (const [name, value] of Object.entries({ name: 'Riya Shah', email: 'riya@example.com', phone: '9876543210', audience: 'industrial-training' })) {
+    for (const [name, value] of Object.entries(fields)) {
       const el = form.querySelector(`[name="${name}"]`);
-      if (el) el.value = value;
+      el.value = value;
+      el.dispatchEvent(new win.Event('input', { bubbles: true }));
+      el.dispatchEvent(new win.Event('change', { bubbles: true }));
     }
+  };
+  const submit = async (fields = {}) => {
+    const form = doc.querySelector('form.reg');
+    type({ name: 'Riya Shah', email: 'riya@example.com', phone: '9876543210', audience: 'industrial-training', it_eligible_on: ELIGIBLE_ON, ...fields });
     form.dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
     await settle();
   };
-  return { doc, posts, widgets, ts, submit };
+  return { doc, posts, widgets, ts, type, submit };
 }
 
 test('check on: the widget uses the key from the events API, and its token goes with the sign-up', async () => {
@@ -88,4 +95,37 @@ test('a refused token: keep what was typed and ask for Register again, not a pag
   await p.submit();
   assert.equal(p.posts.length, 2);
   assert.ok(p.doc.querySelector('.success'));
+});
+
+// The questions the session Google Form asked: mobile number, eligibility date and questions for the speakers.
+test('an Industrial Training sign-up sends the mobile number, the eligibility date and the question', async () => {
+  const p = await open({ key: null });
+  await p.submit({ question: 'When should I start applying?' });
+  const { body } = p.posts[0];
+  assert.equal(body.phone, '9876543210');
+  assert.equal(body.it_eligible_on, ELIGIBLE_ON);
+  assert.equal(body.question, 'When should I start applying?');
+});
+
+test('mobile number and eligibility date are compulsory, and each error clears once its field is right', async () => {
+  const p = await open({ key: null });
+  const wrong = () => [...p.doc.querySelectorAll('form.reg [aria-invalid="true"]')].map((el) => el.name);
+  await p.submit({ phone: '', it_eligible_on: '' });
+  assert.equal(p.posts.length, 0);
+  assert.deepEqual(wrong(), ['phone', 'it_eligible_on']);
+  p.type({ phone: '9876543210' });
+  assert.deepEqual(wrong(), ['it_eligible_on']);
+  p.type({ it_eligible_on: ELIGIBLE_ON });
+  assert.deepEqual(wrong(), []);
+  assert.equal(p.doc.querySelector('form.reg .result').textContent, '');
+});
+
+test('the eligibility date is not asked of a CA Fresher', async () => {
+  const p = await open({ key: null });
+  const box = p.doc.querySelector('.field-it_eligible_on');
+  assert.equal(box.hidden, false, 'shown on an Industrial Training event before anything is picked');
+  await p.submit({ audience: 'ca-fresher', it_eligible_on: '', question: '' });
+  assert.equal(box.hidden, true);
+  assert.equal(p.posts[0].body.it_eligible_on, null);
+  assert.equal(p.posts[0].body.question, null);
 });

@@ -1031,7 +1031,7 @@ export function init(win = globalThis.window, doc = globalThis.document, deps = 
   });
 
   function checkForm(form, session) {
-    const input = Object.fromEntries(FIELDS.map((name) => [name, form.elements.namedItem(name)?.value]));
+    const input = Object.fromEntries([...FIELDS, 'question'].map((name) => [name, form.elements.namedItem(name)?.value]));
     return validateRegistration(input, { eventAudience: session?.audience, now: now() });
   }
 
