@@ -17,7 +17,7 @@ const exists = (p) => fs.existsSync(path.join(root, p));
 const PROGRAMS = [
   { dir: 'ca-industrial-training-program', buttons: [], topic: 'industrial-program-notify' }, // notify buttons replaced by Register CTAs in #235; notify JS still present
   // CA Fresher: registrations open 24–27 Nov 2026, closed again 27 Nov (Notify Me waitlist back).
-  { dir: 'msc-ca-fresher-program', buttons: ['heroNotifyBtn', 'certNotifyBtn', 'notifyMeBtn', 'notifyMeFooterBtn'], topic: 'fresher-program-notify' },
+  { dir: 'msc-ca-fresher-program', buttons: ['heroNotifyBtn', 'notifyMeBtn', 'notifyMeFooterBtn'], topic: 'fresher-program-notify' },
 ];
 const ALL_PAGES = [...PROGRAMS, { dir: 'articleship-program' }];
 
